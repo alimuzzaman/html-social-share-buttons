@@ -2,9 +2,19 @@
 (function ($) {
 	'use strict';
 
+	var latestRequestId = 0;
+
 	$(document).ready(function () {
 		$(document).on('change', '.iconset', function () {
-			var iconsetId = $(this).val();
+			var trigger = this;
+			var iconsetId = $(trigger).val();
+			var panel = trigger && typeof trigger.closest === 'function'
+				? trigger.closest('.vc_edit-form-tab, .vc_ui-panel-window, form')
+				: null;
+			var requestId = ++latestRequestId;
+			if (panel) {
+				panel._hssbIconsetRequestId = requestId;
+			}
 
 			$.post(
 				window.ajaxurl,
@@ -14,13 +24,26 @@
 					nonce: window.zm_sh ? window.zm_sh.nonce : ''
 				},
 				function (response) {
+					if (panel ? panel._hssbIconsetRequestId !== requestId : latestRequestId !== requestId) {
+						return;
+					}
 					var icons = typeof response === 'string' ? JSON.parse(response) : response;
-					var container = document.querySelector(
-						'.wpb_el_type_checkbox .edit_form_line'
-					);
+					var container = panel && typeof panel.querySelector === 'function'
+						? (panel.querySelector('[data-vc-shortcode-param-name="icons"] .edit_form_line') || panel.querySelector('.wpb_el_type_checkbox .edit_form_line'))
+						: document.querySelector('[data-vc-shortcode-param-name="icons"] .edit_form_line, .wpb_el_type_checkbox .edit_form_line');
 
 					if (!container || !icons || typeof icons !== 'object') {
 						return;
+					}
+
+					var previouslyChecked = {};
+					if (typeof container.querySelectorAll === 'function') {
+						var existing = container.querySelectorAll('input[type="checkbox"]');
+						for (var i = 0; i < existing.length; i++) {
+							if (existing[i].checked && existing[i].value) {
+								previouslyChecked[existing[i].value] = true;
+							}
+						}
 					}
 
 					container.textContent = '';
@@ -33,6 +56,9 @@
 						input.className = 'wpb_vc_param_value icons checkbox';
 						input.type = 'checkbox';
 						input.name = 'icons';
+						if (previouslyChecked[id]) {
+							input.checked = true;
+						}
 						label.htmlFor = input.id;
 						label.appendChild(input);
 						label.appendChild(document.createTextNode(String(icons[id])));

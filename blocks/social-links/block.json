@@ -2,12 +2,21 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "html-social-share/social-links",
-  "version": "3.5.1",
-  "title": "Social Links",
+  "version": "3.6.0",
+  "title": "HTML Social Links",
   "category": "widgets",
   "icon": "admin-links",
-  "description": "Display links to your social profiles.",
+  "description": "Display lightweight HTML and CSS links to your social profiles.",
+  "keywords": ["social", "links", "follow", "profile", "icons", "bluesky", "threads", "mastodon"],
   "textdomain": "html-social-share-buttons",
+  "supports": {
+    "align": ["wide", "full"],
+    "html": false,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
   "attributes": {
     "title": {
       "type": "string",
@@ -28,6 +37,19 @@
     "profile_links": {
       "type": "object",
       "default": {}
+    }
+  },
+  "example": {
+    "attributes": {
+      "title": "Follow us",
+      "iconset": "tabler-outline",
+      "iconset_type": "circle",
+      "profile_links_mode": "custom",
+      "profile_links": {
+        "facebook": "https://www.facebook.com/WordPress",
+        "x": "https://x.com/WordPress",
+        "linkedin": "https://www.linkedin.com/company/wordpress/"
+      }
     }
   },
   "usesContext": ["postId", "postType"],

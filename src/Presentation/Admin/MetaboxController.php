@@ -22,12 +22,12 @@ final class MetaboxController {
 	}
 
 	public function addMetaBox( $postType ) {
-		if ( ! in_array( $postType, array( 'post', 'page' ), true ) ) {
+		if ( ! $this->supportsPostType( $postType ) ) {
 			return;
 		}
 		add_meta_box(
 			$this->config->metaboxId(),
-			__( 'Html Social Share', 'html-social-share-buttons' ),
+			__( 'HTML Social Share', 'html-social-share-buttons' ),
 			array( $this, 'render' ),
 			$postType,
 			'side',
@@ -52,13 +52,18 @@ final class MetaboxController {
 		if ( ! wp_verify_nonce( $nonce, $this->config->metaboxNonceAction() ) ) {
 			return $postId;
 		}
-		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $postId ) ) {
+		if (
+			( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ||
+			wp_is_post_revision( $postId ) ||
+			( function_exists( 'wp_is_post_autosave' ) && wp_is_post_autosave( $postId ) )
+		) {
 			return $postId;
 		}
 
-		$postType = ( isset( $_POST['post_type'] ) && is_string( $_POST['post_type'] ) )
-			? sanitize_key( wp_unslash( $_POST['post_type'] ) )
-			: '';
+		$postType = function_exists( 'get_post_type' ) ? (string) get_post_type( $postId ) : '';
+		if ( '' === $postType && isset( $_POST['post_type'] ) && is_string( $_POST['post_type'] ) ) {
+			$postType = sanitize_key( wp_unslash( $_POST['post_type'] ) );
+		}
 		if ( 'page' === $postType ) {
 			if ( ! current_user_can( 'edit_page', $postId ) ) {
 				return $postId;
@@ -78,6 +83,24 @@ final class MetaboxController {
 		}
 
 		return $postId;
+	}
+
+	private function supportsPostType( $postType ) {
+		$postType = (string) $postType;
+		if ( '' === $postType || 'attachment' === $postType ) {
+			return false;
+		}
+		if ( in_array( $postType, array( 'post', 'page' ), true ) ) {
+			return true;
+		}
+		if ( ! function_exists( 'get_post_types' ) ) {
+			return false;
+		}
+
+		$public = get_post_types( array( 'public' => true ), 'names' );
+		unset( $public['attachment'] );
+
+		return in_array( $postType, $public, true );
 	}
 
 	public function render( $post ) {

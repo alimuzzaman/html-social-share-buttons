@@ -43,6 +43,18 @@ const networks = {
 		shadow: '#c23600',
 		source: ['reddit.svg', 'fa867c4e8587e8e274a42871f168625250aa7abb1e6efbb9cec5178b7bae3a3e'],
 	},
+	threads: {
+		label: 'Threads',
+		color: '#111111',
+		shadow: '#000000',
+		source: ['threads.svg', 'cd1edaf590df39e1af54b5283c26073a7ca7f8c5ab05aef51c8180ad6dca5c19'],
+	},
+	mastodon: {
+		label: 'Mastodon',
+		color: '#6364FF',
+		shadow: '#4344cc',
+		source: ['mastodon.svg', '402b36dec72003e6994f514e9a1c0c6bfdf42e5e54b7219aeb2631a56c0451f5'],
+	},
 	copy: {
 		label: 'Copy link',
 		color: '#4B5563',

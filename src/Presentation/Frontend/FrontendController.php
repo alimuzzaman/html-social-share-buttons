@@ -8,9 +8,13 @@ use Alimuzzaman\HtmlSocialShareButtons\Application\Frontend\FloatingPlacementPla
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Rendering\RenderFacade;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
+use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderPlacement;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Placement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Translation\TranslationLoader;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ViewerVisibilityPolicy;
@@ -34,11 +38,18 @@ final class FrontendController {
 	private $legacyTextDomain;
 	private $excluded = false;
 	private $registered = false;
+	private $translationsLoaded = false;
 	private $legacyTranslationFilterRegistered = false;
 	private $visibility;
+	private $iconSets;
+	private $iconAssets;
+	private $config;
 
 	/**
-	 * @param SettingsCodec|null $optionCodec Optional durable-option codec.
+	 * @param SettingsCodec|null        $optionCodec Optional durable-option codec.
+	 * @param IconSetRegistry|null      $iconSets Optional icon-set registry for head pre-enqueuing.
+	 * @param IconSetAssetResolver|null $iconAssets Optional asset resolver for head pre-enqueuing.
+	 * @param PluginConfig|null         $config Optional plugin config for head pre-enqueuing.
 	 */
 	public function __construct(
 		SettingsRepository $settings,
@@ -51,7 +62,10 @@ final class FrontendController {
 		$disabledMetaKey,
 		$optionCodec = null,
 		$legacyTextDomain = '',
-		$visibility = null
+		$visibility = null,
+		$iconSets = null,
+		$iconAssets = null,
+		$config = null
 	) {
 		$this->settings = $settings;
 		$this->renderer = $renderer;
@@ -64,6 +78,9 @@ final class FrontendController {
 		$this->optionCodec = $optionCodec ? $optionCodec : new OptionSettingsCodec();
 		$this->legacyTextDomain = (string) $legacyTextDomain;
 		$this->visibility = $visibility ? $visibility : new ViewerVisibilityPolicy();
+		$this->iconSets = $iconSets instanceof IconSetRegistry ? $iconSets : null;
+		$this->iconAssets = $iconAssets instanceof IconSetAssetResolver ? $iconAssets : null;
+		$this->config = $config instanceof PluginConfig ? $config : null;
 	}
 
 	public function registerHooks() {
@@ -72,6 +89,9 @@ final class FrontendController {
 		}
 
 		add_action( 'wp_footer', array( $this, 'footer' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueueHeadStyles' ) );
+		add_filter( 'script_loader_tag', array( $this, 'filterScriptLoaderTag' ), 10, 2 );
+		add_action( 'widgets_init', array( $this, 'loadTranslations' ), 5 );
 		add_action( 'init', array( $this, 'loadTranslations' ), 2 );
 		add_action( 'wp', array( $this, 'detectExclusion' ) );
 
@@ -87,6 +107,10 @@ final class FrontendController {
 	}
 
 	public function loadTranslations() {
+		if ( $this->translationsLoaded ) {
+			return;
+		}
+		$this->translationsLoaded = true;
 		if ( '' !== $this->legacyTextDomain ) {
 			$this->translations->loadDomain( $this->legacyTextDomain );
 		}
@@ -175,7 +199,13 @@ final class FrontendController {
 	 * @param AssetCollector|null $assets Optional isolated asset collector.
 	 */
 	private function filterContentWithSettings( $content, Settings $settings, $assets = null, array $fallbackOptions = array() ) {
-		if ( is_feed() || is_embed() || $this->excluded || ! $this->visibility->allows( $settings, $this->currentPostId() ) ) {
+		if (
+			is_feed() ||
+			is_embed() ||
+			$this->excluded ||
+			! $this->visibility->allows( $settings, $this->currentPostId() ) ||
+			! $this->allowsCurrentPostType( $settings )
+		) {
 			return $content;
 		}
 
@@ -202,7 +232,11 @@ final class FrontendController {
 		}
 
 		$settings = $this->settings();
-		if ( $this->excluded || ! $this->visibility->allows( $settings, $this->currentPostId() ) ) {
+		if (
+			$this->excluded ||
+			! $this->visibility->allows( $settings, $this->currentPostId() ) ||
+			( is_singular() && ! $this->allowsCurrentPostType( $settings ) )
+		) {
 			if ( $this->assets->hasCollectedAssets() ) {
 				$this->flushFooterAssets( $settings );
 			}
@@ -214,7 +248,105 @@ final class FrontendController {
 			echo wp_kses_post( $this->renderPlacement( $placement, $placement ) );
 		}
 
-		$this->flushFooterAssets( $settings );
+		if ( $this->assets->hasCollectedAssets() ) {
+			$this->flushFooterAssets( $settings );
+		}
+	}
+
+	/**
+	 * Pre-enqueue CSS in <head> when automatic placements or detected post
+	 * blocks/shortcodes are expected on the current request to minimize
+	 * Cumulative Layout Shift (CLS).
+	 */
+	public function enqueueHeadStyles() {
+		if ( is_admin() || null === $this->iconSets || null === $this->iconAssets || null === $this->config ) {
+			return;
+		}
+
+		$settings = $this->settings();
+		$detected = $this->detectPostPlacementRequirements( $settings );
+		$hasAutoPlacement = ! $this->excluded
+			&& $this->visibility->allows( $settings, $this->currentPostId() )
+			&& $this->hasActiveAutomaticPlacement( $settings );
+
+		if ( ! $hasAutoPlacement && empty( $detected['iconsets'] ) ) {
+			return;
+		}
+
+		$iconSetIds = $detected['iconsets'];
+		if ( $hasAutoPlacement ) {
+			$defaultSetId = $this->iconSets->has( $settings->iconSetId() ) ? $settings->iconSetId() : 'default';
+			$iconSetIds[ $defaultSetId ] = $defaultSetId;
+		}
+
+		foreach ( $iconSetIds as $iconSetId ) {
+			if ( ! $this->iconSets->has( $iconSetId ) ) {
+				continue;
+			}
+			$iconSet = $this->iconSets->get( $iconSetId );
+			wp_enqueue_style(
+				'social-share-' . sanitize_key( $iconSet->id() ),
+				$this->iconAssets->stylesheetUrl( $iconSet ),
+				array(),
+				$this->config->version()
+			);
+		}
+
+		$floatingEnabled = $hasAutoPlacement && ! empty( $this->floatingPlacement->enabled( $settings ) );
+		if (
+			ButtonAppearance::LEGACY !== $settings->buttonAppearance() ||
+			( $floatingEnabled && ( $settings->autoHideEnabled() || 'fixed_bottom' === $settings->mobileFloatingStyle() ) )
+		) {
+			wp_enqueue_style(
+				$this->config->buttonAppearanceStyleHandle(),
+				$this->config->buttonAppearanceStyleUrl(),
+				array(),
+				$this->config->version()
+			);
+		}
+
+		$networkStates = $settings->networkStates();
+		$needsNativeStyle = ( $hasAutoPlacement && ! empty( $networkStates['native'] ) ) || ! empty( $detected['native'] );
+		if ( $needsNativeStyle && '' !== $this->config->nativeShareStylesheet() ) {
+			wp_enqueue_style(
+				'social-share-hssb-native-share',
+				$this->config->nativeShareStylesheet(),
+				array(),
+				$this->config->version()
+			);
+		}
+	}
+
+	/**
+	 * Prevent Cloudflare Rocket Loader and Autoptimize from deferring
+	 * immediate click interception on HSSB's opt-in local micro-scripts.
+	 */
+	public function filterScriptLoaderTag( $tag, $handle ) {
+		if ( ! is_string( $tag ) || null === $this->config ) {
+			return $tag;
+		}
+
+		$handles = array(
+			$this->config->browserUrlScriptHandle(),
+			$this->config->copyLinkScriptHandle(),
+			$this->config->nativeShareScriptHandle(),
+		);
+		if ( ! in_array( (string) $handle, $handles, true ) ) {
+			return $tag;
+		}
+
+		$attributes = '';
+		if ( 1 !== preg_match( '/\bdata-cfasync\s*=/i', $tag ) ) {
+			$attributes .= ' data-cfasync="false"';
+		}
+		if ( 1 !== preg_match( '/\bdata-noptimize\s*=/i', $tag ) ) {
+			$attributes .= ' data-noptimize="1"';
+		}
+		if ( '' === $attributes ) {
+			return $tag;
+		}
+
+		return (string) preg_replace( '/<script\b/i', '<script' . $attributes, $tag, 1 );
 	}
 
 	/**
@@ -277,7 +409,11 @@ final class FrontendController {
 		}
 
 		$settings = $this->optionCodec->decode( $options );
-		if ( $this->excluded || ! $this->visibility->allows( $settings, $this->currentPostId() ) ) {
+		if (
+			$this->excluded ||
+			! $this->visibility->allows( $settings, $this->currentPostId() ) ||
+			( is_singular() && ! $this->allowsCurrentPostType( $settings ) )
+		) {
 			if ( $assets->hasCollectedAssets() ) {
 				$assets->enqueueStyles();
 				$assets->enqueueScripts();
@@ -434,18 +570,144 @@ final class FrontendController {
 
 	private function currentPost() {
 		$object = get_queried_object();
-		if ( is_object( $object ) && isset( $object->ID ) && (int) $object->ID > 0 ) {
+		if (
+			$object instanceof \WP_Post ||
+			( is_object( $object ) && isset( $object->ID, $object->post_type ) && (int) $object->ID > 0 )
+		) {
 			return $object;
 		}
 
-		$postId = get_queried_object_id();
+		if ( is_singular() ) {
+			$postId = get_queried_object_id();
 
-		return $postId ? get_post( $postId ) : null;
+			return $postId ? get_post( $postId ) : null;
+		}
+
+		return null;
 	}
 
 	private function currentPostId() {
 		$post = $this->currentPost();
 
 		return $post ? (int) $post->ID : 0;
+	}
+
+	private function allowsCurrentPostType( Settings $settings ) {
+		$post = $this->currentPost();
+		if ( ! $post || empty( $post->post_type ) ) {
+			return true;
+		}
+
+		return $settings->allowsPostType( $post->post_type );
+	}
+
+	private function hasActiveAutomaticPlacement( Settings $settings ) {
+		$isSingular = is_singular();
+		if ( $isSingular && ! $this->allowsCurrentPostType( $settings ) ) {
+			return false;
+		}
+		if ( ! empty( $this->floatingPlacement->enabled( $settings ) ) ) {
+			return true;
+		}
+		$placements = $settings->placements();
+
+		return $isSingular && (
+			! empty( $placements[ Placement::BEFORE_CONTENT ] ) ||
+			! empty( $placements[ Placement::AFTER_CONTENT ] )
+		);
+	}
+
+	private function detectPostPlacementRequirements( Settings $settings ) {
+		$result = array(
+			'iconsets' => array(),
+			'native'   => false,
+		);
+		if ( null === $this->config || null === $this->iconSets ) {
+			return $result;
+		}
+		$post = $this->currentPost();
+		if ( ! $post || ! isset( $post->post_content ) || ! is_string( $post->post_content ) || '' === $post->post_content ) {
+			return $result;
+		}
+		if ( ! $this->visibility->allows( $settings, (int) $post->ID ) ) {
+			return $result;
+		}
+
+		$defaultSetId = $this->iconSets->has( $settings->iconSetId() ) ? $settings->iconSetId() : 'default';
+
+		if ( function_exists( 'has_block' ) && function_exists( 'parse_blocks' ) ) {
+			$hasShareBlock = has_block( $this->config->shareBlockName(), $post );
+			$hasLinksBlock = has_block( $this->config->socialLinksBlockName(), $post );
+			if ( $hasShareBlock || $hasLinksBlock ) {
+				$this->collectBlockRequirements( parse_blocks( $post->post_content ), $settings, $defaultSetId, $result );
+			}
+		}
+
+		if ( function_exists( 'has_shortcode' ) && function_exists( 'get_shortcode_regex' ) && function_exists( 'shortcode_parse_atts' ) ) {
+			$matchedTags = array();
+			foreach ( $this->config->shortcodeAliases() as $shortcode ) {
+				if ( has_shortcode( $post->post_content, $shortcode ) ) {
+					$matchedTags[] = $shortcode;
+				}
+			}
+			if ( ! empty( $matchedTags ) ) {
+				$pattern = get_shortcode_regex( $matchedTags );
+				if ( preg_match_all( '/' . $pattern . '/s', $post->post_content, $matches, PREG_SET_ORDER ) ) {
+					foreach ( $matches as $match ) {
+						$atts = shortcode_parse_atts( isset( $match[3] ) ? $match[3] : '' );
+						$atts = is_array( $atts ) ? $atts : array();
+						$requested = isset( $atts['iconset'] ) ? sanitize_key( (string) $atts['iconset'] ) : '';
+						$resolved = ( '' !== $requested && 'inherit' !== $requested && $this->iconSets->has( $requested ) )
+							? $requested
+							: $defaultSetId;
+						$result['iconsets'][ $resolved ] = $resolved;
+						if ( isset( $atts['icons'] ) && is_string( $atts['icons'] ) ) {
+							$iconList = array_map( 'trim', explode( ',', strtolower( $atts['icons'] ) ) );
+							if ( in_array( 'native', $iconList, true ) ) {
+								$result['native'] = true;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		return $result;
+	}
+
+	private function collectBlockRequirements( array $blocks, Settings $settings, $defaultSetId, array &$result ) {
+		foreach ( $blocks as $block ) {
+			if ( ! is_array( $block ) ) {
+				continue;
+			}
+			$name = isset( $block['blockName'] ) ? (string) $block['blockName'] : '';
+			$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+			if ( $this->config->shareBlockName() === $name ) {
+				if ( empty( $attrs['respect_exclusions'] ) || ! $this->excluded ) {
+					$requested = isset( $attrs['iconset'] ) ? sanitize_key( (string) $attrs['iconset'] ) : 'inherit';
+					$resolved = ( '' !== $requested && 'inherit' !== $requested && $this->iconSets->has( $requested ) )
+						? $requested
+						: $defaultSetId;
+					$result['iconsets'][ $resolved ] = $resolved;
+					if ( isset( $attrs['icons'] ) && is_array( $attrs['icons'] ) && in_array( 'native', $attrs['icons'], true ) ) {
+						$result['native'] = true;
+					}
+				}
+			} elseif ( $this->config->socialLinksBlockName() === $name ) {
+				$mode = isset( $attrs['profile_links_mode'] ) ? sanitize_key( (string) $attrs['profile_links_mode'] ) : 'inherit';
+				$hasProfiles = ( 'inherit' === $mode && ! empty( $settings->profileLinks() ) )
+					|| ( 'custom' === $mode && ! empty( $attrs['profile_links'] ) && is_array( $attrs['profile_links'] ) );
+				if ( $hasProfiles ) {
+					$requested = isset( $attrs['iconset'] ) ? sanitize_key( (string) $attrs['iconset'] ) : 'inherit';
+					$resolved = ( '' !== $requested && 'inherit' !== $requested && $this->iconSets->has( $requested ) )
+						? $requested
+						: $defaultSetId;
+					$result['iconsets'][ $resolved ] = $resolved;
+				}
+			}
+			if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
+				$this->collectBlockRequirements( $block['innerBlocks'], $settings, $defaultSetId, $result );
+			}
+		}
 	}
 }

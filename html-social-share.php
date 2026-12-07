@@ -2,9 +2,9 @@
 /*
 Plugin Name: HTML Social Share Buttons
 Plugin URI: https://wordpress.org/plugins/html-social-share-buttons/
-Description: Lightweight HTML + CSS share buttons, profile links, and optional native share with local icons and zero frontend JS by default.
+Description: Lightweight HTML & CSS social share & follow buttons for Blocks, Elementor & WPBakery. Local icons, Copy link, Native share — zero frontend JS by default.
 Author: Alimuzzaman Alim
-Version: 3.5.1
+Version: 3.6.0
 Author URI: https://alim.dev
 Text Domain: html-social-share-buttons
 Domain Path: /languages
@@ -80,38 +80,39 @@ unset( $hssb_autoload );
 );
 
 /*
- * The published runtime was composed on init priority 1. Preserve that timing
- * so add-ons can register zm_sh_add_iconset callbacks during plugins_loaded
- * before the canonical settings schema and integration services are built.
+ * Boot at widgets_init priority 1 (invoked by core wp_widgets_init at init:1)
+ * with an init:1 fallback so add-ons hooking plugins_loaded, after_setup_theme,
+ * or init:0 register zm_sh_add_iconset callbacks before composition, bundled
+ * translations load before ShareWidget::__construct(), and widgets register at
+ * widgets_init:10 before wp_widgets_init finishes.
  */
-add_action(
-	'init',
-	function () {
-		static $hssb_booted = false;
-		if ( $hssb_booted ) {
-			return;
-		}
-		$hssb_booted = true;
+$hssb_bootstrap = function () {
+	static $hssb_booted = false;
+	if ( $hssb_booted ) {
+		return;
+	}
+	$hssb_booted = true;
 
-		$hssb_settings = new \Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsRepository(
-			\Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig::OPTION_NAME,
-			new \Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsCodec()
-		);
-		$hssb_plugin = ( new \Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginFactory() )->create(
-			rtrim( HSSB_PLUGIN_DIR, '/\\' ),
-			$hssb_settings,
-			array(),
-			null,
-			array(
-				'\Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApiRegistrar',
-				'importThirdPartyIconSets',
-			)
-		);
-		$hssb_plugin->boot();
-		\Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApiRegistrar::register(
-			$hssb_plugin,
-			HSSB_PLUGIN_FILE
-		);
-	},
-	1
-);
+	$hssb_settings = new \Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsRepository(
+		\Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig::OPTION_NAME,
+		new \Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsCodec()
+	);
+	$hssb_plugin = ( new \Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginFactory() )->create(
+		rtrim( HSSB_PLUGIN_DIR, '/\\' ),
+		$hssb_settings,
+		array(),
+		null,
+		array(
+			'\Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApiRegistrar',
+			'importThirdPartyIconSets',
+		)
+	);
+	$hssb_plugin->boot();
+	\Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApiRegistrar::register(
+		$hssb_plugin,
+		HSSB_PLUGIN_FILE
+	);
+};
+add_action( 'widgets_init', $hssb_bootstrap, 1 );
+add_action( 'init', $hssb_bootstrap, 1 );
+unset( $hssb_bootstrap );

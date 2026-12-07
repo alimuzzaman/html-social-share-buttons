@@ -189,6 +189,7 @@
 
 	.zmshbt[class].hssb-appearance--minimal a:hover,
 	.zmshbt[class].hssb-appearance--framed a:hover {
+		background-color: transparent;
 		filter: none;
 		margin: 0;
 		transform: translateY(-1px) scale(1.03);
@@ -280,5 +281,39 @@
 	.zmshbt[class].hssb-rail--auto-hide.left,
 	.zmshbt[class].hssb-rail--auto-hide.right {
 		transform: none;
+	}
+}
+
+@media (max-width: 600px) {
+	.zmshbt[class].hssb-mobile--fixed-bottom.left,
+	.zmshbt[class].hssb-mobile--fixed-bottom.right {
+		position: fixed !important;
+		top: auto !important;
+		right: 0 !important;
+		bottom: 0 !important;
+		left: 0 !important;
+		z-index: 9999;
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+		background: #fff;
+		background: var(--hssb-surface, #fff);
+		border-top: 1px solid #c3c4c7;
+		border-top-color: var(--hssb-border, #c3c4c7);
+		box-shadow: 0 -2px 10px rgb(0 0 0 / 12%);
+		transform: none;
+	}
+
+	/* Avoid overlapping duplicate fixed bars and hidden focusable links when both rails are enabled. */
+	.zmshbt[class].hssb-mobile--fixed-bottom.left ~ .zmshbt[class].hssb-mobile--fixed-bottom.right {
+		display: none !important;
+	}
+
+	body:has(.zmshbt.hssb-mobile--fixed-bottom) {
+		padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
 	}
 }

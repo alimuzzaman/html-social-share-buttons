@@ -76,4 +76,6 @@
 .zmshbt.Prajin.left .zmshbt-profile-separator,.zmshbt.Prajin.right .zmshbt-profile-separator,.zmshbt.prajin.left .zmshbt-profile-separator,.zmshbt.prajin.right .zmshbt-profile-separator{display:block;width:28px;height:1px;margin:14px 11px}
 @media (max-width:600px){.zmshbt.left,.zmshbt.right{position:static!important;display:flex;flex-wrap:wrap;justify-content:center}.zmshbt.left a,.zmshbt.right a{margin:5px!important}}
 @media (max-width:600px){.zmshbt.Prajin.left .zmshbt-profile-separator,.zmshbt.Prajin.right .zmshbt-profile-separator,.zmshbt.prajin.left .zmshbt-profile-separator,.zmshbt.prajin.right .zmshbt-profile-separator{display:inline-block;width:1px;height:28px;margin:9px 12px}}
+.zmshbt.Prajin a:focus-visible,.zmshbt.prajin a:focus-visible{outline:3px solid #2271b1;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.zmshbt.Prajin a,.zmshbt.prajin a{transition:none}.zmshbt.Prajin a:hover,.zmshbt.Prajin a:active,.zmshbt.prajin a:hover,.zmshbt.prajin a:active{transform:none}}
 

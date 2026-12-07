@@ -22,7 +22,9 @@ export function createClipboardController() {
 		style.id = 'hssb-copy-status-style';
 		style.textContent = '.hssb-copy-status{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}' +
 			'.zmshbt a.copy,.zmshbt .native{position:relative}' +
-			'.zmshbt a.copy.is-copied::after,.zmshbt a.copy.is-copy-failed::after,.zmshbt .native.is-copied::after,.zmshbt .native.is-copy-failed::after{content:attr(data-hssb-feedback);position:absolute;left:50%;bottom:100%;transform:translate(-50%,-4px);padding:2px 6px;border-radius:3px;background:#1d2327;color:#fff;font:12px/1.4 sans-serif;white-space:nowrap;pointer-events:none;z-index:10}';
+			'.zmshbt a.copy.is-copied::after,.zmshbt a.copy.is-copy-failed::after,.zmshbt .native.is-copied::after,.zmshbt .native.is-copy-failed::after{content:attr(data-hssb-feedback);position:absolute;left:50%;bottom:100%;transform:translate(-50%,-4px);padding:2px 6px;border-radius:3px;background:#1d2327;color:#fff;font:12px/1.4 sans-serif;white-space:nowrap;pointer-events:none;z-index:10}' +
+			'.zmshbt.left a.copy.is-copied::after,.zmshbt.left a.copy.is-copy-failed::after,.zmshbt.left .native.is-copied::after,.zmshbt.left .native.is-copy-failed::after{left:0;transform:translateY(-4px)}' +
+			'.zmshbt.right a.copy.is-copied::after,.zmshbt.right a.copy.is-copy-failed::after,.zmshbt.right .native.is-copied::after,.zmshbt.right .native.is-copy-failed::after{left:auto;right:0;transform:translateY(-4px)}';
 		document.head.appendChild(style);
 	}
 
@@ -84,10 +86,7 @@ export function createClipboardController() {
 		return Promise.resolve(legacyCopy(text));
 	}
 
-	function showFeedback(link, copied) {
-		var label = copied
-			? link.getAttribute('data-hssb-copied-label')
-			: link.getAttribute('data-hssb-copy-failed-label');
+	function showMessage(link, message, succeeded) {
 		var previousTimer;
 		var nextTimer;
 		addStyles();
@@ -98,11 +97,11 @@ export function createClipboardController() {
 			}
 		}
 		link.classList.remove(COPIED_CLASS, FAILED_CLASS);
-		if (label) {
-			link.setAttribute('data-hssb-feedback', label);
-			announce(label);
+		if (message) {
+			link.setAttribute('data-hssb-feedback', message);
+			announce(message);
 		}
-		link.classList.add(copied ? COPIED_CLASS : FAILED_CLASS);
+		link.classList.add(succeeded ? COPIED_CLASS : FAILED_CLASS);
 		nextTimer = window.setTimeout(function () {
 			if (feedbackTimers) {
 				feedbackTimers.delete(link);
@@ -114,8 +113,16 @@ export function createClipboardController() {
 		}
 	}
 
+	function showFeedback(link, copied) {
+		var label = copied
+			? link.getAttribute('data-hssb-copied-label')
+			: link.getAttribute('data-hssb-copy-failed-label');
+		showMessage(link, label, copied);
+	}
+
 	return {
 		announce: function (message) { addStyles(); announce(message); },
+		showStatus: function (link, message, succeeded) { showMessage(link, message, !!succeeded); },
 		copy: function (link, url) {
 			return copyText(url).then(function (copied) {
 				if (!copied && typeof window.prompt === 'function') {

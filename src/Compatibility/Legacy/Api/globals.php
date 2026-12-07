@@ -95,9 +95,7 @@ if ( ! function_exists( 'zm_sh_metabox_new' ) ) {
 
 if ( ! function_exists( 'zm_sh_curentPageURL' ) ) {
 	function zm_sh_curentPageURL() {
-		$request = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
-
-		return esc_url_raw( home_url( $request ) );
+		return \Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\CurrentPostPermalink::resolveRequestUrl();
 	}
 }
 

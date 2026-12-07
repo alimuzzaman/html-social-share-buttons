@@ -24,6 +24,9 @@ final class Settings {
 	private $showForLoggedOutUser;
 	private $buttonAppearance;
 	private $useBrowserUrl;
+	private $postTypes;
+	private $mobileFloatingStyle;
+	private $deleteDataOnUninstall;
 
 	public function __construct(
 		$title,
@@ -44,7 +47,10 @@ final class Settings {
 		$showForLoggedInUser = true,
 		$showForLoggedOutUser = true,
 		$buttonAppearance = ButtonAppearance::LEGACY,
-		$useBrowserUrl = false
+		$useBrowserUrl = false,
+		array $postTypes = array(),
+		$mobileFloatingStyle = 'inline',
+		$deleteDataOnUninstall = false
 	) {
 		$this->title             = (string) $title;
 		$this->iconSetId         = (string) $iconSetId;
@@ -65,6 +71,9 @@ final class Settings {
 		$this->showForLoggedOutUser   = (bool) $showForLoggedOutUser;
 		$this->buttonAppearance       = ButtonAppearance::normalize( $buttonAppearance );
 		$this->useBrowserUrl          = (bool) $useBrowserUrl;
+		$this->postTypes              = $this->normalizePostTypes( $postTypes );
+		$this->mobileFloatingStyle    = 'fixed_bottom' === (string) $mobileFloatingStyle ? 'fixed_bottom' : 'inline';
+		$this->deleteDataOnUninstall  = (bool) $deleteDataOnUninstall;
 	}
 
 	public function title() {
@@ -152,5 +161,45 @@ final class Settings {
 
 	public function useBrowserUrl() {
 		return $this->useBrowserUrl;
+	}
+
+	/**
+	 * Empty array means all public singular post types are allowed, preserving
+	 * backwards compatibility for existing sites that have not restricted types.
+	 */
+	public function postTypes() {
+		return $this->postTypes;
+	}
+
+	public function allowsPostType( $postType ) {
+		if ( empty( $this->postTypes ) ) {
+			return true;
+		}
+		$postType = (string) $postType;
+
+		return '' !== $postType && in_array( $postType, $this->postTypes, true );
+	}
+
+	public function mobileFloatingStyle() {
+		return $this->mobileFloatingStyle;
+	}
+
+	public function deleteDataOnUninstall() {
+		return $this->deleteDataOnUninstall;
+	}
+
+	private function normalizePostTypes( array $postTypes ) {
+		$normalized = array();
+		foreach ( $postTypes as $postType ) {
+			if ( ! is_scalar( $postType ) ) {
+				continue;
+			}
+			$slug = strtolower( trim( (string) $postType ) );
+			if ( '' !== $slug && 1 === preg_match( '/^[a-z0-9_-]+$/', $slug ) && 'attachment' !== $slug ) {
+				$normalized[ $slug ] = $slug;
+			}
+		}
+
+		return array_values( $normalized );
 	}
 }

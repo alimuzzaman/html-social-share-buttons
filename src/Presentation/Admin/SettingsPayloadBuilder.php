@@ -48,6 +48,9 @@ final class SettingsPayloadBuilder {
 		$options['auto_hide_btn'] = $loaded->autoHideEnabled();
 		$options['nofollow'] = $loaded->noFollow();
 		$options['use_browser_url'] = $loaded->useBrowserUrl();
+		$options['post_types'] = $loaded->postTypes();
+		$options['mobile_floating_style'] = $loaded->mobileFloatingStyle();
+		$options['delete_data_on_uninstall'] = $loaded->deleteDataOnUninstall();
 		$options['show_for_current_user'] = $loaded->showForCurrentUser();
 		$options['show_for_logged_in_user'] = $loaded->showForLoggedInUser();
 		$options['show_for_logged_out_user'] = $loaded->showForLoggedOutUser();
@@ -67,6 +70,8 @@ final class SettingsPayloadBuilder {
 			'exclude_custom'                 => $excluded['custom'],
 			'defaultIconset'                 => IconSetSelectionPolicy::NEW_DEFAULT_ID,
 			'button_appearances'             => $this->buttonAppearances(),
+			'available_post_types'           => $this->availablePostTypes(),
+			'mobile_floating_styles'         => $this->mobileFloatingStyles(),
 			'frontend_features'              => FrontendFeatureRegistry::all(),
 			'strings'                        => $this->interfaceStrings(),
 		);
@@ -102,6 +107,57 @@ final class SettingsPayloadBuilder {
 				'value' => ButtonAppearance::SOFT_SHADOW,
 				'label' => __( 'Soft shadow', 'html-social-share-buttons' ),
 				'help'  => __( 'Place each icon on a quiet raised surface with a subtle shadow.', 'html-social-share-buttons' ),
+			),
+		);
+	}
+
+	private function availablePostTypes() {
+		$items = array();
+		if ( function_exists( 'get_post_types' ) ) {
+			$objects = get_post_types( array( 'public' => true ), 'objects' );
+			if ( is_array( $objects ) ) {
+				foreach ( $objects as $slug => $object ) {
+					if ( 'attachment' === (string) $slug ) {
+						continue;
+					}
+					$label = ( is_object( $object ) && isset( $object->labels->name ) && is_string( $object->labels->name ) && '' !== $object->labels->name )
+						? $object->labels->name
+						: ucfirst( (string) $slug );
+					$items[] = array(
+						'slug'  => (string) $slug,
+						'label' => $label,
+					);
+				}
+			}
+		}
+
+		if ( empty( $items ) ) {
+			return array(
+				array(
+					'slug'  => 'post',
+					'label' => __( 'Posts', 'html-social-share-buttons' ),
+				),
+				array(
+					'slug'  => 'page',
+					'label' => __( 'Pages', 'html-social-share-buttons' ),
+				),
+			);
+		}
+
+		return $items;
+	}
+
+	private function mobileFloatingStyles() {
+		return array(
+			array(
+				'value' => 'inline',
+				'label' => __( 'Inline row at bottom (default)', 'html-social-share-buttons' ),
+				'help'  => __( 'Floating rails enter document flow as centered wrapping rows on screens 600px and narrower.', 'html-social-share-buttons' ),
+			),
+			array(
+				'value' => 'fixed_bottom',
+				'label' => __( 'Fixed sticky bottom bar', 'html-social-share-buttons' ),
+				'help'  => __( 'Pins enabled floating rails to a CSS-only sticky bar along the bottom edge on mobile screens.', 'html-social-share-buttons' ),
 			),
 		);
 	}
@@ -149,6 +205,11 @@ final class SettingsPayloadBuilder {
 			'postDescriptionHelp'         => __( 'The shared page description', 'html-social-share-buttons' ),
 			'displayPlacement'            => __( 'Display placement', 'html-social-share-buttons' ),
 			'displayPlacementDescription' => __( 'Turn each placement on or off and pick its shape.', 'html-social-share-buttons' ),
+			'postTypes'                   => __( 'Automatic placement post types', 'html-social-share-buttons' ),
+			'postTypesHelp'               => __( 'Choose which public post types show automatic share buttons. Keeping "All public post types" selected also includes post types added later.', 'html-social-share-buttons' ),
+			'allPostTypes'                => __( 'All public post types (recommended — includes future post types)', 'html-social-share-buttons' ),
+			'mobileFloatingStyle'         => __( 'Mobile floating rail layout', 'html-social-share-buttons' ),
+			'mobileFloatingStyleHelp'     => __( 'Choose how floating left/right rails behave on screens 600px and narrower (CSS-only, zero JavaScript).', 'html-social-share-buttons' ),
 			'leftSide'                    => __( 'Left side', 'html-social-share-buttons' ),
 			'leftSideDescription'         => __( 'A vertical rail on the left edge of the screen.', 'html-social-share-buttons' ),
 			'beforePost'                  => __( 'Before post', 'html-social-share-buttons' ),
@@ -182,6 +243,7 @@ final class SettingsPayloadBuilder {
 			'httpsLinksOnly'              => __( 'HTTPS links only.', 'html-social-share-buttons' ),
 			'audience'                    => __( 'Audience', 'html-social-share-buttons' ),
 			'audienceDescription'         => __( 'Choose which visitors can see share buttons across automatic placements, blocks, shortcodes, widgets, and builder integrations.', 'html-social-share-buttons' ),
+			'audienceCacheNotice'         => __( 'Note: Audience rules are evaluated on the server. Sites using full-page caching (WP Rocket, LiteSpeed, Cloudflare APO, Nginx FastCGI) serve cached HTML unless logged-in users bypass page cache.', 'html-social-share-buttons' ),
 			'currentUser'                 => __( 'Current user (content author)', 'html-social-share-buttons' ),
 			'loggedInUser'                => __( 'Other logged-in users', 'html-social-share-buttons' ),
 			'loggedOutUser'               => __( 'Logged-out users', 'html-social-share-buttons' ),
@@ -191,6 +253,8 @@ final class SettingsPayloadBuilder {
 			'autoHide'                    => __( 'Auto hide button', 'html-social-share-buttons' ),
 			'canonicalUrls'               => __( 'Sharing uses WordPress canonical URLs, including any configured port.', 'html-social-share-buttons' ),
 			'noFollow'                    => __( 'No follow social link', 'html-social-share-buttons' ),
+			'deleteDataOnUninstall'       => __( 'Remove plugin data on uninstall', 'html-social-share-buttons' ),
+			'deleteDataOnUninstallHelp'   => __( 'When enabled, deleting this plugin from WordPress also deletes its saved settings, classic widget instances, and per-post disable metadata.', 'html-social-share-buttons' ),
 			'useBrowserUrl'               => __( 'Use browser URL for sharing', 'html-social-share-buttons' ),
 			'useBrowserUrlHelp'           => __( 'Adds JavaScript to public pages so eligible automatic share links use the exact browser address at click time, including query strings and fragments. Custom, post-specific, and archive links keep their server-generated URL.', 'html-social-share-buttons' ),
 			'frontendJsBadge'             => __( 'Adds frontend JavaScript', 'html-social-share-buttons' ),
@@ -206,6 +270,8 @@ final class SettingsPayloadBuilder {
 			'codeGeneratorDescription'    => __( 'Generate embed code from the same icon set and selected networks.', 'html-social-share-buttons' ),
 			'getPhpCode'                  => __( 'Get PHP Code', 'html-social-share-buttons' ),
 			'getShortcode'                => __( 'Get Shortcode', 'html-social-share-buttons' ),
+			'copyCode'                    => __( 'Copy code', 'html-social-share-buttons' ),
+			'codeCopied'                  => __( 'Copied!', 'html-social-share-buttons' ),
 			'close'                       => __( 'Close', 'html-social-share-buttons' ),
 			'insertPlaceholder'           => __( 'Insert share parameter placeholder', 'html-social-share-buttons' ),
 		);

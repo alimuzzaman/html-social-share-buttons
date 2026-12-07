@@ -80,7 +80,11 @@ test.describe( 'Settings accessibility', () => {
 
 		await page.locator( 'textarea#copy_shortcode' ).focus();
 		await page.keyboard.press( 'Tab' );
+		await expect.poll( () => page.evaluate( () => document.activeElement && document.activeElement.textContent ) ).toBe( 'Copy code' );
+		await page.keyboard.press( 'Tab' );
 		await expect.poll( () => page.evaluate( () => document.activeElement && document.activeElement.textContent ) ).toBe( 'Close' );
+		await page.keyboard.press( 'Shift+Tab' );
+		await expect.poll( () => page.evaluate( () => document.activeElement && document.activeElement.textContent ) ).toBe( 'Copy code' );
 		await page.keyboard.press( 'Shift+Tab' );
 		await expect( page.locator( 'textarea#copy_shortcode' ) ).toBeFocused();
 		await page.keyboard.press( 'Shift+Tab' );

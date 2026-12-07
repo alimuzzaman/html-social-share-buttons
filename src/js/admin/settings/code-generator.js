@@ -10,7 +10,9 @@ export function buildCode(state, type) {
 	php += "$options['iconset']\t\t= '" + state.iconset + "';\n\t";
 	php += "$options['iconset_type']\t= '" + type + "';\n\t";
 	php += "$options['class']\t\t\t= 'in_php_function';\n\t";
-	php += "$options['icons']\t\t\t= array( '" + enabled.join("', '") + "' );\n";
+	php += enabled.length
+		? "$options['icons']\t\t\t= array( '" + enabled.join("', '") + "' );\n"
+		: "$options['icons']\t\t\t= array();\n";
 	php += "\techo zm_sh_btn($options);\n}";
 	php += "\n?>";
 	return {

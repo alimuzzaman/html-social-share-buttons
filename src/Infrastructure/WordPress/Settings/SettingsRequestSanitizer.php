@@ -75,10 +75,10 @@ final class SettingsRequestSanitizer {
 					? $submittedNetworks[ $networkId ]
 					: false
 			);
-			// Copy link has no share service: no template and no profile link.
-			if ( 'native' === $networkId ) {
+			if ( in_array( $networkId, array( 'native', 'threads', 'mastodon' ), true ) ) {
 				$networkStates[ $networkId ] = isset( $submittedNetworks[ $networkId ] ) && OptionSettingsTruthiness::isStrictBoolean( $submittedNetworks[ $networkId ] );
 			}
+			// Copy link and Native share have no share service: no template and no profile link.
 			if ( in_array( $networkId, array( 'copy', 'native' ), true ) ) {
 				continue;
 			}
@@ -121,8 +121,31 @@ final class SettingsRequestSanitizer {
 			ButtonAppearance::normalize(
 				isset( $input['button_appearance'] ) ? $input['button_appearance'] : null
 			),
-			OptionSettingsTruthiness::isStrictBoolean( isset( $input['use_browser_url'] ) ? $input['use_browser_url'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['use_browser_url'] ) ? $input['use_browser_url'] : false ),
+			$this->sanitizePostTypes( isset( $input['post_types'] ) ? $input['post_types'] : array() ),
+			isset( $input['mobile_floating_style'] ) && is_scalar( $input['mobile_floating_style'] ) && 'fixed_bottom' === (string) $input['mobile_floating_style']
+				? 'fixed_bottom'
+				: 'inline',
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['delete_data_on_uninstall'] ) ? $input['delete_data_on_uninstall'] : false )
 		);
+	}
+
+	private function sanitizePostTypes( $raw ) {
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+		$sanitized = array();
+		foreach ( $raw as $value ) {
+			if ( ! is_scalar( $value ) ) {
+				continue;
+			}
+			$slug = sanitize_key( (string) $value );
+			if ( '' !== $slug && 'attachment' !== $slug ) {
+				$sanitized[ $slug ] = $slug;
+			}
+		}
+
+		return array_values( $sanitized );
 	}
 
 	private function sanitizeProfileLink( $networkId, $value ) {

@@ -33,6 +33,9 @@ export function normalizeSettingsOptions($, defaults, raw) {
 	options.use_port = toBoolean(options.use_port);
 	options.nofollow = toBoolean(options.nofollow);
 	options.use_browser_url = toBoolean(options.use_browser_url);
+	options.delete_data_on_uninstall = toBoolean(options.delete_data_on_uninstall);
+	options.post_types = Array.isArray(options.post_types) ? options.post_types.slice() : [];
+	options.mobile_floating_style = options.mobile_floating_style === 'fixed_bottom' ? 'fixed_bottom' : 'inline';
 	options.show_for_current_user = toBoolean(options.show_for_current_user);
 	options.show_for_logged_in_user = toBoolean(options.show_for_logged_in_user);
 	options.show_for_logged_out_user = toBoolean(options.show_for_logged_out_user);

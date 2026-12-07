@@ -16,6 +16,8 @@ return array(
 		'bluesky'   => 'bluesky.svg',
 		'whatsapp'  => 'whatsapp.svg',
 		'reddit'    => 'reddit.svg',
+		'threads'   => 'threads.svg',
+		'mastodon'  => 'mastodon.svg',
 		'copy'      => 'copy.svg',
 		'native'    => 'native.svg',
 		'mail'      => 'mail.svg',

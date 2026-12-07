@@ -19,6 +19,7 @@ final class RenderRequest {
 	private $buttonAppearance;
 	private $autoHideEnabled;
 	private $browserUrlEnabled;
+	private $mobileFloatingStyle;
 
 	public function __construct(
 		$iconSetId,
@@ -33,7 +34,8 @@ final class RenderRequest {
 		$showHeading = false,
 		$buttonAppearance = ButtonAppearance::LEGACY,
 		$autoHideEnabled = false,
-		$browserUrlEnabled = false
+		$browserUrlEnabled = false,
+		$mobileFloatingStyle = 'inline'
 	) {
 		RenderPlacement::assertValid( $placement );
 
@@ -80,6 +82,7 @@ final class RenderRequest {
 		$this->buttonAppearance = ButtonAppearance::normalize( $buttonAppearance );
 		$this->autoHideEnabled = (bool) $autoHideEnabled;
 		$this->browserUrlEnabled = (bool) $browserUrlEnabled;
+		$this->mobileFloatingStyle = 'fixed_bottom' === (string) $mobileFloatingStyle ? 'fixed_bottom' : 'inline';
 	}
 
 	public function iconSetId() {
@@ -136,6 +139,10 @@ final class RenderRequest {
 
 	public function browserUrlEnabled() {
 		return $this->browserUrlEnabled;
+	}
+
+	public function mobileFloatingStyle() {
+		return $this->mobileFloatingStyle;
 	}
 
 	private function normalizeProfileUrl( $networkId, $url ) {

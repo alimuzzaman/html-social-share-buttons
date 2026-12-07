@@ -63,17 +63,24 @@ class ShareWidget extends \WP_Widget {
 		$beforeTitle = isset( $arguments['before_title'] ) ? $arguments['before_title'] : '';
 		$afterTitle = isset( $arguments['after_title'] ) ? $arguments['after_title'] : '';
 		$title = apply_filters( 'widget_title', $options['title'] );
+		$html = '';
+
+		if ( ! empty( $options['icons'] ) ) {
+			$options['class'] = $this->config->widgetWrapperClass();
+			$outcome = $this->renderer->render( $options );
+			$html = $outcome->html();
+			if ( '' === $html ) {
+				return;
+			}
+			$this->assets->collect( $outcome );
+		}
 
 		echo wp_kses_post( $beforeWidget );
 		if ( '' !== $title ) {
 			echo wp_kses_post( $beforeTitle ) . esc_html( $title ) . wp_kses_post( $afterTitle );
 		}
-
-		if ( ! empty( $options['icons'] ) ) {
-			$options['class'] = $this->config->widgetWrapperClass();
-			$outcome = $this->renderer->render( $options );
-			$this->assets->collect( $outcome );
-			echo wp_kses_post( $outcome->html() );
+		if ( '' !== $html ) {
+			echo wp_kses_post( $html );
 		}
 
 		echo wp_kses_post( $afterWidget );

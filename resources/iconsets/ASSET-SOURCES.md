@@ -52,3 +52,5 @@ the represented platform names or logos; downstream use must still follow the
 relevant platform brand guidelines.
 
 Native share icons use pinned Bootstrap Icons v1.13.1 `share-fill.svg` and Tabler Icons v3.46.0 `share.svg` (MIT), retained under `scripts/iconsets/upstream/` with checksums verified by the generators. Historical-pack native tiles use the existing wrappers and the pinned Bootstrap glyph.
+
+Threads and Mastodon icons (added in 3.6.0) use pinned Bootstrap Icons v1.13.1 (`threads.svg`, `mastodon.svg`) and Tabler Icons v3.46.0 (`brand-threads.svg`, `brand-mastodon.svg`), MIT licensed, retained under `scripts/iconsets/upstream/` with SHA-256 checksums verified by `scripts/generate-iconsets.js` and `scripts/generate-legacy-network-assets.js`.

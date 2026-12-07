@@ -2,6 +2,7 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Block;
 
+use Alimuzzaman\HtmlSocialShareButtons\Application\Content\ExcludedContentPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Rendering\RenderFacade;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
@@ -25,6 +26,7 @@ final class BlockRegistrar {
 	private $networks;
 	private $assetCollector;
 	private $config;
+	private $excludedContent;
 
 	public function __construct(
 		$pluginRoot,
@@ -34,7 +36,8 @@ final class BlockRegistrar {
 		IconSetAssetResolver $assets,
 		NetworkRegistry $networks,
 		AssetCollector $assetCollector,
-		PluginConfig $config
+		PluginConfig $config,
+		$excludedContent = null
 	) {
 		$this->pluginRoot = rtrim( (string) $pluginRoot, '/\\' );
 		$this->renderer = $renderer;
@@ -44,6 +47,7 @@ final class BlockRegistrar {
 		$this->networks = $networks;
 		$this->assetCollector = $assetCollector;
 		$this->config = $config;
+		$this->excludedContent = $excludedContent instanceof ExcludedContentPolicy ? $excludedContent : new ExcludedContentPolicy();
 	}
 
 	public function registerHooks() {
@@ -183,6 +187,9 @@ final class BlockRegistrar {
 		}
 
 		$settings = $this->settings->load();
+		if ( ! empty( $attributes['respect_exclusions'] ) && $this->isPostExcluded( $contextPostId, $settings ) ) {
+			return '';
+		}
 		$options = array(
 			'title'              => $this->text(
 				isset( $attributes['title'] ) ? $attributes['title'] : 'Share this page',
@@ -233,14 +240,31 @@ final class BlockRegistrar {
 		if ( class_exists( 'WP_Block_Type' ) && property_exists( 'WP_Block_Type', 'uses_context' ) && isset( $metadata['usesContext'] ) ) {
 			$fallback['uses_context'] = $metadata['usesContext'];
 		}
+		if ( isset( $metadata['supports'] ) && is_array( $metadata['supports'] ) ) {
+			$fallback['supports'] = $metadata['supports'];
+		}
 		register_block_type( $metadata['name'], array_merge( $args, $fallback ) );
 	}
 
 	private function renderOutcome( array $options, $contextPostId ) {
 		$outcome = $this->renderer->render( $options, $contextPostId );
 		$this->assetCollector->collect( $outcome );
+		$html = $outcome->html();
+		if (
+			'' !== $html &&
+			function_exists( 'get_block_wrapper_attributes' ) &&
+			class_exists( 'WP_Block_Supports' ) &&
+			property_exists( 'WP_Block_Supports', 'block_to_render' ) &&
+			is_array( \WP_Block_Supports::$block_to_render ) &&
+			! empty( \WP_Block_Supports::$block_to_render )
+		) {
+			$wrapperAttributes = get_block_wrapper_attributes();
+			if ( is_string( $wrapperAttributes ) && '' !== $wrapperAttributes ) {
+				return '<div ' . $wrapperAttributes . '>' . $html . '</div>';
+			}
+		}
 
-		return $outcome->html();
+		return $html;
 	}
 
 	private function fileVersion( $path ) {
@@ -420,6 +444,10 @@ final class BlockRegistrar {
 				return __( 'WhatsApp', 'html-social-share-buttons' );
 			case 'reddit':
 				return __( 'Reddit', 'html-social-share-buttons' );
+			case 'threads':
+				return __( 'Threads', 'html-social-share-buttons' );
+			case 'mastodon':
+				return __( 'Mastodon', 'html-social-share-buttons' );
 			case 'copy':
 				return __( 'Copy link', 'html-social-share-buttons' );
 			case 'native':
@@ -448,5 +476,37 @@ final class BlockRegistrar {
 			default:
 				return (string) $fallback;
 		}
+	}
+
+	private function isPostExcluded( $contextPostId, $settings ) {
+		$postId = absint( $contextPostId );
+		if ( ! $postId && function_exists( 'in_the_loop' ) && in_the_loop() && function_exists( 'get_the_ID' ) ) {
+			$postId = absint( get_the_ID() );
+		}
+		if ( ! $postId && function_exists( 'get_queried_object' ) ) {
+			$queriedObject = get_queried_object();
+			if ( $queriedObject instanceof \WP_Post ) {
+				$postId = absint( $queriedObject->ID );
+			}
+		}
+		if ( ! $postId ) {
+			return false;
+		}
+		if ( function_exists( 'get_post_meta' ) && 'on' === get_post_meta( $postId, $this->config->disabledMetaKey(), true ) ) {
+			return true;
+		}
+		if ( function_exists( 'get_post' ) ) {
+			$post = get_post( $postId );
+			if ( $post instanceof \WP_Post ) {
+				return $this->excludedContent->matches(
+					$post->ID,
+					$post->post_name,
+					$post->post_title,
+					$settings->excludedContent()
+				);
+			}
+		}
+
+		return false;
 	}
 }

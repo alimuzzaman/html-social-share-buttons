@@ -21,12 +21,12 @@ own compatibility, privacy, and runtime evidence before implementation.
 
 ## Network coverage
 
-- [x] Add one or two modern networks after the URL contract is stable
-      (3.4.0 added WhatsApp and Reddit; Threads and Mastodon remain open).
-- [ ] Define Mastodon behavior before implementation: direct instance URL,
-      user-provided instance, or an intermediary. Do not hide this decision in
-      a static template.
-- [ ] Complete the full network addition matrix: templates, query encoding,
+- [x] Add modern networks after the URL contract is stable
+      (3.4.0 added WhatsApp and Reddit; 3.6.0 added Threads and Mastodon).
+- [x] Define Mastodon behavior before implementation: uses Mastodon's official
+      zero-tracking client-side router (`share.joinmastodon.org`) by default,
+      with full per-network template override support in Settings (3.6.0).
+- [x] Complete the full network addition matrix: templates, query encoding,
       icons, legacy identifiers, defaults, labels, translations, builders,
       docs, and archive tests.
 

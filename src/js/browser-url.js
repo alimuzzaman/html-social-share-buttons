@@ -7,7 +7,10 @@ import { resolvedBrowserUrl } from './share-browser-url';
 		if (!link || (link.tagName && String(link.tagName).toUpperCase() !== 'A')) {
 			return;
 		}
-		link.setAttribute('href', resolvedBrowserUrl(link));
+		var nextUrl = resolvedBrowserUrl(link);
+		if (nextUrl) {
+			link.setAttribute('href', nextUrl);
+		}
 	}
 
 	function updateAll() {

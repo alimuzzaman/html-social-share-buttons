@@ -28,7 +28,7 @@ final class AssetCollector {
 	 * @param array $featureScripts Frontend feature ID => array( handle, url )
 	 *                              for features other than browser URL.
 	 */
-	public function __construct( $fallbackStylesheet, $version = '3.5.1', $buttonAppearanceStyleHandle = 'hssb-button-appearance', $frontendScriptUrl = '', $frontendScriptHandle = 'hssb-browser-url', array $featureScripts = array() ) {
+	public function __construct( $fallbackStylesheet, $version = '3.6.0', $buttonAppearanceStyleHandle = 'hssb-button-appearance', $frontendScriptUrl = '', $frontendScriptHandle = 'hssb-browser-url', array $featureScripts = array() ) {
 		$this->fallbackStylesheet = (string) $fallbackStylesheet;
 		$this->version = (string) $version;
 		$this->buttonAppearanceStyleHandle = (string) $buttonAppearanceStyleHandle;
@@ -97,11 +97,13 @@ final class AssetCollector {
 			$stylesheets = array( 'default' => $this->fallbackStylesheet );
 		}
 
-		// Keep the core overrides after every pack, including packs collected later.
-		if ( isset( $stylesheets[ $this->buttonAppearanceStyleHandle ] ) ) {
-			$coreStylesheet = $stylesheets[ $this->buttonAppearanceStyleHandle ];
-			unset( $stylesheets[ $this->buttonAppearanceStyleHandle ] );
-			$stylesheets[ $this->buttonAppearanceStyleHandle ] = $coreStylesheet;
+		// Keep core and native-share overrides after every pack, including packs collected later.
+		foreach ( array( $this->buttonAppearanceStyleHandle, 'hssb-native-share' ) as $trailingId ) {
+			if ( isset( $stylesheets[ $trailingId ] ) ) {
+				$trailingStylesheet = $stylesheets[ $trailingId ];
+				unset( $stylesheets[ $trailingId ] );
+				$stylesheets[ $trailingId ] = $trailingStylesheet;
+			}
 		}
 
 		foreach ( $stylesheets as $id => $stylesheet ) {

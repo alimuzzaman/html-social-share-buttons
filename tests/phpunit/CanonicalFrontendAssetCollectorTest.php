@@ -48,7 +48,7 @@ final class CanonicalFrontendAssetCollectorTest extends WP_UnitTestCase {
 			count( array_keys( wp_styles()->queue, 'social-share-flat', true ) )
 		);
 		$this->assertSame(
-			'3.5.1',
+			'3.6.0',
 			wp_styles()->registered['social-share-default']->ver
 		);
 

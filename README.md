@@ -5,12 +5,13 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-The current release branch (`3.5.1`) builds on 3.5.0 (optional Native share, Copy link fallback, and expanded PHP runtime coverage) with layout, `the_content` loop/feed guards, metabox cleanup, frontend JS scoping, dead-asset removal, and WordPress.org listing fixes. Existing sites retain their current output unless optional features are enabled.
+The current release branch (`3.6.0`) adds Threads and Mastodon share buttons, automatic placement post-type filtering, full public CPT metabox/exclusion support, a CSS-only mobile sticky bottom bar, Block API v3 FSE enhancements, opt-in clean uninstall, and Core Web Vitals / bugfix hardening (classic widget boot timing, head-enqueued CSS with zero unused CSS leakage, percent-encoding and HTML-entity preservation, and global `nofollow`/template inheritance across all integrations). Existing sites retain their current output unless optional features are enabled.
 
 ## Features
 
-- Facebook, X, LinkedIn, Pinterest, Telegram, Bluesky, WhatsApp, Reddit, and
-  email share actions, plus an optional Copy link button.
+- Facebook, X, LinkedIn, Pinterest, Telegram, Bluesky, WhatsApp, Reddit, Threads,
+  Mastodon, and email share actions, plus optional Copy link and Native share
+  buttons.
 - Admin-only sample URL previews and template diagnostics, without saving or
   contacting sharing services.
 - Separate global profile/contact links with placement-level inherit or
@@ -141,8 +142,8 @@ dispatch publication with the reviewed archive SHA-256 and exact confirmation.
 - The Default PNG pack is retained under an accepted compatibility exception.
   That is not an independent provenance or clearance claim.
 - The 3.0.0 release's exact-archive rollback rehearsal and WordPress 7.1 final
-  manual review remain historical evidence. The 3.4.0 update requires
-  fresh immutable archive review before publication.
+  manual review remain historical evidence. Each new release requires fresh
+  immutable archive review before publication.
 
 ## Security and licensing
 

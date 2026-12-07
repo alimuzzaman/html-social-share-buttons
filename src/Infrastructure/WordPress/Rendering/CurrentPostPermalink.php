@@ -41,11 +41,7 @@ final class CurrentPostPermalink {
 			}
 		}
 
-		$requestUri = isset( $_SERVER['REQUEST_URI'] )
-			? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) )
-			: '/';
-
-		return esc_url_raw( home_url( $requestUri ) );
+		return self::resolveRequestUrl();
 	}
 
 	/**
@@ -54,11 +50,38 @@ final class CurrentPostPermalink {
 	 * archive, search, and other non-singular requests.
 	 */
 	public function resolvePage() {
-		$requestUri = isset( $_SERVER['REQUEST_URI'] )
-			? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) )
-			: '/';
+		return self::resolveRequestUrl();
+	}
 
-		return esc_url_raw( home_url( $requestUri ) );
+	/**
+	 * Sanitize REQUEST_URI without stripping percent-encoded UTF-8 slugs or
+	 * query values, and avoid duplicating subdirectory home paths.
+	 */
+	public static function resolveRequestUrl() {
+		$uri = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] )
+			? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) )
+			: '/';
+		if ( function_exists( 'wp_check_invalid_utf8' ) ) {
+			$uri = wp_check_invalid_utf8( $uri );
+		}
+		$uri = (string) preg_replace( '/[\x00-\x1F\x7F]+/', '', $uri );
+		$uri = trim( $uri );
+		if ( '' === $uri ) {
+			$uri = '/';
+		}
+
+		$homePath = function_exists( 'wp_parse_url' )
+			? (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH )
+			: '';
+		$homePrefix = rtrim( $homePath, '/' );
+		if ( '' !== $homePrefix && 0 === strpos( $uri, $homePrefix ) ) {
+			$suffix = substr( $uri, strlen( $homePrefix ) );
+			if ( '' === $suffix || '/' === $suffix[0] || '?' === $suffix[0] ) {
+				$uri = '' !== $suffix ? $suffix : '/';
+			}
+		}
+
+		return esc_url_raw( home_url( $uri ) );
 	}
 
 	private function isAjaxRequest() {

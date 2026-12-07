@@ -179,6 +179,23 @@ import { networks } from '../shared/networks';
 									} );
 								},
 							} ),
+							el( CheckboxControl, {
+								key: 'respect-exclusions',
+								label: __(
+									'Respect post exclusions',
+									'html-social-share-buttons'
+								),
+								help: __(
+									'Hide this block on posts excluded in Settings or the page metabox (useful in Site Editor templates).',
+									'html-social-share-buttons'
+								),
+								checked: !! props.attributes.respect_exclusions,
+								onChange( checked ) {
+									props.setAttributes( {
+										respect_exclusions: !! checked,
+									} );
+								},
+							} ),
 							availableNetworks.map( function ( network ) {
 								return el( CheckboxControl, {
 									key: network.id,

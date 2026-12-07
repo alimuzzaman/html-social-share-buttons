@@ -25,10 +25,23 @@ final class OptionSettingsRequestMapper {
 		'bluesky',
 		'whatsapp',
 		'reddit',
+		'threads',
+		'mastodon',
 		'copy',
 		'native',
 		'mail',
 	);
+	private $allowedNetworkKeys;
+
+	public function __construct( array $registeredNetworkIds = array() ) {
+		$keys = $this->coreNetworkKeys;
+		foreach ( $registeredNetworkIds as $networkId ) {
+			if ( is_string( $networkId ) && 1 === preg_match( '/^[a-z0-9_-]+$/i', $networkId ) ) {
+				$keys[] = strtolower( $networkId );
+			}
+		}
+		$this->allowedNetworkKeys = array_values( array_unique( $keys ) );
+	}
 
 	public function toCanonical( array $input ) {
 		$placements = array();
@@ -95,6 +108,15 @@ final class OptionSettingsRequestMapper {
 			'use_browser_url'          => isset( $input['use_browser_url'] )
 			? OptionSettingsTruthiness::isStrictBoolean( $input['use_browser_url'] )
 			: false,
+			'post_types'               => isset( $input['post_types'] ) && is_array( $input['post_types'] )
+				? array_values( $input['post_types'] )
+				: array(),
+			'mobile_floating_style'    => isset( $input['mobile_floating_style'] ) && is_scalar( $input['mobile_floating_style'] )
+				? (string) $input['mobile_floating_style']
+				: 'inline',
+			'delete_data_on_uninstall' => isset( $input['delete_data_on_uninstall'] )
+				? OptionSettingsTruthiness::isStrictBoolean( $input['delete_data_on_uninstall'] )
+				: false,
 			'show_for_current_user'    => $this->audienceInput( $input, 'show_for_current_user' ),
 			'show_for_logged_in_user'  => $this->audienceInput( $input, 'show_for_logged_in_user' ),
 			'show_for_logged_out_user' => $this->audienceInput( $input, 'show_for_logged_out_user' ),
@@ -125,6 +147,9 @@ final class OptionSettingsRequestMapper {
 			'auto_hide_btn',
 			'nofollow',
 			'use_browser_url',
+			'post_types',
+			'mobile_floating_style',
+			'delete_data_on_uninstall',
 			'show_for_current_user',
 			'show_for_logged_in_user',
 			'show_for_logged_out_user',
@@ -136,9 +161,9 @@ final class OptionSettingsRequestMapper {
 		$placementKeys = array_keys( $this->placements );
 		$this->removeOwnedNestedKeys( $replacement, 'show_in', $placementKeys );
 		$this->removeOwnedNestedKeys( $replacement, 'profile_link_placements', $placementKeys );
-		$this->removeOwnedNestedKeys( $replacement, 'icons', $this->coreNetworkKeys );
-		$this->removeOwnedNestedKeys( $replacement, 'share_templates', $this->coreNetworkKeys );
-		$this->removeOwnedNestedKeys( $replacement, 'profile_links', $this->coreNetworkKeys );
+		$this->removeOwnedNestedKeys( $replacement, 'icons', $this->replaceableIconKeys( $stored, $input ) );
+		$this->removeOwnedNestedKeys( $replacement, 'share_templates', $this->allowedNetworkKeys );
+		$this->removeOwnedNestedKeys( $replacement, 'profile_links', $this->allowedNetworkKeys );
 
 		foreach ( $this->mapStoredSubmission( $settings, $input, true ) as $key => $value ) {
 			if ( is_array( $value ) && isset( $replacement[ $key ] ) && is_array( $replacement[ $key ] ) ) {
@@ -154,11 +179,12 @@ final class OptionSettingsRequestMapper {
 	private function mapStoredSubmission( Settings $settings, array $input, $strictAdmin ) {
 		$sanitized = array();
 		$booleanFields = array(
-			'g_analytics'     => $settings->analyticsEnabled(),
-			'auto_hide_btn'   => $settings->autoHideEnabled(),
-			'use_port'        => $settings->preserveUrlPort(),
-			'nofollow'        => $settings->noFollow(),
-			'use_browser_url' => $settings->useBrowserUrl(),
+			'g_analytics'              => $settings->analyticsEnabled(),
+			'auto_hide_btn'            => $settings->autoHideEnabled(),
+			'use_port'                 => $settings->preserveUrlPort(),
+			'nofollow'                 => $settings->noFollow(),
+			'use_browser_url'          => $settings->useBrowserUrl(),
+			'delete_data_on_uninstall' => $settings->deleteDataOnUninstall(),
 		);
 		$audienceFields = array(
 			'show_for_current_user',
@@ -239,6 +265,15 @@ final class OptionSettingsRequestMapper {
 					: $this->sanitizeShape( $value, $settings->defaultIconShape() );
 			} elseif ( 'button_appearance' === $key ) {
 				$sanitized['button_appearance'] = $settings->buttonAppearance();
+			} elseif ( 'mobile_floating_style' === $key ) {
+				if ( 'fixed_bottom' === $settings->mobileFloatingStyle() ) {
+					$sanitized['mobile_floating_style'] = 'fixed_bottom';
+				}
+			} elseif ( 'post_types' === $key ) {
+				$postTypes = $settings->postTypes();
+				if ( ! empty( $postTypes ) ) {
+					$sanitized['post_types'] = $postTypes;
+				}
 			} elseif ( isset( $this->placements[ $key ] ) ) {
 				$canonicalPlacement = $this->placements[ $key ];
 				$fallbackShape = isset( $placementShapes[ $canonicalPlacement ] )
@@ -279,7 +314,7 @@ final class OptionSettingsRequestMapper {
 			}
 			$cleanKey = strtolower( $networkKey );
 			if ( $strictAdmin ) {
-				if ( ! in_array( $cleanKey, $this->coreNetworkKeys, true ) ) {
+				if ( ! in_array( $cleanKey, $this->allowedNetworkKeys, true ) ) {
 					continue;
 				}
 				if ( is_bool( $networkValue ) || 0 === $networkValue || 1 === $networkValue || in_array( $networkValue, array( '0', '1', 'on' ), true ) ) {
@@ -301,6 +336,42 @@ final class OptionSettingsRequestMapper {
 		}
 
 		return $sanitized;
+	}
+
+	private function replaceableIconKeys( array $stored, array $input ) {
+		$storedIcons = isset( $stored['icons'] ) && is_array( $stored['icons'] ) ? $stored['icons'] : array();
+		$submittedIcons = isset( $input['icons'] ) && is_array( $input['icons'] ) ? $input['icons'] : array();
+		$strictOptInKeys = array( 'native', 'threads', 'mastodon' );
+		$keys = array();
+
+		foreach ( $this->allowedNetworkKeys as $networkKey ) {
+			if (
+				in_array( $networkKey, $strictOptInKeys, true ) &&
+				array_key_exists( $networkKey, $storedIcons ) &&
+				! array_key_exists( $networkKey, $submittedIcons ) &&
+				! $this->isRecognizedBooleanToken( $storedIcons[ $networkKey ] )
+			) {
+				continue;
+			}
+			$keys[] = $networkKey;
+		}
+
+		return $keys;
+	}
+
+	private function isRecognizedBooleanToken( $value ) {
+		if ( is_bool( $value ) || 0 === $value || 1 === $value ) {
+			return true;
+		}
+		if ( ! is_string( $value ) ) {
+			return false;
+		}
+
+		return in_array(
+			strtolower( trim( $value ) ),
+			array( '', '0', '1', 'true', 'false', 'on', 'off', 'yes', 'no' ),
+			true
+		);
 	}
 
 	private function removeOwnedNestedKeys( array &$stored, $field, array $ownedKeys ) {

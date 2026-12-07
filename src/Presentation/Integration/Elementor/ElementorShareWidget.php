@@ -154,8 +154,13 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 		foreach ( $this->iconSets->all() as $iconSet ) {
 			$handles[] = 'social-share-' . sanitize_key( $iconSet->id() );
 		}
-		if ( ButtonAppearance::LEGACY !== $this->settings->load()->buttonAppearance() ) {
+		$settings = $this->settings->load();
+		if ( ButtonAppearance::LEGACY !== $settings->buttonAppearance() ) {
 			$handles[] = $this->config->buttonAppearanceStyleHandle();
+		}
+		$networkStates = $settings->networkStates();
+		if ( ! empty( $networkStates['native'] ) || $this->isEditorPreview() ) {
+			$handles[] = 'social-share-hssb-native-share';
 		}
 
 		return $handles;

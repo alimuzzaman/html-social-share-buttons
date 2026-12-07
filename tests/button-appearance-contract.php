@@ -255,10 +255,10 @@ if ( array( 'social-share-default', 'social-share-prajin', 'hssb-button-appearan
 }
 
 $legacyHashes = array(
-	'iconset/default/style.css'                 => 'e743c30c165a8543578bfb6bb5baeb840084dfe7ff9001685eac8872fe11074d',
-	'iconset/flat/style.css'                    => 'f77c1adc7c26d368bd4c5cc8af2be9970b7a74520662f66baebaf2f87892b70c',
-	'iconset/long_shadow/style.css'             => '30693e061939f0abc82d25ea37ad0f7f6cee12d742a68839aa7a4573a2df1e12',
-	'iconset/prajin/style.css'                  => '0393ab0bc259e8e1e663863e883376820dc7dde450739299a701891aa41c06c1',
+	'iconset/default/style.css'                 => '2271544a347d007cbc3ab908f316e1c25f44437d4c95e5f326582db7a4f73a9e',
+	'iconset/flat/style.css'                    => '1118ae837f3b1eca4a635e8c58cefce9c8a0bdc8f44f5f20e71e550452975d5c',
+	'iconset/long_shadow/style.css'             => 'cf627e71015ebc04615be86e178619e02034ac0c541f4109f0c1a419c7e277f5',
+	'iconset/prajin/style.css'                  => '5bc8e7123bae71fca9636d295a7ce503708e2a666ba7299051da4d2863105469',
 	'assets/iconsets/bootstrap-solid/style.css' => '4729617c1391dda36dd7af1b15f668e7fc2a43fa8838d9079083063b7038242a',
 	'assets/iconsets/tabler-outline/style.css'  => '31a24fc6719c7d15f7924848dee091157c42a1d200b848235c1cec413350f76a',
 );

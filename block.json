@@ -2,12 +2,21 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "html-social-share/social-share",
-  "version": "3.5.1",
+  "version": "3.6.0",
   "title": "HTML Social Share",
   "category": "widgets",
   "icon": "share",
-  "description": "Display share buttons for the current post or page.",
+  "description": "Display lightweight HTML and CSS share buttons for the current post or page.",
+  "keywords": ["social", "share", "buttons", "bluesky", "threads", "mastodon", "whatsapp"],
   "textdomain": "html-social-share-buttons",
+  "supports": {
+    "align": ["wide", "full"],
+    "html": false,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
   "attributes": {
     "title": {
       "type": "string",
@@ -28,6 +37,19 @@
     "profile_links_mode": {
       "type": "string",
       "default": "inherit"
+    },
+    "respect_exclusions": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "example": {
+    "attributes": {
+      "title": "Share this page",
+      "iconset": "bootstrap-solid",
+      "iconset_type": "circle",
+      "icons": ["facebook", "x", "linkedin", "bluesky", "whatsapp", "mail"],
+      "profile_links_mode": "none"
     }
   },
   "usesContext": ["postId", "postType"],

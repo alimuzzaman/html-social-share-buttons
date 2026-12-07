@@ -118,5 +118,11 @@ final class ElementorRegistrar {
 			array(),
 			$this->config->version()
 		);
+		wp_register_style(
+			'social-share-hssb-native-share',
+			$this->config->nativeShareStylesheet(),
+			array(),
+			$this->config->version()
+		);
 	}
 }

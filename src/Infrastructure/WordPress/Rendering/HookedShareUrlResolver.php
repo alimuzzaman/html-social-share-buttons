@@ -101,18 +101,45 @@ final class HookedShareUrlResolver implements ShareUrlResolver {
 			return array();
 		}
 
+		$resolvedTemplate = str_replace(
+			array( '%%title%%', '%%description%%', '%%imageurl%%' ),
+			array(
+				rawurlencode( $context->title() ),
+				rawurlencode( $context->description() ),
+				rawurlencode( $context->imageUrl() ),
+			),
+			$template
+		);
+		if ( ! $this->hasSafeDescriptorProtocol( $resolvedTemplate ) ) {
+			return array();
+		}
+
 		return array(
 			'permalink_slot' => '%%permalink%%',
-			'template'       => str_replace(
-				array( '%%title%%', '%%description%%', '%%imageurl%%' ),
-				array(
-					rawurlencode( $context->title() ),
-					rawurlencode( $context->description() ),
-					rawurlencode( $context->imageUrl() ),
-				),
-				$template
-			),
+			'template'       => $resolvedTemplate,
 		);
+	}
+
+	private function hasSafeDescriptorProtocol( $template ) {
+		$trimmed = ltrim( (string) $template );
+		if ( '' === $trimmed || 1 === preg_match( '/[\x00-\x1F\x7F]/', $trimmed ) ) {
+			return false;
+		}
+		if ( 1 !== preg_match( '/\A([a-z][a-z0-9+.-]*):/i', $trimmed, $matches ) ) {
+			return false;
+		}
+		if ( ! in_array( strtolower( $matches[1] ), array( 'http', 'https', 'mailto' ), true ) ) {
+			return false;
+		}
+		if ( function_exists( 'esc_url_raw' ) ) {
+			$probe = str_replace( '%%permalink%%', 'https%3A%2F%2Fexample.test%2F', $trimmed );
+			$escaped = esc_url_raw( $probe, array( 'http', 'https', 'mailto' ) );
+			if ( '' === $escaped ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	private function hasExternalShareUrlFilters() {

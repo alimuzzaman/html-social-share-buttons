@@ -44,6 +44,7 @@ function repositoryFiles(relativeDirectory, predicate = () => true) {
 
 const required = [...new Set([
 	'html-social-share-buttons/html-social-share.php',
+	'html-social-share-buttons/uninstall.php',
 	'html-social-share-buttons/readme.txt',
 	'html-social-share-buttons/block.json',
 	'html-social-share-buttons/vendor/autoload.php',

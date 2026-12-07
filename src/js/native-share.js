@@ -55,7 +55,7 @@ import { resolvedBrowserUrl } from './share-browser-url';
 		if (error && error.name === 'AbortError') {
 			return;
 		}
-		clipboard.announce(control.getAttribute('data-hssb-native-failed-label'));
+		clipboard.showStatus(control, control.getAttribute('data-hssb-native-failed-label'), false);
 		if (control.getAttribute('data-hssb-native-has-copy') !== '1') {
 			control.setAttribute('data-hssb-native-mode', 'copy');
 			control.setAttribute('aria-label', control.getAttribute('data-hssb-copy-label'));

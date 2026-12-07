@@ -33,8 +33,8 @@ final class SettingsPageController {
 	public function registerMenu() {
 		add_submenu_page(
 			'options-general.php',
-			__( 'Html Social Share', 'html-social-share-buttons' ),
-			__( 'Html Social Share', 'html-social-share-buttons' ),
+			__( 'HTML Social Share', 'html-social-share-buttons' ),
+			__( 'HTML Social Share', 'html-social-share-buttons' ),
 			'manage_options',
 			$this->config->settingsPage(),
 			array( $this, 'renderPage' )
@@ -115,7 +115,7 @@ final class SettingsPageController {
 		?>
 		<div class="wrap zmsh-settings-wrap">
 			<div class="zm_settings_page_header">
-				<h1 class="zm_options_page_heading"><?php esc_html_e( 'Html Social Share button', 'html-social-share-buttons' ); ?></h1>
+				<h1 class="zm_options_page_heading"><?php esc_html_e( 'HTML Social Share Buttons', 'html-social-share-buttons' ); ?></h1>
 				<p class="zm_settings_page_subtitle"><?php esc_html_e( 'Configure share buttons, placement, and output format from a single settings page.', 'html-social-share-buttons' ); ?></p>
 			</div>
 			<form id="zm-social-share-settings" class="zm_settings" method="post" action="options.php">
@@ -125,8 +125,11 @@ final class SettingsPageController {
 						<span class="zm_settings_loader_spinner" aria-hidden="true"></span>
 						<span><?php esc_html_e( 'Loading settings...', 'html-social-share-buttons' ); ?></span>
 					</div>
+					<noscript>
+						<p class="notice notice-error"><?php esc_html_e( 'JavaScript is required to load and save HTML Social Share Buttons settings.', 'html-social-share-buttons' ); ?></p>
+					</noscript>
 				</div>
-				<?php submit_button(); ?>
+				<?php submit_button( __( 'Save Changes', 'html-social-share-buttons' ), 'primary', 'submit', true, array( 'disabled' => 'disabled' ) ); ?>
 			</form>
 		</div>
 		<?php

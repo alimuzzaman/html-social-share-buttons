@@ -22,6 +22,8 @@ final class BuilderLabels {
 			'bluesky'   => __( 'Bluesky', 'html-social-share-buttons' ),
 			'whatsapp'  => __( 'WhatsApp', 'html-social-share-buttons' ),
 			'reddit'    => __( 'Reddit', 'html-social-share-buttons' ),
+			'threads'   => __( 'Threads', 'html-social-share-buttons' ),
+			'mastodon'  => __( 'Mastodon', 'html-social-share-buttons' ),
 			'copy'      => __( 'Copy link', 'html-social-share-buttons' ),
 			'native'    => __( 'Native share', 'html-social-share-buttons' ),
 			'mail'      => __( 'Email', 'html-social-share-buttons' ),

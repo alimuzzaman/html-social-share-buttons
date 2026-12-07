@@ -1,5 +1,16 @@
 HTML Social Share Buttons historical changelog
 
+= 3.6.0 - 2026-12-07 =
+* **FEATURE**: Added Threads and Mastodon share buttons (off by default) with pinned MIT-licensed icons across all six bundled icon sets.
+* **FEATURE**: Added automatic placement post-type controls, extended the disable metabox and exclusion search to all public custom post types, and fixed slug-based exclusion lookups.
+* **FEATURE**: Added CSS-only Mobile floating rail layout option (`inline` or `fixed_bottom` with safe-area padding, zero JS).
+* **FEATURE**: Added FSE block metadata (`keywords`, `example`, `supports` rendered via `get_block_wrapper_attributes()`), renamed `Social Links` block to `HTML Social Links`, added `Respect post exclusions` block toggle, and added opt-in clean uninstall (`uninstall.php`).
+* **FIX**: Booted canonical kernel at `widgets_init:1` (with `init:1` fallback) and loaded bundled translations before widget construction so the classic widget registers before `wp_widgets_init` finishes while preserving `init:0` add-on hooks.
+* **FIX**: Pre-enqueued detected active stylesheets in `<head>` to minimize layout shift, skipped fallback CSS/inline `<style>` on non-sharing pages, added `data-cfasync="false" data-noptimize="1"` on opt-in micro-scripts, and validated URL schemes before emitting or applying browser-URL descriptors.
+* **FIX**: Preserved `%XX` percent-encoding in `ShareTemplateSanitizer` and `CurrentPostPermalink` (including subdirectory installs), decoded HTML entities in shared post titles, and preserved percent-encoded custom caller URLs.
+* **FIX**: Inherited global `nofollow` and custom `share_templates` across Blocks, Shortcodes, Elementor, WPBakery, and Classic Widgets; suppressed empty widget shells when hidden by Audience controls.
+* **IMPROVEMENT**: Fixed React Settings double-escaping, modal `Close` clipping, code generator Copy button, WPBakery iconset scoping & state retention, floating rail tooltip clipping, Native share visual error feedback, theme hover overrides, RTL admin borders, and legacy `:focus-visible` / `prefers-reduced-motion` rules.
+
 = 3.5.1 - 2026-11-25 =
 * **FIX**: Render horizontal inline-block layouts consistently for legacy icon sets in Block, Elementor, Shortcode (`long-shadows`), and PHP function wrappers, and add `[hidden]` CSS specificity for paired Native + Copy buttons.
 * **FIX**: Restrict automatic `the_content` placement strictly to main loop singular/front requests (skipping feeds, embeds, and secondary queries) and delete unchecked metabox post meta while skipping revisions.

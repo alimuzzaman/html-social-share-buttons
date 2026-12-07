@@ -31,6 +31,12 @@
             "Reddit": [
                 "Reddit"
             ],
+            "Threads": [
+                "Threads"
+            ],
+            "Mastodon": [
+                "Mastodon"
+            ],
             "Copy link": [
                 "Copier le lien"
             ],
@@ -75,6 +81,12 @@
             ],
             "Hide profile links in this block": [
                 "Masquer les liens de profil dans ce bloc"
+            ],
+            "Respect post exclusions": [
+                "Respecter les exclusions de publication"
+            ],
+            "Hide this block on posts excluded in Settings or the page metabox (useful in Site Editor templates).": [
+                "Masquer ce bloc sur les publications exclues dans les r\u00e9glages ou la bo\u00eete m\u00e9ta de la page (utile dans les mod\u00e8les de l\u2019\u00e9diteur de site)."
             ],
             "Adds frontend JavaScript on pages that show this button.": [
                 "Ajoute du JavaScript public sur les pages qui affichent ce bouton."

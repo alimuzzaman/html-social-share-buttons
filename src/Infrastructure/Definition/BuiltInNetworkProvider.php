@@ -93,6 +93,22 @@ final class BuiltInNetworkProvider {
 				'enabled_by_default' => false,
 			),
 			array(
+				'id'                 => 'threads',
+				'label'              => 'Threads',
+				'css_class'          => 'threads',
+				'template'           => 'https://www.threads.com/intent/post?url=%%permalink%%&text=%%title%%',
+				'placeholders'       => array( '%%permalink%%', '%%title%%' ),
+				'enabled_by_default' => false,
+			),
+			array(
+				'id'                 => 'mastodon',
+				'label'              => 'Mastodon',
+				'css_class'          => 'mastodon',
+				'template'           => 'https://share.joinmastodon.org/?text=%%title%%%20%%permalink%%',
+				'placeholders'       => array( '%%title%%', '%%permalink%%' ),
+				'enabled_by_default' => false,
+			),
+			array(
 				'id'                 => 'copy',
 				'label'              => 'Copy link',
 				'css_class'          => 'copy',

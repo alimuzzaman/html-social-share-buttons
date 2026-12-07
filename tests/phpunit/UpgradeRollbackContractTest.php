@@ -51,8 +51,25 @@ final class UpgradeRollbackContractTest extends WP_UnitTestCase {
 		$this->assertArrayHasKey( 'twitter', $saved['icons'] );
 		$this->assertArrayNotHasKey( 'x', $saved['icons'] );
 		$this->assertSame( 'custom-enabled-value', $saved['icons']['mastodon'] );
+		$this->assertSame( 'custom-enabled-value', $saved['icons']['fediverse_addon'] );
+		$this->assertArrayNotHasKey( 'mastodon', $repository->load()->networkStates() );
 		$this->assertTrue( $saved['third_party_flag'] );
 		$this->assertFalse( get_option( WordPressMigrationStateStore::OPTION_NAME, false ) );
+
+		$mapper = new \Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsRequestMapper(
+			LegacyApi::plugin()->networks()->ids()
+		);
+		$replaced = $mapper->toStoredReplacement(
+			$repository->load(),
+			array(
+				'title'   => 'Updated title',
+				'iconset' => 'flat',
+				'icons'   => array( 'facebook' => '1' ),
+			),
+			$stored
+		);
+		$this->assertSame( 'custom-enabled-value', $replaced['icons']['mastodon'] );
+		$this->assertSame( 'custom-enabled-value', $replaced['icons']['fediverse_addon'] );
 	}
 
 	public function testRewriteRegistersNoActivationDeactivationOrUninstallMutation(): void {

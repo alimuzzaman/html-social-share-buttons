@@ -80,7 +80,12 @@ final class OptionSettingsCodec implements SettingsCodec {
 			ButtonAppearance::normalize(
 				isset( $stored['button_appearance'] ) ? $stored['button_appearance'] : null
 			),
-			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['use_browser_url'] ) ? $stored['use_browser_url'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['use_browser_url'] ) ? $stored['use_browser_url'] : false ),
+			isset( $stored['post_types'] ) && is_array( $stored['post_types'] ) ? $stored['post_types'] : array(),
+			isset( $stored['mobile_floating_style'] ) && is_scalar( $stored['mobile_floating_style'] )
+				? (string) $stored['mobile_floating_style']
+				: 'inline',
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['delete_data_on_uninstall'] ) ? $stored['delete_data_on_uninstall'] : false )
 		);
 	}
 
@@ -129,6 +134,18 @@ final class OptionSettingsCodec implements SettingsCodec {
 		$this->writeBoolean( $original, 'use_port', $settings->preserveUrlPort() );
 		$this->writeBoolean( $original, 'nofollow', $settings->noFollow() );
 		$this->writeBoolean( $original, 'use_browser_url', $settings->useBrowserUrl() );
+		$this->writeBoolean( $original, 'delete_data_on_uninstall', $settings->deleteDataOnUninstall() );
+		if ( ! empty( $settings->postTypes() ) ) {
+			$original['post_types'] = $settings->postTypes();
+		} else {
+			unset( $original['post_types'] );
+		}
+		if (
+			array_key_exists( 'mobile_floating_style', $original ) ||
+			'inline' !== $settings->mobileFloatingStyle()
+		) {
+			$original['mobile_floating_style'] = $settings->mobileFloatingStyle();
+		}
 		$this->writeAudience( $original, 'show_for_current_user', $settings->showForCurrentUser() );
 		$this->writeAudience( $original, 'show_for_logged_in_user', $settings->showForLoggedInUser() );
 		$this->writeAudience( $original, 'show_for_logged_out_user', $settings->showForLoggedOutUser() );
@@ -139,7 +156,10 @@ final class OptionSettingsCodec implements SettingsCodec {
 	private function networkStates( array $stored ) {
 		$states = array();
 		foreach ( $stored as $networkId => $value ) {
-			if ( 'native' === $networkId && ! OptionSettingsTruthiness::isStrictBoolean( $value ) ) {
+			if (
+				in_array( (string) $networkId, array( 'native', 'threads', 'mastodon' ), true ) &&
+				! OptionSettingsTruthiness::isStrictBoolean( $value )
+			) {
 				continue;
 			}
 			$states[ (string) $networkId ] = $this->toBoolean( $value );

@@ -31,8 +31,8 @@ final class ShareContextFactory {
 
 		return new ShareContext(
 			$this->permalink( $postId ),
-			$this->extensions->shareTitle( $title ),
-			get_bloginfo( 'description' ),
+			$this->extensions->shareTitle( $this->plainText( $title ) ),
+			$this->plainText( get_bloginfo( 'description' ) ),
 			$this->imageUrl( $postId )
 		);
 	}
@@ -53,7 +53,7 @@ final class ShareContextFactory {
 		return new ShareContext(
 			$this->pagePermalink(),
 			$this->extensions->shareTitle( $this->pageTitle() ),
-			get_bloginfo( 'description' ),
+			$this->plainText( get_bloginfo( 'description' ) ),
 			''
 		);
 	}
@@ -61,10 +61,22 @@ final class ShareContextFactory {
 	private function pageTitle() {
 		$title = wp_get_document_title();
 		if ( '' !== $title ) {
-			return html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			return $this->plainText( $title );
 		}
 
-		return get_bloginfo( 'name' );
+		return $this->plainText( get_bloginfo( 'name' ) );
+	}
+
+	private function plainText( $value ) {
+		$text = is_scalar( $value ) ? (string) $value : '';
+		if ( '' === $text ) {
+			return '';
+		}
+		if ( function_exists( 'wp_strip_all_tags' ) ) {
+			$text = wp_strip_all_tags( $text );
+		}
+
+		return html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	}
 
 	private function postId( $contextPostId ) {

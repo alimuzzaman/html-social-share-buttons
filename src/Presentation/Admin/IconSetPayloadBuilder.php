@@ -86,15 +86,15 @@ final class IconSetPayloadBuilder {
 			}
 			$icons[] = array(
 				'id'           => $networkId,
-				'name'         => esc_html( $this->networkLabel( $networkId ) ),
+				'name'         => $this->networkLabel( $networkId ),
 				'preview_url'  => $previewUrls[ $defaultShape ],
 				'preview_urls' => $previewUrls,
 			);
 		}
 
 		return array(
-			'id'          => esc_attr( $iconSet->id() ),
-			'name'        => esc_html( $this->iconSetLabel( $iconSet->id(), $iconSet->label() ) ),
+			'id'          => $iconSet->id(),
+			'name'        => $this->iconSetLabel( $iconSet->id(), $iconSet->label() ),
 			'preview_img' => esc_url_raw( $this->assets->previewUrl( $iconSet ) ),
 			'types'       => $shapes,
 			'icons'       => $icons,
@@ -119,6 +119,10 @@ final class IconSetPayloadBuilder {
 				return __( 'WhatsApp', 'html-social-share-buttons' );
 			case 'reddit':
 				return __( 'Reddit', 'html-social-share-buttons' );
+			case 'threads':
+				return __( 'Threads', 'html-social-share-buttons' );
+			case 'mastodon':
+				return __( 'Mastodon', 'html-social-share-buttons' );
 			case 'copy':
 				return __( 'Copy link', 'html-social-share-buttons' );
 			case 'native':

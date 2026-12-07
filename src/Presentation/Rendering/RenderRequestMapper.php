@@ -15,14 +15,15 @@ final class RenderRequestMapper {
 	public function map( array $options ) {
 		$options = array_merge(
 			array(
-				'iconset'           => 'default',
-				'icons'             => array(),
-				'class'             => 'left',
-				'show_on'           => 'show_left',
-				'iconset_type'      => '',
-				'button_appearance' => 'legacy',
-				'auto_hide_enabled' => false,
-				'title'             => '',
+				'iconset'               => 'default',
+				'icons'                 => array(),
+				'class'                 => 'left',
+				'show_on'               => 'show_left',
+				'iconset_type'          => '',
+				'button_appearance'     => 'legacy',
+				'auto_hide_enabled'     => false,
+				'mobile_floating_style' => 'inline',
+				'title'                 => '',
 			),
 			$options
 		);
@@ -43,7 +44,8 @@ final class RenderRequestMapper {
 			! empty( $options['profiles_only'] ) && ! empty( $options['title'] ),
 			is_string( $options['button_appearance'] ) ? $options['button_appearance'] : 'legacy',
 			! empty( $options['auto_hide_enabled'] ),
-			! empty( $options['browser_url_enabled'] )
+			! empty( $options['browser_url_enabled'] ),
+			is_string( $options['mobile_floating_style'] ) ? $options['mobile_floating_style'] : 'inline'
 		);
 	}
 

@@ -29,12 +29,14 @@ final class HtmlRenderer {
 		}
 
 		$appearanceClass = ButtonAppearance::modifier( $request->buttonAppearance() );
+		$isFloating = in_array( $request->placement(), array( RenderPlacement::FLOATING_LEFT, RenderPlacement::FLOATING_RIGHT ), true );
 		$autoHideClass = '';
-		if (
-			$request->autoHideEnabled() &&
-			in_array( $request->placement(), array( RenderPlacement::FLOATING_LEFT, RenderPlacement::FLOATING_RIGHT ), true )
-		) {
+		if ( $request->autoHideEnabled() && $isFloating ) {
 			$autoHideClass = 'hssb-rail--auto-hide';
+		}
+		$mobileFloatingClass = '';
+		if ( 'fixed_bottom' === $request->mobileFloatingStyle() && $isFloating ) {
+			$mobileFloatingClass = 'hssb-mobile--fixed-bottom';
 		}
 
 		$output .= "<div class='zmshbt " .
@@ -50,6 +52,9 @@ final class HtmlRenderer {
 		}
 		if ( '' !== $autoHideClass ) {
 			$output .= ' ' . esc_attr( $autoHideClass );
+		}
+		if ( '' !== $mobileFloatingClass ) {
+			$output .= ' ' . esc_attr( $mobileFloatingClass );
 		}
 		if ( $request->browserUrlEnabled() && $this->hasBrowserDescriptors( $result ) ) {
 			$output .= "' data-hssb-browser-url='1";

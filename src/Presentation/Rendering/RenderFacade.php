@@ -93,6 +93,15 @@ final class RenderFacade {
 		$options['auto_hide_enabled'] = $settings
 			? $settings->autoHideEnabled()
 			: false;
+		$options['mobile_floating_style'] = $settings
+			? $settings->mobileFloatingStyle()
+			: 'inline';
+		if ( $settings && ! array_key_exists( 'nofollow', $options ) ) {
+			$options['nofollow'] = $settings->noFollow();
+		}
+		if ( $settings && ! array_key_exists( 'share_templates', $options ) ) {
+			$options['share_templates'] = $settings->shareTemplates();
+		}
 		$explicitUrl = isset( $options['url'] ) && is_scalar( $options['url'] )
 			? trim( (string) $options['url'] )
 			: '';
@@ -123,9 +132,10 @@ final class RenderFacade {
 		$iconSet = $result->iconSet();
 
 		$stylesheets = array( $iconSet->id() => $this->assets->stylesheetUrl( $iconSet ) );
+		$isFloatingPlacement = in_array( $request->placement(), array( RenderPlacement::FLOATING_LEFT, RenderPlacement::FLOATING_RIGHT ), true );
 		if (
 			( ButtonAppearance::LEGACY !== $request->buttonAppearance() ||
-				( $request->autoHideEnabled() && in_array( $request->placement(), array( RenderPlacement::FLOATING_LEFT, RenderPlacement::FLOATING_RIGHT ), true ) ) ) &&
+				( $isFloatingPlacement && ( $request->autoHideEnabled() || 'fixed_bottom' === $request->mobileFloatingStyle() ) ) ) &&
 			'' !== $this->buttonAppearanceStylesheet
 		) {
 			$stylesheets[ $this->buttonAppearanceStyleHandle ] = $this->buttonAppearanceStylesheet;
@@ -189,7 +199,7 @@ final class RenderFacade {
 			: '';
 		$options['url'] = $this->usesCurrentPostPermalink( $url )
 			? $this->contexts->permalink( $contextPostId )
-			: $this->decodeUrl( $url );
+			: str_ireplace( '%20', ' ', $url );
 		$options['share_templates'] = $this->filteredTemplates( $options );
 
 		return $options;

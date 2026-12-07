@@ -113,7 +113,10 @@ final class PluginFactory {
 				$config->disabledMetaKey(),
 				null,
 				$config->legacyTextDomain(),
-				$visibility
+				$visibility,
+				$iconSets,
+				$assets,
+				$config
 			),
 			'shortcode' => new ShortcodeController(
 				$facade,
@@ -130,7 +133,8 @@ final class PluginFactory {
 				$assets,
 				$networks,
 				$assetCollector,
-				$config
+				$config,
+				$excludedContent
 			),
 			'widgets'   => new WidgetRegistrar(
 				$facade,
@@ -170,7 +174,7 @@ final class PluginFactory {
 			$settingsAjax = new SettingsAjaxController(
 				$settings,
 				new SettingsRequestSanitizer( $schema ),
-				new OptionSettingsRequestMapper(),
+				new OptionSettingsRequestMapper( $networks->ids() ),
 				$contentLookup,
 				$iconSetPayloads,
 				$config

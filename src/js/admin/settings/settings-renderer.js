@@ -53,6 +53,12 @@ export function attachSettingsRenderer(App, dependencies) {
 		var browserFeature = frontendFeatures.browser_url || {};
 		var copyFeature = frontendFeatures.copy_link || {};
 		var buttonAppearances = data.button_appearances || [];
+		var availablePostTypes = data.available_post_types || [];
+		var mobileFloatingStyles = data.mobile_floating_styles || [];
+		var selectedPostTypes = Array.isArray(options.post_types) ? options.post_types : [];
+		var currentMobileFloatingStyle = mobileFloatingStyles.filter(function (style) {
+			return style.value === options.mobile_floating_style;
+		})[0] || mobileFloatingStyles[0] || { value: 'inline', label: 'Inline row at bottom (default)', help: '' };
 		var currentAppearance = buttonAppearances.filter(function (appearance) {
 			return appearance.value === options.button_appearance;
 		})[0] || buttonAppearances[0] || { value: 'legacy', label: 'Legacy (current)', help: '' };
@@ -219,7 +225,87 @@ export function attachSettingsRenderer(App, dependencies) {
 								}
 						});
 					}));
-				}))
+				})),
+				availablePostTypes.length ? (function () {
+					var allSlugs = availablePostTypes.map(function (item) { return item.slug; });
+					var isAllMode = selectedPostTypes.length === 0;
+					var hiddenUnknownSlugs = selectedPostTypes.filter(function (slug) {
+						return allSlugs.indexOf(slug) === -1;
+					});
+					return e('div', { key: 'post-types', className: 'zm_post_types_group' }, [
+						e('h3', { key: 'label', className: 'zm_subsection_heading' }, text('postTypes', 'Automatic placement post types')),
+						e('p', { key: 'help', className: 'components-base-control__help' }, text('postTypesHelp', 'Choose which public post types show automatic share buttons. Keeping "All public post types" selected also includes post types added later.')),
+						e('label', { key: 'all-mode', className: 'zm_post_type_choice zm_post_type_choice--all' }, [
+							e('input', {
+								key: 'input',
+								type: 'checkbox',
+								checked: isAllMode,
+								onChange: function (event) {
+									if (event.target.checked) {
+										self.update('post_types', []);
+									} else if (allSlugs.length > 0) {
+										self.update('post_types', [allSlugs[0]]);
+									}
+								}
+							}),
+							e('span', { key: 'text' }, text('allPostTypes', 'All public post types (recommended — includes future post types)'))
+						]),
+						e('div', { key: 'list', className: 'zm_network_grid zm_post_types_grid' }, availablePostTypes.map(function (postType) {
+							var isChecked = isAllMode || selectedPostTypes.indexOf(postType.slug) !== -1;
+							var inputProps = {
+								key: 'input',
+								type: 'checkbox',
+								value: postType.slug,
+								checked: isChecked,
+								onChange: function (event) {
+									var current = selectedPostTypes.length ? selectedPostTypes.slice() : allSlugs.slice();
+									if (event.target.checked) {
+										if (current.indexOf(postType.slug) === -1) {
+											current.push(postType.slug);
+										}
+									} else {
+										current = current.filter(function (slug) { return slug !== postType.slug; });
+									}
+									var matchesAllVisible = hiddenUnknownSlugs.length === 0 && allSlugs.every(function (slug) {
+										return current.indexOf(slug) !== -1;
+									});
+									self.update('post_types', (current.length === 0 || matchesAllVisible) ? [] : current);
+								}
+							};
+							if (!isAllMode && isChecked) {
+								inputProps.name = 'zm_shbt_fld[post_types][]';
+							}
+							return e('label', { key: postType.slug, className: 'zm_post_type_choice' }, [
+								e('input', inputProps),
+								e('span', { key: 'text' }, postType.label)
+							]);
+						}))
+					].concat(hiddenUnknownSlugs.map(function (slug) {
+						return e('input', {
+							key: 'hidden-post-type-' + slug,
+							type: 'hidden',
+							name: 'zm_shbt_fld[post_types][]',
+							value: slug
+						});
+					})));
+				}()) : null,
+				mobileFloatingStyles.length ? e('div', { key: 'mobile-floating-style', className: 'zm_mobile_floating_control' }, [
+					e(SelectControl, {
+						key: 'select',
+						id: 'mobile_floating_style',
+						label: text('mobileFloatingStyle', 'Mobile floating rail layout'),
+						name: 'zm_shbt_fld[mobile_floating_style]',
+						value: options.mobile_floating_style || 'inline',
+						help: currentMobileFloatingStyle.help || text('mobileFloatingStyleHelp', 'Choose how floating left/right rails behave on screens 600px and narrower (CSS-only, zero JavaScript).'),
+						options: mobileFloatingStyles.map(function (style) {
+							return { label: style.label, value: style.value };
+						}),
+						onChange: function (value) {
+							self.update('mobile_floating_style', value);
+						},
+						__nextHasNoMarginBottom: true
+					})
+				]) : null
 			]),
 			e('section', { key: 'social', className: 'zm_settings_section' }, [
 				e(SectionHeader, {
@@ -358,7 +444,8 @@ export function attachSettingsRenderer(App, dependencies) {
 					audienceControl('show_for_current_user', text('currentUser', 'Current user (content author)')),
 					audienceControl('show_for_logged_in_user', text('loggedInUser', 'Other logged-in users')),
 					audienceControl('show_for_logged_out_user', text('loggedOutUser', 'Logged-out users'))
-				])
+				]),
+				e('p', { key: 'audience-cache-notice', className: 'components-base-control__help zm_audience_cache_notice' }, text('audienceCacheNotice', 'Note: Audience rules are evaluated on the server. Sites using full-page caching (WP Rocket, LiteSpeed, Cloudflare APO, Nginx FastCGI) serve cached HTML unless logged-in users bypass page cache.'))
 			]),
 			e('section', { key: 'advanced', className: 'zm_settings_section zm_settings_section--advanced' }, [
 				e(SectionHeader, {
@@ -399,13 +486,24 @@ export function attachSettingsRenderer(App, dependencies) {
 						e(CheckboxInput, {
 							key: 'nofollow',
 							id: 'nofollow',
-						label: text('noFollow', 'No follow social link'),
-						name: 'zm_shbt_fld[nofollow]',
-						checked: options.nofollow,
-						onChange: function (value) {
-							self.update('nofollow', value);
-						}
-					})
+							label: text('noFollow', 'No follow social link'),
+							name: 'zm_shbt_fld[nofollow]',
+							checked: options.nofollow,
+							onChange: function (value) {
+								self.update('nofollow', value);
+							}
+						}),
+						e(CheckboxInput, {
+							key: 'delete-data-on-uninstall',
+							id: 'delete_data_on_uninstall',
+							label: text('deleteDataOnUninstall', 'Remove plugin data on uninstall'),
+							name: 'zm_shbt_fld[delete_data_on_uninstall]',
+							checked: options.delete_data_on_uninstall,
+							help: text('deleteDataOnUninstallHelp', 'When enabled, deleting this plugin from WordPress also deletes its saved settings, classic widget instances, and per-post disable metadata.'),
+							onChange: function (value) {
+								self.update('delete_data_on_uninstall', value);
+							}
+						})
 				])
 			]),
 			e('section', { key: 'generator', className: 'zm_settings_section' }, [
@@ -482,7 +580,40 @@ export function attachSettingsRenderer(App, dependencies) {
 							value: modalOutput,
 							readOnly: true
 						}, [])
-					)
+					),
+					e('div', { key: 'modal-actions', className: 'zm_code_modal_actions' }, [
+						e('button', {
+							key: 'copy-code',
+							type: 'button',
+							className: 'button button-primary',
+							onClick: function () {
+								var markCopied = function () {
+									self.setState({ modalCopied: true });
+									window.setTimeout(function () { self.setState({ modalCopied: false }); }, 2000);
+								};
+								var fallbackCopy = function () {
+									var textarea = document.getElementById('copy_shortcode');
+									if (!textarea || typeof textarea.select !== 'function') {
+										return;
+									}
+									textarea.focus();
+									textarea.select();
+									try {
+										if (typeof document.execCommand === 'function' && document.execCommand('copy')) {
+											markCopied();
+										}
+									} catch {
+										// Clipboard unavailable; leave code selected for manual copy.
+									}
+								};
+								if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+									window.navigator.clipboard.writeText(modalOutput).then(markCopied, fallbackCopy);
+								} else {
+									fallbackCopy();
+								}
+							}
+						}, self.state.modalCopied ? text('codeCopied', 'Copied!') : text('copyCode', 'Copy code'))
+					])
 				])
 			])
 		]);

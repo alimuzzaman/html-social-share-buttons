@@ -34,7 +34,7 @@ final class ExcludedContentLookup {
 	public function search( $query ) {
 		$posts = get_posts(
 			array(
-				'post_type'              => array( 'post', 'page' ),
+				'post_type'              => $this->supportedPostTypes(),
 				'post_status'            => 'publish',
 				'posts_per_page'         => 20,
 				's'                      => $query,
@@ -57,30 +57,74 @@ final class ExcludedContentLookup {
 	}
 
 	private function findPublishedPost( $identifier ) {
-		if ( 1 === preg_match( '/\A[0-9]+\z/', (string) $identifier ) ) {
+		$identifier = (string) $identifier;
+		if ( 1 === preg_match( '/\A[0-9]+\z/', $identifier ) ) {
 			$post = get_post( absint( $identifier ) );
 
 			return $this->isSupportedPublishedPost( $post ) ? $post : null;
 		}
 
-		$matches = get_posts(
+		$postTypes = $this->supportedPostTypes();
+		$sanitizedSlug = sanitize_title( $identifier );
+		$slugMatches = get_posts(
 			array(
-				'post_type'      => array( 'post', 'page' ),
+				'post_type'      => $postTypes,
 				'post_status'    => 'publish',
-				'posts_per_page' => 1,
-				's'              => $identifier,
+				'name'           => $sanitizedSlug,
+				'posts_per_page' => 2,
+				'no_found_rows'  => true,
 			)
 		);
+		$matchedBySlug = array();
+		foreach ( $slugMatches as $match ) {
+			if (
+				( 0 === strcasecmp( $identifier, $match->post_name ) || 0 === strcasecmp( $sanitizedSlug, $match->post_name ) ) &&
+				$this->isSupportedPublishedPost( $match )
+			) {
+				$matchedBySlug[] = $match;
+			}
+		}
+		if ( 1 === count( $matchedBySlug ) ) {
+			return $matchedBySlug[0];
+		}
+		if ( count( $matchedBySlug ) > 1 ) {
+			// Ambiguous bare slug across multiple posts: preserve the original token.
+			return null;
+		}
+
+		$matches = get_posts(
+			array(
+				'post_type'      => $postTypes,
+				'post_status'    => 'publish',
+				'posts_per_page' => 20,
+				's'              => $identifier,
+				'no_found_rows'  => true,
+			)
+		);
+		$matchedBySearch = array();
 		foreach ( $matches as $match ) {
-			if ( 0 === strcasecmp( (string) $identifier, $match->post_name ) || 0 === strcasecmp( (string) $identifier, $match->post_title ) ) {
-				return $this->isSupportedPublishedPost( $match ) ? $match : null;
+			if (
+				( 0 === strcasecmp( $identifier, $match->post_name ) || 0 === strcasecmp( $sanitizedSlug, $match->post_name ) || 0 === strcasecmp( $identifier, $match->post_title ) ) &&
+				$this->isSupportedPublishedPost( $match )
+			) {
+				$matchedBySearch[] = $match;
 			}
 		}
 
-		return null;
+		return 1 === count( $matchedBySearch ) ? $matchedBySearch[0] : null;
 	}
 
 	private function isSupportedPublishedPost( $post ) {
-		return $post && in_array( $post->post_type, array( 'post', 'page' ), true ) && 'publish' === $post->post_status;
+		return $post && in_array( $post->post_type, $this->supportedPostTypes(), true ) && 'publish' === $post->post_status;
+	}
+
+	private function supportedPostTypes() {
+		if ( ! function_exists( 'get_post_types' ) ) {
+			return array( 'post', 'page' );
+		}
+		$types = get_post_types( array( 'public' => true ), 'names' );
+		unset( $types['attachment'] );
+
+		return empty( $types ) ? array( 'post', 'page' ) : array_values( $types );
 	}
 }

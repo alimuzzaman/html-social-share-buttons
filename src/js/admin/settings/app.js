@@ -63,6 +63,9 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		use_port: 0,
 		nofollow: 0,
 		use_browser_url: 0,
+		post_types: [],
+		mobile_floating_style: 'inline',
+		delete_data_on_uninstall: 0,
 		show_for_current_user: true,
 		show_for_logged_in_user: true,
 		show_for_logged_out_user: true,
@@ -112,6 +115,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 			modalOpen: false,
 			modalMode: 'shortcode',
 			modalType: 'square',
+			modalCopied: false,
 			isSaving: false,
 			isDirty: false,
 			notice: null,
@@ -163,6 +167,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 
 	App.prototype.componentDidMount = function () {
 		this.$form = $('#zm-social-share-settings');
+		this.$form.find('#submit').prop('disabled', false);
 		this.handleSubmitBound = this.handleSubmit.bind(this);
 		if (data.ajax_url && data.nonce) {
 			this.$form.on('submit.zmShareSettings', this.handleSubmitBound);
@@ -282,23 +287,18 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'excludes':
 					nextOptions.excludes = value;
 					break;
-				case 'share_templates.facebook':
-				case 'share_templates.x':
-				case 'share_templates.linkedin':
-				case 'share_templates.pinterest':
-				case 'share_templates.telegram':
-				case 'share_templates.bluesky':
-				case 'share_templates.whatsapp':
-				case 'share_templates.reddit':
-				case 'share_templates.mail':
-					nextOptions.share_templates[path.substring(16)] = value;
-					break;
 				case 'iconset':
 					nextOptions.iconset = value;
 					nextOptions = normalizeForIconset(nextOptions);
 					break;
 				case 'button_appearance':
 					nextOptions.button_appearance = value;
+					break;
+				case 'mobile_floating_style':
+					nextOptions.mobile_floating_style = value === 'fixed_bottom' ? 'fixed_bottom' : 'inline';
+					break;
+				case 'post_types':
+					nextOptions.post_types = Array.isArray(value) ? value.slice() : [];
 					break;
 				case 'show_left':
 				case 'show_right':
@@ -329,13 +329,16 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'use_port':
 				case 'use_browser_url':
 				case 'nofollow':
+				case 'delete_data_on_uninstall':
 				case 'show_for_current_user':
 				case 'show_for_logged_in_user':
 				case 'show_for_logged_out_user':
 					nextOptions[path] = toBoolean(value);
 					break;
 				default:
-					if (path.indexOf('profile_links.') === 0) {
+					if (path.indexOf('share_templates.') === 0) {
+						nextOptions.share_templates[path.substring(16)] = value;
+					} else if (path.indexOf('profile_links.') === 0) {
 						nextOptions.profile_links[path.substring(14)] = value;
 					} else if (path.indexOf('icon_') === 0) {
 						nextOptions.icons[path.substring(5)] = toBoolean(value);

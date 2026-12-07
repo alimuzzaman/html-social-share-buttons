@@ -232,6 +232,7 @@ if ( ! function_exists( 'hssb_collect_production_php_paths' ) ) {
 		$root  = rtrim( (string) $root, '/\\' );
 		$paths = array(
 			$root . '/html-social-share.php',
+			$root . '/uninstall.php',
 			$root . '/src',
 			$root . '/resources',
 		);
