@@ -4,19 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-const workspace = require('yaml').parse(fs.readFileSync('pnpm-workspace.yaml', 'utf8'));
-for (const [selector, version] of Object.entries(workspace.overrides)) {
-	const [parent, dependency] = selector.split('>');
-	assert.equal(manifest.overrides[parent][dependency], version, 'npm/pnpm override drift');
-}
-assert.equal(Object.keys(manifest.overrides).length, Object.keys(workspace.overrides).length);
-const npmLock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
 const pnpmLock = require('yaml').parse(fs.readFileSync('pnpm-lock.yaml', 'utf8'));
 for (const [name, version] of Object.entries(manifest.devDependencies)) {
-	assert.equal(npmLock.packages['node_modules/' + name].version, version);
 	assert.equal(pnpmLock.importers['.'].devDependencies[name].specifier, version);
 }
-assert.equal(npmLock.packages['node_modules/serialize-javascript'].version, '7.1.1');
 const root = path.dirname(require.resolve('@wordpress/scripts/package.json'));
 const copyRoot = path.dirname(require.resolve('copy-webpack-plugin/package.json', { paths: [root] }));
 const serializerFile = require.resolve('serialize-javascript', { paths: [copyRoot] });

@@ -12,6 +12,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
 
 /**
  * Registers dynamic editor blocks from their metadata and delegates only
@@ -331,7 +332,7 @@ final class BlockRegistrar {
 		foreach ( $this->networks->all() as $network ) {
 			$networks[] = array(
 				'id'    => $network->id(),
-				'label' => $this->networkLabel( $network->id(), $network->label() ),
+				'label' => BuilderLabels::network( $network->id(), $network->label() ),
 			);
 		}
 
@@ -339,12 +340,12 @@ final class BlockRegistrar {
 			'inherit' => __( 'Inherit from plugin settings', 'html-social-share-buttons' ),
 		);
 		foreach ( IconSetSelectionPolicy::choices( $this->iconSets, $settings->iconSetId() ) as $iconSet ) {
-			$iconSets[ $iconSet->id() ] = $this->iconSetLabel( $iconSet->id(), $iconSet->label() );
+			$iconSets[ $iconSet->id() ] = BuilderLabels::iconSet( $iconSet->id(), $iconSet->label() );
 		}
 		$legacyIconSets = array();
 		if ( $this->iconSets->has( IconSetSelectionPolicy::LEGACY_DEFAULT_ID ) ) {
 			$legacy = $this->iconSets->get( IconSetSelectionPolicy::LEGACY_DEFAULT_ID );
-			$legacyIconSets[ $legacy->id() ] = $this->iconSetLabel( $legacy->id(), $legacy->label() );
+			$legacyIconSets[ $legacy->id() ] = BuilderLabels::iconSet( $legacy->id(), $legacy->label() );
 		}
 
 		return array(
@@ -441,58 +442,6 @@ final class BlockRegistrar {
 		$value = is_scalar( $value ) ? (string) $value : (string) $fallback;
 
 		return function_exists( 'sanitize_key' ) ? sanitize_key( $value ) : strtolower( $value );
-	}
-
-	private function networkLabel( $id, $fallback ) {
-		switch ( (string) $id ) {
-			case 'facebook':
-				return __( 'Facebook', 'html-social-share-buttons' );
-			case 'x':
-				return __( 'X', 'html-social-share-buttons' );
-			case 'linkedin':
-				return __( 'LinkedIn', 'html-social-share-buttons' );
-			case 'pinterest':
-				return __( 'Pinterest', 'html-social-share-buttons' );
-			case 'telegram':
-				return __( 'Telegram', 'html-social-share-buttons' );
-			case 'bluesky':
-				return __( 'Bluesky', 'html-social-share-buttons' );
-			case 'whatsapp':
-				return __( 'WhatsApp', 'html-social-share-buttons' );
-			case 'reddit':
-				return __( 'Reddit', 'html-social-share-buttons' );
-			case 'threads':
-				return __( 'Threads', 'html-social-share-buttons' );
-			case 'mastodon':
-				return __( 'Mastodon', 'html-social-share-buttons' );
-			case 'copy':
-				return __( 'Copy link', 'html-social-share-buttons' );
-			case 'native':
-				return __( 'Native share', 'html-social-share-buttons' );
-			case 'mail':
-				return __( 'Email', 'html-social-share-buttons' );
-			default:
-				return (string) $fallback;
-		}
-	}
-
-	private function iconSetLabel( $id, $fallback ) {
-		switch ( (string) $id ) {
-			case 'default':
-				return __( 'Default (legacy)', 'html-social-share-buttons' );
-			case 'flat':
-				return __( 'Flat', 'html-social-share-buttons' );
-			case 'long-shadows':
-				return __( 'Long Shadows', 'html-social-share-buttons' );
-			case 'prajin':
-				return __( 'Prajin', 'html-social-share-buttons' );
-			case 'bootstrap-solid':
-				return __( 'Bootstrap Solid', 'html-social-share-buttons' );
-			case 'tabler-outline':
-				return __( 'Tabler Outline', 'html-social-share-buttons' );
-			default:
-				return (string) $fallback;
-		}
 	}
 
 	private function isPostExcluded( $contextPostId, $settings ) {

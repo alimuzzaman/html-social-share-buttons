@@ -8,6 +8,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
 
 /**
  * Canonical implementation of the historical shortcode surface.
@@ -117,7 +118,7 @@ final class ShortcodeController {
 		);
 		$selectedId = $this->settings->load()->iconSetId();
 		foreach ( IconSetSelectionPolicy::choices( $this->iconSets, $selectedId ) as $iconSet ) {
-			$options[ $iconSet->id() ] = $this->iconSetLabel( $iconSet->id(), $iconSet->label() );
+			$options[ $iconSet->id() ] = BuilderLabels::iconSet( $iconSet->id(), $iconSet->label() );
 		}
 
 		return $options;
@@ -186,24 +187,5 @@ final class ShortcodeController {
 
 	private function scalar( $value, $fallback ) {
 		return is_scalar( $value ) ? (string) $value : (string) $fallback;
-	}
-
-	private function iconSetLabel( $id, $fallback ) {
-		switch ( (string) $id ) {
-			case 'default':
-				return __( 'Default (legacy)', 'html-social-share-buttons' );
-			case 'flat':
-				return __( 'Flat', 'html-social-share-buttons' );
-			case 'long-shadows':
-				return __( 'Long Shadows', 'html-social-share-buttons' );
-			case 'prajin':
-				return __( 'Prajin', 'html-social-share-buttons' );
-			case 'bootstrap-solid':
-				return __( 'Bootstrap Solid', 'html-social-share-buttons' );
-			case 'tabler-outline':
-				return __( 'Tabler Outline', 'html-social-share-buttons' );
-			default:
-				return (string) $fallback;
-		}
 	}
 }
