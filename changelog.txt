@@ -7,6 +7,7 @@ HTML Social Share Buttons historical changelog
 * **FIX**: Returned an empty result, not a fatal error, when a theme calls `zm_sh_btn()` before the plugin has started.
 * **FIX**: Corrected the `%%description%%` label in the template editor: it inserts the site tagline, not a post description.
 * **PERFORMANCE**: Built the block editor data only when an editor opens, decoded saved settings once per change, and dropped an unneeded database query and a filter that ran on every translated string.
+* **MAINTENANCE**: Removed unused icons, an old widget-screen stylesheet and duplicate label code. No button, icon set or setting changed.
 
 = 3.6.0 - 2026-12-07 =
 * **FEATURE**: Added Threads and Mastodon share buttons (off by default) with pinned MIT-licensed icons across all six bundled icon sets.

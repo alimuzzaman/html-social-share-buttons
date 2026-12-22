@@ -37,7 +37,6 @@ final class PluginConfig {
 	const METABOX_NONCE_ACTION = 'zm_sh_metabox';
 	const METABOX_NONCE_FIELD = 'zm_sh_mtbox';
 	const ADMIN_SETTINGS_STYLE_HANDLE = 'zm_sh_admin_styles';
-	const ADMIN_WIDGET_STYLE_HANDLE = 'zm_sh_admin_styles_scripts';
 	const ADMIN_SETTINGS_SCRIPT_HANDLE = 'zm_sh_admin_scripts';
 	const ADMIN_WPBAKERY_SCRIPT_HANDLE = 'zm_sh_vc_admin_scripts';
 	const ADMIN_ELEMENTOR_SCRIPT_HANDLE = 'hssb-elementor-editor';
@@ -210,10 +209,6 @@ final class PluginConfig {
 
 	public function adminSettingsStyleHandle() {
 		return self::ADMIN_SETTINGS_STYLE_HANDLE;
-	}
-
-	public function adminWidgetStyleHandle() {
-		return self::ADMIN_WIDGET_STYLE_HANDLE;
 	}
 
 	public function adminSettingsScriptHandle() {

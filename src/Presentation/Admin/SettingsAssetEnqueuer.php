@@ -29,17 +29,6 @@ final class SettingsAssetEnqueuer {
 			return;
 		}
 
-		if ( 'widgets.php' === $hook ) {
-			wp_enqueue_style(
-				$this->config->adminWidgetStyleHandle(),
-				plugins_url( 'assets/admin-widget.css', $this->pluginFile ),
-				array(),
-				$this->config->version()
-			);
-
-			return;
-		}
-
 		if ( in_array( $hook, array( 'post.php', 'post-new.php' ), true ) && function_exists( 'vc_map' ) ) {
 			$this->enqueueWpBakeryAssets();
 		}
