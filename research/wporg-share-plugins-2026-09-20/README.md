@@ -2,12 +2,15 @@
 
 Snapshot date: 2026-09-20 (Asia/Dhaka)
 
-This directory contains ten plugins downloaded from the WordPress.org plugin API
+This directory records a review of ten plugins downloaded from the WordPress.org plugin API
 and the corresponding `downloads.wordpress.org` ZIP endpoint. Each archive was
 unpacked under `plugins/<slug>/<slug>/`; the API response used to select the
-version is under `metadata/<slug>.json`. Archive hashes are in
-`archives/SHA256SUMS`. `manifest.tsv` records the selected versions, source
-URLs, install counts, and the corresponding archive hash.
+version is under `metadata/<slug>.json`. `manifest.tsv` records the selected
+versions, source URLs, install counts, and the corresponding archive hash.
+
+The unpacked plugins and ZIP files were removed from the tree in December 2026
+to keep checkouts small. To read the exact sources the findings cite, use
+`git show c7d0e0b:research/wporg-share-plugins-2026-09-20/plugins/<slug>/...`.
 
 ## Selection
 

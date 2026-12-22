@@ -27,7 +27,15 @@
 					if (panel ? panel._hssbIconsetRequestId !== requestId : latestRequestId !== requestId) {
 						return;
 					}
-					var icons = typeof response === 'string' ? JSON.parse(response) : response;
+					var icons = response;
+					if (typeof response === 'string') {
+						try {
+							icons = JSON.parse(response);
+						} catch {
+							// A plain-text refusal such as "Unauthorized": keep the current choices.
+							return;
+						}
+					}
 					var container = panel && typeof panel.querySelector === 'function'
 						? (panel.querySelector('[data-vc-shortcode-param-name="icons"] .edit_form_line') || panel.querySelector('.wpb_el_type_checkbox .edit_form_line'))
 						: document.querySelector('[data-vc-shortcode-param-name="icons"] .edit_form_line, .wpb_el_type_checkbox .edit_form_line');

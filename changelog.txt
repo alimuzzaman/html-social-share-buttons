@@ -2,6 +2,13 @@ HTML Social Share Buttons historical changelog
 
 = Unreleased =
 * **FEATURE**: Added BetterLinks support (Free and Pro), off by default. Share buttons can use the published BetterLinks short link of a post, including Pro custom domains, and missing links can be created when a post is published or updated. Creating links needs BetterLinks 3.1.1 or newer.
+* **COMPATIBILITY**: Tested with WordPress 7.2.
+* **FIX**: Let editors and authors change the icon set in WPBakery; the network list no longer breaks for users who cannot manage settings.
+* **FIX**: Kept the unused Native share placeholder hidden beside Copy link on WordPress 5.3-6.3.
+* **FIX**: Returned an empty result, not a fatal error, when a theme calls `zm_sh_btn()` before the plugin has started.
+* **FIX**: Corrected the `%%description%%` label in the template editor: it inserts the site tagline, not a post description.
+* **PERFORMANCE**: Built the block editor data only when an editor opens, decoded saved settings once per change, and dropped an unneeded database query and a filter that ran on every translated string.
+* **MAINTENANCE**: Removed unused icons, an old widget-screen stylesheet and duplicate label code. No button, icon set or setting changed.
 
 = 3.6.0 - 2026-12-07 =
 * **FEATURE**: Added Threads and Mastodon share buttons (off by default) with pinned MIT-licensed icons across all six bundled icon sets.

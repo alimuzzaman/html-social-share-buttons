@@ -1,6 +1,6 @@
 {
 	"slug": "html-social-share-buttons",
-	"wpVersion": "7.1",
+	"wpVersion": "7.2",
 	"plugins": {
 		"html-social-share-buttons": ".",
 		"plugin-check": true,

@@ -116,7 +116,11 @@ final class FrontendController {
 		}
 		$this->translations->load();
 		if ( ! $this->legacyTranslationFilterRegistered ) {
-			add_filter( 'gettext', array( $this, 'translateLegacyDomain' ), 10, 3 );
+			// WordPress 5.5 added a filter per text domain, which skips every other string.
+			$hook = version_compare( (string) get_bloginfo( 'version' ), '5.5', '>=' )
+				? 'gettext_' . $this->translations->textDomain()
+				: 'gettext';
+			add_filter( $hook, array( $this, 'translateLegacyDomain' ), 10, 3 );
 			$this->legacyTranslationFilterRegistered = true;
 		}
 	}

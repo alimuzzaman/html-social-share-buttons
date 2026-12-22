@@ -12,6 +12,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
 
 /**
  * Registers dynamic editor blocks from their metadata and delegates only
@@ -54,6 +55,7 @@ final class BlockRegistrar {
 		if ( function_exists( 'add_action' ) ) {
 			add_action( 'init', array( $this, 'registerBlocks' ) );
 			add_action( 'enqueue_block_editor_assets', array( $this, 'enqueueEditorAppearanceStyle' ) );
+			add_action( 'enqueue_block_editor_assets', array( $this, 'localizeEditorScripts' ) );
 		}
 	}
 
@@ -81,15 +83,11 @@ final class BlockRegistrar {
 
 		$this->registerEditorScript(
 			$this->config->shareBlockEditorHandle(),
-			'social-share',
-			'hssbShareBlock',
-			$this->editorConfig()
+			'social-share'
 		);
 		$this->registerEditorScript(
 			$this->config->socialLinksBlockEditorHandle(),
-			'social-links',
-			'hssbSocialLinksBlock',
-			$this->editorConfig()
+			'social-links'
 		);
 
 		$this->registerMetadata(
@@ -102,6 +100,27 @@ final class BlockRegistrar {
 			array( $this, 'renderSocialLinksBlock' ),
 			$this->config->socialLinksBlockEditorHandle()
 		);
+	}
+
+	/**
+	 * Attach the editor data only where an editor loads: building it reads every
+	 * icon set, and block registration runs on every request.
+	 */
+	public function localizeEditorScripts() {
+		$objects = array(
+			$this->config->shareBlockEditorHandle()       => 'hssbShareBlock',
+			$this->config->socialLinksBlockEditorHandle() => 'hssbSocialLinksBlock',
+		);
+		$config = null;
+		foreach ( $objects as $handle => $objectName ) {
+			if ( false !== strpos( (string) wp_scripts()->get_data( $handle, 'data' ), 'var ' . $objectName . ' =' ) ) {
+				continue;
+			}
+			if ( null === $config ) {
+				$config = $this->editorConfig();
+			}
+			wp_localize_script( $handle, $objectName, $config );
+		}
 	}
 
 	/**
@@ -278,7 +297,7 @@ final class BlockRegistrar {
 		return $this->config->version();
 	}
 
-	private function registerEditorScript( $handle, $entry, $objectName, array $config ) {
+	private function registerEditorScript( $handle, $entry ) {
 		$assetPath = $this->pluginRoot . '/build/' . $entry . '.asset.php';
 		$asset = file_exists( $assetPath ) ? require $assetPath : array();
 		$dependencies = isset( $asset['dependencies'] ) && is_array( $asset['dependencies'] )
@@ -302,7 +321,6 @@ final class BlockRegistrar {
 			$version,
 			true
 		);
-		wp_localize_script( $handle, $objectName, $config );
 		if ( function_exists( 'wp_set_script_translations' ) ) {
 			wp_set_script_translations( $handle, 'html-social-share-buttons', $this->pluginRoot . '/languages' );
 		}
@@ -314,7 +332,7 @@ final class BlockRegistrar {
 		foreach ( $this->networks->all() as $network ) {
 			$networks[] = array(
 				'id'    => $network->id(),
-				'label' => $this->networkLabel( $network->id(), $network->label() ),
+				'label' => BuilderLabels::network( $network->id(), $network->label() ),
 			);
 		}
 
@@ -322,12 +340,12 @@ final class BlockRegistrar {
 			'inherit' => __( 'Inherit from plugin settings', 'html-social-share-buttons' ),
 		);
 		foreach ( IconSetSelectionPolicy::choices( $this->iconSets, $settings->iconSetId() ) as $iconSet ) {
-			$iconSets[ $iconSet->id() ] = $this->iconSetLabel( $iconSet->id(), $iconSet->label() );
+			$iconSets[ $iconSet->id() ] = BuilderLabels::iconSet( $iconSet->id(), $iconSet->label() );
 		}
 		$legacyIconSets = array();
 		if ( $this->iconSets->has( IconSetSelectionPolicy::LEGACY_DEFAULT_ID ) ) {
 			$legacy = $this->iconSets->get( IconSetSelectionPolicy::LEGACY_DEFAULT_ID );
-			$legacyIconSets[ $legacy->id() ] = $this->iconSetLabel( $legacy->id(), $legacy->label() );
+			$legacyIconSets[ $legacy->id() ] = BuilderLabels::iconSet( $legacy->id(), $legacy->label() );
 		}
 
 		return array(
@@ -424,58 +442,6 @@ final class BlockRegistrar {
 		$value = is_scalar( $value ) ? (string) $value : (string) $fallback;
 
 		return function_exists( 'sanitize_key' ) ? sanitize_key( $value ) : strtolower( $value );
-	}
-
-	private function networkLabel( $id, $fallback ) {
-		switch ( (string) $id ) {
-			case 'facebook':
-				return __( 'Facebook', 'html-social-share-buttons' );
-			case 'x':
-				return __( 'X', 'html-social-share-buttons' );
-			case 'linkedin':
-				return __( 'LinkedIn', 'html-social-share-buttons' );
-			case 'pinterest':
-				return __( 'Pinterest', 'html-social-share-buttons' );
-			case 'telegram':
-				return __( 'Telegram', 'html-social-share-buttons' );
-			case 'bluesky':
-				return __( 'Bluesky', 'html-social-share-buttons' );
-			case 'whatsapp':
-				return __( 'WhatsApp', 'html-social-share-buttons' );
-			case 'reddit':
-				return __( 'Reddit', 'html-social-share-buttons' );
-			case 'threads':
-				return __( 'Threads', 'html-social-share-buttons' );
-			case 'mastodon':
-				return __( 'Mastodon', 'html-social-share-buttons' );
-			case 'copy':
-				return __( 'Copy link', 'html-social-share-buttons' );
-			case 'native':
-				return __( 'Native share', 'html-social-share-buttons' );
-			case 'mail':
-				return __( 'Email', 'html-social-share-buttons' );
-			default:
-				return (string) $fallback;
-		}
-	}
-
-	private function iconSetLabel( $id, $fallback ) {
-		switch ( (string) $id ) {
-			case 'default':
-				return __( 'Default (legacy)', 'html-social-share-buttons' );
-			case 'flat':
-				return __( 'Flat', 'html-social-share-buttons' );
-			case 'long-shadows':
-				return __( 'Long Shadows', 'html-social-share-buttons' );
-			case 'prajin':
-				return __( 'Prajin', 'html-social-share-buttons' );
-			case 'bootstrap-solid':
-				return __( 'Bootstrap Solid', 'html-social-share-buttons' );
-			case 'tabler-outline':
-				return __( 'Tabler Outline', 'html-social-share-buttons' );
-			default:
-				return (string) $fallback;
-		}
 	}
 
 	private function isPostExcluded( $contextPostId, $settings ) {

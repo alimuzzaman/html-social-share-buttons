@@ -16,6 +16,10 @@ final class MigrationRunner {
 	}
 
 	public function run() {
+		if ( empty( $this->migrations ) ) {
+			return 0;
+		}
+
 		$current = (int) $this->state->currentVersion();
 
 		foreach ( $this->migrations as $migration ) {

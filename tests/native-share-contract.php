@@ -33,6 +33,11 @@ foreach ( array( null, false, 0, 'false', 'unexpected', array( 'enabled' ), new 
 	native_check( array( 'facebook' ) === $request->networkIds(), 'Malformed native render options must remain off.' );
 }
 
+native_check(
+	false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/assets/frontend/native-share.css' ), '.zmshbt span.native{display:none!important}' ),
+	'The placeholder must stay hidden when wp_kses_post() strips its hidden attribute.'
+);
+
 $networks = ( new BuiltInNetworkProvider() )->createRegistry();
 $sets = ( new ManifestIconSetProvider( dirname( __DIR__ ) . '/resources/iconsets' ) )->createRegistry( $networks );
 $builder = new BuildShareButtons( $networks, $sets, new ResolveShareUrl() );

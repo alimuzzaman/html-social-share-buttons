@@ -18,7 +18,7 @@ Registry metadata and GitHub's advisory API were refreshed on this date. `@wordp
 
 Direct Playwright 1.61.1 and WordPress Scripts 34.2.0 versions are pinned so both lockfiles select the same tested direct tools. The npm lock was regenerated in an isolated directory after its incremental resolver retained a stale nested minimatch; no npm installation replaced the shared pnpm modules.
 
-The overrides are mirrored in `package.json` for npm and `pnpm-workspace.yaml` for pnpm 11. Remove each when the named upstream parent naturally resolves a patched compatible version; run the focused dependency contract and normal build before removal. Do not widen the parent selectors silently.
+The overrides live in `pnpm-workspace.yaml`. Until December 2026 they were also mirrored in `package.json` with an npm lockfile; both were removed because the project installs only with pnpm. Remove each when the named upstream parent naturally resolves a patched compatible version; run the focused dependency contract and normal build before removal. Do not widen the parent selectors silently.
 
 ## Retained findings and exact usage boundaries
 

@@ -36,7 +36,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 	var sharePlaceholders = [
 		{ syntax: '%%title%%', label: text('postTitle', 'Post title'), description: text('postTitleDescription', 'The title of the shared post') },
 		{ syntax: '%%permalink%%', label: text('permalink', 'Permalink'), description: text('permalinkDescription', 'The canonical post URL') },
-		{ syntax: '%%description%%', label: text('postDescription', 'Post description'), description: text('postDescriptionHelp', 'The shared page description') },
+		{ syntax: '%%description%%', label: text('postDescription', 'Site tagline'), description: text('postDescriptionHelp', 'The tagline from Settings > General') },
 		{ syntax: '%%imageurl%%', label: text('featuredImageUrl', 'Featured image URL'), description: text('featuredImageDescription', 'The post\'s featured image') }
 	];
 	var defaults = {

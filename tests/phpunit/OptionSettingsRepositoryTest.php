@@ -145,4 +145,18 @@ final class OptionSettingsRepositoryTest extends WP_UnitTestCase {
 
 		$this->assertArrayNotHasKey( $this->optionName, wp_load_alloptions() );
 	}
+
+	public function testRepeatedLoadsReuseOneDecodedCopyUntilTheOptionChanges(): void {
+		update_option( $this->optionName, array( 'title' => 'First' ) );
+		$repository = new OptionSettingsRepository( $this->optionName, new OptionSettingsCodec() );
+
+		$first = $repository->load();
+		$this->assertSame( $first, $repository->load() );
+
+		update_option( $this->optionName, array( 'title' => 'Second' ) );
+		$this->assertSame( 'Second', $repository->load()->title() );
+
+		delete_option( $this->optionName );
+		$this->assertTrue( $repository->load()->networkStates()['x'] );
+	}
 }
