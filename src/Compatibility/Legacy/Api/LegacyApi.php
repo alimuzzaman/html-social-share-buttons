@@ -34,6 +34,9 @@ final class LegacyApi {
 	}
 
 	public static function has( $getter ) {
+		if ( ! self::$plugin instanceof Plugin ) {
+			return false;
+		}
 		$plugin = self::plugin();
 
 		return is_string( $getter ) && (
@@ -68,6 +71,11 @@ final class LegacyApi {
 	}
 
 	public static function render( array $options, $contextPostId = 0 ) {
+		if ( ! self::$plugin instanceof Plugin ) {
+			// A theme may call zm_sh_btn() before the plugin boots on `init`.
+			return '';
+		}
+
 		$frontend = self::service( 'frontend' );
 		if ( is_object( $frontend ) && method_exists( $frontend, 'render' ) ) {
 			return $frontend->render( $options, (int) $contextPostId );

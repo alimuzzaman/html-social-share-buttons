@@ -145,6 +145,9 @@ assert.equal( container.children.length, 1 );
 assert.equal( container.children[ 0 ].children[ 0 ].value, 'telegram' );
 assert.equal( container.children[ 0 ].children[ 1 ].textContent, 'Telegram' );
 
+responseHandler( 'Unauthorized' );
+assert.equal( container.children.length, 1, 'A refused request must keep the current choices.' );
+
 const legacyVisibilityHandler =
 	changeHandlers[ 'select.wpb_vc_param_value.iconset, select.iconset' ];
 assert.equal( typeof legacyVisibilityHandler, 'function' );

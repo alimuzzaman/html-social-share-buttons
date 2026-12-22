@@ -12,6 +12,8 @@ use stdClass;
 final class OptionSettingsRepository implements SettingsStateStore {
 	private $optionName;
 	private $codec;
+	private $decodedFrom;
+	private $decoded;
 
 	public function __construct( $optionName, SettingsCodec $codec ) {
 		$optionName = (string) $optionName;
@@ -31,7 +33,14 @@ final class OptionSettingsRepository implements SettingsStateStore {
 			return SettingsDefaults::create();
 		}
 
-		return $this->codec->decode( is_array( $stored ) ? $stored : array() );
+		$stored = is_array( $stored ) ? $stored : array();
+		// Settings are immutable, so one decoded copy serves until the option changes.
+		if ( null === $this->decoded || $stored !== $this->decodedFrom ) {
+			$this->decoded     = $this->codec->decode( $stored );
+			$this->decodedFrom = $stored;
+		}
+
+		return $this->decoded;
 	}
 
 	public function readStored( $fallback = array() ) {

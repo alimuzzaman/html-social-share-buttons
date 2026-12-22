@@ -39,9 +39,20 @@ final class WordPressSurfaceContractTest extends WP_UnitTestCase {
 		$script = wp_scripts()->registered[ $this->surface['block']['script_handle'] ];
 		$this->assertSame( $this->surface['block']['script_dependencies'], $script->deps );
 		$this->assertStringEndsWith( '/build/social-share.js', $script->src );
+		$localized = 'var ' . $this->surface['block']['localized_object'] . ' =';
+		$this->assertStringNotContainsString(
+			$localized,
+			isset( $script->extra['data'] ) ? $script->extra['data'] : '',
+			'Registration runs on every request and must not build the editor data.'
+		);
+		$registrar = $block->render_callback[0];
+		$this->assertNotFalse( has_action( 'enqueue_block_editor_assets', array( $registrar, 'localizeEditorScripts' ) ) );
+		$registrar->localizeEditorScripts();
+		$registrar->localizeEditorScripts();
+		$this->assertSame( 1, substr_count( $script->extra['data'], $localized ) );
 		$this->assertStringContainsString(
-			'var ' . $this->surface['block']['localized_object'] . ' =',
-			$script->extra['data']
+			'var hssbSocialLinksBlock =',
+			wp_scripts()->get_data( 'zm-sh-social-links-block', 'data' )
 		);
 		$this->assertStringContainsString( '"bootstrap-solid"', $script->extra['data'] );
 		$this->assertStringContainsString( '"legacyIconsets":{"default":', $script->extra['data'] );
