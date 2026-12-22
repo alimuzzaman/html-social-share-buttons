@@ -52,8 +52,9 @@ function hssb_test_normalize_frontend_output( $html ) {
  * Normalize only the attribute serialization that wp_kses_post() owns.
  *
  * WordPress releases may choose single or double quotes and may serialize an
- * ampersand as either &amp; or &#038;. The renderer contract remains byte-strict;
- * this helper is only for entrypoints whose output passes through KSES.
+ * ampersand as either &amp; or &#038;. WordPress 7.2 also writes attributes in
+ * alphabetical order. The renderer contract remains byte-strict; this helper is
+ * only for entrypoints whose output passes through KSES.
  */
 function hssb_test_normalize_kses_serialization( $html ) {
 	return preg_replace_callback(
@@ -65,10 +66,26 @@ function hssb_test_normalize_kses_serialization( $html ) {
 				$matches[0]
 			);
 
-			return str_replace( array( '&#038;', '&#38;' ), '&amp;', $tag );
+			$tag = str_replace( array( '&#038;', '&#38;' ), '&amp;', $tag );
+
+			return hssb_test_sort_tag_attributes( $tag );
 		},
 		(string) $html
 	);
+}
+
+/**
+ * Sort the attributes of one opening tag by name, leaving their values alone.
+ */
+function hssb_test_sort_tag_attributes( $tag ) {
+	if ( ! preg_match( '/^<([A-Za-z][A-Za-z0-9:-]*)((?:\s+[^\s"\'>\/=]+(?:="[^"]*")?)+)(\s*\/?>)$/', $tag, $parts ) ) {
+		return $tag;
+	}
+
+	preg_match_all( '/[^\s"\'>\/=]+(?:="[^"]*")?/', $parts[2], $attributes );
+	sort( $attributes[0], SORT_STRING );
+
+	return '<' . $parts[1] . ' ' . implode( ' ', $attributes[0] ) . $parts[3];
 }
 
 function hssb_test_load_frontend_scenarios( $path ) {
