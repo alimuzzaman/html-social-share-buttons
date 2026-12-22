@@ -85,7 +85,9 @@ final class OptionSettingsCodec implements SettingsCodec {
 			isset( $stored['mobile_floating_style'] ) && is_scalar( $stored['mobile_floating_style'] )
 				? (string) $stored['mobile_floating_style']
 				: 'inline',
-			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['delete_data_on_uninstall'] ) ? $stored['delete_data_on_uninstall'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['delete_data_on_uninstall'] ) ? $stored['delete_data_on_uninstall'] : false ),
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['use_betterlinks'] ) ? $stored['use_betterlinks'] : false ),
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['create_betterlinks'] ) ? $stored['create_betterlinks'] : false )
 		);
 	}
 
@@ -146,6 +148,8 @@ final class OptionSettingsCodec implements SettingsCodec {
 		) {
 			$original['mobile_floating_style'] = $settings->mobileFloatingStyle();
 		}
+		$this->writeBoolean( $original, 'use_betterlinks', $settings->useBetterLinks() );
+		$this->writeBoolean( $original, 'create_betterlinks', $settings->createBetterLinks() );
 		$this->writeAudience( $original, 'show_for_current_user', $settings->showForCurrentUser() );
 		$this->writeAudience( $original, 'show_for_logged_in_user', $settings->showForLoggedInUser() );
 		$this->writeAudience( $original, 'show_for_logged_out_user', $settings->showForLoggedOutUser() );

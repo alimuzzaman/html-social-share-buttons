@@ -66,6 +66,8 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		post_types: [],
 		mobile_floating_style: 'inline',
 		delete_data_on_uninstall: 0,
+		use_betterlinks: 0,
+		create_betterlinks: 0,
 		show_for_current_user: true,
 		show_for_logged_in_user: true,
 		show_for_logged_out_user: true,
@@ -328,6 +330,8 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'auto_hide_btn':
 				case 'use_port':
 				case 'use_browser_url':
+				case 'use_betterlinks':
+				case 'create_betterlinks':
 				case 'nofollow':
 				case 'delete_data_on_uninstall':
 				case 'show_for_current_user':

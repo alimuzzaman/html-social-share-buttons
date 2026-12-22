@@ -67,6 +67,12 @@ final class HookRegistrationContractTest extends WP_UnitTestCase {
 			'enqueueAssets',
 			20
 		);
+		$this->assertCallback(
+			'wp_after_insert_post',
+			\Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\BetterLinks::class,
+			'createForPost',
+			20
+		);
 	}
 
 	public function testCanonicalAjaxControllerOwnsAllPersistedAjaxActions(): void {

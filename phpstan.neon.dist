@@ -6,6 +6,7 @@ parameters:
 	scanFiles:
 		- html-social-share.php
 		- tests/stubs/elementor.php
+		- tests/stubs/betterlinks.php
 	level: 5
 	paths:
 		- src/Application

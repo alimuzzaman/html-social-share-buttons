@@ -9,6 +9,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\BetterLinks;
 
 final class SettingsPayloadBuilder {
 	private $settings;
@@ -51,6 +52,8 @@ final class SettingsPayloadBuilder {
 		$options['post_types'] = $loaded->postTypes();
 		$options['mobile_floating_style'] = $loaded->mobileFloatingStyle();
 		$options['delete_data_on_uninstall'] = $loaded->deleteDataOnUninstall();
+		$options['use_betterlinks'] = $loaded->useBetterLinks();
+		$options['create_betterlinks'] = $loaded->createBetterLinks();
 		$options['show_for_current_user'] = $loaded->showForCurrentUser();
 		$options['show_for_logged_in_user'] = $loaded->showForLoggedInUser();
 		$options['show_for_logged_out_user'] = $loaded->showForLoggedOutUser();
@@ -73,6 +76,7 @@ final class SettingsPayloadBuilder {
 			'available_post_types'           => $this->availablePostTypes(),
 			'mobile_floating_styles'         => $this->mobileFloatingStyles(),
 			'frontend_features'              => FrontendFeatureRegistry::all(),
+			'betterlinks_active'             => BetterLinks::isActive(),
 			'strings'                        => $this->interfaceStrings(),
 		);
 	}
@@ -257,6 +261,11 @@ final class SettingsPayloadBuilder {
 			'deleteDataOnUninstallHelp'   => __( 'When enabled, deleting this plugin from WordPress also deletes its saved settings, classic widget instances, and per-post disable metadata.', 'html-social-share-buttons' ),
 			'useBrowserUrl'               => __( 'Use browser URL for sharing', 'html-social-share-buttons' ),
 			'useBrowserUrlHelp'           => __( 'Adds JavaScript to public pages so eligible automatic share links use the exact browser address at click time, including query strings and fragments. Custom, post-specific, and archive links keep their server-generated URL.', 'html-social-share-buttons' ),
+			'useBetterLinks'              => __( 'Share BetterLinks short links', 'html-social-share-buttons' ),
+			'useBetterLinksHelp'          => __( 'Share buttons use the BetterLinks short link of the post when it has a published one. Custom URLs, posts without a short link, and links with a password, expiry, or dynamic redirect are shared as before. A short link takes priority over the browser URL.', 'html-social-share-buttons' ),
+			'betterLinksInactive'         => __( 'Needs the BetterLinks plugin, Free or Pro. BetterLinks is not active, so post URLs are shared as before.', 'html-social-share-buttons' ),
+			'createBetterLinks'           => __( 'Create missing BetterLinks short links', 'html-social-share-buttons' ),
+			'createBetterLinksHelp'       => __( 'Creates a short link when a post without one is published or updated. Requires the option above and BetterLinks 3.1.1 or newer.', 'html-social-share-buttons' ),
 			'frontendJsBadge'             => __( 'Adds frontend JavaScript', 'html-social-share-buttons' ),
 			'frontendJsBadgeHelp'         => __( 'Enabling this feature adds JavaScript to public pages on your site.', 'html-social-share-buttons' ),
 			'useBrowserUrlBadgeHelp'      => __( 'Uses the browser address for page-level sharing. Includes query parameters and fragments. Custom URLs and post-specific links keep their existing targets.', 'html-social-share-buttons' ),

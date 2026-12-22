@@ -1,5 +1,8 @@
 HTML Social Share Buttons historical changelog
 
+= Unreleased =
+* **FEATURE**: Added BetterLinks support (Free and Pro), off by default. Share buttons can use the published BetterLinks short link of a post, including Pro custom domains, and missing links can be created when a post is published or updated. Creating links needs BetterLinks 3.1.1 or newer.
+
 = 3.6.0 - 2026-12-07 =
 * **FEATURE**: Added Threads and Mastodon share buttons (off by default) with pinned MIT-licensed icons across all six bundled icon sets.
 * **FEATURE**: Added automatic placement post-type controls, extended the disable metabox and exclusion search to all public custom post types, and fixed slug-based exclusion lookups.

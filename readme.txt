@@ -32,6 +32,7 @@ Use the **HTML Social Share** or **HTML Social Links** Gutenberg block, automati
 * Global social profile links with per-placement inherit or suppress controls, plus FSE Site Editor exclusion support.
 * Independent audience controls for the post author, other logged-in users, and logged-out visitors.
 * Bootstrap Solid default for new sites alongside Tabler Outline, Flat, Long Shadow, Prajin, and retained Legacy Default.
+* Optional BetterLinks support (Free and Pro): share the short link of a post, including Pro custom domains.
 * Per-network URL templates with advisory preview diagnostics, global `nofollow`, and opt-in clean uninstall.
 
 <strong>Shortcode examples:</strong>

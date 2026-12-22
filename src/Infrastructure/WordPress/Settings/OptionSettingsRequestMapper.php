@@ -117,6 +117,12 @@ final class OptionSettingsRequestMapper {
 			'delete_data_on_uninstall' => isset( $input['delete_data_on_uninstall'] )
 				? OptionSettingsTruthiness::isStrictBoolean( $input['delete_data_on_uninstall'] )
 				: false,
+			'use_betterlinks'          => isset( $input['use_betterlinks'] )
+			? OptionSettingsTruthiness::isStrictBoolean( $input['use_betterlinks'] )
+			: false,
+			'create_betterlinks'       => isset( $input['create_betterlinks'] )
+			? OptionSettingsTruthiness::isStrictBoolean( $input['create_betterlinks'] )
+			: false,
 			'show_for_current_user'    => $this->audienceInput( $input, 'show_for_current_user' ),
 			'show_for_logged_in_user'  => $this->audienceInput( $input, 'show_for_logged_in_user' ),
 			'show_for_logged_out_user' => $this->audienceInput( $input, 'show_for_logged_out_user' ),
@@ -150,6 +156,8 @@ final class OptionSettingsRequestMapper {
 			'post_types',
 			'mobile_floating_style',
 			'delete_data_on_uninstall',
+			'use_betterlinks',
+			'create_betterlinks',
 			'show_for_current_user',
 			'show_for_logged_in_user',
 			'show_for_logged_out_user',
@@ -185,6 +193,8 @@ final class OptionSettingsRequestMapper {
 			'nofollow'                 => $settings->noFollow(),
 			'use_browser_url'          => $settings->useBrowserUrl(),
 			'delete_data_on_uninstall' => $settings->deleteDataOnUninstall(),
+			'use_betterlinks'          => $settings->useBetterLinks(),
+			'create_betterlinks'       => $settings->createBetterLinks(),
 		);
 		$audienceFields = array(
 			'show_for_current_user',
