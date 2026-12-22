@@ -126,7 +126,9 @@ final class SettingsRequestSanitizer {
 			isset( $input['mobile_floating_style'] ) && is_scalar( $input['mobile_floating_style'] ) && 'fixed_bottom' === (string) $input['mobile_floating_style']
 				? 'fixed_bottom'
 				: 'inline',
-			OptionSettingsTruthiness::isStrictBoolean( isset( $input['delete_data_on_uninstall'] ) ? $input['delete_data_on_uninstall'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['delete_data_on_uninstall'] ) ? $input['delete_data_on_uninstall'] : false ),
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['use_betterlinks'] ) ? $input['use_betterlinks'] : false ),
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['create_betterlinks'] ) ? $input['create_betterlinks'] : false )
 		);
 	}
 

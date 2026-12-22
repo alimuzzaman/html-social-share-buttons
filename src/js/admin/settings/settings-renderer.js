@@ -484,6 +484,30 @@ export function attachSettingsRenderer(App, dependencies) {
 							}
 						}),
 						e(CheckboxInput, {
+							key: 'use-betterlinks',
+							id: 'use_betterlinks',
+							label: text('useBetterLinks', 'Share BetterLinks short links'),
+							name: 'zm_shbt_fld[use_betterlinks]',
+							checked: options.use_betterlinks,
+							help: data.betterlinks_active
+								? text('useBetterLinksHelp', 'Share buttons use the BetterLinks short link of the post when it has a published one.')
+								: text('betterLinksInactive', 'Needs the BetterLinks plugin, Free or Pro.'),
+							onChange: function (value) {
+								self.update('use_betterlinks', value);
+							}
+						}),
+						e(CheckboxInput, {
+							key: 'create-betterlinks',
+							id: 'create_betterlinks',
+							label: text('createBetterLinks', 'Create missing BetterLinks short links'),
+							name: 'zm_shbt_fld[create_betterlinks]',
+							checked: options.create_betterlinks,
+							help: text('createBetterLinksHelp', 'Creates a short link when a post without one is published or updated. Requires the option above and BetterLinks 3.1.1 or newer.'),
+							onChange: function (value) {
+								self.update('create_betterlinks', value);
+							}
+						}),
+						e(CheckboxInput, {
 							key: 'nofollow',
 							id: 'nofollow',
 							label: text('noFollow', 'No follow social link'),

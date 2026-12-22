@@ -27,6 +27,8 @@ final class Settings {
 	private $postTypes;
 	private $mobileFloatingStyle;
 	private $deleteDataOnUninstall;
+	private $useBetterLinks;
+	private $createBetterLinks;
 
 	public function __construct(
 		$title,
@@ -50,7 +52,9 @@ final class Settings {
 		$useBrowserUrl = false,
 		array $postTypes = array(),
 		$mobileFloatingStyle = 'inline',
-		$deleteDataOnUninstall = false
+		$deleteDataOnUninstall = false,
+		$useBetterLinks = false,
+		$createBetterLinks = false
 	) {
 		$this->title             = (string) $title;
 		$this->iconSetId         = (string) $iconSetId;
@@ -74,6 +78,8 @@ final class Settings {
 		$this->postTypes              = $this->normalizePostTypes( $postTypes );
 		$this->mobileFloatingStyle    = 'fixed_bottom' === (string) $mobileFloatingStyle ? 'fixed_bottom' : 'inline';
 		$this->deleteDataOnUninstall  = (bool) $deleteDataOnUninstall;
+		$this->useBetterLinks         = (bool) $useBetterLinks;
+		$this->createBetterLinks      = (bool) $createBetterLinks;
 	}
 
 	public function title() {
@@ -161,6 +167,14 @@ final class Settings {
 
 	public function useBrowserUrl() {
 		return $this->useBrowserUrl;
+	}
+
+	public function useBetterLinks() {
+		return $this->useBetterLinks;
+	}
+
+	public function createBetterLinks() {
+		return $this->createBetterLinks;
 	}
 
 	/**

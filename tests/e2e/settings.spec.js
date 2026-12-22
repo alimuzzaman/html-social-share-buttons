@@ -2,6 +2,27 @@ const { test, expect } = require( '@playwright/test' );
 const { login } = require( './helpers/wordpress' );
 
 test.describe( 'Settings accessibility', () => {
+	test( 'persists the BetterLinks options', async ( { page } ) => {
+		await login( page );
+		await page.goto( '/wp-admin/options-general.php?page=zm_shbt_opt' );
+		const share = page.getByLabel( 'Share BetterLinks short links', { exact: true } );
+		const create = page.getByLabel( 'Create missing BetterLinks short links', { exact: true } );
+		const shareBefore = await share.isChecked();
+		const createBefore = await create.isChecked();
+		await share.setChecked( ! shareBefore );
+		await create.setChecked( ! createBefore );
+		try {
+			await saveSettings( page );
+			await page.reload();
+			await expect( share ).toBeChecked( { checked: ! shareBefore } );
+			await expect( create ).toBeChecked( { checked: ! createBefore } );
+		} finally {
+			await share.setChecked( shareBefore );
+			await create.setChecked( createBefore );
+			await saveSettings( page );
+		}
+	} );
+
 	test( 'persists the three viewer audience booleans', async ( { page } ) => {
 		test.setTimeout( 60_000 );
 		await login( page );

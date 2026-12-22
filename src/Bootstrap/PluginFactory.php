@@ -16,6 +16,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Definition\ManifestIconSet
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Migration\MigrationRunner;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Migration\WordPressMigrationStateStore;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\ExtensionHooks;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\BetterLinks;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ShareContextFactory;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ViewerVisibilityPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsRequestMapper;
@@ -70,6 +71,7 @@ final class PluginFactory {
 
 		$translations = new TranslationLoader( $paths->file(), $config->textDomain() );
 		$visibility = new ViewerVisibilityPolicy();
+		$betterLinks = new BetterLinks( $settings );
 		$facade = $renderer instanceof RenderFacade
 			? $renderer
 			: new RenderFacade(
@@ -84,7 +86,8 @@ final class PluginFactory {
 				$visibility,
 				$config->buttonAppearanceStyleUrl(),
 				$config->buttonAppearanceStyleHandle(),
-				$config->nativeShareStylesheet()
+				$config->nativeShareStylesheet(),
+				$betterLinks
 			);
 		$assetCollector = new AssetCollector(
 			$assets->stylesheetUrl( $iconSets->get( 'default' ) ),
@@ -163,6 +166,7 @@ final class PluginFactory {
 			),
 			'metabox'   => new MetaboxController( $config ),
 		);
+		$services['betterLinks'] = $betterLinks;
 
 		if ( $settings instanceof SettingsStateStore ) {
 			$shapes = $this->iconShapes( $iconSets );

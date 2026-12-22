@@ -13,6 +13,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\ExtensionHooks;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\BetterLinks;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\HookedShareUrlResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ShareContextFactory;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ViewerVisibilityPolicy;
@@ -37,12 +38,14 @@ final class RenderFacade {
 	private $buttonAppearanceStylesheet;
 	private $buttonAppearanceStyleHandle;
 	private $nativeShareStylesheet;
+	private $shortLinks;
 
 	/**
 	 * @param ExtensionHooks|null       $extensions Optional extension hooks.
 	 * @param ShareContextFactory|null  $contexts Optional context factory.
 	 * @param RenderRequestMapper|null  $mapper Optional request mapper.
 	 * @param HtmlRenderer|null         $renderer Optional HTML renderer.
+	 * @param BetterLinks|null          $shortLinks Optional short-link provider.
 	 */
 	public function __construct(
 		NetworkRegistry $networks,
@@ -56,7 +59,8 @@ final class RenderFacade {
 		$visibility = null,
 		$buttonAppearanceStylesheet = '',
 		$buttonAppearanceStyleHandle = 'hssb-button-appearance',
-		$nativeShareStylesheet = ''
+		$nativeShareStylesheet = '',
+		$shortLinks = null
 	) {
 		$this->networks = $networks;
 		$this->assets = $assets;
@@ -69,6 +73,7 @@ final class RenderFacade {
 		$this->buttonAppearanceStylesheet = (string) $buttonAppearanceStylesheet;
 		$this->buttonAppearanceStyleHandle = (string) $buttonAppearanceStyleHandle;
 		$this->nativeShareStylesheet = (string) $nativeShareStylesheet;
+		$this->shortLinks = $shortLinks instanceof BetterLinks ? $shortLinks : null;
 		$this->builder = new BuildShareButtons(
 			$networks,
 			$iconSets,
@@ -123,7 +128,15 @@ final class RenderFacade {
 		if ( $pageLevelBrowserUrl ) {
 			$options['url'] = $this->contexts->pagePermalink();
 		}
+		$shortUrl = $this->shortLinks && null === $context && ! $pageLevelBrowserUrl && $this->usesCurrentPostPermalink( $explicitUrl )
+			? $this->shortLinks->shortUrl( $this->contexts->permalink( $contextPostId ), $contextPostId )
+			: '';
 		$options = $this->normalizeOptions( $options, $contextPostId );
+		if ( '' !== $shortUrl ) {
+			$options['url'] = $shortUrl;
+			// The browser script would replace the short link with the page address.
+			$options['browser_url_enabled'] = false;
+		}
 		$request = $this->mapper->map( $options );
 		$context = $context
 			? $context

@@ -1,6 +1,7 @@
 HTML Social Share Buttons historical changelog
 
 = Unreleased =
+* **FEATURE**: Added BetterLinks support (Free and Pro), off by default. Share buttons can use the published BetterLinks short link of a post, including Pro custom domains, and missing links can be created when a post is published or updated. Creating links needs BetterLinks 3.1.1 or newer.
 * **COMPATIBILITY**: Tested with WordPress 7.2.
 * **FIX**: Let editors and authors change the icon set in WPBakery; the network list no longer breaks for users who cannot manage settings.
 * **FIX**: Kept the unused Native share placeholder hidden beside Copy link on WordPress 5.3-6.3.
