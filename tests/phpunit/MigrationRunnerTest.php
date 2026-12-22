@@ -11,6 +11,7 @@ final class MigrationRunnerTest extends WP_UnitTestCase {
 
 		$this->assertSame( 0, $runner->run() );
 		$this->assertSame( array(), $state->savedVersions );
+		$this->assertSame( 0, $state->reads, 'Without migrations the version option must not be queried.' );
 	}
 
 	public function testMigrationsRunOnceInVersionOrder(): void {
@@ -57,9 +58,11 @@ final class MigrationRunnerTest extends WP_UnitTestCase {
 
 final class TestMigrationStateStore implements MigrationStateStore {
 	public $savedVersions = array();
+	public $reads = 0;
 	private $version = 0;
 
 	public function currentVersion() {
+		++$this->reads;
 		return $this->version;
 	}
 

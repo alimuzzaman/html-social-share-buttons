@@ -154,7 +154,8 @@ final class SettingsAjaxController {
 
 	private function verifyIconSetRequest( $field ) {
 		check_ajax_referer( $this->config->adminNonceAction(), 'nonce' );
-		if ( ! current_user_can( 'manage_options' ) ) {
+		// Page builders ask for these read-only details on behalf of any editor.
+		if ( ! current_user_can( 'edit_posts' ) ) {
 			wp_die( 'Unauthorized' );
 		}
 		if ( ! isset( $_POST[ $field ] ) || ! is_string( $_POST[ $field ] ) ) {

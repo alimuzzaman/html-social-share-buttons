@@ -54,6 +54,7 @@ final class BlockRegistrar {
 		if ( function_exists( 'add_action' ) ) {
 			add_action( 'init', array( $this, 'registerBlocks' ) );
 			add_action( 'enqueue_block_editor_assets', array( $this, 'enqueueEditorAppearanceStyle' ) );
+			add_action( 'enqueue_block_editor_assets', array( $this, 'localizeEditorScripts' ) );
 		}
 	}
 
@@ -81,15 +82,11 @@ final class BlockRegistrar {
 
 		$this->registerEditorScript(
 			$this->config->shareBlockEditorHandle(),
-			'social-share',
-			'hssbShareBlock',
-			$this->editorConfig()
+			'social-share'
 		);
 		$this->registerEditorScript(
 			$this->config->socialLinksBlockEditorHandle(),
-			'social-links',
-			'hssbSocialLinksBlock',
-			$this->editorConfig()
+			'social-links'
 		);
 
 		$this->registerMetadata(
@@ -102,6 +99,27 @@ final class BlockRegistrar {
 			array( $this, 'renderSocialLinksBlock' ),
 			$this->config->socialLinksBlockEditorHandle()
 		);
+	}
+
+	/**
+	 * Attach the editor data only where an editor loads: building it reads every
+	 * icon set, and block registration runs on every request.
+	 */
+	public function localizeEditorScripts() {
+		$objects = array(
+			$this->config->shareBlockEditorHandle()       => 'hssbShareBlock',
+			$this->config->socialLinksBlockEditorHandle() => 'hssbSocialLinksBlock',
+		);
+		$config = null;
+		foreach ( $objects as $handle => $objectName ) {
+			if ( false !== strpos( (string) wp_scripts()->get_data( $handle, 'data' ), 'var ' . $objectName . ' =' ) ) {
+				continue;
+			}
+			if ( null === $config ) {
+				$config = $this->editorConfig();
+			}
+			wp_localize_script( $handle, $objectName, $config );
+		}
 	}
 
 	/**
@@ -278,7 +296,7 @@ final class BlockRegistrar {
 		return $this->config->version();
 	}
 
-	private function registerEditorScript( $handle, $entry, $objectName, array $config ) {
+	private function registerEditorScript( $handle, $entry ) {
 		$assetPath = $this->pluginRoot . '/build/' . $entry . '.asset.php';
 		$asset = file_exists( $assetPath ) ? require $assetPath : array();
 		$dependencies = isset( $asset['dependencies'] ) && is_array( $asset['dependencies'] )
@@ -302,7 +320,6 @@ final class BlockRegistrar {
 			$version,
 			true
 		);
-		wp_localize_script( $handle, $objectName, $config );
 		if ( function_exists( 'wp_set_script_translations' ) ) {
 			wp_set_script_translations( $handle, 'html-social-share-buttons', $this->pluginRoot . '/languages' );
 		}

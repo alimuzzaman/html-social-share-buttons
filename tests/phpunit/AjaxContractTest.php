@@ -309,6 +309,25 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		$this->assertStringEndsWith( '/iconset/default/preview.png', $preview );
 	}
 
+	public function testIconsetDetailsServeEditorsButNotSubscribers(): void {
+		$this->_setRole( 'editor' );
+		$_POST = array(
+			'nonce'   => wp_create_nonce( 'zm_sh_admin' ),
+			'iconset' => 'default',
+		);
+		$details = $this->requestJson( 'get_iconset_details' );
+		$this->assertSame( 'Facebook', $details['facebook'] );
+
+		$this->_setRole( 'subscriber' );
+		$_POST['nonce'] = wp_create_nonce( 'zm_sh_admin' );
+		try {
+			$this->requestRaw( 'get_iconset_details' );
+			$this->fail( 'Expected a subscriber to be refused.' );
+		} catch ( WPAjaxDieStopException $exception ) {
+			$this->assertSame( 'Unauthorized', $exception->getMessage() );
+		}
+	}
+
 	public function testIconsetObjectEndpointReturnsTheLegacyPublicProperties(): void {
 		$this->_setRole( 'administrator' );
 		$_POST = array(

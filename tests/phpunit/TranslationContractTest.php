@@ -55,4 +55,13 @@ final class TranslationContractTest extends WP_UnitTestCase {
 			$zm_sh->translate_legacy_domain( 'Left', 'Left', 'another-domain' )
 		);
 	}
+
+	public function testLegacyCatalogFallbackReachesOrdinaryTranslationCalls(): void {
+		unload_textdomain( 'html-social-share-buttons' );
+		unload_textdomain( 'zm-sh' );
+		$this->assertTrue( load_textdomain( 'zm-sh', dirname( __DIR__, 2 ) . '/languages/zm-sh-fr_FR.mo' ) );
+
+		$this->assertSame( 'Gauche', __( 'Left', 'html-social-share-buttons' ) );
+		$this->assertSame( 'Left', __( 'Left', 'another-domain' ) );
+	}
 }
