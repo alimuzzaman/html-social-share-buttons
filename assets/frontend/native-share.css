@@ -251,3 +251,59 @@
 		margin: 0 !important;
 	}
 }
+.zmshbt[class].hssb-size--small button.hssb-native-button,.zmshbt[class].hssb-size--large button.hssb-native-button{
+	width: var(--hssb-size);
+	height: var(--hssb-size);
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
+}
+.zmshbt[class].hssb-size--small.prajin.square button.hssb-native-button,.zmshbt[class].hssb-size--large.prajin.square button.hssb-native-button{
+	width: calc(var(--hssb-size) * 1.28);
+}
+.zmshbt[class].hssb-size--small.hssb-appearance--framed button.hssb-native-button,.zmshbt[class].hssb-size--small.hssb-appearance--soft-shadow button.hssb-native-button{
+	padding: 3px;
+}
+.zmshbt[class].hssb-color--mono button.hssb-native-button{
+	filter: grayscale(1);
+}
+.zmshbt[class].hssb-color--mono button.hssb-native-button:hover,.zmshbt[class].hssb-color--mono button.hssb-native-button:focus{
+	filter: none;
+}
+.zmshbt[class].hssb-labels button.hssb-native-button:not(.zmshbt-profile-link){
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	width: auto;
+	height: 36px;
+	height: var(--hssb-size, var(--hssb-target-size, 36px));
+	padding: 0 10px 0 44px;
+	padding: 0 10px 0 calc(var(--hssb-size, var(--hssb-target-size, 36px)) + 8px);
+	color: inherit;
+	line-height: 1.2;
+	text-decoration: none;
+	vertical-align: middle;
+	background-origin: padding-box;
+	background-position: left center;
+	background-repeat: no-repeat;
+	background-size: auto 100%;
+}
+.zmshbt[class].hssb-labels.prajin.square button.hssb-native-button:not(.zmshbt-profile-link){
+	width: auto;
+	padding-left: calc(var(--hssb-size, var(--hssb-target-size, 36px)) * 1.28 + 8px);
+}
+.zmshbt[class].hssb-labels.hssb-appearance--framed button.hssb-native-button:not(.zmshbt-profile-link),.zmshbt[class].hssb-labels.hssb-appearance--soft-shadow button.hssb-native-button:not(.zmshbt-profile-link){
+	background-position: 4px center;
+	background-size: auto calc(100% - 8px);
+}
+.zmshbt[class].hssb-labels.circle button.hssb-native-button:not(.zmshbt-profile-link){
+	border-radius: 999px;
+}
+.zmshbt[class].hssb-labels button.hssb-native-button:not(.zmshbt-profile-link):hover,.zmshbt[class].hssb-labels button.hssb-native-button:not(.zmshbt-profile-link):active{
+	transform: none;
+}
+[dir="rtl"] .zmshbt[class].hssb-labels button.hssb-native-button:not(.zmshbt-profile-link){
+	padding-right: calc(var(--hssb-size, var(--hssb-target-size, 36px)) + 8px);
+	padding-left: 10px;
+	background-position: right center;
+}

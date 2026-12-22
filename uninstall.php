@@ -39,6 +39,9 @@ $hssb_cleanup_site = static function () use ( $hssb_is_strict_true ) {
 	delete_option( 'widget_html_share_button_widget' );
 	delete_post_meta_by_key( '_zm_sh_disable_share' );
 	delete_post_meta_by_key( '_hssb_betterlinks_id' );
+	delete_post_meta_by_key( '_hssb_share_title' );
+	delete_post_meta_by_key( '_hssb_share_text' );
+	delete_post_meta_by_key( '_hssb_share_image' );
 };
 
 if ( is_multisite() && function_exists( 'get_sites' ) ) {

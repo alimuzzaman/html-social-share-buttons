@@ -5,12 +5,16 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-The current release branch (`3.6.0`) adds Threads and Mastodon share buttons, automatic placement post-type filtering, full public CPT metabox/exclusion support, a CSS-only mobile sticky bottom bar, Block API v3 FSE enhancements, opt-in clean uninstall, and Core Web Vitals / bugfix hardening (classic widget boot timing, head-enqueued CSS with zero unused CSS leakage, percent-encoding and HTML-entity preservation, and global `nofollow`/template inheritance across all integrations). Existing sites retain their current output unless optional features are enabled.
+Version 3.7.0 adds BetterLinks support, a share title, text and image for each post,
+button size, color and network names, an HTML Share Quote block, LINE and Microsoft
+Teams buttons, and settings export and import. Existing sites keep their current
+output unless these options are used, except that an empty title no longer prints an
+empty heading.
 
 ## Features
 
 - Facebook, X, LinkedIn, Pinterest, Telegram, Bluesky, WhatsApp, Reddit, Threads,
-  Mastodon, and email share actions, plus optional Copy link and Native share
+  Mastodon, LINE, Microsoft Teams, and email share actions, plus optional Copy link and Native share
   buttons.
 - Admin-only sample URL previews and template diagnostics, without saving or
   contacting sharing services.

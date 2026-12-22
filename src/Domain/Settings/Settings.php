@@ -29,6 +29,7 @@ final class Settings {
 	private $deleteDataOnUninstall;
 	private $useBetterLinks;
 	private $createBetterLinks;
+	private $buttonStyle;
 
 	public function __construct(
 		$title,
@@ -54,7 +55,8 @@ final class Settings {
 		$mobileFloatingStyle = 'inline',
 		$deleteDataOnUninstall = false,
 		$useBetterLinks = false,
-		$createBetterLinks = false
+		$createBetterLinks = false,
+		$buttonStyle = null
 	) {
 		$this->title             = (string) $title;
 		$this->iconSetId         = (string) $iconSetId;
@@ -80,6 +82,7 @@ final class Settings {
 		$this->deleteDataOnUninstall  = (bool) $deleteDataOnUninstall;
 		$this->useBetterLinks         = (bool) $useBetterLinks;
 		$this->createBetterLinks      = (bool) $createBetterLinks;
+		$this->buttonStyle            = $buttonStyle instanceof ButtonStyle ? $buttonStyle : new ButtonStyle();
 	}
 
 	public function title() {
@@ -163,6 +166,17 @@ final class Settings {
 
 	public function buttonAppearance() {
 		return $this->buttonAppearance;
+	}
+
+	public function buttonStyle() {
+		return $this->buttonStyle;
+	}
+
+	/**
+	 * The pack stylesheet alone is enough only for the legacy look.
+	 */
+	public function needsAppearanceStylesheet() {
+		return ButtonAppearance::LEGACY !== $this->buttonAppearance || array() !== $this->buttonStyle->modifiers();
 	}
 
 	public function useBrowserUrl() {

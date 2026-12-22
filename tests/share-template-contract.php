@@ -16,6 +16,8 @@ $expected = array(
 	'reddit'    => 'https://www.reddit.com/submit?url=%%permalink%%&title=%%title%%',
 	'threads'   => 'https://www.threads.com/intent/post?url=%%permalink%%&text=%%title%%',
 	'mastodon'  => 'https://share.joinmastodon.org/?text=%%title%%%20%%permalink%%',
+	'line'      => 'https://social-plugins.line.me/lineit/share?url=%%permalink%%&text=%%title%%',
+	'teams'     => 'https://teams.microsoft.com/share?href=%%permalink%%&msgText=%%title%%',
 	'copy'      => '%%permalink%%',
 	'native'    => '%%permalink%%',
 	'mail'      => 'mailto:?subject=%%title%%&body=%%permalink%%',
@@ -54,7 +56,7 @@ foreach ( glob( __DIR__ . '/../resources/iconsets/*.php' ) as $manifest ) {
 		fwrite( STDERR, sprintf( "New platform IDs are missing from %s.\n", $manifest ) );
 		exit( 1 );
 	}
-	if ( array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'copy', 'native', 'mail' ) !== array_keys( $definition['icons'] ) ) {
+	if ( array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'copy', 'native', 'mail' ) !== array_keys( $definition['icons'] ) ) {
 		fwrite( STDERR, sprintf( "Icon manifest network order changed in %s.\n", $manifest ) );
 		exit( 1 );
 	}
@@ -70,7 +72,7 @@ $icon_asset_directories = array(
 	'iconset/prajin/circle',
 );
 
-$icon_asset_platforms = array( 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'copy' );
+$icon_asset_platforms = array( 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'copy' );
 
 foreach ( $icon_asset_directories as $directory ) {
 	foreach ( $icon_asset_platforms as $platform ) {

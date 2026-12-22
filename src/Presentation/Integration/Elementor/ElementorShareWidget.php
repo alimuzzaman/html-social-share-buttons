@@ -2,7 +2,6 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Elementor;
 
-use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Rendering\RenderFacade;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
@@ -155,7 +154,7 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 			$handles[] = 'social-share-' . sanitize_key( $iconSet->id() );
 		}
 		$settings = $this->settings->load();
-		if ( ButtonAppearance::LEGACY !== $settings->buttonAppearance() ) {
+		if ( $settings->needsAppearanceStylesheet() ) {
 			$handles[] = $this->config->buttonAppearanceStyleHandle();
 		}
 		$networkStates = $settings->networkStates();

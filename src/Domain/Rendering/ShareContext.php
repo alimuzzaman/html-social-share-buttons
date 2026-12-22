@@ -23,6 +23,13 @@ final class ShareContext {
 		return $this->title;
 	}
 
+	/**
+	 * Templates can use the title or the description, so both carry the text.
+	 */
+	public function withSharedText( $text ) {
+		return new self( $this->permalink, $text, $text, $this->imageUrl );
+	}
+
 	public function description() {
 		return $this->description;
 	}

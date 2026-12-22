@@ -12,6 +12,7 @@ $localizedSources = array(
 	$root . '/src/js/admin/settings/components.js',
 	$root . '/src/js/admin/settings/settings-renderer.js',
 	$root . '/src/js/admin/settings/template-editor-behavior.js',
+	$root . '/src/js/admin/settings/backup-behavior.js',
 	$root . '/src/js/admin/profile-links.js',
 );
 $keys = array();
@@ -35,6 +36,9 @@ foreach ( array_keys( $keys ) as $key ) {
 $blockSource = (string) file_get_contents( $root . '/src/js/blocks/social-share/register.js' );
 $socialLinksBlockSource = (string) file_get_contents(
 	$root . '/src/js/blocks/social-links/register.js'
+);
+$shareQuoteBlockSource = (string) file_get_contents(
+	$root . '/src/js/blocks/share-quote/register.js'
 );
 $sharedBlockSource = (string) file_get_contents(
 	$root . '/src/js/blocks/shared/networks.js'
@@ -68,13 +72,13 @@ $sharedBlockStrings = array( 'Square', 'Circle' );
 preg_match_all( "/__\(\s*['\"]([^'\"]+)['\"]\s*,/", $sharedBlockSource, $sharedMatches );
 $sharedBlockStrings = array_merge( $sharedBlockStrings, $sharedMatches[1] );
 $entryBlockStrings = array();
-foreach ( array( 'social-share' => $blockSource, 'social-links' => $socialLinksBlockSource ) as $entry => $source ) {
+foreach ( array( 'social-share' => $blockSource, 'social-links' => $socialLinksBlockSource, 'share-quote' => $shareQuoteBlockSource ) as $entry => $source ) {
 	preg_match_all( "/__\(\s*['\"]([^'\"]+)['\"]\s*,/", $source, $matches );
 	$entryBlockStrings[ $entry ] = array_values(
 		array_unique( array_merge( $sharedBlockStrings, $matches[1] ) )
 	);
 }
-$blockStrings = array_values( array_unique( array_merge( $entryBlockStrings['social-share'], $entryBlockStrings['social-links'] ) ) );
+$blockStrings = array_values( array_unique( array_merge( $entryBlockStrings['social-share'], $entryBlockStrings['social-links'], $entryBlockStrings['share-quote'] ) ) );
 foreach ( $blockStrings as $message ) {
 	if ( false === strpos( $pot, 'msgid "' . addcslashes( $message, "\\\"" ) . '"' ) ) {
 		echo 'JavaScript localization contract failed: POT is missing ' . esc_html( $message ) . ".\n";
@@ -82,7 +86,7 @@ foreach ( $blockStrings as $message ) {
 	}
 }
 
-foreach ( array( 'social-share', 'social-links' ) as $entry ) {
+foreach ( array( 'social-share', 'social-links', 'share-quote' ) as $entry ) {
 	$translationPath = $root . '/languages/html-social-share-buttons-fr_FR-' . md5( 'build/' . $entry . '.js' ) . '.json';
 	$catalog = is_file( $translationPath )
 		? json_decode( (string) file_get_contents( $translationPath ), true )

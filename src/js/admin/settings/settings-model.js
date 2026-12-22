@@ -32,6 +32,7 @@ export function normalizeSettingsOptions($, defaults, raw) {
 	options.auto_hide_btn = toBoolean(options.auto_hide_btn);
 	options.use_port = toBoolean(options.use_port);
 	options.nofollow = toBoolean(options.nofollow);
+	options.show_labels = toBoolean(options.show_labels);
 	options.use_browser_url = toBoolean(options.use_browser_url);
 	options.delete_data_on_uninstall = toBoolean(options.delete_data_on_uninstall);
 	options.post_types = Array.isArray(options.post_types) ? options.post_types.slice() : [];
@@ -43,6 +44,8 @@ export function normalizeSettingsOptions($, defaults, raw) {
 	options.show_for_logged_out_user = toBoolean(options.show_for_logged_out_user);
 	options.excludes = options.excludes || '';
 	options.button_appearance = normalizeButtonAppearance(options.button_appearance);
+	options.button_size = ['small', 'large'].indexOf(options.button_size) === -1 ? 'default' : options.button_size;
+	options.button_color = options.button_color === 'mono' ? 'mono' : 'brand';
 	return options;
 }
 

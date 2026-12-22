@@ -8,6 +8,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderPlacement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderRequest;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderResult;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ResolvedButton;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
 
 /**
  * Canonical frontend markup renderer.
@@ -24,12 +25,12 @@ final class HtmlRenderer {
 		$shapeClass = ''
 	) {
 		$output = '';
-		if ( $request->showHeading() || $this->showsHeading( $request->placement() ) ) {
+		if ( '' !== trim( $request->heading() ) && ( $request->showHeading() || $this->showsHeading( $request->placement() ) ) ) {
 			$output = '<h3>' . esc_html( $request->heading() ) . '</h3>';
 		}
 
 		$appearanceClass = ButtonAppearance::modifier( $request->buttonAppearance() );
-		$isFloating = in_array( $request->placement(), array( RenderPlacement::FLOATING_LEFT, RenderPlacement::FLOATING_RIGHT ), true );
+		$isFloating = $request->isFloating();
 		$autoHideClass = '';
 		if ( $request->autoHideEnabled() && $isFloating ) {
 			$autoHideClass = 'hssb-rail--auto-hide';
@@ -56,6 +57,9 @@ final class HtmlRenderer {
 		if ( '' !== $mobileFloatingClass ) {
 			$output .= ' ' . esc_attr( $mobileFloatingClass );
 		}
+		foreach ( $request->styleModifiers() as $modifier ) {
+			$output .= ' ' . esc_attr( $modifier );
+		}
 		if ( $request->browserUrlEnabled() && $this->hasBrowserDescriptors( $result ) ) {
 			$output .= "' data-hssb-browser-url='1";
 		}
@@ -66,12 +70,13 @@ final class HtmlRenderer {
 			$hasCopy = $hasCopy || $button->network()->isCopyAction();
 		}
 		foreach ( $result->buttons() as $button ) {
+			$visibleLabel = $request->showLabels() ? $this->visibleLabel( $button->network() ) : '';
 			if ( $button->network()->isNativeAction() ) {
-				$output .= $this->nativeShare( $button, $hasCopy );
+				$output .= $this->nativeShare( $button, $hasCopy, $visibleLabel );
 				continue;
 			}
 			if ( $button->network()->isCopyAction() ) {
-				$output .= $this->copyLink( $button, $result );
+				$output .= $this->copyLink( $button, $result, $visibleLabel );
 				continue;
 			}
 			$label = sprintf(
@@ -89,7 +94,7 @@ final class HtmlRenderer {
 				esc_attr( implode( ' ', $result->relTokens() ) ) .
 				"' aria-label='" .
 				esc_attr( $label ) .
-				"'></a>\n";
+				"'>" . $visibleLabel . "</a>\n";
 		}
 
 		if ( ! empty( $result->buttons() ) && ! empty( $result->profileLinks() ) ) {
@@ -120,7 +125,17 @@ final class HtmlRenderer {
 		return $output . '</div>';
 	}
 
-	private function nativeShare( ResolvedButton $button, $hasCopy ) {
+	/**
+	 * The browser script renames the Native share fallback, so its label starts
+	 * with the action that works without JavaScript.
+	 */
+	private function visibleLabel( Network $network ) {
+		$id = $network->isNativeAction() ? 'copy' : $network->id();
+
+		return "<span class='hssb-label'>" . esc_html( BuilderLabels::network( $id, $network->label() ) ) . '</span>';
+	}
+
+	private function nativeShare( ResolvedButton $button, $hasCopy, $visibleLabel = '' ) {
 		$tag = $hasCopy ? 'span' : 'a';
 		$attributes = $hasCopy ? " hidden style='display:none'" : " href='" . $this->buttonUrl( $button ) . "'";
 
@@ -135,7 +150,7 @@ final class HtmlRenderer {
 			"' data-hssb-copied-label='" . esc_attr__( 'Link copied', 'html-social-share-buttons' ) .
 			"' data-hssb-copy-failed-label='" . esc_attr__( 'Could not copy the link', 'html-social-share-buttons' ) .
 			"' aria-label='" . esc_attr__( 'Copy link', 'html-social-share-buttons' ) .
-			"'></" . $tag . ">\n";
+			"'>" . $visibleLabel . '</' . $tag . ">\n";
 	}
 
 	/**
@@ -143,7 +158,7 @@ final class HtmlRenderer {
 	 * (and can be copied from the context menu) when the clipboard script is
 	 * unavailable. The script intercepts plain clicks and copies the href.
 	 */
-	private function copyLink( ResolvedButton $button, RenderResult $result ) {
+	private function copyLink( ResolvedButton $button, RenderResult $result, $visibleLabel = '' ) {
 		return "<a class='" .
 			esc_attr( $this->cssClass( $button->network() ) ) .
 			"' href='" .
@@ -157,7 +172,7 @@ final class HtmlRenderer {
 			esc_attr( implode( ' ', $result->relTokens() ) ) .
 			"' aria-label='" .
 			esc_attr__( 'Copy link', 'html-social-share-buttons' ) .
-			"'></a>\n";
+			"'>" . $visibleLabel . "</a>\n";
 	}
 
 	/**

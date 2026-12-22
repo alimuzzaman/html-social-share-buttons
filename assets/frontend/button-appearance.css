@@ -317,3 +317,89 @@
 		padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
 	}
 }
+
+/* Size, color and label choices come last so they apply to every pack and appearance. */
+.zmshbt.hssb-size--small {
+	--hssb-size: 28px;
+	--hssb-target-size: 28px;
+}
+
+.zmshbt.hssb-size--large {
+	--hssb-size: 48px;
+	--hssb-target-size: 48px;
+}
+
+.zmshbt[class].hssb-size--small a,
+.zmshbt[class].hssb-size--large a {
+	width: var(--hssb-size);
+	height: var(--hssb-size);
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
+}
+
+/* Prajin squares are wider than they are tall. */
+.zmshbt[class].hssb-size--small.prajin.square a,
+.zmshbt[class].hssb-size--large.prajin.square a {
+	width: calc(var(--hssb-size) * 1.28);
+}
+
+.zmshbt[class].hssb-size--small.hssb-appearance--framed a,
+.zmshbt[class].hssb-size--small.hssb-appearance--soft-shadow a {
+	padding: 3px;
+}
+
+.zmshbt[class].hssb-color--mono a {
+	filter: grayscale(1);
+}
+
+.zmshbt[class].hssb-color--mono a:hover,
+.zmshbt[class].hssb-color--mono a:focus {
+	filter: none;
+}
+
+.zmshbt[class].hssb-labels a:not(.zmshbt-profile-link) {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	width: auto;
+	height: 36px;
+	height: var(--hssb-size, var(--hssb-target-size, 36px));
+	padding: 0 10px 0 44px;
+	padding: 0 10px 0 calc(var(--hssb-size, var(--hssb-target-size, 36px)) + 8px);
+	color: inherit;
+	line-height: 1.2;
+	text-decoration: none;
+	vertical-align: middle;
+	background-origin: padding-box;
+	background-position: left center;
+	background-repeat: no-repeat;
+	background-size: auto 100%;
+}
+
+.zmshbt[class].hssb-labels.prajin.square a:not(.zmshbt-profile-link) {
+	width: auto;
+	padding-left: calc(var(--hssb-size, var(--hssb-target-size, 36px)) * 1.28 + 8px);
+}
+
+.zmshbt[class].hssb-labels.hssb-appearance--framed a:not(.zmshbt-profile-link),
+.zmshbt[class].hssb-labels.hssb-appearance--soft-shadow a:not(.zmshbt-profile-link) {
+	background-position: 4px center;
+	background-size: auto calc(100% - 8px);
+}
+
+/* A 50% radius on a wide button is an ellipse that clips the icon. */
+.zmshbt[class].hssb-labels.circle a:not(.zmshbt-profile-link) {
+	border-radius: 999px;
+}
+
+.zmshbt[class].hssb-labels a:not(.zmshbt-profile-link):hover,
+.zmshbt[class].hssb-labels a:not(.zmshbt-profile-link):active {
+	transform: none;
+}
+
+[dir="rtl"] .zmshbt[class].hssb-labels a:not(.zmshbt-profile-link) {
+	padding-right: calc(var(--hssb-size, var(--hssb-target-size, 36px)) + 8px);
+	padding-left: 10px;
+	background-position: right center;
+}

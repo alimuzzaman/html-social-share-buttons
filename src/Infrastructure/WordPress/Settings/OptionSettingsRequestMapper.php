@@ -2,6 +2,7 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings;
 
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Placement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
 
@@ -27,9 +28,36 @@ final class OptionSettingsRequestMapper {
 		'reddit',
 		'threads',
 		'mastodon',
+		'line',
+		'teams',
 		'copy',
 		'native',
 		'mail',
+	);
+	private $scalarFields = array(
+		'title',
+		'iconset',
+		'button_appearance',
+		'button_size',
+		'button_color',
+		'show_labels',
+		'iconset_type',
+		'excludes',
+		'show_left',
+		'show_right',
+		'show_before_post',
+		'show_after_post',
+		'auto_hide_btn',
+		'nofollow',
+		'use_browser_url',
+		'post_types',
+		'mobile_floating_style',
+		'delete_data_on_uninstall',
+		'use_betterlinks',
+		'create_betterlinks',
+		'show_for_current_user',
+		'show_for_logged_in_user',
+		'show_for_logged_out_user',
 	);
 	private $allowedNetworkKeys;
 
@@ -83,6 +111,9 @@ final class OptionSettingsRequestMapper {
 			'title'                    => isset( $input['title'] ) ? $input['title'] : '',
 			'icon_set'                 => isset( $input['iconset'] ) ? $input['iconset'] : '',
 			'button_appearance'        => isset( $input['button_appearance'] ) ? $input['button_appearance'] : '',
+			'button_size'              => isset( $input['button_size'] ) ? $input['button_size'] : '',
+			'button_color'             => isset( $input['button_color'] ) ? $input['button_color'] : '',
+			'show_labels'              => isset( $input['show_labels'] ) ? $input['show_labels'] : false,
 			'icon_shape'               => isset( $input['iconset_type'] ) ? $input['iconset_type'] : '',
 			'placements'               => $placements,
 			'placement_shapes'         => $placementShapes,
@@ -134,35 +165,69 @@ final class OptionSettingsRequestMapper {
 	}
 
 	/**
+	 * The part of a stored option that this mapper replaces, in the form an
+	 * exported file holds. Filtering that result again changes nothing, which is
+	 * how an import tells a real file from a damaged one.
+	 */
+	public function ownedFields( array $stored ) {
+		$owned = array();
+		foreach ( $this->scalarFields as $field ) {
+			if ( 'post_types' !== $field && isset( $stored[ $field ] ) && is_scalar( $stored[ $field ] ) ) {
+				$owned[ $field ] = $stored[ $field ];
+			}
+		}
+		if ( isset( $stored['post_types'] ) && is_array( $stored['post_types'] ) ) {
+			$owned['post_types'] = array_filter( $stored['post_types'], 'is_string' );
+		}
+		if ( isset( $stored['icons'] ) && is_array( $stored['icons'] ) ) {
+			$owned['icons'] = $this->ownedIcons( $stored['icons'] );
+		}
+		$nested = array(
+			'show_in'                 => array( array_keys( $this->placements ), 'is_scalar' ),
+			'profile_link_placements' => array( array_keys( $this->placements ), 'is_string' ),
+			'share_templates'         => array( $this->allowedNetworkKeys, 'is_string' ),
+			'profile_links'           => array( $this->allowedNetworkKeys, 'is_string' ),
+		);
+		foreach ( $nested as $field => $rule ) {
+			if ( isset( $stored[ $field ] ) && is_array( $stored[ $field ] ) ) {
+				$owned[ $field ] = array_filter( array_intersect_key( $stored[ $field ], array_flip( $rule[0] ) ), $rule[1] );
+			}
+		}
+		// Rendering reads a legacy twitter template as the X template.
+		if ( isset( $owned['share_templates']['twitter'] ) ) {
+			$owned['share_templates'] += array( 'x' => $owned['share_templates']['twitter'] );
+			unset( $owned['share_templates']['twitter'] );
+		}
+
+		return $owned;
+	}
+
+	/**
+	 * Saved values can be any text, but the save path accepts only a few, so
+	 * write each network the way rendering reads it. An off value stays, because
+	 * automatic placement still shows that network.
+	 */
+	private function ownedIcons( array $icons ) {
+		$owned = array();
+		foreach ( array_intersect_key( $icons, array_flip( $this->allowedNetworkKeys ) ) as $networkKey => $value ) {
+			if ( ! in_array( $networkKey, OptionSettingsTruthiness::OPT_IN_NETWORKS, true ) ) {
+				$owned[ $networkKey ] = OptionSettingsTruthiness::isTruthy( $value ) ? '1' : false;
+			} elseif ( OptionSettingsTruthiness::isStrictBoolean( $value ) ) {
+				$owned[ $networkKey ] = '1';
+			}
+		}
+
+		return $owned;
+	}
+
+	/**
 	 * Replace core-owned form fields while retaining opaque extension data.
 	 */
 	public function toStoredReplacement( Settings $settings, array $input, array $stored ) {
 		// Retired controls are owned by stored data, never by admin input.
 		unset( $input['g_analytics'], $input['use_port'] );
 		$replacement = $stored;
-		$scalarFields = array(
-			'title',
-			'iconset',
-			'button_appearance',
-			'iconset_type',
-			'excludes',
-			'show_left',
-			'show_right',
-			'show_before_post',
-			'show_after_post',
-			'auto_hide_btn',
-			'nofollow',
-			'use_browser_url',
-			'post_types',
-			'mobile_floating_style',
-			'delete_data_on_uninstall',
-			'use_betterlinks',
-			'create_betterlinks',
-			'show_for_current_user',
-			'show_for_logged_in_user',
-			'show_for_logged_out_user',
-		);
-		foreach ( $scalarFields as $field ) {
+		foreach ( $this->scalarFields as $field ) {
 			unset( $replacement[ $field ] );
 		}
 
@@ -195,6 +260,7 @@ final class OptionSettingsRequestMapper {
 			'delete_data_on_uninstall' => $settings->deleteDataOnUninstall(),
 			'use_betterlinks'          => $settings->useBetterLinks(),
 			'create_betterlinks'       => $settings->createBetterLinks(),
+			'show_labels'              => $settings->buttonStyle()->showLabels(),
 		);
 		$audienceFields = array(
 			'show_for_current_user',
@@ -275,6 +341,14 @@ final class OptionSettingsRequestMapper {
 					: $this->sanitizeShape( $value, $settings->defaultIconShape() );
 			} elseif ( 'button_appearance' === $key ) {
 				$sanitized['button_appearance'] = $settings->buttonAppearance();
+			} elseif ( 'button_size' === $key ) {
+				if ( ButtonStyle::SIZE_DEFAULT !== $settings->buttonStyle()->size() ) {
+					$sanitized['button_size'] = $settings->buttonStyle()->size();
+				}
+			} elseif ( 'button_color' === $key ) {
+				if ( ButtonStyle::COLOR_BRAND !== $settings->buttonStyle()->color() ) {
+					$sanitized['button_color'] = $settings->buttonStyle()->color();
+				}
 			} elseif ( 'mobile_floating_style' === $key ) {
 				if ( 'fixed_bottom' === $settings->mobileFloatingStyle() ) {
 					$sanitized['mobile_floating_style'] = 'fixed_bottom';
@@ -351,12 +425,11 @@ final class OptionSettingsRequestMapper {
 	private function replaceableIconKeys( array $stored, array $input ) {
 		$storedIcons = isset( $stored['icons'] ) && is_array( $stored['icons'] ) ? $stored['icons'] : array();
 		$submittedIcons = isset( $input['icons'] ) && is_array( $input['icons'] ) ? $input['icons'] : array();
-		$strictOptInKeys = array( 'native', 'threads', 'mastodon' );
 		$keys = array();
 
 		foreach ( $this->allowedNetworkKeys as $networkKey ) {
 			if (
-				in_array( $networkKey, $strictOptInKeys, true ) &&
+				in_array( $networkKey, OptionSettingsTruthiness::OPT_IN_NETWORKS, true ) &&
 				array_key_exists( $networkKey, $storedIcons ) &&
 				! array_key_exists( $networkKey, $submittedIcons ) &&
 				! $this->isRecognizedBooleanToken( $storedIcons[ $networkKey ] )

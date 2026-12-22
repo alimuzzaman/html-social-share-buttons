@@ -1,6 +1,7 @@
 import { createSettingsComponents } from './components';
 import { attachExcludeSelectorBehavior } from './exclude-selector-behavior';
 import { attachModalBehavior } from './modal-behavior';
+import { attachBackupBehavior } from './backup-behavior';
 import { attachSettingsRenderer } from './settings-renderer';
 import { mountSettingsApp } from './mount-settings-app';
 import {
@@ -36,13 +37,16 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 	var sharePlaceholders = [
 		{ syntax: '%%title%%', label: text('postTitle', 'Post title'), description: text('postTitleDescription', 'The title of the shared post') },
 		{ syntax: '%%permalink%%', label: text('permalink', 'Permalink'), description: text('permalinkDescription', 'The canonical post URL') },
-		{ syntax: '%%description%%', label: text('postDescription', 'Site tagline'), description: text('postDescriptionHelp', 'The tagline from Settings > General') },
+		{ syntax: '%%description%%', label: text('postDescription', 'Share text or site tagline'), description: text('postDescriptionHelp', 'The post\'s own share text, or the tagline from Settings > General') },
 		{ syntax: '%%imageurl%%', label: text('featuredImageUrl', 'Featured image URL'), description: text('featuredImageDescription', 'The post\'s featured image') }
 	];
 	var defaults = {
 		title: text('defaultTitle', 'Share this with your friends'),
 		iconset: data.defaultIconset || 'bootstrap-solid',
 		button_appearance: 'legacy',
+		button_size: 'default',
+		button_color: 'brand',
+		show_labels: 0,
 		excludes: '',
 		show_in: {
 			show_left: 0,
@@ -155,6 +159,11 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 	attachModalBehavior(App, {
 		findIconset: findIconset,
 		ensureType: ensureType,
+	});
+	attachBackupBehavior(App, {
+		$: $,
+		data: data,
+		text: text,
 	});
 	attachSettingsRenderer(App, {
 		createElement: e,
@@ -296,6 +305,10 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'button_appearance':
 					nextOptions.button_appearance = value;
 					break;
+				case 'button_size':
+				case 'button_color':
+					nextOptions[path] = value;
+					break;
 				case 'mobile_floating_style':
 					nextOptions.mobile_floating_style = value === 'fixed_bottom' ? 'fixed_bottom' : 'inline';
 					break;
@@ -333,6 +346,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'use_betterlinks':
 				case 'create_betterlinks':
 				case 'nofollow':
+				case 'show_labels':
 				case 'delete_data_on_uninstall':
 				case 'show_for_current_user':
 				case 'show_for_logged_in_user':

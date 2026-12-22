@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "html-social-share/share-quote",
+  "version": "3.7.0",
+  "title": "HTML Share Quote",
+  "category": "widgets",
+  "icon": "format-quote",
+  "description": "Show a quote with buttons that share the quote and a link to the post.",
+  "keywords": ["quote", "tweet", "share", "social", "pull quote"],
+  "textdomain": "html-social-share-buttons",
+  "supports": {
+    "align": ["wide", "full"],
+    "html": false,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "attributes": {
+    "quote": {
+      "type": "string",
+      "default": ""
+    },
+    "citation": {
+      "type": "string",
+      "default": ""
+    },
+    "iconset": {
+      "type": "string",
+      "default": "inherit"
+    },
+    "iconset_type": {
+      "type": "string",
+      "default": "square"
+    },
+    "icons": {
+      "type": "array",
+      "default": ["x", "bluesky", "threads", "whatsapp"]
+    }
+  },
+  "example": {
+    "attributes": {
+      "quote": "Plain links are the fastest share buttons.",
+      "iconset": "bootstrap-solid",
+      "iconset_type": "circle",
+      "icons": ["x", "bluesky", "threads"]
+    }
+  },
+  "usesContext": ["postId", "postType"],
+  "editorScript": "hssb-share-quote-block"
+}

@@ -18,6 +18,8 @@ return array(
 		'reddit'    => 'reddit.svg',
 		'threads'   => 'threads.svg',
 		'mastodon'  => 'mastodon.svg',
+		'line'      => 'line.svg',
+		'teams'     => 'teams.svg',
 		'copy'      => 'copy.svg',
 		'native'    => 'native.svg',
 		'mail'      => 'Mail.png',

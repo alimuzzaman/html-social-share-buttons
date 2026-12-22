@@ -10,8 +10,32 @@
                 "lang": "fr",
                 "plural-forms": "nplurals=2; plural=(n > 1);"
             },
+            "Button shape": [
+                "Forme des boutons"
+            ],
+            "Profile links": [
+                "Liens de profil"
+            ],
+            "Icon set": [
+                "Jeu d\u2019ic\u00f4nes"
+            ],
+            "Email destination": [
+                "Adresse e-mail de destination"
+            ],
+            "%s profile URL": [
+                "URL du profil %s"
+            ],
+            "Copy link": [
+                "Copier le lien"
+            ],
+            "Inherit from plugin settings": [
+                "H\u00e9riter des r\u00e9glages de l\u2019extension"
+            ],
             "Facebook": [
                 "Facebook"
+            ],
+            "X": [
+                "X"
             ],
             "LinkedIn": [
                 "LinkedIn"
@@ -37,8 +61,11 @@
             "Mastodon": [
                 "Mastodon"
             ],
-            "Copy link": [
-                "Copier le lien"
+            "LINE": [
+                "LINE"
+            ],
+            "Microsoft Teams": [
+                "Microsoft Teams"
             ],
             "Native share": [
                 "Partage natif"
@@ -48,27 +75,6 @@
             ],
             "Bootstrap Solid": [
                 "Bootstrap plein"
-            ],
-            "Button shape": [
-                "Forme des boutons"
-            ],
-            "Profile links": [
-                "Liens de profil"
-            ],
-            "Icon set": [
-                "Jeu d\u2019ic\u00f4nes"
-            ],
-            "Email destination": [
-                "Adresse e-mail de destination"
-            ],
-            "%s profile URL": [
-                "URL du profil %s"
-            ],
-            "Inherit from plugin settings": [
-                "H\u00e9riter des r\u00e9glages de l\u2019extension"
-            ],
-            "X": [
-                "X"
             ],
             "Square": [
                 "Carr\u00e9"

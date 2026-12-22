@@ -19,7 +19,9 @@ final class BuiltInNetworkProvider {
 					$definition['placeholders'],
 					$definition['enabled_by_default'],
 					isset( $definition['kind'] ) ? $definition['kind'] : Network::KIND_SHARE
-				)
+				),
+				// Added in 3.7.0. An add-on that already registers one keeps working.
+				in_array( $definition['id'], array( 'line', 'teams' ), true )
 			);
 		}
 
@@ -106,6 +108,22 @@ final class BuiltInNetworkProvider {
 				'css_class'          => 'mastodon',
 				'template'           => 'https://share.joinmastodon.org/?text=%%title%%%20%%permalink%%',
 				'placeholders'       => array( '%%title%%', '%%permalink%%' ),
+				'enabled_by_default' => false,
+			),
+			array(
+				'id'                 => 'line',
+				'label'              => 'LINE',
+				'css_class'          => 'line',
+				'template'           => 'https://social-plugins.line.me/lineit/share?url=%%permalink%%&text=%%title%%',
+				'placeholders'       => array( '%%permalink%%', '%%title%%' ),
+				'enabled_by_default' => false,
+			),
+			array(
+				'id'                 => 'teams',
+				'label'              => 'Microsoft Teams',
+				'css_class'          => 'teams',
+				'template'           => 'https://teams.microsoft.com/share?href=%%permalink%%&msgText=%%title%%',
+				'placeholders'       => array( '%%permalink%%', '%%title%%' ),
 				'enabled_by_default' => false,
 			),
 			array(

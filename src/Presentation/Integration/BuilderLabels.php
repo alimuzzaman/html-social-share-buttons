@@ -24,6 +24,8 @@ final class BuilderLabels {
 			'reddit'    => __( 'Reddit', 'html-social-share-buttons' ),
 			'threads'   => __( 'Threads', 'html-social-share-buttons' ),
 			'mastodon'  => __( 'Mastodon', 'html-social-share-buttons' ),
+			'line'      => __( 'LINE', 'html-social-share-buttons' ),
+			'teams'     => __( 'Microsoft Teams', 'html-social-share-buttons' ),
 			'copy'      => __( 'Copy link', 'html-social-share-buttons' ),
 			'native'    => __( 'Native share', 'html-social-share-buttons' ),
 			'mail'      => __( 'Email', 'html-social-share-buttons' ),

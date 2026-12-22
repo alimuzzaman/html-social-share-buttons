@@ -10,8 +10,26 @@
                 "lang": "fr",
                 "plural-forms": "nplurals=2; plural=(n > 1);"
             },
+            "Button shape": [
+                "Forme des boutons"
+            ],
+            "Show configured profile links": [
+                "Afficher les liens de profil configur\u00e9s"
+            ],
+            "Icon set": [
+                "Jeu d\u2019ic\u00f4nes"
+            ],
+            "Copy link": [
+                "Copier le lien"
+            ],
+            "Inherit from plugin settings": [
+                "H\u00e9riter des r\u00e9glages de l\u2019extension"
+            ],
             "Facebook": [
                 "Facebook"
+            ],
+            "X": [
+                "X"
             ],
             "LinkedIn": [
                 "LinkedIn"
@@ -37,8 +55,11 @@
             "Mastodon": [
                 "Mastodon"
             ],
-            "Copy link": [
-                "Copier le lien"
+            "LINE": [
+                "LINE"
+            ],
+            "Microsoft Teams": [
+                "Microsoft Teams"
             ],
             "Native share": [
                 "Partage natif"
@@ -48,21 +69,6 @@
             ],
             "Bootstrap Solid": [
                 "Bootstrap plein"
-            ],
-            "Button shape": [
-                "Forme des boutons"
-            ],
-            "Show configured profile links": [
-                "Afficher les liens de profil configur\u00e9s"
-            ],
-            "Icon set": [
-                "Jeu d\u2019ic\u00f4nes"
-            ],
-            "Inherit from plugin settings": [
-                "H\u00e9riter des r\u00e9glages de l\u2019extension"
-            ],
-            "X": [
-                "X"
             ],
             "Square": [
                 "Carr\u00e9"
@@ -76,6 +82,9 @@
             "Title": [
                 "Titre"
             ],
+            "Adds frontend JavaScript on pages that show this button.": [
+                "Ajoute du JavaScript public sur les pages qui affichent ce bouton."
+            ],
             "Profile links after share buttons": [
                 "Liens de profil apr\u00e8s les boutons de partage"
             ],
@@ -87,9 +96,6 @@
             ],
             "Hide this block on posts excluded in Settings or the page metabox (useful in Site Editor templates).": [
                 "Masquer ce bloc sur les publications exclues dans les r\u00e9glages ou la bo\u00eete m\u00e9ta de la page (utile dans les mod\u00e8les de l\u2019\u00e9diteur de site)."
-            ],
-            "Adds frontend JavaScript on pages that show this button.": [
-                "Ajoute du JavaScript public sur les pages qui affichent ce bouton."
             ],
             "Contact email": [
                 "Adresse e-mail de contact"

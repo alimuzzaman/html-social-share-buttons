@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.6.0
+Stable tag: 3.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,14 +15,14 @@ Lightweight HTML & CSS social share & follow buttons for Blocks, Elementor & WPB
 
 HTML Social Share Buttons adds lightweight, server-rendered HTML and CSS share buttons and social profile links to WordPress posts, pages, custom post types, sidebars, and page builders. Because the default setup ships zero frontend JavaScript, zero third-party SDKs, and zero external requests, your site keeps strong Core Web Vitals (0 ms JS impact and head-enqueued CSS for automatic and detected post placements to reduce layout shift) and privacy-friendly output with no tracking cookies or external beacons.
 
-Use the **HTML Social Share** or **HTML Social Links** Gutenberg block, automatic placement with post-type filtering, the classic widget, Elementor, WPBakery, shortcodes, or PHP. Choose from six bundled local icon sets and square or circle buttons.
+Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gutenberg block, automatic placement with post-type filtering, the classic widget, Elementor, WPBakery, shortcodes, or PHP. Choose from six bundled local icon sets and square or circle buttons.
 
 <strong>Why this plugin:</strong>
 
 * <strong>HTML + CSS performance:</strong> Server-rendered share and follow links with zero frontend JavaScript by default and styles enqueued on pages that render buttons.
 * <strong>Private by design:</strong> Bundled local SVG and PNG icons load from your own site with no tracking scripts, external CDNs, or third-party cookies.
-* <strong>Place anywhere:</strong> Automatic before/after and floating placement with post-type controls, two Block API v3 Gutenberg blocks, classic widget, Elementor, WPBakery, shortcodes, and PHP.
-* <strong>Modern destinations:</strong> Facebook, X, LinkedIn, Pinterest, Telegram, Bluesky, WhatsApp, Reddit, Threads, Mastodon, email, plus optional Copy link and Native share actions.
+* <strong>Place anywhere:</strong> Automatic before/after and floating placement with post-type controls, three Block API v3 Gutenberg blocks, classic widget, Elementor, WPBakery, shortcodes, and PHP.
+* <strong>Modern destinations:</strong> Facebook, X, LinkedIn, Pinterest, Telegram, Bluesky, WhatsApp, Reddit, Threads, Mastodon, LINE, Microsoft Teams, email, plus optional Copy link and Native share actions.
 * <strong>Responsive & accessible:</strong> Legacy, Minimal, Framed, and Soft shadow CSS-only appearances, optional CSS-only mobile sticky bottom bar, keyboard focus rings, and `prefers-reduced-motion` support.
 * <strong>Share and follow separately:</strong> Share actions open a composer for the current page; profile links open your configured profile or `mailto:` destination.
 
@@ -32,6 +32,10 @@ Use the **HTML Social Share** or **HTML Social Links** Gutenberg block, automati
 * Global social profile links with per-placement inherit or suppress controls, plus FSE Site Editor exclusion support.
 * Independent audience controls for the post author, other logged-in users, and logged-out visitors.
 * Bootstrap Solid default for new sites alongside Tabler Outline, Flat, Long Shadow, Prajin, and retained Legacy Default.
+* A share title, text and image for each post, set in the editor.
+* Button size, gray buttons with brand color on hover, and optional network names.
+* **HTML Share Quote** block: readers share a quote together with the link to your post.
+* Settings export and import for moving between sites.
 * Optional BetterLinks support (Free and Pro): share the short link of a post, including Pro custom domains.
 * Per-network URL templates with advisory preview diagnostics, global `nofollow`, and opt-in clean uninstall.
 
@@ -68,7 +72,7 @@ By default, the plugin loads 0 KB of frontend JavaScript (zero INP impact), skip
 
 = Does it work with Block Themes (FSE), GeneratePress, Kadence, Elementor, and WooCommerce? =
 
-Yes. It includes Block API v3 **HTML Social Share** and **HTML Social Links** blocks (with FSE exclusion support and Block API v1 fallback on WP 5.3–6.2), Elementor, WPBakery, classic widget, shortcodes, PHP API, and public custom post type support (including WooCommerce products).
+Yes. It includes Block API v3 **HTML Social Share**, **HTML Social Links** and **HTML Share Quote** blocks (with FSE exclusion support and Block API v1 fallback on WP 5.3–6.2), Elementor, WPBakery, classic widget, shortcodes, PHP API, and public custom post type support (including WooCommerce products).
 
 = What does Native share do? =
 
@@ -77,6 +81,10 @@ Native share is off by default. When enabled, a tiny local script opens the devi
 = How does Mastodon sharing work without tracking? =
 
 Mastodon uses Mastodon's official zero-tracking browser router (`share.joinmastodon.org`) by default so visitors can pick their own instance, and site owners can override the URL template in Settings if targeting a specific instance.
+
+= Can I change the title or image that is shared for one post? =
+
+Yes. Fill in **Share title**, **Share text** or **Share image URL** in the HTML Social Share box of the post editor. Networks such as Facebook and LinkedIn ignore these and read the page's own Open Graph tags, which an SEO plugin usually controls.
 
 = Can I restrict automatic buttons to specific post types or exclude individual pages? =
 
@@ -92,6 +100,22 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 
 == Changelog ==
 
+= 3.7.0 - 2026-12-22 =
+* **FEATURE**: Added BetterLinks support (Free and Pro), off by default. Share buttons can use the published BetterLinks short link of a post, including Pro custom domains, and missing links can be created when a post is published or updated. Creating links needs BetterLinks 3.1.1 or newer.
+* **FEATURE**: Added a share title, share text and share image for each post, set in the HTML Social Share box of the editor.
+* **FEATURE**: Added button size (small, large), gray buttons with the brand color on hover, and optional network names beside the icons.
+* **FEATURE**: Added the HTML Share Quote block, which shares a quote together with the link to the post.
+* **FEATURE**: Added LINE and Microsoft Teams share buttons, off by default, in all six icon sets.
+* **FEATURE**: Added settings export and import.
+* **COMPATIBILITY**: Tested with WordPress 7.2.
+* **FIX**: Let editors and authors change the icon set in WPBakery; the network list no longer breaks for users who cannot manage settings.
+* **FIX**: Kept the unused Native share placeholder hidden beside Copy link on WordPress 5.3-6.3.
+* **FIX**: Returned an empty result, not a fatal error, when a theme calls `zm_sh_btn()` before the plugin has started.
+* **FIX**: Corrected the `%%description%%` label in the template editor. It inserts the new per-post share text, or the site tagline when a post has none.
+* **FIX**: Stopped printing an empty heading when the title is empty.
+* **PERFORMANCE**: Built the block editor data only when an editor opens, decoded saved settings once per change, and dropped an unneeded database query and a filter that ran on every translated string.
+* **MAINTENANCE**: Removed unused icons, an old widget-screen stylesheet and duplicate label code. This cleanup did not change any button, icon set or setting.
+
 = 3.6.0 - 2026-12-07 =
 * **FEATURE**: Added Threads and Mastodon share buttons (off by default) with MIT-licensed icons across all six icon sets.
 * **FEATURE**: Added automatic placement post-type controls, full public CPT metabox/exclusion support, and fixed slug exclusion lookups.
@@ -104,6 +128,9 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 See `changelog.txt` for 3.5.1 and earlier release history.
 
 == Upgrade Notice ==
+
+= 3.7.0 =
+Adds BetterLinks support, per-post share details, button size, color and names, a share-quote block, LINE, Microsoft Teams, and settings export. Fixes WPBakery access for editors.
 
 = 3.6.0 =
 Fixes classic widget registration, head CSS pre-enqueuing, non-ASCII URL & template percent-encoding, HTML entities in shared titles, and global nofollow/template inheritance. Adds Threads, Mastodon, post-type controls, CPT support, mobile sticky bar, and opt-in uninstall.

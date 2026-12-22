@@ -3,6 +3,7 @@
 namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin;
 
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\PostShareDetails;
 
 final class MetaboxController {
 	private $config;
@@ -82,6 +83,14 @@ final class MetaboxController {
 			delete_post_meta( $postId, $metaKey );
 		}
 
+		foreach ( array( PostShareDetails::TITLE, PostShareDetails::TEXT, PostShareDetails::IMAGE ) as $detailKey ) {
+			// A missing field is a partial form, not a request to clear the value.
+			if ( isset( $_POST[ $detailKey ] ) && is_string( $_POST[ $detailKey ] ) ) {
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- PostShareDetails::save() sanitizes per field.
+				PostShareDetails::save( $postId, $detailKey, wp_unslash( $_POST[ $detailKey ] ) );
+			}
+		}
+
 		return $postId;
 	}
 
@@ -112,6 +121,32 @@ final class MetaboxController {
 		echo '<label for="' . esc_attr( $this->config->disabledMetaKey() ) . '">';
 		esc_html_e( 'Disable Social share for this page', 'html-social-share-buttons' );
 		echo '</label> ';
+
+		$this->renderDetail(
+			$post,
+			PostShareDetails::TITLE,
+			__( 'Share title', 'html-social-share-buttons' ),
+			__( 'Used instead of the post title.', 'html-social-share-buttons' )
+		);
+		$this->renderDetail(
+			$post,
+			PostShareDetails::TEXT,
+			__( 'Share text', 'html-social-share-buttons' ),
+			__( 'Replaces the site tagline in share templates that use %%description%%.', 'html-social-share-buttons' )
+		);
+		$this->renderDetail(
+			$post,
+			PostShareDetails::IMAGE,
+			__( 'Share image URL', 'html-social-share-buttons' ),
+			__( 'Used instead of the featured image, for example by Pinterest.', 'html-social-share-buttons' ),
+			'url'
+		);
+	}
+
+	private function renderDetail( $post, $key, $label, $help, $type = 'text' ) {
+		echo '<p><label for="' . esc_attr( $key ) . '"><strong>' . esc_html( $label ) . '</strong></label>';
+		echo '<input type="' . esc_attr( $type ) . '" class="widefat" id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( PostShareDetails::get( $post->ID, $key ) ) . '" aria-describedby="' . esc_attr( $key ) . '-help" />';
+		echo '<span class="description" id="' . esc_attr( $key ) . '-help">' . esc_html( $help ) . '</span></p>';
 	}
 
 	/**

@@ -4,6 +4,7 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin;
 
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsStateStore;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsRequestMapper;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\SettingsRequestSanitizer;
 use InvalidArgumentException;
@@ -15,6 +16,7 @@ final class SettingsAjaxController {
 	private $content;
 	private $iconSets;
 	private $config;
+	private $backupMapper;
 	private $persistingReplacement = false;
 
 	public function __construct(
@@ -31,11 +33,15 @@ final class SettingsAjaxController {
 		$this->content = $content;
 		$this->iconSets = $iconSets;
 		$this->config = $config;
+		// Without registered networks, so add-on entries never leave the site or get replaced.
+		$this->backupMapper = new OptionSettingsRequestMapper();
 	}
 
 	public function registerHooks() {
 		add_action( 'wp_ajax_' . $this->config->settingsAjaxSaveAction(), array( $this, 'save' ) );
 		add_action( 'wp_ajax_' . $this->config->settingsAjaxSearchAction(), array( $this, 'search' ) );
+		add_action( 'wp_ajax_' . $this->config->settingsAjaxExportAction(), array( $this, 'export' ) );
+		add_action( 'wp_ajax_' . $this->config->settingsAjaxImportAction(), array( $this, 'import' ) );
 		add_action( 'wp_ajax_' . $this->config->iconSetAjaxGetAction(), array( $this, 'iconSet' ) );
 		add_action( 'wp_ajax_' . $this->config->iconSetAjaxPreviewAction(), array( $this, 'iconSetPreview' ) );
 		add_action( 'wp_ajax_' . $this->config->iconSetAjaxDetailsAction(), array( $this, 'iconSetDetails' ) );
@@ -76,6 +82,60 @@ final class SettingsAjaxController {
 				'options' => $stored,
 			)
 		);
+	}
+
+	/**
+	 * Only this plugin's own settings leave the site: what add-ons store in the
+	 * same option, networks included, is not part of the file.
+	 */
+	public function export() {
+		$this->verifySettingsRequest(
+			__( 'You are not allowed to export these settings.', 'html-social-share-buttons' )
+		);
+		$stored = $this->settings->readStored( array() );
+		$exported = is_array( $stored ) ? $this->backupMapper->ownedFields( $stored ) : array();
+		if ( empty( $exported ) ) {
+			// None of these settings are saved yet, so the file holds the values in use.
+			$settings = $this->settings->load();
+			$stored = ( new OptionSettingsCodec() )->encode( $settings, array( 'iconset_type' => '' ) );
+			// Automatic placement also shows the networks listed as off here.
+			$stored['icons'] = $settings->networkStates();
+			$exported = $this->backupMapper->ownedFields( $stored );
+		}
+
+		wp_send_json_success(
+			array(
+				'plugin'   => $this->config->textDomain(),
+				'version'  => $this->config->version(),
+				'settings' => $exported,
+			)
+		);
+	}
+
+	/**
+	 * An imported file goes through the same validation as the settings form.
+	 */
+	public function import() {
+		$this->verifySettingsRequest(
+			__( 'You are not allowed to change these settings.', 'html-social-share-buttons' )
+		);
+		// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified above; persist() sanitizes every decoded field.
+		$json = isset( $_POST['file'] ) && is_string( $_POST['file'] ) ? wp_unslash( $_POST['file'] ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$data = '' !== $json && function_exists( 'json_decode' ) ? json_decode( $json, true ) : null;
+		$settings = is_array( $data ) &&
+			isset( $data['plugin'], $data['settings'] ) &&
+			$this->config->textDomain() === $data['plugin'] &&
+			is_array( $data['settings'] )
+				? $data['settings']
+				: array();
+		// A damaged file must not reset the settings it fails to describe.
+		if ( empty( $settings ) || $settings !== $this->backupMapper->ownedFields( $settings ) ) {
+			wp_send_json_error( array( 'message' => __( 'This is not an HTML Social Share Buttons settings file.', 'html-social-share-buttons' ) ), 400 );
+		}
+
+		$this->persist( $settings, $this->backupMapper );
+		wp_send_json_success( array( 'message' => __( 'Settings imported.', 'html-social-share-buttons' ) ) );
 	}
 
 	public function iconSet() {
@@ -131,11 +191,12 @@ final class SettingsAjaxController {
 		return $this->mapper->toStoredReplacement( $settings, $input, is_array( $stored ) ? $stored : array() );
 	}
 
-	public function persist( array $input ) {
-		$settings = $this->sanitizer->sanitize( $this->mapper->toCanonical( $input ) );
+	public function persist( array $input, $mapper = null ) {
+		$mapper = $mapper instanceof OptionSettingsRequestMapper ? $mapper : $this->mapper;
+		$settings = $this->sanitizer->sanitize( $mapper->toCanonical( $input ) );
 		$storageBase = $this->settings->readStored( array() );
 		$storageBase = is_array( $storageBase ) ? $storageBase : array();
-		$replacement = $this->mapper->toStoredReplacement( $settings, $input, $storageBase );
+		$replacement = $mapper->toStoredReplacement( $settings, $input, $storageBase );
 
 		$this->persistingReplacement = true;
 		try {

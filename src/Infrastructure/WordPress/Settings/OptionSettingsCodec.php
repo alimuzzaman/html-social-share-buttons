@@ -7,6 +7,7 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Placement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults;
@@ -87,7 +88,12 @@ final class OptionSettingsCodec implements SettingsCodec {
 				: 'inline',
 			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['delete_data_on_uninstall'] ) ? $stored['delete_data_on_uninstall'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['use_betterlinks'] ) ? $stored['use_betterlinks'] : false ),
-			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['create_betterlinks'] ) ? $stored['create_betterlinks'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['create_betterlinks'] ) ? $stored['create_betterlinks'] : false ),
+			new ButtonStyle(
+				isset( $stored['button_size'] ) ? $stored['button_size'] : null,
+				isset( $stored['button_color'] ) ? $stored['button_color'] : null,
+				OptionSettingsTruthiness::isStrictBoolean( isset( $stored['show_labels'] ) ? $stored['show_labels'] : false )
+			)
 		);
 	}
 
@@ -148,6 +154,15 @@ final class OptionSettingsCodec implements SettingsCodec {
 		) {
 			$original['mobile_floating_style'] = $settings->mobileFloatingStyle();
 		}
+		$style = $settings->buttonStyle();
+		unset( $original['button_size'], $original['button_color'] );
+		if ( ButtonStyle::SIZE_DEFAULT !== $style->size() ) {
+			$original['button_size'] = $style->size();
+		}
+		if ( ButtonStyle::COLOR_BRAND !== $style->color() ) {
+			$original['button_color'] = $style->color();
+		}
+		$this->writeBoolean( $original, 'show_labels', $style->showLabels() );
 		$this->writeBoolean( $original, 'use_betterlinks', $settings->useBetterLinks() );
 		$this->writeBoolean( $original, 'create_betterlinks', $settings->createBetterLinks() );
 		$this->writeAudience( $original, 'show_for_current_user', $settings->showForCurrentUser() );
@@ -161,7 +176,7 @@ final class OptionSettingsCodec implements SettingsCodec {
 		$states = array();
 		foreach ( $stored as $networkId => $value ) {
 			if (
-				in_array( (string) $networkId, array( 'native', 'threads', 'mastodon' ), true ) &&
+				in_array( (string) $networkId, OptionSettingsTruthiness::OPT_IN_NETWORKS, true ) &&
 				! OptionSettingsTruthiness::isStrictBoolean( $value )
 			) {
 				continue;

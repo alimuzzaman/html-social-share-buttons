@@ -3,6 +3,7 @@
 namespace Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings;
 
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Placement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults;
@@ -75,7 +76,7 @@ final class SettingsRequestSanitizer {
 					? $submittedNetworks[ $networkId ]
 					: false
 			);
-			if ( in_array( $networkId, array( 'native', 'threads', 'mastodon' ), true ) ) {
+			if ( in_array( $networkId, OptionSettingsTruthiness::OPT_IN_NETWORKS, true ) ) {
 				$networkStates[ $networkId ] = isset( $submittedNetworks[ $networkId ] ) && OptionSettingsTruthiness::isStrictBoolean( $submittedNetworks[ $networkId ] );
 			}
 			// Copy link and Native share have no share service: no template and no profile link.
@@ -128,7 +129,12 @@ final class SettingsRequestSanitizer {
 				: 'inline',
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['delete_data_on_uninstall'] ) ? $input['delete_data_on_uninstall'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['use_betterlinks'] ) ? $input['use_betterlinks'] : false ),
-			OptionSettingsTruthiness::isStrictBoolean( isset( $input['create_betterlinks'] ) ? $input['create_betterlinks'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['create_betterlinks'] ) ? $input['create_betterlinks'] : false ),
+			new ButtonStyle(
+				isset( $input['button_size'] ) ? $input['button_size'] : null,
+				isset( $input['button_color'] ) ? $input['button_color'] : null,
+				OptionSettingsTruthiness::isStrictBoolean( isset( $input['show_labels'] ) ? $input['show_labels'] : false )
+			)
 		);
 	}
 

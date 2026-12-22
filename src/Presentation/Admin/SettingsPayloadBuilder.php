@@ -7,6 +7,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\BetterLinks;
@@ -44,6 +45,9 @@ final class SettingsPayloadBuilder {
 		// The codec keeps sparse storage; the form needs explicit effective values.
 		$options['iconset_type'] = $loaded->defaultIconShape();
 		$options['button_appearance'] = $loaded->buttonAppearance();
+		$options['button_size'] = $loaded->buttonStyle()->size();
+		$options['button_color'] = $loaded->buttonStyle()->color();
+		$options['show_labels'] = $loaded->buttonStyle()->showLabels();
 		$options['icons'] = $loaded->networkStates();
 		$options['profile_links'] = $loaded->profileLinks();
 		$options['auto_hide_btn'] = $loaded->autoHideEnabled();
@@ -73,6 +77,8 @@ final class SettingsPayloadBuilder {
 			'exclude_custom'                 => $excluded['custom'],
 			'defaultIconset'                 => IconSetSelectionPolicy::NEW_DEFAULT_ID,
 			'button_appearances'             => $this->buttonAppearances(),
+			'button_sizes'                   => $this->buttonSizes(),
+			'button_colors'                  => $this->buttonColors(),
 			'available_post_types'           => $this->availablePostTypes(),
 			'mobile_floating_styles'         => $this->mobileFloatingStyles(),
 			'frontend_features'              => FrontendFeatureRegistry::all(),
@@ -111,6 +117,36 @@ final class SettingsPayloadBuilder {
 				'value' => ButtonAppearance::SOFT_SHADOW,
 				'label' => __( 'Soft shadow', 'html-social-share-buttons' ),
 				'help'  => __( 'Place each icon on a quiet raised surface with a subtle shadow.', 'html-social-share-buttons' ),
+			),
+		);
+	}
+
+	private function buttonSizes() {
+		return array(
+			array(
+				'value' => ButtonStyle::SIZE_DEFAULT,
+				'label' => __( 'Icon set default', 'html-social-share-buttons' ),
+			),
+			array(
+				'value' => ButtonStyle::SIZE_SMALL,
+				'label' => __( 'Small (28 pixels)', 'html-social-share-buttons' ),
+			),
+			array(
+				'value' => ButtonStyle::SIZE_LARGE,
+				'label' => __( 'Large (48 pixels)', 'html-social-share-buttons' ),
+			),
+		);
+	}
+
+	private function buttonColors() {
+		return array(
+			array(
+				'value' => ButtonStyle::COLOR_BRAND,
+				'label' => __( 'Brand colors', 'html-social-share-buttons' ),
+			),
+			array(
+				'value' => ButtonStyle::COLOR_MONO,
+				'label' => __( 'Gray, brand color on hover', 'html-social-share-buttons' ),
 			),
 		);
 	}
@@ -196,6 +232,18 @@ final class SettingsPayloadBuilder {
 			'appearanceDescription'       => __( 'Choose the icon set and how the buttons are presented on your site. Appearance applies everywhere the plugin renders buttons.', 'html-social-share-buttons' ),
 			'iconSet'                     => __( 'Icon set', 'html-social-share-buttons' ),
 			'buttonAppearance'            => __( 'Button appearance', 'html-social-share-buttons' ),
+			'buttonSize'                  => __( 'Button size', 'html-social-share-buttons' ),
+			'buttonColor'                 => __( 'Button color', 'html-social-share-buttons' ),
+			'showLabels'                  => __( 'Show network names', 'html-social-share-buttons' ),
+			'showLabelsHelp'              => __( 'Adds the name beside each share icon. Floating side bars and profile links keep icons only.', 'html-social-share-buttons' ),
+			'backup'                      => __( 'Export and import', 'html-social-share-buttons' ),
+			'backupDescription'           => __( 'Move these settings to another site. Per-post options are not included.', 'html-social-share-buttons' ),
+			'exportSettings'              => __( 'Export settings', 'html-social-share-buttons' ),
+			'exportHelp'                  => __( 'Export downloads the saved settings. Save your changes first.', 'html-social-share-buttons' ),
+			'importSettings'              => __( 'Import settings', 'html-social-share-buttons' ),
+			'importConfirm'               => __( 'Replace the current settings with this file?', 'html-social-share-buttons' ),
+			'exportError'                 => __( 'Settings could not be exported. Try again.', 'html-social-share-buttons' ),
+			'importError'                 => __( 'Settings could not be imported. Try again.', 'html-social-share-buttons' ),
 			'preview'                     => __( 'Preview', 'html-social-share-buttons' ),
 			'previewSample'               => __( 'Preview sample', 'html-social-share-buttons' ),
 			'previewHelp'                 => __( 'Uses sample content without saving or opening a share service. Live URLs may differ if another plugin customizes sharing.', 'html-social-share-buttons' ),
@@ -205,8 +253,8 @@ final class SettingsPayloadBuilder {
 			'previewDefault'              => __( 'Resolved URL using the default template:', 'html-social-share-buttons' ),
 			'previewResolved'             => __( 'Resolved URL:', 'html-social-share-buttons' ),
 			'previewEmpty'                => __( 'This template does not produce a usable link.', 'html-social-share-buttons' ),
-			'postDescription'             => __( 'Site tagline', 'html-social-share-buttons' ),
-			'postDescriptionHelp'         => __( 'The tagline from Settings > General', 'html-social-share-buttons' ),
+			'postDescription'             => __( 'Share text or site tagline', 'html-social-share-buttons' ),
+			'postDescriptionHelp'         => __( "The post's own share text, or the tagline from Settings > General", 'html-social-share-buttons' ),
 			'displayPlacement'            => __( 'Display placement', 'html-social-share-buttons' ),
 			'displayPlacementDescription' => __( 'Turn each placement on or off and pick its shape.', 'html-social-share-buttons' ),
 			'postTypes'                   => __( 'Automatic placement post types', 'html-social-share-buttons' ),
@@ -258,7 +306,7 @@ final class SettingsPayloadBuilder {
 			'canonicalUrls'               => __( 'Sharing uses WordPress canonical URLs, including any configured port.', 'html-social-share-buttons' ),
 			'noFollow'                    => __( 'No follow social link', 'html-social-share-buttons' ),
 			'deleteDataOnUninstall'       => __( 'Remove plugin data on uninstall', 'html-social-share-buttons' ),
-			'deleteDataOnUninstallHelp'   => __( 'When enabled, deleting this plugin from WordPress also deletes its saved settings, classic widget instances, and per-post disable metadata.', 'html-social-share-buttons' ),
+			'deleteDataOnUninstallHelp'   => __( 'When enabled, deleting this plugin from WordPress also deletes its saved settings, classic widget instances, and per-post sharing options.', 'html-social-share-buttons' ),
 			'useBrowserUrl'               => __( 'Use browser URL for sharing', 'html-social-share-buttons' ),
 			'useBrowserUrlHelp'           => __( 'Adds JavaScript to public pages so eligible automatic share links use the exact browser address at click time, including query strings and fragments. Custom, post-specific, and archive links keep their server-generated URL.', 'html-social-share-buttons' ),
 			'useBetterLinks'              => __( 'Share BetterLinks short links', 'html-social-share-buttons' ),

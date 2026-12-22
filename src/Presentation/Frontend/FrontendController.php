@@ -11,7 +11,6 @@ use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderPlacement;
-use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Placement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
@@ -298,7 +297,7 @@ final class FrontendController {
 
 		$floatingEnabled = $hasAutoPlacement && ! empty( $this->floatingPlacement->enabled( $settings ) );
 		if (
-			ButtonAppearance::LEGACY !== $settings->buttonAppearance() ||
+			$settings->needsAppearanceStylesheet() ||
 			( $floatingEnabled && ( $settings->autoHideEnabled() || 'fixed_bottom' === $settings->mobileFloatingStyle() ) )
 		) {
 			wp_enqueue_style(

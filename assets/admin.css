@@ -655,6 +655,24 @@
 	height: auto;
 }
 
+/* The icon-pack stylesheet is not loaded here, so the preview needs a base size. */
+.zm_settings .zm_appearance_preview_row .zmshbt a {
+	display: inline-block;
+	width: 36px;
+	height: 36px;
+	margin: 5px;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
+}
+
+.zm_settings .button-style-img .hssb-label {
+	color: inherit;
+	font-size: 14px;
+	font-weight: 400;
+	text-transform: none;
+}
+
 .zm_appearance_preview_row {
 	display: grid;
 	gap: 6px;
