@@ -17,7 +17,7 @@ publication.
 
 The distributed plugin currently declares **WordPress 5.3+** and **PHP 7.0+**
 in both the plugin header and `readme.txt`; Composer also requires PHP 7.0+.
-`readme.txt` declares “Tested up to: 7.1”. These are repository declarations,
+`readme.txt` declares “Tested up to: 7.2”. These are repository declarations,
 not a statement that this candidate has been manually validated in every
 intermediate WordPress/PHP/browser combination.
 

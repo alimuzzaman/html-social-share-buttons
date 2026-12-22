@@ -13,31 +13,38 @@ test.describe( 'Gutenberg integration', () => {
 		test.setTimeout( 60_000 );
 		const consoleErrors = [];
 		const pageErrors = [];
-		const pendingRest = new Set();
-		let lastRestActivity = Date.now();
-		const isEditorRestRequest = ( request ) => {
+		const pendingRequests = new Set();
+		let lastRequestActivity = Date.now();
+		const isEditorRequest = ( request ) => {
 			const url = new URL( request.url() );
 			return url.origin === new URL( page.url() ).origin &&
-				url.pathname.startsWith( '/wp-json/' ) &&
 				[ 'fetch', 'xhr' ].includes( request.resourceType() );
 		};
 		page.on( 'request', ( request ) => {
-			if ( isEditorRestRequest( request ) ) {
-				pendingRest.add( request );
-				lastRestActivity = Date.now();
+			if ( isEditorRequest( request ) ) {
+				pendingRequests.add( request );
+				lastRequestActivity = Date.now();
 			}
 		} );
 		for ( const event of [ 'requestfinished', 'requestfailed' ] ) {
 			page.on( event, ( request ) => {
-				if ( pendingRest.delete( request ) ) {
-					lastRestActivity = Date.now();
+				if ( pendingRequests.delete( request ) ) {
+					lastRequestActivity = Date.now();
 				}
 			} );
 		}
-		// WebKit reports cancelled core REST requests as page errors on navigation.
+		// Core's comment-count blocks read only the response headers, so their
+		// requests never reach `requestfinished`. A response settles them too.
+		page.on( 'response', ( response ) => {
+			if ( pendingRequests.delete( response.request() ) ) {
+				lastRequestActivity = Date.now();
+			}
+		} );
+		// WebKit reports cancelled core requests as page errors on navigation: REST
+		// calls, and the editor stylesheets that the WordPress 7.2 dashboard preloads.
 		// Let editor requests finish; retain the zero-error assertions below.
 		const settleEditorRequests = () => expect.poll(
-			() => pendingRest.size === 0 && Date.now() - lastRestActivity >= 500,
+			() => pendingRequests.size === 0 && Date.now() - lastRequestActivity >= 500,
 			{ timeout: 10_000 }
 		).toBe( true );
 		page.on( 'console', ( message ) => {
@@ -48,6 +55,8 @@ test.describe( 'Gutenberg integration', () => {
 		page.on( 'pageerror', ( error ) => pageErrors.push( error.message ) );
 
 		await login( page );
+		await page.waitForLoadState( 'load' );
+		await settleEditorRequests();
 		const fixture = await createPublishedPage( page, {
 			content: '',
 			title: 'HSSB iframe editor fixture',
