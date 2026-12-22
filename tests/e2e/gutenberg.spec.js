@@ -52,7 +52,20 @@ test.describe( 'Gutenberg integration', () => {
 				consoleErrors.push( message.text() );
 			}
 		} );
-		page.on( 'pageerror', ( error ) => pageErrors.push( error.message ) );
+		page.on( 'pageerror', ( error ) => {
+			// When navigation cancels a core request, WebKit reports the cancelled
+			// request and then the bare object that core's apiFetch rejects with.
+			// Any other rejection is kept, with its stack so the log names the source.
+			const isRejectedObject = error.message === '[object Object]';
+			if (
+				isRejectedObject &&
+				isExpectedWordPressBrowserNoise( pageErrors[ pageErrors.length - 1 ] || '' ) &&
+				( error.stack || '' ).includes( '/wp-includes/js/dist/api-fetch.min.js' )
+			) {
+				return;
+			}
+			pageErrors.push( isRejectedObject ? error.stack : error.message );
+		} );
 
 		await login( page );
 		await page.waitForLoadState( 'load' );
