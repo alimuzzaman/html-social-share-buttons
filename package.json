@@ -3,8 +3,8 @@
   "private": true,
   "packageManager": "pnpm@11.5.2",
   "scripts": {
-    "build": "wp-scripts build src/js/admin-react.js src/js/social-share.js src/js/social-links.js src/js/vc-scripts.js src/js/browser-url.js src/js/copy-link.js src/js/native-share.js --output-path=build",
-    "start": "wp-scripts start src/js/admin-react.js src/js/social-share.js src/js/social-links.js src/js/vc-scripts.js src/js/browser-url.js src/js/copy-link.js src/js/native-share.js --output-path=build",
+    "build": "wp-scripts build src/js/admin-react.js src/js/social-share.js src/js/social-links.js src/js/share-quote.js src/js/vc-scripts.js src/js/browser-url.js src/js/copy-link.js src/js/native-share.js --output-path=build",
+    "start": "wp-scripts start src/js/admin-react.js src/js/social-share.js src/js/social-links.js src/js/share-quote.js src/js/vc-scripts.js src/js/browser-url.js src/js/copy-link.js src/js/native-share.js --output-path=build",
     "icons:build": "node scripts/generate-iconsets.js",
     "icons:check": "node scripts/generate-iconsets.js --check && node scripts/generate-native-share-css.js --check",
     "i18n:build": "bash scripts/generate-translations.sh",

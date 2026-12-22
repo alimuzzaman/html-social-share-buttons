@@ -27,12 +27,15 @@ final class ShareContextFactory {
 
 	public function create( $contextPostId = 0 ) {
 		$postId = $this->postId( $contextPostId );
-		$title = $postId ? get_the_title( $postId ) : get_the_title();
+		$title = PostShareDetails::get( $postId, PostShareDetails::TITLE );
+		if ( '' === $title ) {
+			$title = $postId ? get_the_title( $postId ) : get_the_title();
+		}
 
 		return new ShareContext(
 			$this->permalink( $postId ),
 			$this->extensions->shareTitle( $this->plainText( $title ) ),
-			$this->plainText( get_bloginfo( 'description' ) ),
+			$this->description( $postId ),
 			$this->imageUrl( $postId )
 		);
 	}
@@ -50,12 +53,21 @@ final class ShareContextFactory {
 	}
 
 	public function createPage() {
+		$postId = is_singular() ? absint( get_queried_object_id() ) : 0;
+		$title = PostShareDetails::get( $postId, PostShareDetails::TITLE );
+
 		return new ShareContext(
 			$this->pagePermalink(),
-			$this->extensions->shareTitle( $this->pageTitle() ),
-			$this->plainText( get_bloginfo( 'description' ) ),
-			''
+			$this->extensions->shareTitle( '' !== $title ? $this->plainText( $title ) : $this->pageTitle() ),
+			$this->description( $postId ),
+			PostShareDetails::get( $postId, PostShareDetails::IMAGE )
 		);
+	}
+
+	private function description( $postId ) {
+		$text = PostShareDetails::get( $postId, PostShareDetails::TEXT );
+
+		return $this->plainText( '' !== $text ? $text : get_bloginfo( 'description' ) );
 	}
 
 	private function pageTitle() {
@@ -94,6 +106,10 @@ final class ShareContextFactory {
 	private function imageUrl( $postId ) {
 		if ( ! $postId ) {
 			return '';
+		}
+		$custom = PostShareDetails::get( $postId, PostShareDetails::IMAGE );
+		if ( '' !== $custom ) {
+			return $custom;
 		}
 		$thumbnailId = get_post_thumbnail_id( $postId );
 		$imageUrl = $thumbnailId ? wp_get_attachment_url( $thumbnailId ) : '';

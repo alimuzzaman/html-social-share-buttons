@@ -18,12 +18,15 @@ $config = file_get_contents( $root . '/src/Bootstrap/PluginConfig.php' );
 $shareBlock = json_decode( file_get_contents( $root . '/block.json' ), true );
 $linksBlock = json_decode( file_get_contents( $root . '/blocks/social-links/block.json' ), true );
 
+$quoteBlock = json_decode( file_get_contents( $root . '/blocks/share-quote/block.json' ), true );
+
 $versions = array(
 	'plugin header' => hssb_contract_match( '/^Version:\s*(\S+)\s*$/m', $plugin, 'plugin header version', $failures ),
 	'stable tag'    => hssb_contract_match( '/^Stable tag:\s*(\S+)\s*$/mi', $readme, 'readme stable tag', $failures ),
 	'config'        => hssb_contract_match( "/const VERSION = '([^']+)'/", $config, 'PluginConfig version', $failures ),
 	'share block'   => isset( $shareBlock['version'] ) ? (string) $shareBlock['version'] : null,
 	'links block'   => isset( $linksBlock['version'] ) ? (string) $linksBlock['version'] : null,
+	'quote block'   => isset( $quoteBlock['version'] ) ? (string) $quoteBlock['version'] : null,
 );
 
 foreach ( $versions as $label => $version ) {

@@ -62,8 +62,27 @@ export function attachSettingsRenderer(App, dependencies) {
 		var currentAppearance = buttonAppearances.filter(function (appearance) {
 			return appearance.value === options.button_appearance;
 		})[0] || buttonAppearances[0] || { value: 'legacy', label: 'Legacy (current)', help: '' };
+		function styleSelect(key, label, choices) {
+			return e(SelectControl, {
+				key: key,
+				id: key,
+				label: label,
+				name: 'zm_shbt_fld[' + key + ']',
+				value: options[key],
+				options: choices || [],
+				onChange: function (value) {
+					self.update(key, value);
+				},
+				__nextHasNoMarginBottom: true
+			});
+		}
+
 		function livePreview() {
-			if (!currentIconset || options.button_appearance === 'legacy') {
+			var modifiers = (options.button_appearance === 'legacy' ? '' : ' hssb-appearance--' + options.button_appearance) +
+				(options.button_size === 'default' ? '' : ' hssb-size--' + options.button_size) +
+				(options.button_color === 'mono' ? ' hssb-color--mono' : '') +
+				(options.show_labels ? ' hssb-labels' : '');
+			if (!currentIconset || !modifiers) {
 				return e('img', {
 					key: 'image',
 					src: currentIconset ? currentIconset.preview_img : '',
@@ -76,7 +95,7 @@ export function attachSettingsRenderer(App, dependencies) {
 					e('span', { key: 'shape', className: 'zm_appearance_preview_shape' }, shape),
 					e('div', {
 						key: 'buttons',
-						className: 'zmshbt in_block ' + currentIconset.id + ' ' + shape + ' hssb-appearance--' + options.button_appearance,
+						className: 'zmshbt in_block ' + currentIconset.id + ' ' + shape + modifiers,
 						role: 'group',
 						'aria-label': currentAppearance.label + ' ' + shape + ' ' + text('preview', 'Preview')
 					}, (currentIconset.icons || []).slice(0, 3).map(function (icon) {
@@ -86,7 +105,7 @@ export function attachSettingsRenderer(App, dependencies) {
 							style: { backgroundImage: 'url("' + getIconPreview(icon, shape) + '")' },
 							'aria-label': icon.name + ' ' + text('preview', 'Preview'),
 							onClick: function (event) { event.preventDefault(); }
-						});
+						}, options.show_labels ? e('span', { className: 'hssb-label' }, icon.name) : null);
 					}))
 				]);
 			});
@@ -188,6 +207,19 @@ export function attachSettingsRenderer(App, dependencies) {
 								self.update('button_appearance', value);
 							},
 							__nextHasNoMarginBottom: true
+						}),
+						styleSelect('button_size', text('buttonSize', 'Button size'), data.button_sizes),
+						styleSelect('button_color', text('buttonColor', 'Button color'), data.button_colors),
+						e(CheckboxInput, {
+							key: 'show-labels',
+							id: 'show_labels',
+							label: text('showLabels', 'Show network names'),
+							name: 'zm_shbt_fld[show_labels]',
+							checked: options.show_labels,
+							help: text('showLabelsHelp', 'Adds the name beside each share icon.'),
+							onChange: function (value) {
+								self.update('show_labels', value);
+							}
 						})
 					]),
 					e('div', { key: 'preview', className: 'button-style-img' }, [
@@ -554,6 +586,38 @@ export function attachSettingsRenderer(App, dependencies) {
 							}
 						}, '[] ' + text('getShortcode', 'Get Shortcode'))
 				])
+			]),
+			e('section', { key: 'backup', className: 'zm_settings_section' }, [
+				e(SectionHeader, {
+					key: 'section-header',
+					title: text('backup', 'Export and import'),
+					description: text('backupDescription', 'Move these settings to another site. Per-post options are not included.')
+				}),
+				e('div', { key: 'backup-actions', className: 'zm_settings_generator_actions' }, [
+					e('button', {
+						key: 'export',
+						type: 'button',
+						className: 'button button-default',
+						onClick: function () { self.exportSettings(); }
+					}, text('exportSettings', 'Export settings')),
+					e('button', {
+						key: 'import',
+						type: 'button',
+						className: 'button button-default',
+						onClick: function () { self.importInput.click(); }
+					}, text('importSettings', 'Import settings')),
+					e('input', {
+						key: 'file',
+						type: 'file',
+						id: 'hssb-import-file',
+						accept: '.json,application/json',
+						hidden: true,
+						'aria-label': text('importSettings', 'Import settings'),
+						ref: function (node) { self.importInput = node; },
+						onChange: function (event) { self.importSettings(event.target); }
+					})
+				]),
+				e('p', { key: 'backup-help', className: 'components-base-control__help' }, text('exportHelp', 'Export downloads the saved settings. Save your changes first.'))
 			]),
 			this.state.notice ? e('div', {
 				key: 'toaster',

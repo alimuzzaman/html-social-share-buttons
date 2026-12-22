@@ -1,0 +1,90 @@
+{
+    "translation-revision-date": "2026-08-13T07:20:00+00:00",
+    "generator": "WP-CLI\/2.13.0-alpha-16cc7a8",
+    "source": "build\/share-quote.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "fr",
+                "plural-forms": "nplurals=2; plural=(n > 1);"
+            },
+            "Button shape": [
+                "Forme des boutons"
+            ],
+            "Icon set": [
+                "Jeu d\u2019ic\u00f4nes"
+            ],
+            "Copy link": [
+                "Copier le lien"
+            ],
+            "Facebook": [
+                "Facebook"
+            ],
+            "X": [
+                "X"
+            ],
+            "LinkedIn": [
+                "LinkedIn"
+            ],
+            "Pinterest": [
+                "Pinterest"
+            ],
+            "Telegram": [
+                "Telegram"
+            ],
+            "Bluesky": [
+                "Bluesky"
+            ],
+            "WhatsApp": [
+                "WhatsApp"
+            ],
+            "Reddit": [
+                "Reddit"
+            ],
+            "Threads": [
+                "Threads"
+            ],
+            "Mastodon": [
+                "Mastodon"
+            ],
+            "LINE": [
+                "LINE"
+            ],
+            "Microsoft Teams": [
+                "Microsoft Teams"
+            ],
+            "Native share": [
+                "Partage natif"
+            ],
+            "Email": [
+                "E-mail"
+            ],
+            "Square": [
+                "Carr\u00e9"
+            ],
+            "Circle": [
+                "Cercle"
+            ],
+            "Share buttons": [
+                "Boutons de partage"
+            ],
+            "Adds frontend JavaScript on pages that show this button.": [
+                "Ajoute du JavaScript public sur les pages qui affichent ce bouton."
+            ],
+            "Write the quote\u2026": [
+                "\u00c9crivez la citation\u2026"
+            ],
+            "Quote": [
+                "Citation"
+            ],
+            "Add a source (optional)": [
+                "Ajoutez une source (facultatif)"
+            ],
+            "Quote source": [
+                "Source de la citation"
+            ]
+        }
+    }
+}

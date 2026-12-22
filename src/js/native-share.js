@@ -10,6 +10,15 @@ import { resolvedBrowserUrl } from './share-browser-url';
 		return window.isSecureContext === true && window.navigator && typeof window.navigator.share === 'function';
 	}
 
+	// The visible label, when shown, must match the accessible name.
+	function rename(control, label) {
+		var visible = control.querySelector && control.querySelector('.hssb-label');
+		control.setAttribute('aria-label', label);
+		if (visible) {
+			visible.textContent = label;
+		}
+	}
+
 	function initialize() {
 		var nodes = document.querySelectorAll('[data-hssb-native-share="1"]');
 		for (var index = 0; index < nodes.length; index++) {
@@ -32,7 +41,10 @@ import { resolvedBrowserUrl } from './share-browser-url';
 			button.className = 'native hssb-native-button';
 			button.setAttribute('data-hssb-native-ready', '1');
 			button.setAttribute('data-hssb-native-mode', 'native');
-			button.setAttribute('aria-label', node.getAttribute('data-hssb-share-label'));
+			while (node.firstChild) {
+				button.appendChild(node.firstChild);
+			}
+			rename(button, node.getAttribute('data-hssb-share-label'));
 			// Preserve the resolved link even when browser-URL mode is disabled.
 			button.setAttribute('data-hssb-native-url', node.getAttribute('href') || node.getAttribute('data-hssb-native-url') || '');
 			if (node.parentNode) {
@@ -58,7 +70,7 @@ import { resolvedBrowserUrl } from './share-browser-url';
 		clipboard.showStatus(control, control.getAttribute('data-hssb-native-failed-label'), false);
 		if (control.getAttribute('data-hssb-native-has-copy') !== '1') {
 			control.setAttribute('data-hssb-native-mode', 'copy');
-			control.setAttribute('aria-label', control.getAttribute('data-hssb-copy-label'));
+			rename(control, control.getAttribute('data-hssb-copy-label'));
 		}
 	}
 

@@ -161,8 +161,15 @@ final class Release360HardeningContractTest extends WP_UnitTestCase {
 			update_option( 'widget_html_share_button_widget', array( 2 => array( 'title' => 'Keep' ) ) );
 			update_post_meta( $postId, '_zm_sh_disable_share', 'on' );
 
+			foreach ( array( '_hssb_share_title', '_hssb_share_text', '_hssb_share_image' ) as $key ) {
+				update_post_meta( $postId, $key, 'https://example.com/keep' );
+			}
+
 			include $uninstallFile;
 
+			foreach ( array( '_hssb_share_title', '_hssb_share_text', '_hssb_share_image' ) as $key ) {
+				$this->assertSame( 'https://example.com/keep', get_post_meta( $postId, $key, true ) );
+			}
 			$this->assertNotFalse( get_option( 'zm_shbt_fld', false ), 'Uninstall must not delete data for non-opt-in value.' );
 			$this->assertNotFalse( get_option( 'widget_html_share_button_widget', false ) );
 			$this->assertSame( 'on', get_post_meta( $postId, '_zm_sh_disable_share', true ) );
@@ -177,6 +184,9 @@ final class Release360HardeningContractTest extends WP_UnitTestCase {
 		$this->assertFalse( get_option( 'zm_shbt_fld', false ) );
 		$this->assertFalse( get_option( 'widget_html_share_button_widget', false ) );
 		$this->assertSame( '', get_post_meta( $postId, '_zm_sh_disable_share', true ) );
+		foreach ( array( '_hssb_share_title', '_hssb_share_text', '_hssb_share_image' ) as $key ) {
+			$this->assertFalse( metadata_exists( 'post', $postId, $key ) );
+		}
 	}
 
 	public function testShareBlockAppliesWrapperAttributesDuringDoBlocks(): void {

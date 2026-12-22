@@ -89,6 +89,10 @@ final class BlockRegistrar {
 			$this->config->socialLinksBlockEditorHandle(),
 			'social-links'
 		);
+		$this->registerEditorScript(
+			$this->config->shareQuoteBlockEditorHandle(),
+			'share-quote'
+		);
 
 		$this->registerMetadata(
 			$this->pluginRoot . '/block.json',
@@ -100,6 +104,11 @@ final class BlockRegistrar {
 			array( $this, 'renderSocialLinksBlock' ),
 			$this->config->socialLinksBlockEditorHandle()
 		);
+		$this->registerMetadata(
+			$this->pluginRoot . '/blocks/share-quote/block.json',
+			array( $this, 'renderShareQuoteBlock' ),
+			$this->config->shareQuoteBlockEditorHandle()
+		);
 	}
 
 	/**
@@ -110,6 +119,7 @@ final class BlockRegistrar {
 		$objects = array(
 			$this->config->shareBlockEditorHandle()       => 'hssbShareBlock',
 			$this->config->socialLinksBlockEditorHandle() => 'hssbSocialLinksBlock',
+			$this->config->shareQuoteBlockEditorHandle()  => 'hssbShareQuoteBlock',
 		);
 		$config = null;
 		foreach ( $objects as $handle => $objectName ) {
@@ -176,6 +186,52 @@ final class BlockRegistrar {
 		);
 
 		return $this->renderOutcome( $options, $this->contextPostId( $block ) );
+	}
+
+	/**
+	 * The quote stays visible when its buttons are hidden for the visitor.
+	 */
+	public function renderShareQuoteBlock( $attributes, $content = '', $block = null ) {
+		$attributes = is_array( $attributes ) ? $attributes : array();
+		$quote = isset( $attributes['quote'] ) && is_string( $attributes['quote'] )
+			? trim( sanitize_textarea_field( $attributes['quote'] ) )
+			: '';
+		if ( '' === $quote ) {
+			return '';
+		}
+		$citation = $this->text( isset( $attributes['citation'] ) ? $attributes['citation'] : '', '' );
+		$icons = isset( $attributes['icons'] ) && is_array( $attributes['icons'] )
+			? $attributes['icons']
+			: array( 'x', 'bluesky', 'threads', 'whatsapp' );
+
+		$html = '<blockquote class="wp-block-quote"><p>' . nl2br( esc_html( $quote ) ) . '</p>';
+		if ( '' !== $citation ) {
+			$html .= '<cite>' . esc_html( $citation ) . '</cite>';
+		}
+		$html .= '</blockquote>';
+		if ( ! empty( $icons ) ) {
+			$outcome = $this->renderer->render(
+				array(
+					'title'              => '',
+					'shared_text'        => '“' . $quote . '”' . ( '' !== $citation ? ' — ' . $citation : '' ),
+					'iconset'            => $this->resolvedIconSet(
+						isset( $attributes['iconset'] ) ? $attributes['iconset'] : 'inherit'
+					),
+					'iconset_type'       => $this->key(
+						isset( $attributes['iconset_type'] ) ? $attributes['iconset_type'] : 'square',
+						'square'
+					),
+					'icons'              => $this->icons( $icons ),
+					'class'              => 'in_block',
+					'profile_links_mode' => 'none',
+				),
+				$this->contextPostId( $block )
+			);
+			$this->assetCollector->collect( $outcome );
+			$html .= $outcome->html();
+		}
+
+		return $this->wrapBlock( $html, 'figure', array( 'class' => 'hssb-quote' ) );
 	}
 
 	public function builderIconSetAssets() {
@@ -268,22 +324,27 @@ final class BlockRegistrar {
 	private function renderOutcome( array $options, $contextPostId ) {
 		$outcome = $this->renderer->render( $options, $contextPostId );
 		$this->assetCollector->collect( $outcome );
-		$html = $outcome->html();
+
+		return '' === $outcome->html() ? '' : $this->wrapBlock( $outcome->html() );
+	}
+
+	private function wrapBlock( $html, $tag = 'div', array $extraAttributes = array() ) {
 		if (
-			'' !== $html &&
 			function_exists( 'get_block_wrapper_attributes' ) &&
 			class_exists( 'WP_Block_Supports' ) &&
 			property_exists( 'WP_Block_Supports', 'block_to_render' ) &&
 			is_array( \WP_Block_Supports::$block_to_render ) &&
 			! empty( \WP_Block_Supports::$block_to_render )
 		) {
-			$wrapperAttributes = get_block_wrapper_attributes();
+			$wrapperAttributes = get_block_wrapper_attributes( $extraAttributes );
 			if ( is_string( $wrapperAttributes ) && '' !== $wrapperAttributes ) {
-				return '<div ' . $wrapperAttributes . '>' . $html . '</div>';
+				return '<' . $tag . ' ' . $wrapperAttributes . '>' . $html . '</' . $tag . '>';
 			}
 		}
 
-		return $html;
+		return empty( $extraAttributes['class'] )
+			? $html
+			: '<' . $tag . ' class="' . esc_attr( $extraAttributes['class'] ) . '">' . $html . '</' . $tag . '>';
 	}
 
 	private function fileVersion( $path ) {

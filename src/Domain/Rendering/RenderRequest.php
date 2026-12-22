@@ -3,6 +3,7 @@
 namespace Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering;
 
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use InvalidArgumentException;
 
 final class RenderRequest {
@@ -20,6 +21,7 @@ final class RenderRequest {
 	private $autoHideEnabled;
 	private $browserUrlEnabled;
 	private $mobileFloatingStyle;
+	private $buttonStyle;
 
 	public function __construct(
 		$iconSetId,
@@ -35,7 +37,8 @@ final class RenderRequest {
 		$buttonAppearance = ButtonAppearance::LEGACY,
 		$autoHideEnabled = false,
 		$browserUrlEnabled = false,
-		$mobileFloatingStyle = 'inline'
+		$mobileFloatingStyle = 'inline',
+		$buttonStyle = null
 	) {
 		RenderPlacement::assertValid( $placement );
 
@@ -83,6 +86,7 @@ final class RenderRequest {
 		$this->autoHideEnabled = (bool) $autoHideEnabled;
 		$this->browserUrlEnabled = (bool) $browserUrlEnabled;
 		$this->mobileFloatingStyle = 'fixed_bottom' === (string) $mobileFloatingStyle ? 'fixed_bottom' : 'inline';
+		$this->buttonStyle = $buttonStyle instanceof ButtonStyle ? $buttonStyle : new ButtonStyle();
 	}
 
 	public function iconSetId() {
@@ -143,6 +147,21 @@ final class RenderRequest {
 
 	public function mobileFloatingStyle() {
 		return $this->mobileFloatingStyle;
+	}
+
+	public function isFloating() {
+		return in_array( $this->placement, array( RenderPlacement::FLOATING_LEFT, RenderPlacement::FLOATING_RIGHT ), true );
+	}
+
+	/**
+	 * Wrapper classes for the size, color and label choices of this placement.
+	 */
+	public function styleModifiers() {
+		return $this->buttonStyle->modifiers( $this->isFloating() );
+	}
+
+	public function showLabels() {
+		return $this->buttonStyle->showLabels() && ! $this->isFloating();
 	}
 
 	private function normalizeProfileUrl( $networkId, $url ) {

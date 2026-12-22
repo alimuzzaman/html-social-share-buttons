@@ -9,7 +9,7 @@ $require = function ( $condition, $message ) use ( &$failures ) {
 };
 
 $pluginData = get_plugin_data( WP_PLUGIN_DIR . '/html-social-share-buttons/html-social-share.php' );
-$require( isset( $pluginData['Version'] ) && '3.6.0' === $pluginData['Version'], 'active version is not 3.6.0' );
+$require( isset( $pluginData['Version'] ) && '3.7.0' === $pluginData['Version'], 'active version is not 3.7.0' );
 $require( function_exists( 'zm_sh_btn' ), 'legacy PHP facade is missing' );
 $require( class_exists( 'zm_sh_iconset' ), 'legacy icon-set class is missing' );
 $require( shortcode_exists( 'zm_sh_btn' ), 'legacy shortcode is missing' );
@@ -28,6 +28,9 @@ $shareBlock = do_blocks( '<!-- wp:html-social-share/social-share {"icons":["face
 $linksBlock = do_blocks( '<!-- wp:html-social-share/social-links /-->' );
 $require( false !== strpos( $shareBlock, 'zmshbt' ), 'stored Social Share block did not render' );
 $require( false !== strpos( $linksBlock, 'zmshbt-profile-link' ), 'stored Social Links block did not render' );
+$require( $blocks->is_registered( 'html-social-share/share-quote' ), 'Share Quote block is not registered' );
+$quoteBlock = do_blocks( '<!-- wp:html-social-share/share-quote {"quote":"Floor quote","icons":["x"]} /-->' );
+$require( false !== strpos( $quoteBlock, 'Floor quote' ) && false !== strpos( $quoteBlock, 'zmshbt' ), 'stored Share Quote block did not render' );
 
 $postId = (int) get_option( 'hssb_support_floor_post_id' );
 $GLOBALS['post'] = get_post( $postId );

@@ -4,7 +4,7 @@ Plugin Name: HTML Social Share Buttons
 Plugin URI: https://wordpress.org/plugins/html-social-share-buttons/
 Description: Lightweight HTML & CSS social share & follow buttons for Blocks, Elementor & WPBakery. Local icons, Copy link, Native share — zero frontend JS by default.
 Author: Alimuzzaman Alim
-Version: 3.6.0
+Version: 3.7.0
 Author URI: https://alim.dev
 Text Domain: html-social-share-buttons
 Domain Path: /languages

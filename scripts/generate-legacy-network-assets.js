@@ -55,6 +55,18 @@ const networks = {
 		shadow: '#4344cc',
 		source: ['mastodon.svg', '402b36dec72003e6994f514e9a1c0c6bfdf42e5e54b7219aeb2631a56c0451f5'],
 	},
+	line: {
+		label: 'LINE',
+		color: '#06C755',
+		shadow: '#04943f',
+		source: ['line.svg', 'd2561b60eed34aebf53834b46d25ac0a9ef839329d1b718f277da0a77df62527'],
+	},
+	teams: {
+		label: 'Microsoft Teams',
+		color: '#5059C9',
+		shadow: '#383f94',
+		source: ['microsoft-teams.svg', '2feae4c10bcdbaa77dc97359ec8ec85fdd56a7fa51e6d38f7133d1f093b3c9b8'],
+	},
 	copy: {
 		label: 'Copy link',
 		color: '#4B5563',

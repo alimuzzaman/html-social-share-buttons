@@ -9,6 +9,9 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings;
  * "false". Changing their meaning during a rewrite would alter live output.
  */
 final class OptionSettingsTruthiness {
+	/** Networks added after the original set: only a recognized "on" value enables them. */
+	const OPT_IN_NETWORKS = array( 'native', 'threads', 'mastodon', 'line', 'teams' );
+
 	public static function isTruthy( $value ) {
 		return (bool) $value;
 	}

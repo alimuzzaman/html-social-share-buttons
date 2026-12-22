@@ -50,6 +50,214 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		);
 	}
 
+	public function testExportedSettingsCanBeImportedAgain(): void {
+		$this->_setRole( 'administrator' );
+		$settings = array(
+			'title'                    => 'Share "this" \\ page',
+			'iconset'                  => 'flat',
+			'iconset_type'             => 'circle',
+			'show_in'                  => array( 'show_after_post' => '1' ),
+			'show_after_post'          => 'circle',
+			'icons'                    => array( 'x' => '1', 'line' => '1', 'copy' => '1' ),
+			'share_templates'          => array( 'x' => 'https://example.com/?u=%%permalink%%&t=%%title%%%20now' ),
+			'profile_links'            => array( 'x' => 'https://x.com/example' ),
+			'profile_link_placements'  => array( 'show_after_post' => 'none' ),
+			'button_appearance'        => 'framed',
+			'button_size'              => 'small',
+			'button_color'             => 'mono',
+			'show_labels'              => true,
+			'excludes'                 => '42,about',
+			'post_types'               => array( 'page' ),
+			'mobile_floating_style'    => 'fixed_bottom',
+			'use_betterlinks'          => true,
+			'use_browser_url'          => true,
+			'nofollow'                 => true,
+			'show_for_logged_out_user' => false,
+			'addon_secret'             => 'not exported',
+		);
+		update_option( 'zm_shbt_fld', $settings );
+		$before = $this->pluginSettings();
+
+		$_POST = array( 'nonce' => wp_create_nonce( 'zm_sh_admin' ) );
+		$export = $this->requestJson( 'hssb_export_settings' );
+		$this->assertTrue( $export['success'] );
+		$this->assertArrayNotHasKey( 'addon_secret', $export['data']['settings'] );
+
+		$this->seedStoredOption( array( 'title' => 'Other site', 'addon_key' => 'kept' ) );
+		$_POST = wp_slash(
+			array(
+				'nonce' => wp_create_nonce( 'zm_sh_admin' ),
+				'file'  => wp_json_encode( $export['data'] ),
+			)
+		);
+		$this->assertTrue( $this->requestJson( 'hssb_import_settings' )['success'] );
+
+		$this->assertEquals( $before, $this->pluginSettings() );
+		$this->assertSame( 'kept', get_option( 'zm_shbt_fld' )['addon_key'] );
+	}
+
+	public function testImportRejectsOtherFilesAndKeepsSettings(): void {
+		$this->_setRole( 'administrator' );
+		update_option( 'zm_shbt_fld', array( 'title' => 'Untouched' ) );
+		$files = array( '', 'not json', '[]', '{"plugin":"html-social-share-buttons","settings":[1]}', '{"plugin":"html-social-share-buttons","settings":{"icons":[1]}}', '{"plugin":"html-social-share-buttons","settings":{"share_templates":{"x":true}}}', '{"plugin":"html-social-share-buttons","settings":{"title":"Changed","post_types":[[1]]}}', '{"plugin":"html-social-share-buttons","settings":{"title":"Changed","icons":{"x":"maybe"}}}', '{"plugin":"html-social-share-buttons","settings":{"title":["x"],"icons":"x"}}', '{"plugin":"html-social-share-buttons","settings":{"other":"x"}}', '{"plugin":"other","settings":{"title":"x"}}', '{"plugin":"html-social-share-buttons","settings":"x"}' );
+		foreach ( $files as $file ) {
+			$_POST = wp_slash( array( 'nonce' => wp_create_nonce( 'zm_sh_admin' ), 'file' => $file ) );
+			$this->assertFalse( $this->requestJson( 'hssb_import_settings' )['success'], $file );
+		}
+		$this->assertSame( 'Untouched', get_option( 'zm_shbt_fld' )['title'] );
+	}
+
+	public function testExportAndImportNeedTheManageOptionsCapability(): void {
+		$this->_setRole( 'editor' );
+		update_option( 'zm_shbt_fld', array( 'title' => 'Untouched' ) );
+		foreach ( array( 'hssb_export_settings', 'hssb_import_settings' ) as $action ) {
+			$_POST = wp_slash(
+				array(
+					'nonce' => wp_create_nonce( 'zm_sh_admin' ),
+					'file'  => '{"plugin":"html-social-share-buttons","settings":{"title":"Changed"}}',
+				)
+			);
+			$this->assertFalse( $this->requestJson( $action )['success'], $action );
+		}
+		$this->assertSame( 'Untouched', get_option( 'zm_shbt_fld' )['title'] );
+	}
+
+	public function testExportAndImportRejectAnInvalidNonce(): void {
+		$this->_setRole( 'administrator' );
+		update_option( 'zm_shbt_fld', array( 'title' => 'Untouched' ) );
+		foreach ( array( 'hssb_export_settings', 'hssb_import_settings' ) as $action ) {
+			$_POST = wp_slash( array( 'nonce' => 'wrong', 'file' => '{"plugin":"html-social-share-buttons","settings":{"title":"Changed"}}' ) );
+			$_REQUEST = $_POST;
+			try {
+				$this->_handleAjax( $action );
+				$this->fail( $action );
+			} catch ( WPAjaxDieStopException $exception ) {
+				$this->assertSame( '-1', $exception->getMessage() );
+			}
+		}
+		$this->assertSame( 'Untouched', get_option( 'zm_shbt_fld' )['title'] );
+	}
+
+	public function testBackupLeavesAddonNetworksAloneAndKeepsLegacyOffValues(): void {
+		$this->_setRole( 'administrator' );
+		$stored = array(
+			'title'           => 'Source',
+			'icons'           => array( 'facebook' => false, 'x' => '1', 'addon-network' => 'source' ),
+			'share_templates' => array( 'x' => 'https://example.com/?u=%%permalink%%', 'addon-network' => 'https://addon.test/?key=source' ),
+			'profile_links'   => array( 'addon-network' => 'https://addon.test/source' ),
+			'show_in'         => array( 'show_after_post' => '1', 'addon-placement' => '1' ),
+		);
+		$this->seedStoredOption( $stored );
+		$_POST = array( 'nonce' => wp_create_nonce( 'zm_sh_admin' ) );
+		$export = $this->requestJson( 'hssb_export_settings' );
+		$this->assertStringNotContainsString( 'addon', wp_json_encode( $export['data'] ) );
+
+		$this->seedStoredOption(
+			array(
+				'icons'           => array( 'linkedin' => '1', 'addon-network' => 'target' ),
+				'share_templates' => array( 'addon-network' => 'https://addon.test/?key=target' ),
+			)
+		);
+		$_POST = wp_slash( array( 'nonce' => wp_create_nonce( 'zm_sh_admin' ), 'file' => wp_json_encode( $export['data'] ) ) );
+		$this->assertTrue( $this->requestJson( 'hssb_import_settings' )['success'] );
+
+		$after = get_option( 'zm_shbt_fld' );
+		$this->assertEquals( array( 'facebook' => false, 'x' => '1', 'addon-network' => 'target' ), $after['icons'] );
+		$this->assertSame( 'https://addon.test/?key=target', $after['share_templates']['addon-network'] );
+		$this->assertSame( 'https://example.com/?u=%%permalink%%', $after['share_templates']['x'] );
+	}
+
+	public function testBackupKeepsOpaqueValuesUnderBuiltInKeys(): void {
+		$this->_setRole( 'administrator' );
+		$this->seedStoredOption( array( 'title' => 'Source', 'icons' => array( 'x' => '1', 'native' => 'addon-mode' ) ) );
+		$_POST = array( 'nonce' => wp_create_nonce( 'zm_sh_admin' ) );
+		$export = $this->requestJson( 'hssb_export_settings' );
+		$this->assertArrayNotHasKey( 'native', $export['data']['settings']['icons'] );
+
+		$this->seedStoredOption( array( 'icons' => array( 'native' => 'target-mode' ) ) );
+		$this->importFile( $export['data'] );
+		$this->assertEquals( array( 'x' => '1', 'native' => 'target-mode' ), get_option( 'zm_shbt_fld' )['icons'] );
+	}
+
+	/**
+	 * @dataProvider backupRenderingProvider
+	 */
+	public function testBackupKeepsTheAutomaticButtons( $stored ): void {
+		$this->_setRole( 'administrator' );
+		if ( null === $stored ) {
+			delete_option( 'zm_shbt_fld' );
+		} else {
+			$this->seedStoredOption( $stored );
+		}
+		$postId = self::factory()->post->create( array( 'post_title' => 'Backup', 'post_content' => 'Body' ) );
+		$before = $this->automaticButtons( $postId );
+		$this->assertStringContainsString( 'zmshbt', $before );
+		$_POST = array( 'nonce' => wp_create_nonce( 'zm_sh_admin' ) );
+		$export = $this->requestJson( 'hssb_export_settings' );
+
+		$this->seedStoredOption( array( 'title' => 'Target', 'icons' => array( 'reddit' => '1' ) ) );
+		$this->importFile( $export['data'] );
+
+		$this->assertSame( $before, $this->automaticButtons( $postId ) );
+	}
+
+	public function backupRenderingProvider(): array {
+		$placement = array( 'show_in' => array( 'show_after_post' => '1' ), 'show_after_post' => 'square', 'iconset' => 'flat' );
+
+		return array(
+			'never saved'       => array( null ),
+			'legacy off value'  => array( $placement + array( 'icons' => array( 'facebook' => false, 'linkedin' => '1' ) ) ),
+			'other on values'   => array( $placement + array( 'icons' => array( 'native' => 'yes', 'copy' => 'yes', 'facebook' => 'true', 'threads' => 'unknown' ) ) ),
+			'mixed X templates' => array(
+				$placement + array(
+					'icons'           => array( 'x' => '1' ),
+					'share_templates' => array( 'x' => '', 'twitter' => 'https://x.com/intent/tweet?text=%%title%%' ),
+				),
+			),
+			'legacy X template' => array(
+				$placement + array(
+					'icons'           => array( 'twitter' => '1' ),
+					'share_templates' => array( 'twitter' => 'https://x.com/intent/tweet?text=Custom%20%%title%%&url=%%permalink%%' ),
+				),
+			),
+		);
+	}
+
+	public function testUnusualStoredValuesStillGiveAnImportableFile(): void {
+		$this->_setRole( 'administrator' );
+		$options = array(
+			array( 'addon_flag' => true ),
+			array( 'share_templates' => array( 'x' => true, 'twitter' => 'https://x.com/intent/tweet?text=%%title%%' ) ),
+			array( 'title' => array( 'broken' ), 'icons' => 'broken', 'post_types' => array( 3 => 'page', 5 => array() ) ),
+		);
+		foreach ( $options as $option ) {
+			$this->seedStoredOption( $option );
+			$_POST = array( 'nonce' => wp_create_nonce( 'zm_sh_admin' ) );
+			$export = $this->requestJson( 'hssb_export_settings' );
+			$this->assertNotEmpty( $export['data']['settings'] );
+			$this->importFile( $export['data'] );
+		}
+	}
+
+	private function automaticButtons( $postId ): string {
+		$this->go_to( get_permalink( $postId ) );
+		the_post();
+		$html = apply_filters( 'the_content', get_the_content() );
+		// The front-end request above leaves the AJAX screen.
+		set_current_screen( 'ajax' );
+
+		return $html;
+	}
+
+	private function importFile( array $data ): void {
+		$_POST = wp_slash( array( 'nonce' => wp_create_nonce( 'zm_sh_admin' ), 'file' => wp_json_encode( $data ) ) );
+		$this->assertTrue( $this->requestJson( 'hssb_import_settings' )['success'] );
+	}
+
+	private function pluginSettings() {
+		return \Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi::plugin()->settings()->load();
+	}
+
 	public function testSettingsSearchHandlesNonStringQuerySafely(): void {
 		$this->_setRole( 'administrator' );
 		$_POST = array(

@@ -53,6 +53,7 @@ const required = [...new Set([
 	'html-social-share-buttons/src/Bootstrap/Plugin.php',
 	'html-social-share-buttons/src/Bootstrap/PluginFactory.php',
 	'html-social-share-buttons/blocks/social-links/block.json',
+	'html-social-share-buttons/blocks/share-quote/block.json',
 	...repositoryFiles('src', (file) => file.endsWith('.php')),
 	...repositoryFiles('resources/iconsets', (file) => file.endsWith('.php')),
 	// The established PNG packs are the published source for the four

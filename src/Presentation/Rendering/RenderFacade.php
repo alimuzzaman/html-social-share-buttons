@@ -95,6 +95,7 @@ final class RenderFacade {
 		$options['button_appearance'] = $settings
 			? $settings->buttonAppearance()
 			: ButtonAppearance::LEGACY;
+		$options['button_style'] = $settings ? $settings->buttonStyle() : null;
 		$options['auto_hide_enabled'] = $settings
 			? $settings->autoHideEnabled()
 			: false;
@@ -106,6 +107,15 @@ final class RenderFacade {
 		}
 		if ( $settings && ! array_key_exists( 'share_templates', $options ) ) {
 			$options['share_templates'] = $settings->shareTemplates();
+			if ( ! empty( $options['shared_text'] ) ) {
+				// A saved template without a text placeholder would drop the text.
+				$options['share_templates'] = array_filter(
+					$options['share_templates'],
+					static function ( $template ) {
+						return false !== strpos( $template, '%%title%%' ) || false !== strpos( $template, '%%description%%' );
+					}
+				);
+			}
 		}
 		$explicitUrl = isset( $options['url'] ) && is_scalar( $options['url'] )
 			? trim( (string) $options['url'] )
@@ -141,14 +151,17 @@ final class RenderFacade {
 		$context = $context
 			? $context
 			: ( $pageLevelBrowserUrl ? $this->contexts->createPage() : $this->contexts->create( $contextPostId ) );
+		if ( isset( $options['shared_text'] ) && is_string( $options['shared_text'] ) && '' !== $options['shared_text'] ) {
+			$context = $context->withSharedText( $options['shared_text'] );
+		}
 		$result = $this->builder->build( $request, $context );
 		$iconSet = $result->iconSet();
 
 		$stylesheets = array( $iconSet->id() => $this->assets->stylesheetUrl( $iconSet ) );
-		$isFloatingPlacement = in_array( $request->placement(), array( RenderPlacement::FLOATING_LEFT, RenderPlacement::FLOATING_RIGHT ), true );
 		if (
 			( ButtonAppearance::LEGACY !== $request->buttonAppearance() ||
-				( $isFloatingPlacement && ( $request->autoHideEnabled() || 'fixed_bottom' === $request->mobileFloatingStyle() ) ) ) &&
+				array() !== $request->styleModifiers() ||
+				( $request->isFloating() && ( $request->autoHideEnabled() || 'fixed_bottom' === $request->mobileFloatingStyle() ) ) ) &&
 			'' !== $this->buttonAppearanceStylesheet
 		) {
 			$stylesheets[ $this->buttonAppearanceStyleHandle ] = $this->buttonAppearanceStylesheet;

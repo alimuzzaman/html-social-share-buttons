@@ -7,14 +7,19 @@ use LogicException;
 
 final class NetworkRegistry {
 	private $networks = array();
+	private $replaceable = array();
 
-	public function register( Network $network ) {
+	/**
+	 * A replaceable network gives way to the first later registration of its ID.
+	 */
+	public function register( Network $network, $replaceable = false ) {
 		$id = $network->id();
-		if ( isset( $this->networks[ $id ] ) ) {
+		if ( isset( $this->networks[ $id ] ) && empty( $this->replaceable[ $id ] ) ) {
 			throw new LogicException( 'A network with this ID is already registered.' );
 		}
 
 		$this->networks[ $id ] = $network;
+		$this->replaceable[ $id ] = (bool) $replaceable;
 	}
 
 	public function has( $id ) {

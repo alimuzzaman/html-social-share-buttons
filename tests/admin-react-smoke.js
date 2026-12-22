@@ -85,6 +85,8 @@ context.window.zm_sh_react_settings = {
 		{ value: 'framed', label: 'Framed', help: 'Add an outline.' },
 		{ value: 'soft-shadow', label: 'Soft shadow', help: 'Add a shadow.' },
 	],
+	button_sizes: [{ value: 'default', label: 'Default' }, { value: 'small', label: 'Small' }, { value: 'large', label: 'Large' }],
+	button_colors: [{ value: 'brand', label: 'Brand' }, { value: 'mono', label: 'Gray' }],
 	assets_img: '/assets/image/',
 	iconsets: [
 		{
@@ -328,6 +330,19 @@ if (!appearanceField || appearanceField.props.value !== 'minimal' || appearanceF
 appearanceField.props.onChange('framed');
 if (appInstance.state.options.button_appearance !== 'framed') {
 	throw new Error('Button appearance changes should update canonical settings state.');
+}
+
+[ [ 'button_size', 'large' ], [ 'button_color', 'mono' ], [ 'show_labels', true ] ].forEach(([key, value]) => {
+	nodes.find((node) => node.props && node.props.name === `zm_shbt_fld[${key}]`).props.onChange(value);
+	if (appInstance.state.options[key] !== value) {
+		throw new Error(`${key} changes should update canonical settings state.`);
+	}
+});
+const styledPreview = collectNodes(appInstance.render()).find(
+	(node) => node.props && String(node.props.className || '').includes('hssb-size--large hssb-color--mono hssb-labels')
+);
+if (!styledPreview || !collectText(styledPreview).includes('facebook')) {
+	throw new Error('The live preview should show the size, color and label choices.');
 }
 
 const audienceKeys = [

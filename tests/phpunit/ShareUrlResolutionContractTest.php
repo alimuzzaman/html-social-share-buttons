@@ -169,7 +169,7 @@ final class ShareUrlResolutionContractTest extends WP_UnitTestCase {
 		)->html();
 
 		$this->assertSame(
-			12,
+			14,
 			preg_match_all( "/<a class='([^']+)'[^>]+href='([^']+)'/", $output, $matches ),
 			'Every built-in network should produce one share anchor.'
 		);
@@ -198,6 +198,10 @@ final class ShareUrlResolutionContractTest extends WP_UnitTestCase {
 		$this->assertSame( $permalink, $decoded['threads']['url'] );
 		$this->assertSame( $title, $decoded['threads']['text'] );
 		$this->assertSame( $title . ' ' . $permalink, $decoded['mastodon']['text'] );
+		$this->assertSame( $permalink, $decoded['line']['url'] );
+		$this->assertSame( $title, $decoded['line']['text'] );
+		$this->assertSame( $permalink, $decoded['teams']['href'] );
+		$this->assertSame( $title, $decoded['teams']['msgText'] );
 		$this->assertSame( array( 'source' => 'all' ), $decoded['copy'] );
 		$this->assertStringContainsString( "<a class='copy' href='" . $permalink . "' data-hssb-copy-link='1'", $output );
 		$this->assertStringContainsString( "<a class='mail' href='mailto:", $output );
