@@ -66,6 +66,8 @@ final class Release380FeaturesTest extends WP_UnitTestCase {
 	}
 
 	public function testPostTagsUseThePostWhenNoShareDetailsAreSet(): void {
+		// Store the script as an administrator would. Without that right WordPress saves only its text.
+		kses_remove_filters();
 		$postId = $this->post( array( 'post_content' => '<!-- wp:list --><ul><li>One</li><li>Two</li></ul><!-- /wp:list --><script>bad()</script><p>AT&amp;T</p>' ) );
 		$image = $this->featuredImage( $postId );
 
