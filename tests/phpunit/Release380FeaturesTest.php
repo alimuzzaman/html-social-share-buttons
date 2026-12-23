@@ -125,6 +125,36 @@ final class Release380FeaturesTest extends WP_UnitTestCase {
 		$this->assertSame( 'summary', $tags['twitter:card'] );
 	}
 
+	public function testTheDescriptionLeavesOutBlocksThatVisitorsDoNotSee(): void {
+		$paragraph = static function ( $text, $attributes = '' ) {
+			return '<!-- wp:paragraph ' . $attributes . '--><p>' . $text . '</p><!-- /wp:paragraph -->';
+		};
+		$hidden = '{"metadata":{"blockVisibility":false}} ';
+		$cases = array(
+			'block of another plugin'  => '<!-- wp:demo/members --><div>' . $paragraph( 'SECRET' ) . '</div><!-- /wp:demo/members -->',
+			'block hidden by a plugin' => $paragraph( 'SECRET', '{"className":"members-only"} ' ),
+		);
+		// WordPress 6.9 added the choice to hide a block. Older versions show such a block.
+		if ( version_compare( get_bloginfo( 'version' ), '6.9', '>=' ) ) {
+			$cases['hidden paragraph'] = $paragraph( 'SECRET', $hidden );
+			$cases['hidden group'] = '<!-- wp:group ' . $hidden . '--><div class="wp-block-group">' . $paragraph( 'SECRET' ) . '</div><!-- /wp:group -->';
+		}
+		$membersOnly = static function ( $html, $block ) {
+			return 'members-only' === ( $block['attrs']['className'] ?? '' ) ? '' : $html;
+		};
+		register_block_type( 'demo/members', array( 'render_callback' => '__return_empty_string' ) );
+		add_filter( 'render_block', $membersOnly, 10, 2 );
+		$descriptions = array();
+		foreach ( $cases as $name => $content ) {
+			$postId = $this->post( array( 'post_content' => $content . $paragraph( 'Open to all.' ) ) );
+			$descriptions[ $name ] = $this->tagsAt( get_permalink( $postId ) )['og:description'];
+		}
+		remove_filter( 'render_block', $membersOnly );
+		unregister_block_type( 'demo/members' );
+
+		$this->assertSame( array_fill_keys( array_keys( $cases ), 'Open to all.' ), $descriptions );
+	}
+
 	public function testAProtectedPostRevealsOnlyItsShareDetails(): void {
 		$postId = $this->post( array( 'post_password' => 'secret', 'post_content' => 'Hidden body', 'post_excerpt' => 'Hidden excerpt' ) );
 		$this->featuredImage( $postId );

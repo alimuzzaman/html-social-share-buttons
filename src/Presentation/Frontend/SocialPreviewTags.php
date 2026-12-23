@@ -128,10 +128,11 @@ final class SocialPreviewTags {
 		}
 		$excerpt = $this->text( strip_shortcodes( $post->post_excerpt ) );
 
-		// Read the stored text only. The content filters would run other plugins here.
+		// Read the content as WordPress does for its own excerpts. That leaves out hidden blocks
+		// and blocks of other plugins. Shortcodes and `the_content` filters do not run.
 		return '' !== $excerpt
 			? $excerpt
-			: wp_trim_words( $this->text( strip_shortcodes( $post->post_content ) ), 30, '…' );
+			: wp_trim_words( $this->text( excerpt_remove_blocks( strip_shortcodes( $post->post_content ) ) ), 30, '…' );
 	}
 
 	private function image( $post ) {
