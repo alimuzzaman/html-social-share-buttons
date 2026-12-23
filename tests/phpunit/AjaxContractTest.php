@@ -68,7 +68,9 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 			'show_labels'              => true,
 			'excludes'                 => '42,about',
 			'post_types'               => array( 'page' ),
-			'mobile_floating_style'    => 'fixed_bottom',
+			'mobile_floating_style'    => 'hidden',
+			'floating_position'        => 'bottom',
+			'floating_singular_only'   => true,
 			'use_betterlinks'          => true,
 			'use_browser_url'          => true,
 			'nofollow'                 => true,
@@ -96,6 +98,23 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 
 		$this->assertEquals( $before, $this->pluginSettings() );
 		$this->assertSame( 'kept', get_option( 'zm_shbt_fld' )['addon_key'] );
+	}
+
+	public function testAFileFromAnOlderVersionSetsNewerChoicesToTheirDefaults(): void {
+		$this->_setRole( 'administrator' );
+		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true ) );
+		$_POST = wp_slash(
+			array(
+				'nonce' => wp_create_nonce( 'zm_sh_admin' ),
+				'file'  => '{"plugin":"html-social-share-buttons","version":"3.8.0","settings":{"title":"Old","mobile_floating_style":"fixed_bottom"}}',
+			)
+		);
+		$this->assertTrue( $this->requestJson( 'hssb_import_settings' )['success'] );
+
+		$stored = get_option( 'zm_shbt_fld' );
+		$this->assertSame( array( 'Old', 'fixed_bottom' ), array( $stored['title'], $stored['mobile_floating_style'] ) );
+		$this->assertArrayNotHasKey( 'floating_position', $stored );
+		$this->assertArrayNotHasKey( 'floating_singular_only', $stored );
 	}
 
 	public function testImportRejectsOtherFilesAndKeepsSettings(): void {

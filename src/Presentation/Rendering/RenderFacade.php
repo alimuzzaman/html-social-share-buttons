@@ -10,6 +10,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderRequest;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderPlacement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ShareContext;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\FloatingStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\ExtensionHooks;
@@ -102,7 +103,10 @@ final class RenderFacade {
 			: false;
 		$options['mobile_floating_style'] = $settings
 			? $settings->mobileFloatingStyle()
-			: 'inline';
+			: FloatingStyle::MOBILE_DEFAULT;
+		$options['floating_position'] = $settings
+			? $settings->floatingPosition()
+			: FloatingStyle::POSITION_DEFAULT;
 		if ( $settings && ! array_key_exists( 'nofollow', $options ) ) {
 			$options['nofollow'] = $settings->noFollow();
 		}
@@ -162,7 +166,7 @@ final class RenderFacade {
 		if (
 			( ButtonAppearance::LEGACY !== $request->buttonAppearance() ||
 				array() !== $request->styleModifiers() ||
-				( $request->isFloating() && ( $request->autoHideEnabled() || 'fixed_bottom' === $request->mobileFloatingStyle() ) ) ) &&
+				array() !== $request->floatingModifiers() ) &&
 			'' !== $this->buttonAppearanceStylesheet
 		) {
 			$stylesheets[ $this->buttonAppearanceStyleHandle ] = $this->buttonAppearanceStylesheet;

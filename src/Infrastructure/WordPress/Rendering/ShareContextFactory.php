@@ -12,6 +12,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\Extens
 final class ShareContextFactory {
 	private $permalinks;
 	private $extensions;
+	private $contentImage;
 
 	/**
 	 * @param CurrentPostPermalink|null $permalinks Optional permalink adapter.
@@ -23,6 +24,7 @@ final class ShareContextFactory {
 	) {
 		$this->permalinks = $permalinks ? $permalinks : new CurrentPostPermalink();
 		$this->extensions = $extensions ? $extensions : new ExtensionHooks();
+		$this->contentImage = new ContentImage();
 	}
 
 	public function create( $contextPostId = 0 ) {
@@ -62,6 +64,15 @@ final class ShareContextFactory {
 			$this->description( $postId ),
 			PostShareDetails::get( $postId, PostShareDetails::IMAGE )
 		);
+	}
+
+	/**
+	 * The picture to share when a post has no share image and no featured image.
+	 *
+	 * @return string[] `url` and `alt`, or an empty array.
+	 */
+	public function contentImage( $postId ) {
+		return $this->contentImage->first( $postId );
 	}
 
 	private function description( $postId ) {
@@ -113,7 +124,11 @@ final class ShareContextFactory {
 		}
 		$thumbnailId = get_post_thumbnail_id( $postId );
 		$imageUrl = $thumbnailId ? wp_get_attachment_url( $thumbnailId ) : '';
+		if ( is_string( $imageUrl ) && '' !== $imageUrl ) {
+			return $imageUrl;
+		}
+		$contentImage = $this->contentImage( $postId );
 
-		return is_string( $imageUrl ) ? $imageUrl : '';
+		return $contentImage ? $contentImage['url'] : '';
 	}
 }

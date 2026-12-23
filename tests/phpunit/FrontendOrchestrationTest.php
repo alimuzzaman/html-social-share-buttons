@@ -59,7 +59,8 @@ final class FrontendOrchestrationTest extends WP_UnitTestCase {
 						Placement::LEFT  => true,
 						Placement::RIGHT => true,
 					)
-				)
+				),
+				false
 			)
 		);
 	}

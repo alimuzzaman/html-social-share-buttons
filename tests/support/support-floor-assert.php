@@ -1,6 +1,7 @@
 <?php
 
 /* Second request: prove the stored compatibility surface after normal boot. */
+set_time_limit( 20 );
 $failures = array();
 $require = function ( $condition, $message ) use ( &$failures ) {
 	if ( ! $condition ) {
@@ -9,7 +10,7 @@ $require = function ( $condition, $message ) use ( &$failures ) {
 };
 
 $pluginData = get_plugin_data( WP_PLUGIN_DIR . '/html-social-share-buttons/html-social-share.php' );
-$require( isset( $pluginData['Version'] ) && '3.8.0' === $pluginData['Version'], 'active version is not 3.8.0' );
+$require( isset( $pluginData['Version'] ) && '3.9.0' === $pluginData['Version'], 'active version is not 3.9.0' );
 $require( function_exists( 'zm_sh_btn' ), 'legacy PHP facade is missing' );
 $require( class_exists( 'zm_sh_iconset' ), 'legacy icon-set class is missing' );
 $require( shortcode_exists( 'zm_sh_btn' ), 'legacy shortcode is missing' );
@@ -47,6 +48,13 @@ ob_start();
 \Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi::plugin()->service( 'preview' )->output();
 $previewTags = ob_get_clean();
 $require( false !== strpos( $previewTags, '<meta property="og:description" content="Preview text" />' ), 'preview tags do not describe the post' );
+$require( false !== strpos( $previewTags, '<meta property="og:image" content="https://example.org/floor.jpg" />' ), 'preview tags do not name the first image of the post' );
+// A page request sets up its post and forgets the disabled one above.
+the_post();
+\Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi::plugin()->frontend()->detectExclusion();
+$rail = zm_sh_btn( array( 'class' => 'left', 'icons' => array( 'pinterest' => 1 ) ) );
+$require( false !== strpos( $rail, 'media=https%3A%2F%2Fexample.org%2Ffloor.jpg' ), 'the Pinterest link does not name the first image of the post' );
+$require( false !== strpos( $rail, 'hssb-position--bottom' ), 'the floating rail does not have its stored position' );
 wp_reset_query();
 
 $stored = get_option( 'zm_shbt_fld' );

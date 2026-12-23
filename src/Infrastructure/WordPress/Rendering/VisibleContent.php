@@ -37,34 +37,56 @@ final class VisibleContent {
 	const SAFE_SETTINGS = array(
 		'align',
 		'allowedBlocks',
+		'allowedVideoProviders',
+		'allowResize',
+		'alt',
 		'anchor',
 		'ariaLabel',
+		'aspectRatio',
 		'background',
 		'backgroundColor',
+		'backgroundType',
 		'border',
 		'borderColor',
 		'categories',
 		'color',
 		'columns',
+		'contentPosition',
 		'customBackgroundColor',
 		'customFontSize',
+		'customGradient',
+		'customOverlayColor',
 		'customTextColor',
 		'dimensions',
+		'dimRatio',
 		'direction',
 		'dropCap',
 		'elements',
 		'fitText',
+		'fixedHeight',
 		'focalPoint',
 		'fontFamily',
 		'fontSize',
 		'gradient',
 		'hasFixedLayout',
+		'hasParallax',
+		'height',
+		'id',
+		'ids',
+		'imageCrop',
 		'imageFill',
+		'isDark',
+		'isDecorative',
+		'isRepeated',
 		'isStackedOnMobile',
+		'isUserOverlayColor',
 		'layout',
 		'level',
 		'levelOptions',
+		'lightbox',
 		'linkDestination',
+		'linkTarget',
+		'linkTo',
 		'lock',
 		'mediaId',
 		'mediaLink',
@@ -72,14 +94,22 @@ final class VisibleContent {
 		'mediaSizeSlug',
 		'mediaType',
 		'mediaWidth',
+		'minHeight',
+		'minHeightUnit',
 		'name',
+		'navigationButtonType',
 		'noteId',
 		'ordered',
+		'overlayColor',
 		'patternName',
 		'placeholder',
 		'position',
+		'randomOrder',
 		'reversed',
+		'scale',
 		'shadow',
+		'shortCodeTransforms',
+		'sizeSlug',
 		'spacing',
 		'start',
 		'tagName',
@@ -89,6 +119,7 @@ final class VisibleContent {
 		'textShadow',
 		'type',
 		'typography',
+		'url',
 		'useFeaturedImage',
 		'verticalAlignment',
 		'width',
@@ -108,19 +139,22 @@ final class VisibleContent {
 	 *
 	 * The shortcodes are still in the HTML, because WordPress runs them after the blocks, on the
 	 * text of all blocks together.
+	 *
+	 * @param string[] $moreBlocks Names of blocks to read besides the ones above.
 	 */
-	public static function html( $post ) {
+	public static function html( $post, array $moreBlocks = array() ) {
 		$data = generate_postdata( $post );
 		$blocks = parse_blocks( $data ? $data['pages'][0] : '' );
+		$readable = array_merge( self::TEXT_BLOCKS, $moreBlocks );
 		$names = implode( '|', array_map( 'preg_quote', array_keys( $GLOBALS['shortcode_tags'] ) ) );
 		preg_match_all( "/\[\/($names)\]/", self::saved( $blocks ), $ends );
 		if ( ! $ends[1] ) {
-			return self::read( $blocks );
+			return self::read( $blocks, $readable );
 		}
 		// Only a shortcode with an end encloses text. In a block that is left out it can start or end
 		// around text that is not. Then only the text before the first one is safe.
 		$names = implode( '|', array_map( 'preg_quote', array_unique( $ends[1] ) ) );
-		$html = self::read( $blocks, "/\[\/?(?:$names)(?![\w-])/" );
+		$html = self::read( $blocks, $readable, "/\[\/?(?:$names)(?![\w-])/" );
 
 		return false === strpos( $html, "\0" ) ? $html : preg_split( "/\\0|\[(?:$names)(?![\w-])/", $html, 2 )[0];
 	}
@@ -128,11 +162,11 @@ final class VisibleContent {
 	/**
 	 * @param string $shortcode Regular expression. A block that is left out becomes a zero byte if it matches.
 	 */
-	private static function read( array $blocks, $shortcode = '' ) {
+	private static function read( array $blocks, array $readable, $shortcode = '' ) {
 		$html = '';
 		foreach ( $blocks as $block ) {
 			// Text between two blocks has no name.
-			if ( null !== $block['blockName'] && ( ! in_array( $block['blockName'], self::TEXT_BLOCKS, true ) || self::mayBeHidden( $block['attrs'] ) ) ) {
+			if ( null !== $block['blockName'] && ( ! in_array( $block['blockName'], $readable, true ) || self::mayBeHidden( $block['attrs'] ) ) ) {
 				if ( $shortcode && preg_match( $shortcode, self::saved( array( $block ) ) ) ) {
 					$html .= "\0";
 				}
@@ -141,7 +175,7 @@ final class VisibleContent {
 			$innerBlocks = $block['innerBlocks'];
 			foreach ( $block['innerContent'] as $part ) {
 				// Each part that is not text stands for the next inner block.
-				$html .= is_string( $part ) ? $part : self::read( array( array_shift( $innerBlocks ) ), $shortcode );
+				$html .= is_string( $part ) ? $part : self::read( array( array_shift( $innerBlocks ) ), $readable, $shortcode );
 			}
 		}
 

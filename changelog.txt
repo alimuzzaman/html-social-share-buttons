@@ -1,5 +1,11 @@
 HTML Social Share Buttons historical changelog
 
+= 3.9.0 - 2027-01-05 =
+* **FEATURE**: Added a position for the floating rails: near the top, upper third (as before), middle, or near the bottom.
+* **FEATURE**: Added a choice to hide the floating rails on screens 600px and narrower. Buttons above and below the content stay.
+* **FEATURE**: Added an option to show the floating rails only on single posts and pages, off by default. It takes them off the blog page, archives, the WooCommerce shop page, search results and 404 pages.
+* **FIX**: Pinterest links have an image again when a post has no share image and no featured image. They name the first image in its content, as they did before 3.0.0. Social preview tags use the same image. Small images, shortcodes, blocks of other plugins and blocks that may be hidden from visitors are skipped.
+
 = 3.8.0 - 2026-12-29 =
 * **FEATURE**: Added social preview tags (Open Graph and X card), off by default. Posts, pages and the home page can tell Facebook, LinkedIn and other networks which title, text and image to show. The share details of a post come first. The option does nothing while Jetpack or an SEO plugin such as Yoast SEO or Rank Math prints its own tags.
 * **FEATURE**: Added an option to open share links in a small window, off by default. Visitors stay on your page while they share. Phones and tablets keep opening a new tab.

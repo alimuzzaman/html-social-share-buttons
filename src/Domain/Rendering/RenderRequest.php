@@ -4,6 +4,7 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering;
 
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\FloatingStyle;
 use InvalidArgumentException;
 
 final class RenderRequest {
@@ -23,6 +24,7 @@ final class RenderRequest {
 	private $mobileFloatingStyle;
 	private $buttonStyle;
 	private $openInPopup;
+	private $floatingPosition;
 
 	public function __construct(
 		$iconSetId,
@@ -38,9 +40,10 @@ final class RenderRequest {
 		$buttonAppearance = ButtonAppearance::LEGACY,
 		$autoHideEnabled = false,
 		$browserUrlEnabled = false,
-		$mobileFloatingStyle = 'inline',
+		$mobileFloatingStyle = FloatingStyle::MOBILE_DEFAULT,
 		$buttonStyle = null,
-		$openInPopup = false
+		$openInPopup = false,
+		$floatingPosition = FloatingStyle::POSITION_DEFAULT
 	) {
 		RenderPlacement::assertValid( $placement );
 
@@ -87,9 +90,10 @@ final class RenderRequest {
 		$this->buttonAppearance = ButtonAppearance::normalize( $buttonAppearance );
 		$this->autoHideEnabled = (bool) $autoHideEnabled;
 		$this->browserUrlEnabled = (bool) $browserUrlEnabled;
-		$this->mobileFloatingStyle = 'fixed_bottom' === (string) $mobileFloatingStyle ? 'fixed_bottom' : 'inline';
+		$this->mobileFloatingStyle = $mobileFloatingStyle;
 		$this->buttonStyle = $buttonStyle instanceof ButtonStyle ? $buttonStyle : new ButtonStyle();
 		$this->openInPopup = (bool) $openInPopup;
+		$this->floatingPosition = $floatingPosition;
 	}
 
 	public function iconSetId() {
@@ -140,16 +144,8 @@ final class RenderRequest {
 		return $this->buttonAppearance;
 	}
 
-	public function autoHideEnabled() {
-		return $this->autoHideEnabled;
-	}
-
 	public function browserUrlEnabled() {
 		return $this->browserUrlEnabled;
-	}
-
-	public function mobileFloatingStyle() {
-		return $this->mobileFloatingStyle;
 	}
 
 	public function isFloating() {
@@ -161,6 +157,15 @@ final class RenderRequest {
 	 */
 	public function styleModifiers() {
 		return $this->buttonStyle->modifiers( $this->isFloating() );
+	}
+
+	/**
+	 * Wrapper classes that only a left or right rail has.
+	 */
+	public function floatingModifiers() {
+		return $this->isFloating()
+			? FloatingStyle::modifiers( $this->autoHideEnabled, $this->mobileFloatingStyle, $this->floatingPosition )
+			: array();
 	}
 
 	public function openInPopup() {

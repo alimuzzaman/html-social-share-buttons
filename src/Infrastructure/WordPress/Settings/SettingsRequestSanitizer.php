@@ -124,9 +124,7 @@ final class SettingsRequestSanitizer {
 			),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['use_browser_url'] ) ? $input['use_browser_url'] : false ),
 			$this->sanitizePostTypes( isset( $input['post_types'] ) ? $input['post_types'] : array() ),
-			isset( $input['mobile_floating_style'] ) && is_scalar( $input['mobile_floating_style'] ) && 'fixed_bottom' === (string) $input['mobile_floating_style']
-				? 'fixed_bottom'
-				: 'inline',
+			isset( $input['mobile_floating_style'] ) ? $input['mobile_floating_style'] : null,
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['delete_data_on_uninstall'] ) ? $input['delete_data_on_uninstall'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['use_betterlinks'] ) ? $input['use_betterlinks'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['create_betterlinks'] ) ? $input['create_betterlinks'] : false ),
@@ -136,7 +134,9 @@ final class SettingsRequestSanitizer {
 				OptionSettingsTruthiness::isStrictBoolean( isset( $input['show_labels'] ) ? $input['show_labels'] : false )
 			),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['social_preview_tags'] ) ? $input['social_preview_tags'] : false ),
-			OptionSettingsTruthiness::isStrictBoolean( isset( $input['open_in_popup'] ) ? $input['open_in_popup'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['open_in_popup'] ) ? $input['open_in_popup'] : false ),
+			isset( $input['floating_position'] ) ? $input['floating_position'] : null,
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['floating_singular_only'] ) ? $input['floating_singular_only'] : false )
 		);
 	}
 

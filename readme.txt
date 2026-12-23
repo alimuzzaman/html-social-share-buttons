@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.8.0
+Stable tag: 3.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,7 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * Global social profile links with per-placement inherit or suppress controls, plus FSE Site Editor exclusion support.
 * Independent audience controls for the post author, other logged-in users, and logged-out visitors.
 * Bootstrap Solid default for new sites alongside Tabler Outline, Flat, Long Shadow, Prajin, and retained Legacy Default.
+* Four heights for the floating rails, and options to hide them on small screens or show them only on single posts and pages.
 * A share title, text and image for each post, set in the editor.
 * Optional social preview tags (Open Graph and X card), so Facebook and LinkedIn show the right title, text and image. They stay off while an SEO plugin prints its own.
 * Optional small share window, so visitors stay on your page.
@@ -90,9 +91,19 @@ Yes. Fill in **Share title**, **Share text** or **Share image URL** in the HTML 
 
 Without a share text or an excerpt, the description is the start of the content. Blocks that may be hidden from visitors are skipped. Those are blocks of other plugins, and blocks with custom CSS, an extra CSS class or a setting that another plugin added. If a membership plugin hides the whole post, or all of it after a teaser, write a share text or an excerpt for it.
 
+= Which image do Pinterest and link previews use? =
+
+The **Share image URL** of the post. If it is empty, they use the featured image, and then the first image in the content. Images with a width or height set under 100 pixels are skipped, and so are shortcodes and blocks that may be hidden from visitors. Those are blocks of other plugins, and blocks with custom CSS, an extra CSS class or a setting that another plugin added.
+
+If a membership plugin hides a whole post, or all of it after a teaser, give that post a share image or a featured image. The share buttons cannot see that the content is private and may name an image from it.
+
 = Facebook still shows the old title or image. What can I do? =
 
 Facebook and LinkedIn keep a copy of the page. Open the page in the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) or the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) to make them read it again.
+
+= Can I move the floating buttons, or hide them on phones? =
+
+Yes. Under **Display placement** in **Settings > HTML Social Share**, set **Floating rail position** and **Mobile floating rail layout**. **Show floating rails only on single posts and pages** takes them off the blog page, archives, the shop page, search results and 404 pages.
 
 = Can I restrict automatic buttons to specific post types or exclude individual pages? =
 
@@ -107,6 +118,12 @@ Visit the [WordPress.org support forum](https://wordpress.org/support/plugin/htm
 Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains credited for the historical Prajin pack. Maintainer attestation (2026-08-12): the Flat, Long Shadow, and Prajin PNG packs are used with authorization from their respective rights holders. The Default PNG pack is retained under the release owner's accepted compatibility exception. Generated Bootstrap Icons v1.13.1 and Tabler Icons v3.46.0 sources and their MIT license notices are included with the plugin. Full uncompressed source code, asset provenance (`resources/iconsets/ASSET-SOURCES.md`), and build instructions (`pnpm install && pnpm run build`) are maintained at [GitHub](https://github.com/alimuzzaman/html-social-share-buttons).
 
 == Changelog ==
+
+= 3.9.0 - 2027-01-05 =
+* **FEATURE**: Added a position for the floating rails: near the top, upper third (as before), middle, or near the bottom.
+* **FEATURE**: Added a choice to hide the floating rails on screens 600px and narrower. Buttons above and below the content stay.
+* **FEATURE**: Added an option to show the floating rails only on single posts and pages, off by default. It takes them off the blog page, archives, the WooCommerce shop page, search results and 404 pages.
+* **FIX**: Pinterest links have an image again when a post has no share image and no featured image. They name the first image in its content, as they did before 3.0.0. Social preview tags use the same image. Small images, shortcodes, blocks of other plugins and blocks that may be hidden from visitors are skipped.
 
 = 3.8.0 - 2026-12-29 =
 * **FEATURE**: Added social preview tags (Open Graph and X card), off by default. Posts, pages and the home page can tell Facebook, LinkedIn and other networks which title, text and image to show. The share details of a post come first. The option does nothing while Jetpack or an SEO plugin such as Yoast SEO or Rank Math prints its own tags.
@@ -134,6 +151,9 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 See `changelog.txt` for 3.6.0 and earlier release history.
 
 == Upgrade Notice ==
+
+= 3.9.0 =
+Lets you move the floating buttons, hide them on phones, or show them only on single posts and pages. Pinterest links use the first image in the content when a post has no share image or featured image.
 
 = 3.8.0 =
 Adds optional social preview tags for Facebook and LinkedIn and an optional small share window. Both are off until you turn them on. Names the settings switches for screen readers.
