@@ -9,5 +9,8 @@ interface SettingsStateStore extends SettingsRepository {
 
 	public function replace( Settings $settings, array $storageBase );
 
+	/**
+	 * @return array|false The stored value, or false when it could not be written.
+	 */
 	public function replaceStored( array $stored );
 }

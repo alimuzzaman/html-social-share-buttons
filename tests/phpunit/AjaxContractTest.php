@@ -107,6 +107,34 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		$this->assertSame( 'Untouched', get_option( 'zm_shbt_fld' )['title'] );
 	}
 
+	public function testSaveAndImportReportAFailedWrite(): void {
+		$this->_setRole( 'administrator' );
+		update_option( 'zm_shbt_fld', array( 'title' => 'Untouched' ) );
+		$requests = array(
+			'zm_sh_save_settings'  => array( 'settings' => 'zm_shbt_fld%5Btitle%5D=Changed' ),
+			'hssb_import_settings' => array( 'file' => '{"plugin":"html-social-share-buttons","settings":{"title":"Changed"}}' ),
+		);
+		// wpdb refuses an empty query, as it would a statement the database rejects.
+		$refuseWrite = static function ( $query ) {
+			return 0 === strpos( $query, 'UPDATE' ) && false !== strpos( $query, 'zm_shbt_fld' ) ? '' : $query;
+		};
+		add_filter( 'query', $refuseWrite );
+		foreach ( $requests as $action => $fields ) {
+			$_POST = wp_slash( array( 'nonce' => wp_create_nonce( 'zm_sh_admin' ) ) + $fields );
+			$response = $this->requestJson( $action );
+			$this->assertFalse( $response['success'], $action );
+			$this->assertStringContainsString( 'could not be', $response['data']['message'] );
+		}
+		remove_filter( 'query', $refuseWrite );
+		$this->assertSame( 'Untouched', get_option( 'zm_shbt_fld' )['title'] );
+
+		// Saving the same values again writes nothing and is still a success.
+		foreach ( array( 1, 2 ) as $attempt ) {
+			$_POST = wp_slash( array( 'nonce' => wp_create_nonce( 'zm_sh_admin' ) ) + $requests['zm_sh_save_settings'] );
+			$this->assertTrue( $this->requestJson( 'zm_sh_save_settings' )['success'], (string) $attempt );
+		}
+	}
+
 	public function testExportAndImportNeedTheManageOptionsCapability(): void {
 		$this->_setRole( 'editor' );
 		update_option( 'zm_shbt_fld', array( 'title' => 'Untouched' ) );

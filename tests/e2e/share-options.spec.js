@@ -29,7 +29,7 @@ test.describe( 'Share options', () => {
 
 			const fixture = await createPublishedPage( page, {
 				title: 'HSSB button style fixture',
-				content: '[zm_sh_btn icons="facebook,line"]',
+				content: '[zm_sh_btn icons="facebook,line"][zm_sh_btn iconset="prajin" iconset_type="square" icons="facebook"]',
 			} );
 			await page.goto( `/?p=${ fixture.id }` );
 			const wrapper = page.locator( '.zmshbt.hssb-labels.hssb-size--large.hssb-color--mono' ).first();
@@ -38,6 +38,12 @@ test.describe( 'Share options', () => {
 			const box = await button.boundingBox();
 			expect( Math.round( box.height ) ).toBe( 48 );
 			expect( box.width ).toBeGreaterThan( 90 );
+			// Prajin squares are 1.28 times as wide as they are tall, in both directions.
+			const wide = page.locator( '.zmshbt.prajin.square.hssb-labels a.facebook' ).first();
+			await expect( wide ).toHaveCSS( 'padding-left', /^69\.44\d*px$/ );
+			await page.evaluate( () => document.documentElement.setAttribute( 'dir', 'rtl' ) );
+			await expect( wide ).toHaveCSS( 'padding-right', /^69\.44\d*px$/ );
+			await expect( wide ).toHaveCSS( 'padding-left', '10px' );
 
 			await page.goto( SETTINGS_URL );
 			await page.locator( '#button_size' ).selectOption( 'default' );
@@ -147,8 +153,18 @@ test.describe( 'Share options', () => {
 			);
 		} );
 		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
-		await canvas.getByLabel( 'Quote', { exact: true } ).fill( 'Ship small & often' );
-		await canvas.getByLabel( 'Quote source', { exact: true } ).fill( 'A colleague' );
+		// The field shows before the canvas has finished loading, and text entered
+		// that early never reaches the editor. Wait until the block has it.
+		const fields = { quote: 'Ship small & often', citation: 'A colleague' };
+		for ( const [ attribute, label ] of [ [ 'quote', 'Quote' ], [ 'citation', 'Quote source' ] ] ) {
+			await expect( async () => {
+				await canvas.getByLabel( label, { exact: true } ).fill( fields[ attribute ] );
+				expect( await page.evaluate( ( name ) => window.wp.data.select( 'core/block-editor' )
+					.getBlocks()
+					.find( ( block ) => block.name === 'html-social-share/share-quote' )
+					.attributes[ name ], attribute ) ).toBe( fields[ attribute ] );
+			} ).toPass( { timeout: 15_000 } );
+		}
 		await page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).savePost() );
 
 		await page.goto( `/?p=${ fixture.id }` );

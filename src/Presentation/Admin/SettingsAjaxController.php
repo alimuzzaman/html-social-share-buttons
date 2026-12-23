@@ -76,6 +76,9 @@ final class SettingsAjaxController {
 		}
 
 		$stored = $this->persist( $formData[ $this->config->optionName() ] );
+		if ( false === $stored ) {
+			wp_send_json_error( array( 'message' => __( 'Settings could not be saved. Try again.', 'html-social-share-buttons' ) ), 500 );
+		}
 		wp_send_json_success(
 			array(
 				'message' => __( 'Settings saved.', 'html-social-share-buttons' ),
@@ -134,7 +137,9 @@ final class SettingsAjaxController {
 			wp_send_json_error( array( 'message' => __( 'This is not an HTML Social Share Buttons settings file.', 'html-social-share-buttons' ) ), 400 );
 		}
 
-		$this->persist( $settings, $this->backupMapper );
+		if ( false === $this->persist( $settings, $this->backupMapper ) ) {
+			wp_send_json_error( array( 'message' => __( 'Settings could not be imported. Try again.', 'html-social-share-buttons' ) ), 500 );
+		}
 		wp_send_json_success( array( 'message' => __( 'Settings imported.', 'html-social-share-buttons' ) ) );
 	}
 
