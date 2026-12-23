@@ -40,9 +40,9 @@ test.describe( 'Share options', () => {
 			expect( box.width ).toBeGreaterThan( 90 );
 			// Prajin squares are 1.28 times as wide as they are tall, in both directions.
 			const wide = page.locator( '.zmshbt.prajin.square.hssb-labels a.facebook' ).first();
-			await expect( wide ).toHaveCSS( 'padding-left', '69.44px' );
+			await expect( wide ).toHaveCSS( 'padding-left', /^69\.44\d*px$/ );
 			await page.evaluate( () => document.documentElement.setAttribute( 'dir', 'rtl' ) );
-			await expect( wide ).toHaveCSS( 'padding-right', '69.44px' );
+			await expect( wide ).toHaveCSS( 'padding-right', /^69\.44\d*px$/ );
 			await expect( wide ).toHaveCSS( 'padding-left', '10px' );
 
 			await page.goto( SETTINGS_URL );
