@@ -41,4 +41,18 @@ const serverRoot = path.dirname(require.resolve('webpack-dev-server/package.json
 const serverManifest = require(path.join(serverRoot, 'package.json'));
 assert.ok(Number(serverManifest.version.split('.')[0]) >= 6);
 assert.equal(serverManifest.dependencies.sockjs, undefined);
-console.log('Scoped serializer remediation and SockJS dependency removal passed.');
+// domutils 4 dropped isTag(), so css-select 5 works only for a caller that brings
+// its own adapter. svgo does, and must stay the only caller.
+const selectorUsers = Object.entries(pnpmLock.snapshots)
+	.filter(([, entry]) => entry.dependencies && entry.dependencies['css-select'])
+	.map(([id]) => id.replace(/@.*/, ''));
+assert.deepEqual(selectorUsers, ['svgo']);
+const svgoSnapshot = Object.keys(pnpmLock.snapshots).find((id) => id.startsWith('svgo@'));
+const svgoRoot = path.join('node_modules/.pnpm', svgoSnapshot, 'node_modules/svgo');
+const selectorRoot = path.dirname(require.resolve('css-select', { paths: [svgoRoot] }));
+const domutilsRoot = path.dirname(require.resolve('domutils', { paths: [selectorRoot] }));
+assert.equal(JSON.parse(fs.readFileSync(path.join(domutilsRoot, '../package.json'), 'utf8')).version, '4.1.2');
+const { optimize } = require(path.resolve(svgoRoot));
+const inlined = optimize('<svg xmlns="http://www.w3.org/2000/svg"><style>g>.a{fill:red}</style><g><path class="a" d="M0 0h1"/></g></svg>', { plugins: ['inlineStyles'] }).data;
+assert.match(inlined, /<path[^>]*style="fill:red"/);
+console.log('Scoped serializer and domutils remediation and SockJS dependency removal passed.');
