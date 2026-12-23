@@ -153,8 +153,18 @@ test.describe( 'Share options', () => {
 			);
 		} );
 		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
-		await canvas.getByLabel( 'Quote', { exact: true } ).fill( 'Ship small & often' );
-		await canvas.getByLabel( 'Quote source', { exact: true } ).fill( 'A colleague' );
+		// The field shows before the canvas has finished loading, and text entered
+		// that early never reaches the editor. Wait until the block has it.
+		const fields = { quote: 'Ship small & often', citation: 'A colleague' };
+		for ( const [ attribute, label ] of [ [ 'quote', 'Quote' ], [ 'citation', 'Quote source' ] ] ) {
+			await expect( async () => {
+				await canvas.getByLabel( label, { exact: true } ).fill( fields[ attribute ] );
+				expect( await page.evaluate( ( name ) => window.wp.data.select( 'core/block-editor' )
+					.getBlocks()
+					.find( ( block ) => block.name === 'html-social-share/share-quote' )
+					.attributes[ name ], attribute ) ).toBe( fields[ attribute ] );
+			} ).toPass( { timeout: 15_000 } );
+		}
 		await page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).savePost() );
 
 		await page.goto( `/?p=${ fixture.id }` );
