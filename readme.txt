@@ -88,7 +88,7 @@ Mastodon uses Mastodon's official zero-tracking browser router (`share.joinmasto
 
 Yes. Fill in **Share title**, **Share text** or **Share image URL** in the HTML Social Share box of the post editor. Networks such as Facebook and LinkedIn ignore the text in a share link and read the Open Graph tags of the page. Turn on **Add social preview tags** under **Settings > HTML Social Share** to print those tags from the same fields. If an SEO plugin such as Yoast SEO or Rank Math is active, it already prints them, so set the title and image there.
 
-Without a share text or an excerpt, the description is the start of the content. If a membership plugin hides that content from visitors, write a share text or an excerpt for the post.
+Without a share text or an excerpt, the description is the start of the content. Blocks that may be hidden from visitors are skipped. Those are blocks of other plugins, and blocks with custom CSS, an extra CSS class or a setting that another plugin added. If a membership plugin hides the whole post, or all of it after a teaser, write a share text or an excerpt for it.
 
 = Facebook still shows the old title or image. What can I do? =
 

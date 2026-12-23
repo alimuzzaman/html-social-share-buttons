@@ -6,6 +6,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\ExtensionHooks;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\PostShareDetails;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ShareContextFactory;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\VisibleContent;
 
 /**
  * Optional Open Graph and X card tags. Networks such as Facebook and LinkedIn
@@ -127,12 +128,13 @@ final class SocialPreviewTags {
 			return $tagline;
 		}
 		$excerpt = $this->text( strip_shortcodes( $post->post_excerpt ) );
+		// The page chosen for the latest posts does not show its own content.
+		if ( '' !== $excerpt || is_home() ) {
+			return $excerpt;
+		}
 
-		// Read the content as WordPress does for its own excerpts. That leaves out hidden blocks
-		// and blocks of other plugins. Shortcodes and `the_content` filters do not run.
-		return '' !== $excerpt
-			? $excerpt
-			: wp_trim_words( $this->text( excerpt_remove_blocks( strip_shortcodes( $post->post_content ) ) ), 30, '…' );
+		// The content can stop inside a script or a style. Without an end, its code would count as text.
+		return wp_trim_words( $this->text( strip_shortcodes( VisibleContent::html( $post ) ) . '</script></style>' ), 30, '…' );
 	}
 
 	private function image( $post ) {
