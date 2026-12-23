@@ -357,6 +357,43 @@ final class Release390FeaturesTest extends WP_UnitTestCase {
 		$this->assertArrayNotHasKey( 'og:image', $this->previewTags( $postId ) );
 	}
 
+	/**
+	 * To find out where a page ends, such a plugin can run the whole content with the buttons in it.
+	 */
+	public function testThePagesThatAPluginMakesCount(): void {
+		$running = 0;
+		$deepest = 0;
+		$split = static function ( $pages ) use ( &$running, &$deepest ) {
+			$deepest = max( $deepest, ++$running );
+			if ( $running < 9 ) {
+				apply_filters( 'the_content', $pages[0] );
+			}
+			--$running;
+
+			return explode( '|', $pages[0] );
+		};
+		$cases = array(
+			'https://example.org/a.jpg' => self::image( 'a.jpg' ) . 'Short | SECRET',
+			''                          => 'Short | SECRET' . self::image( 'b.jpg' ),
+		);
+		add_filter( 'content_pagination', $split );
+		$found = array();
+		foreach ( $cases as $image => $content ) {
+			$postId = $this->post( $content, array( 'post_excerpt' => '' ) );
+			update_option( 'zm_shbt_fld', array( 'icons' => array( 'pinterest' => '1' ), 'show_in' => array( 'show_after_post' => '1' ), 'show_after_post' => 'square' ) );
+			$this->go_to( get_permalink( $postId ) );
+			the_post();
+			preg_match( '/media=([^&\']*)/', get_echo( 'the_content' ), $match );
+			$tags = $this->previewTags( $postId );
+			$found[ $image ] = array( rawurldecode( $match[1] ), $tags['og:image'] ?? '', $tags['og:description'] );
+		}
+		remove_filter( 'content_pagination', $split );
+
+		$this->assertSame( array( 'https://example.org/a.jpg' => array( 'https://example.org/a.jpg', 'https://example.org/a.jpg', 'Short' ), '' => array( '', '', 'Short' ) ), $found );
+		// The buttons in the content that the plugin runs do not ask for the pages again.
+		$this->assertSame( 2, $deepest );
+	}
+
 	public function testLookingForAnImageRunsNoneOfTheContent(): void {
 		$content = '[demo_probe]' . str_repeat( self::block( 'paragraph', '<p>Text</p>', '{"align":"center"} ' ), 5 ) . '<!-- wp:latest-posts /-->';
 		$postId = $this->post( $content . self::block( 'group', '<div class="wp-block-group">' . self::image( 'a.jpg', '{"id":7} ' ) . '</div>', '{"align":"wide"} ' ) );

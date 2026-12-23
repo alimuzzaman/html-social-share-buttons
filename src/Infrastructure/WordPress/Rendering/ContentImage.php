@@ -25,6 +25,8 @@ final class ContentImage {
 		// Every Pinterest link on a page asks for it. Two sites of a network can use the same post ID.
 		$key = get_current_blog_id() . ':' . $post->ID . ':' . md5( $post->post_content );
 		if ( ! isset( $this->found[ $key ] ) ) {
+			// A plugin that splits posts into pages can run the content for it, and with it more buttons.
+			$this->found[ $key ] = array();
 			$this->found[ $key ] = $this->find( $post );
 		}
 
