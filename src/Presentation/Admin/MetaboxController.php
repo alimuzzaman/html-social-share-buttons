@@ -132,13 +132,13 @@ final class MetaboxController {
 			$post,
 			PostShareDetails::TEXT,
 			__( 'Share text', 'html-social-share-buttons' ),
-			__( 'Replaces the site tagline in share templates that use %%description%%.', 'html-social-share-buttons' )
+			__( 'Replaces the site tagline in share templates that use %%description%%. Social preview tags use it as the description.', 'html-social-share-buttons' )
 		);
 		$this->renderDetail(
 			$post,
 			PostShareDetails::IMAGE,
 			__( 'Share image URL', 'html-social-share-buttons' ),
-			__( 'Used instead of the featured image, for example by Pinterest.', 'html-social-share-buttons' ),
+			__( 'Used instead of the featured image, by Pinterest and by social preview tags.', 'html-social-share-buttons' ),
 			'url'
 		);
 	}

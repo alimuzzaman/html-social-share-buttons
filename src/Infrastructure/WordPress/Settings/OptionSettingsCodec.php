@@ -93,7 +93,9 @@ final class OptionSettingsCodec implements SettingsCodec {
 				isset( $stored['button_size'] ) ? $stored['button_size'] : null,
 				isset( $stored['button_color'] ) ? $stored['button_color'] : null,
 				OptionSettingsTruthiness::isStrictBoolean( isset( $stored['show_labels'] ) ? $stored['show_labels'] : false )
-			)
+			),
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['social_preview_tags'] ) ? $stored['social_preview_tags'] : false ),
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['open_in_popup'] ) ? $stored['open_in_popup'] : false )
 		);
 	}
 
@@ -165,6 +167,8 @@ final class OptionSettingsCodec implements SettingsCodec {
 		$this->writeBoolean( $original, 'show_labels', $style->showLabels() );
 		$this->writeBoolean( $original, 'use_betterlinks', $settings->useBetterLinks() );
 		$this->writeBoolean( $original, 'create_betterlinks', $settings->createBetterLinks() );
+		$this->writeBoolean( $original, 'social_preview_tags', $settings->socialPreviewTags() );
+		$this->writeBoolean( $original, 'open_in_popup', $settings->openInPopup() );
 		$this->writeAudience( $original, 'show_for_current_user', $settings->showForCurrentUser() );
 		$this->writeAudience( $original, 'show_for_logged_in_user', $settings->showForLoggedInUser() );
 		$this->writeAudience( $original, 'show_for_logged_out_user', $settings->showForLoggedOutUser() );

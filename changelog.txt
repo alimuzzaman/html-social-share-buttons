@@ -1,5 +1,11 @@
 HTML Social Share Buttons historical changelog
 
+= 3.8.0 - 2026-12-29 =
+* **FEATURE**: Added social preview tags (Open Graph and X card), off by default. Posts, pages and the home page can tell Facebook, LinkedIn and other networks which title, text and image to show. The share details of a post come first. The option does nothing while Jetpack or an SEO plugin such as Yoast SEO or Rank Math prints its own tags.
+* **FEATURE**: Added an option to open share links in a small window, off by default. Visitors stay on your page while they share. Phones and tablets keep opening a new tab.
+* **DEVELOPER**: Added the `hssb/social_preview_tags` filter to change or remove the preview tags.
+* **ACCESSIBILITY**: Gave the on/off switches in Settings the name of their network or placement. Screen readers announced most of them only as "Enabled" or "Disabled".
+
 = 3.7.0 - 2026-12-23 =
 * **FEATURE**: Added BetterLinks support (Free and Pro), off by default. Share buttons can use the published BetterLinks short link of a post, including Pro custom domains, and missing links can be created when a post is published or updated. Creating links needs BetterLinks 3.1.1 or newer.
 * **FEATURE**: Added a share title, share text and share image for each post, set in the HTML Social Share box of the editor.

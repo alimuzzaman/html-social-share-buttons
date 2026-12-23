@@ -46,7 +46,8 @@ final class RenderRequestMapper {
 			! empty( $options['auto_hide_enabled'] ),
 			! empty( $options['browser_url_enabled'] ),
 			is_string( $options['mobile_floating_style'] ) ? $options['mobile_floating_style'] : 'inline',
-			isset( $options['button_style'] ) ? $options['button_style'] : null
+			isset( $options['button_style'] ) ? $options['button_style'] : null,
+			! empty( $options['open_in_popup'] )
 		);
 	}
 

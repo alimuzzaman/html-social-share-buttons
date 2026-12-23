@@ -457,6 +457,20 @@ if (!expandablePanelCss || !expandablePanelCss[0].includes('border: 1px solid va
 	throw new Error('Enabled placements should use the shared joined inner-border detail panel, not a tinted selected card.');
 }
 
+const panelSwitches = nodes.filter((node) => node.props && String(node.props.name || '').match(/\[(?:show_in|icons)\]\[/) && 'checked' in node.props);
+const switchText = (node) => typeof node === 'string' ? node : ((node && node.children) || []).flat(Infinity).map(switchText).join('');
+panelSwitches.forEach((node) => {
+	if (!/^\S.*: (?:Enabled|Disabled)/.test(switchText(node.props.label))) {
+		throw new Error(`The ${node.props.name} switch does not say what it controls.`);
+	}
+	if (!nodes.some((candidate) => candidate.type === 'p' && candidate.props.id && candidate.props.id === node.props['aria-describedby'])) {
+		throw new Error(`The ${node.props.name} switch is not connected to its description.`);
+	}
+});
+if (panelSwitches.length !== 4 + schemaIconIds.length) {
+	throw new Error(`Expected every placement and network switch, found ${panelSwitches.length}.`);
+}
+
 const expandablePanelUses = sourceCode.match(/e\(ExpandableTogglePanel/g) || [];
 if (expandablePanelUses.length < 2 || !adminCss.includes('.zm_expandable_toggle_panel.is-enabled > .zm_native_toggle')) {
 	throw new Error('Placement and social network items should share the expandable toggle-panel component.');

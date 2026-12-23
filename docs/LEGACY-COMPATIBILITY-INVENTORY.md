@@ -184,6 +184,7 @@ Frontend DOM/API identifiers that must remain covered include:
 | `hssb/share_template` | bridge through `zm_sh_share_template` |
 | `hssb/share_title` | bridge through `zm_sh_title` |
 | `hssb/share_url` | bridge through `zm_sh_placeholder` |
+| `hssb/social_preview_tags` | new in 3.8.0; receives the tag array and the post (or `null` on a home page without one); return an empty array to print nothing |
 | `hssb/settings_schema` | typed canonical schema filter; `zm_sh_add_schema` remains compatibility-only because its arbitrary admin-schema arrays do not map safely to the typed runtime schema |
 
 ## External compatibility review and evidence limits
