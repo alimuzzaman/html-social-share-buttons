@@ -29,7 +29,7 @@ test.describe( 'Share options', () => {
 
 			const fixture = await createPublishedPage( page, {
 				title: 'HSSB button style fixture',
-				content: '[zm_sh_btn icons="facebook,line"]',
+				content: '[zm_sh_btn icons="facebook,line"][zm_sh_btn iconset="prajin" iconset_type="square" icons="facebook"]',
 			} );
 			await page.goto( `/?p=${ fixture.id }` );
 			const wrapper = page.locator( '.zmshbt.hssb-labels.hssb-size--large.hssb-color--mono' ).first();
@@ -38,6 +38,12 @@ test.describe( 'Share options', () => {
 			const box = await button.boundingBox();
 			expect( Math.round( box.height ) ).toBe( 48 );
 			expect( box.width ).toBeGreaterThan( 90 );
+			// Prajin squares are 1.28 times as wide as they are tall, in both directions.
+			const wide = page.locator( '.zmshbt.prajin.square.hssb-labels a.facebook' ).first();
+			await expect( wide ).toHaveCSS( 'padding-left', '69.44px' );
+			await page.evaluate( () => document.documentElement.setAttribute( 'dir', 'rtl' ) );
+			await expect( wide ).toHaveCSS( 'padding-right', '69.44px' );
+			await expect( wide ).toHaveCSS( 'padding-left', '10px' );
 
 			await page.goto( SETTINGS_URL );
 			await page.locator( '#button_size' ).selectOption( 'default' );

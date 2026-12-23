@@ -307,3 +307,10 @@
 	padding-left: 10px;
 	background-position: right center;
 }
+[dir="rtl"] .zmshbt[class].hssb-labels.prajin.square button.hssb-native-button:not(.zmshbt-profile-link){
+	padding-right: calc(var(--hssb-size, var(--hssb-target-size, 36px)) * 1.28 + 8px);
+	padding-left: 10px;
+}
+[dir="rtl"] .zmshbt[class].hssb-labels.hssb-appearance--framed button.hssb-native-button:not(.zmshbt-profile-link),[dir="rtl"] .zmshbt[class].hssb-labels.hssb-appearance--soft-shadow button.hssb-native-button:not(.zmshbt-profile-link){
+	background-position: right 4px center;
+}

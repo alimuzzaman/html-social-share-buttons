@@ -61,7 +61,10 @@ final class OptionSettingsRepository implements SettingsStateStore {
 	}
 
 	public function replaceStored( array $stored ) {
-		update_option( $this->optionName, $stored );
+		// update_option() also returns false when the value has not changed.
+		if ( ! update_option( $this->optionName, $stored ) && $this->readStored() !== $stored ) {
+			return false;
+		}
 
 		return $stored;
 	}

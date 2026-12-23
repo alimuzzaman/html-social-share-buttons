@@ -1,6 +1,6 @@
 HTML Social Share Buttons historical changelog
 
-= 3.7.0 - 2026-12-22 =
+= 3.7.0 - 2026-12-23 =
 * **FEATURE**: Added BetterLinks support (Free and Pro), off by default. Share buttons can use the published BetterLinks short link of a post, including Pro custom domains, and missing links can be created when a post is published or updated. Creating links needs BetterLinks 3.1.1 or newer.
 * **FEATURE**: Added a share title, share text and share image for each post, set in the HTML Social Share box of the editor.
 * **FEATURE**: Added button size (small, large), gray buttons with the brand color on hover, and optional network names beside the icons.
@@ -13,6 +13,7 @@ HTML Social Share Buttons historical changelog
 * **FIX**: Returned an empty result, not a fatal error, when a theme calls `zm_sh_btn()` before the plugin has started.
 * **FIX**: Corrected the `%%description%%` label in the template editor. It inserts the new per-post share text, or the site tagline when a post has none.
 * **FIX**: Stopped printing an empty heading when the title is empty.
+* **FIX**: Showed an error, not "Settings saved", when WordPress could not store the settings.
 * **PERFORMANCE**: Built the block editor data only when an editor opens, decoded saved settings once per change, and dropped an unneeded database query and a filter that ran on every translated string.
 * **MAINTENANCE**: Removed unused icons, an old widget-screen stylesheet and duplicate label code. This cleanup did not change any button, icon set or setting.
 
