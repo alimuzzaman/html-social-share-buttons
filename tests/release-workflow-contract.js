@@ -29,6 +29,8 @@ for (const [name, text] of Object.entries({ compatibilityText, deployText })) {
 }
 const installer = fs.readFileSync('scripts/ci-install-browsers.sh', 'utf8');
 assert.match(installer, /timeout --kill-after=10 300 pnpm exec playwright install --with-deps chromium firefox webkit/);
+// A stopped try once left apt-get running with its lock, so both retries failed at once.
+assert.match(installer, /sudo pkill -x apt-get/);
 const failureProbe = compatibility.jobs.quality.steps.find((step) => step.if === 'inputs.failure_probe');
 assert.match(failureProbe.run, /exit 1/);
 for (const job of Object.values(compatibility.jobs)) {

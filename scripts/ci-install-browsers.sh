@@ -8,6 +8,10 @@ for attempt in 1 2 3; do
 		exit 0
 	fi
 	echo "Browser install attempt ${attempt} failed or timed out." >&2
+	# timeout cannot stop apt-get, which runs as root. Its lock would fail the next try.
+	sudo pkill -x apt-get || true
+	# The first package server of the runner can be very slow. Use the others in its list.
+	sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt || true
 done
 
 exit 1
