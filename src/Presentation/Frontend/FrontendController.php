@@ -236,7 +236,8 @@ final class FrontendController {
 	/**
 	 * The first place on the page decides where the row stands. A template can have that place
 	 * twice, such as in one group for phones and in one for wide screens, so each gets the row.
-	 * A second block that is hidden by itself gets none: WordPress hides the block, not the row.
+	 * WordPress can also hide a block by itself. That does not hide the row beside it, so such a
+	 * block gets the row only when it comes first, and then no other block gets one.
 	 */
 	private function productSummary( $place, array $block = array() ) {
 		$isHiddenByItself = isset( $block['attrs']['metadata']['blockVisibility'] );
@@ -247,7 +248,7 @@ final class FrontendController {
 		) {
 			return '';
 		}
-		$this->productSummaryPlace = $place;
+		$this->productSummaryPlace = $isHiddenByItself ? 'beside a hidden block' : $place;
 
 		return (string) $this->renderPlacement( Placement::AFTER_CONTENT, 'in_widget' );
 	}

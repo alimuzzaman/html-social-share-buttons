@@ -90,6 +90,15 @@ final class Release3110FeaturesTest extends WP_UnitTestCase {
 			10,
 			2
 		);
+		// Since version 6.9 WordPress empties a block that someone hid on every screen.
+		add_filter(
+			'render_block',
+			static function ( $html, $block ) {
+				return isset( $block['attrs']['metadata']['blockVisibility'] ) && false === $block['attrs']['metadata']['blockVisibility'] ? '' : $html;
+			},
+			10,
+			2
+		);
 		// This block shows a product of its own, and names it only in the context of the blocks in it.
 		register_block_type( 'woocommerce/single-product', array( 'uses_context' => array( 'postId' ) ) );
 		add_filter(
@@ -187,6 +196,10 @@ final class Release3110FeaturesTest extends WP_UnitTestCase {
 			// Here the blocks are hidden by themselves. The row beside the first one shows on every screen.
 			'a meta for each screen'    => array( array( $this->forScreens( self::META_BLOCK ), self::DETAILS_BLOCK ), 'meta row meta ( tea ) rail', 'meta meta ( row tea row ) rail' ),
 			'details for each screen'   => array( array( $this->forScreens( self::DETAILS_BLOCK ) ), 'row ( tea ) ( tea ) rail', '( row tea row ) ( row tea row ) rail' ),
+			'a hidden meta first'       => array( array( $this->hidden( self::META_BLOCK ) . self::META_BLOCK, self::DETAILS_BLOCK ), 'row meta ( tea ) rail', 'meta ( row tea row ) rail' ),
+			'a hidden meta after one'   => array( array( self::META_BLOCK . $this->hidden( self::META_BLOCK ), self::DETAILS_BLOCK ), 'meta row ( tea ) rail', 'meta ( row tea row ) rail' ),
+			'hidden details first'      => array( array( $this->hidden( self::DETAILS_BLOCK ) . self::DETAILS_BLOCK ), 'row ( tea ) rail', '( row tea row ) rail' ),
+			'only a hidden meta'        => array( array( $this->hidden( self::META_BLOCK ), self::DETAILS_BLOCK ), 'row ( tea ) rail', '( row tea row ) rail' ),
 			// No product loses its buttons when the row has no place above the description.
 			'theme without the place'   => array( array( self::CONTENT ), '( row tea row ) rail', '( row tea row ) rail' ),
 			'description above summary' => array( array( self::CONTENT, self::SHARE ), '( row tea row ) row rail', '( row tea row ) rail' ),
@@ -201,12 +214,11 @@ final class Release3110FeaturesTest extends WP_UnitTestCase {
 	 * The same block twice, once hidden on wide screens and once hidden on phones.
 	 */
 	private function forScreens( $block ) {
-		$html = '';
-		foreach ( array( 'desktop', 'mobile' ) as $hidden ) {
-			$html .= str_replace( ' /-->', ' {"metadata":{"blockVisibility":{"viewport":{"' . $hidden . '":false}}}} /-->', $block );
-		}
+		return $this->hidden( $block, '{"viewport":{"desktop":false}}' ) . $this->hidden( $block, '{"viewport":{"mobile":false}}' );
+	}
 
-		return $html;
+	private function hidden( $block, $visibility = 'false' ) {
+		return str_replace( ' /-->', ' {"metadata":{"blockVisibility":' . $visibility . '}} /-->', $block );
 	}
 
 	public function testTheRowStaysWithTheProductOfThePage(): void {
