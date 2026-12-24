@@ -42,7 +42,7 @@ $shareQuoteBlockSource = (string) file_get_contents(
 );
 $sharedBlockSource = (string) file_get_contents(
 	$root . '/src/js/blocks/shared/networks.js'
-);
+) . file_get_contents( $root . '/src/js/blocks/shared/appearance.js' );
 if (
 	false === strpos( $blockSource, "const __ = i18n.__" ) ||
 	false === strpos( $blockSource, "'html-social-share-buttons'" ) ||

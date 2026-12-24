@@ -1,4 +1,5 @@
 import metadata from '../../../../block.json';
+import { activeIconSet, buttonRow, stylePanel } from '../shared/appearance';
 import { editorData } from '../shared/block-data';
 import { networks } from '../shared/networks';
 
@@ -14,7 +15,6 @@ import { networks } from '../shared/networks';
 	const TextControl = components.TextControl;
 	const CheckboxControl = components.CheckboxControl;
 	const __ = i18n.__;
-	const sprintf = i18n.sprintf;
 	const localized = editorData( 'hssbShareBlock' );
 	const iconsets = Object.keys( localized.iconsets ).length
 		? localized.iconsets
@@ -28,9 +28,6 @@ import { networks } from '../shared/networks';
 					'html-social-share-buttons'
 				),
 		  };
-	const iconsetAssets = localized.iconsetAssets;
-	const inheritedIconset = localized.inheritedIconset;
-	const buttonAppearance = localized.buttonAppearance;
 	const availableNetworks = networks( __ );
 	const supportsBlockApiV3 =
 		localized.apiVersion === 3 &&
@@ -40,7 +37,6 @@ import { networks } from '../shared/networks';
 		...metadata,
 		apiVersion: supportsBlockApiV3 ? metadata.apiVersion : 1,
 		edit( props ) {
-			const modernAppearance = buttonAppearance !== 'legacy';
 			const selected = props.attributes.icons || [];
 			const selectedProfiles =
 				props.attributes.profile_links_mode === 'none'
@@ -53,21 +49,7 @@ import { networks } from '../shared/networks';
 				selectableIconsets[ props.attributes.iconset ] =
 					localized.legacyIconsets[ props.attributes.iconset ];
 			}
-			const activeIconsetId =
-				props.attributes.iconset === 'inherit'
-					? inheritedIconset
-					: props.attributes.iconset;
-			const activeIconset = iconsetAssets[ activeIconsetId ] || {
-				types: [ 'square' ],
-				icons: {},
-			};
-			const supportedTypes = activeIconset.types.length
-				? activeIconset.types
-				: [ 'square' ];
-			const previewType =
-				supportedTypes.indexOf( props.attributes.iconset_type ) !== -1
-					? props.attributes.iconset_type
-					: supportedTypes[ 0 ];
+			const { supportedTypes } = activeIconSet( localized, props.attributes );
 			const blockProps = Object.assign(
 				{ key: 'preview' },
 				supportsBlockApiV3
@@ -231,146 +213,18 @@ import { networks } from '../shared/networks';
 								} );
 							} ),
 						]
-					)
+					),
+					stylePanel( localized, props )
 				),
 				el(
 					'div',
 					blockProps,
 					selected.length || selectedProfiles.length
-						? el(
-								'div',
-								{
-									className: modernAppearance
-										? 'zmshbt in_block ' + activeIconsetId + ' ' + previewType + ' hssb-appearance--' + buttonAppearance
-										: 'hssb-block-preview__icons',
-									style: modernAppearance ? { padding: '8px 0' } : {
-										display: 'flex',
-										flexWrap: 'wrap',
-										gap: '8px',
-										alignItems: 'center',
-										padding: '8px 0',
-									},
-								},
-								selected
-									.map( function ( id ) {
-										const src =
-											activeIconset.icons[ id ] &&
-											activeIconset.icons[ id ][
-												previewType
-											];
-										if ( ! src ) {
-											return null;
-										}
-										const network = availableNetworks.find(
-											function ( item ) {
-												return item.id === id;
-											}
-										);
-										if ( modernAppearance ) {
-											return el( 'a', {
-													key: id,
-													role: 'img',
-													'aria-label': network ? network.label : id,
-													style: { backgroundImage: 'url("' + src + '")' },
-											  } );
-										}
-										return el( 'img', {
-													key: id,
-													src,
-													alt: network
-														? network.label
-														: id,
-													className:
-														'hssb-block-preview__icon',
-													style: {
-														width: '34px',
-														height: '34px',
-														objectFit: 'contain',
-														borderRadius:
-															previewType ===
-															'circle'
-																? '50%'
-																: '2px',
-													},
-												  } );
-									} )
-									.concat(
-										selected.length &&
-											selectedProfiles.length
-											? [
-													el( 'span', {
-														key: 'profile-separator',
-														className:
-															'zmshbt-profile-separator',
-														'aria-hidden': true,
-													style: modernAppearance ? null : {
-															width: '1px',
-															height: '28px',
-															margin: '3px 8px',
-															background:
-																'#c3c4c7',
-														},
-													} ),
-											  ]
-											: [],
-										selectedProfiles.map(
-											function ( network ) {
-												const src =
-													activeIconset.icons[
-														network.id
-													] &&
-													activeIconset.icons[
-														network.id
-													][ previewType ];
-												if ( ! src ) {
-													return null;
-												}
-												if ( modernAppearance ) {
-													return el( 'a', {
-															key: 'profile-' + network.id,
-															role: 'img',
-															className: 'zmshbt-profile-link',
-															'aria-label': network.label,
-															style: { backgroundImage: 'url("' + src + '")' },
-													  } );
-												}
-												return el( 'img', {
-															key:
-																'profile-' +
-																network.id,
-															src,
-															alt:
-																network.id ===
-																'mail'
-																	? __(
-																			'Contact email',
-																			'html-social-share-buttons'
-																	  )
-																	: sprintf(
-																			/* translators: %s is the social network name. */
-																			__(
-																				'%s profile',
-																				'html-social-share-buttons'
-																			),
-																			network.label
-																	  ),
-															className:
-																'hssb-block-preview__icon hssb-block-preview__profile-icon',
-															style: {
-																width: '34px',
-																height: '34px',
-																objectFit:
-																	'contain',
-																borderRadius:
-																	previewType ===
-																	'circle'
-																		? '50%'
-																		: '2px',
-															},
-														  } );
-											}
-										)
-									)
+						? buttonRow(
+								localized,
+								props.attributes,
+								selected,
+								selectedProfiles.map( ( network ) => network.id )
 						  )
 						: el(
 								'span',

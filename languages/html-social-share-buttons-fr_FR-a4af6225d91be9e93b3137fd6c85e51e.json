@@ -16,6 +16,9 @@
             "Profile links": [
                 "Liens de profil"
             ],
+            "Appearance": [
+                "Apparence"
+            ],
             "Icon set": [
                 "Jeu d\u2019ic\u00f4nes"
             ],
@@ -24,6 +27,9 @@
             ],
             "%s profile URL": [
                 "URL du profil %s"
+            ],
+            "Share\u2026": [
+                "Partager\u2026"
             ],
             "Copy link": [
                 "Copier le lien"
@@ -84,6 +90,12 @@
             ],
             "Title": [
                 "Titre"
+            ],
+            "Contact email": [
+                "Adresse e-mail de contact"
+            ],
+            "%s profile": [
+                "Profil %s"
             ],
             "Social links": [
                 "Liens sociaux"

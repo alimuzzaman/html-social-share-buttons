@@ -177,7 +177,7 @@ export function attachSettingsRenderer(App, dependencies) {
 				e(SectionHeader, {
 					key: 'section-header',
 					title: text('appearance', 'Appearance'),
-					description: text('appearanceDescription', 'Choose the icon set and how the buttons are presented on your site. Appearance applies everywhere the plugin renders buttons.')
+					description: text('appearanceDescription', 'Choose the icon set and how the buttons are presented on your site. A block, shortcode, widget or builder element can choose its own size, color, names and alignment.')
 				}),
 				e('div', { key: 'icon-style-panel', className: 'zm_icon_style_panel' }, [
 					e('div', { key: 'controls', className: 'zm_appearance_controls' }, [
@@ -212,6 +212,7 @@ export function attachSettingsRenderer(App, dependencies) {
 						}),
 						styleSelect('button_size', text('buttonSize', 'Button size'), data.button_sizes),
 						styleSelect('button_color', text('buttonColor', 'Button color'), data.button_colors),
+						styleSelect('button_alignment', text('buttonAlignment', 'Button alignment'), data.button_alignments, text('buttonAlignmentHelp', 'Moves the buttons and the heading above them. Floating rails and the titles of classic widgets stay where they are.')),
 						e(CheckboxInput, {
 							key: 'show-labels',
 							id: 'show_labels',

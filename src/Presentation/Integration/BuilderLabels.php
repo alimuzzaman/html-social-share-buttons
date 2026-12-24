@@ -2,6 +2,8 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration;
 
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
+
 /**
  * Localized labels for bundled builder choices.
  *
@@ -68,5 +70,58 @@ final class BuilderLabels {
 		$shape = (string) $shape;
 
 		return isset( $labels[ $shape ] ) ? $labels[ $shape ] : (string) $fallback;
+	}
+
+	public static function sizes() {
+		return array(
+			ButtonStyle::SIZE_DEFAULT => __( 'Icon set default', 'html-social-share-buttons' ),
+			ButtonStyle::SIZE_SMALL   => __( 'Small (28 pixels)', 'html-social-share-buttons' ),
+			ButtonStyle::SIZE_LARGE   => __( 'Large (48 pixels)', 'html-social-share-buttons' ),
+		);
+	}
+
+	public static function colors() {
+		return array(
+			ButtonStyle::COLOR_BRAND => __( 'Brand colors', 'html-social-share-buttons' ),
+			ButtonStyle::COLOR_MONO  => __( 'Gray, brand color on hover', 'html-social-share-buttons' ),
+		);
+	}
+
+	public static function alignments() {
+		return array(
+			ButtonStyle::ALIGN_LEFT   => __( 'Left', 'html-social-share-buttons' ),
+			ButtonStyle::ALIGN_CENTER => __( 'Center', 'html-social-share-buttons' ),
+			ButtonStyle::ALIGN_RIGHT  => __( 'Right', 'html-social-share-buttons' ),
+		);
+	}
+
+	/**
+	 * Label and options of each choice in ButtonStyle::CHOICES, for the settings
+	 * of one block, widget or builder element.
+	 */
+	public static function styleFields() {
+		$inherit = array( 'inherit' => __( 'Inherit from plugin settings', 'html-social-share-buttons' ) );
+
+		return array(
+			'size'      => array(
+				'label'   => __( 'Button size', 'html-social-share-buttons' ),
+				'options' => $inherit + self::sizes(),
+			),
+			'color'     => array(
+				'label'   => __( 'Button color', 'html-social-share-buttons' ),
+				'options' => $inherit + self::colors(),
+			),
+			'labels'    => array(
+				'label'   => __( 'Network names', 'html-social-share-buttons' ),
+				'options' => $inherit + array(
+					'show' => __( 'Show', 'html-social-share-buttons' ),
+					'hide' => __( 'Hide', 'html-social-share-buttons' ),
+				),
+			),
+			'alignment' => array(
+				'label'   => __( 'Button alignment', 'html-social-share-buttons' ),
+				'options' => $inherit + self::alignments(),
+			),
+		);
 	}
 }

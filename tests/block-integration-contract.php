@@ -17,6 +17,7 @@ $source = implode(
 $script = implode( '', file( __DIR__ . '/../src/js/blocks/social-share/register.js' ) );
 $metadata = json_decode( (string) file_get_contents( __DIR__ . '/../block.json' ), true );
 $socialLinksScript = implode( '', file( __DIR__ . '/../src/js/blocks/social-links/register.js' ) );
+$previewScript = implode( '', file( __DIR__ . '/../src/js/blocks/shared/appearance.js' ) );
 $socialLinksMetadata = json_decode(
 	(string) file_get_contents( __DIR__ . '/../blocks/social-links/block.json' ),
 	true
@@ -49,7 +50,7 @@ if ( ! isset( $metadata['attributes']['profile_links_mode'] ) || 'inherit' !== $
 	exit( 1 );
 }
 
-if ( false === strpos( $script, 'blocks.registerBlockType( metadata.name' ) || false === strpos( $script, "import metadata from '../../../../block.json'" ) || false === strpos( $script, 'selected.length === 1' ) || false === strpos( $script, 'Inherit from plugin settings' ) || false === strpos( $script, 'hssb-block-preview__icons' ) || false === strpos( $script, 'supportedTypes' ) || false === strpos( $script, "editorData( 'hssbShareBlock' )" ) || false === strpos( $script, 'blockEditor.useBlockProps' ) || false === strpos( $script, 'legacyIconsets' ) ) {
+if ( false === strpos( $script, 'blocks.registerBlockType( metadata.name' ) || false === strpos( $script, "import metadata from '../../../../block.json'" ) || false === strpos( $script, 'selected.length === 1' ) || false === strpos( $script, 'Inherit from plugin settings' ) || false === strpos( $script, 'supportedTypes' ) || false === strpos( $script, "editorData( 'hssbShareBlock' )" ) || false === strpos( $script, 'blockEditor.useBlockProps' ) || false === strpos( $script, 'legacyIconsets' ) ) {
 	echo "Block integration contract failed: JavaScript registration.\n";
 	exit( 1 );
 }
@@ -66,9 +67,17 @@ if ( false === strpos( $script, 'profile_links_mode' ) || false === strpos( $scr
 	exit( 1 );
 }
 
-foreach ( array( 'Profile links after share buttons', 'selectedProfiles', 'zmshbt-profile-separator', 'hssb-block-preview__profile-icon' ) as $needle ) {
+foreach ( array( 'Profile links after share buttons', 'selectedProfiles', 'buttonRow(', 'selectedProfiles.map( ( network ) => network.id )' ) as $needle ) {
 	if ( false === strpos( $script, $needle ) ) {
 		echo 'Block integration contract failed: mixed-link preview (' . $needle . ").\n";
+		exit( 1 );
+	}
+}
+
+// The preview has the classes of the public page, so the same stylesheets draw it.
+foreach ( array( 'zmshbt in_block', 'zmshbt-profile-separator', 'zmshbt-profile-link', 'hssb-appearance--', 'hssb-size--', 'hssb-color--', 'hssb-labels', 'hssb-label', 'hssb-align--' ) as $needle ) {
+	if ( false === strpos( $previewScript, $needle ) ) {
+		echo 'Block integration contract failed: shared preview (' . $needle . ").\n";
 		exit( 1 );
 	}
 }
@@ -78,7 +87,7 @@ if (
 	'html-social-share/social-links' !== $socialLinksMetadata['name'] ||
 	'zm-sh-social-links-block' !== $socialLinksMetadata['editorScript'] ||
 	3 !== $socialLinksMetadata['apiVersion'] ||
-	array( 'title', 'iconset', 'iconset_type', 'profile_links_mode', 'profile_links' ) !== array_keys( $socialLinksMetadata['attributes'] )
+	array( 'title', 'iconset', 'iconset_type', 'size', 'color', 'alignment', 'profile_links_mode', 'profile_links' ) !== array_keys( $socialLinksMetadata['attributes'] )
 ) {
 	echo "Block integration contract failed: social links block metadata.\n";
 	exit( 1 );
@@ -91,7 +100,7 @@ foreach (
 		"editorData( 'hssbSocialLinksBlock' )",
 		'profile_links_mode',
 		'profileLinksForPreview',
-		'hssb-social-links-block-preview__icons',
+		'buttonRow(',
 		'blockEditor.useBlockProps',
 		'legacyIconsets',
 		'save() {',

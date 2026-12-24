@@ -283,6 +283,86 @@ test( 'rail position and small-screen choices apply to every pack', async ( { pa
 	await zoomed.close();
 } );
 
+// The packs draw a line of links and the other looks a flex row, so measure where the buttons stand.
+test( 'alignment moves the buttons of every pack and look', async ( { page } ) => {
+	const looks = [ '', 'hssb-size--large hssb-labels', 'hssb-appearance--minimal', 'hssb-appearance--framed', 'hssb-appearance--soft-shadow' ];
+	// The packs know `in_block`. A shortcode can also bring a class of its own.
+	const rows = Object.keys( packs ).flatMap( ( pack ) =>
+		looks.flatMap( ( look ) =>
+			[ 'in_block', 'box' ].map( ( place ) => `<div class="zmshbt ${ place } ${ pack } square ${ look }"><a href="#one"></a>\n<a href="#two"></a></div>` )
+		)
+	);
+	const css = [ ...Object.values( packs ), 'assets/frontend/button-appearance.css' ].map( shippedCSS ).join( '\n' );
+	await page.setViewportSize( { width: 600, height: 800 } );
+	await page.setContent( `<style>body{margin:0}${ css }</style><main><h3>Share</h3>${ rows.join( '' ) }</main>` );
+	const sides = ( alignment, direction, theme ) => page.evaluate( ( [ name, dir, textAlign ] ) => {
+		document.documentElement.dir = dir;
+		document.querySelector( 'main' ).style.textAlign = textAlign;
+		document.querySelector( 'h3' ).className = name;
+		return [ ...document.querySelectorAll( '.zmshbt' ) ].map( ( row ) => {
+			row.classList.remove( 'hssb-align--left', 'hssb-align--center', 'hssb-align--right' );
+			row.classList.add( name );
+			const buttons = [ ...row.querySelectorAll( 'a' ) ].map( ( link ) => link.getBoundingClientRect() );
+			const before = Math.min( ...buttons.map( ( box ) => box.left ) );
+			const after = innerWidth - Math.max( ...buttons.map( ( box ) => box.right ) );
+			// Some packs have a margin of a few pixels on one side.
+			return Math.abs( before - after ) < 12 ? 'center' : before < 12 ? 'left' : after < 12 ? 'right' : `${ before } and ${ after }`;
+		} ).concat( getComputedStyle( document.querySelector( 'h3' ) ).textAlign );
+	}, [ `hssb-align--${ alignment }`, direction, theme ] );
+
+	for ( const alignment of [ 'left', 'center', 'right' ] ) {
+		for ( const [ direction, theme ] of [ [ 'ltr', 'start' ], [ 'rtl', 'start' ], [ 'ltr', 'center' ], [ 'ltr', 'right' ] ] ) {
+			expect( await sides( alignment, direction, theme ) ).toEqual( [ ...rows, 'heading' ].map( () => alignment ) );
+		}
+	}
+} );
+
+test( 'buttons with names and profile links stand on one line in every pack and look', async ( { page } ) => {
+	const rows = Object.keys( packs ).flatMap( ( pack ) =>
+		[ '', 'hssb-size--small', 'hssb-size--large', 'hssb-appearance--minimal', 'hssb-appearance--framed hssb-size--large' ].map( ( look ) => `zmshbt in_widget ${ pack } square ${ look } hssb-labels` )
+	);
+	const css = [ ...Object.values( packs ), 'assets/frontend/button-appearance.css' ].map( shippedCSS ).join( '\n' );
+	await page.setContent( `<style>${ css }</style>${ rows.map( ( classes ) =>
+		`<div class="${ classes }"><a class="x" href="#one"><span class="hssb-label">X</span></a><span class="zmshbt-profile-separator"></span><a class="x zmshbt-profile-link" href="#two"></a></div>`
+	).join( '' ) }` );
+	const distances = await page.evaluate( () => [ ...document.querySelectorAll( '.zmshbt' ) ].map( ( row ) => {
+		const middles = [ ...row.children ].map( ( element ) => element.getBoundingClientRect() ).map( ( box ) => ( box.top + box.bottom ) / 2 );
+		return Math.max( ...middles ) - Math.min( ...middles );
+	} ) );
+	expect( rows.filter( ( row, index ) => distances[ index ] > 1 ).map( ( row ) => `${ row }: ${ distances[ rows.indexOf( row ) ] }` ) ).toEqual( [] );
+} );
+
+// The head can load the shared styles before the footer loads the pack of a widget.
+test( 'the shared styles win over a pack that loads later', async ( { page } ) => {
+	const looks = [ '', 'hssb-appearance--minimal', 'hssb-appearance--framed', 'hssb-appearance--soft-shadow' ];
+	const choices = [ '', 'hssb-size--small', 'hssb-size--large hssb-color--mono', 'hssb-labels hssb-align--center' ];
+	const rows = Object.keys( packs ).flatMap( ( pack ) =>
+		[ 'square', 'circle' ].flatMap( ( shape ) =>
+			[ 'in_widget', 'box' ].flatMap( ( place ) =>
+				looks.flatMap( ( look ) => choices.map( ( choice ) => `zmshbt ${ place } ${ pack } ${ shape } ${ look } ${ choice }` ) )
+			)
+		)
+	);
+	const markup = rows.map( ( classes ) =>
+		`<div class="${ classes }"><a class="x" href="#one"></a><span class="zmshbt-profile-separator"></span><a class="x zmshbt-profile-link" href="#two"></a></div>`
+	).join( '' );
+	const shared = shippedCSS( 'assets/frontend/button-appearance.css' );
+	const packCSS = Object.values( packs ).map( shippedCSS ).join( '\n' );
+	const styles = async ( css ) => {
+		await page.setContent( `<style>${ css }</style>${ markup }` );
+		return page.evaluate( () => [ ...document.querySelectorAll( '.zmshbt, .zmshbt > *' ) ].flatMap( ( element ) => {
+			const computed = getComputedStyle( element );
+			const name = `${ element.closest( '.zmshbt' ).className } > ${ element.className }`;
+			return [ 'display', 'margin', 'padding', 'width', 'height', 'border', 'background', 'filter', 'transform' ].map( ( property ) => `${ name }, ${ property }: ${ computed[ property ] }` );
+		} ) );
+	};
+
+	const early = await styles( `${ packCSS }\n${ shared }` );
+	const late = await styles( `${ shared }\n${ packCSS }` );
+	expect( late ).toHaveLength( rows.length * 4 * 9 );
+	expect( late.filter( ( style, index ) => style !== early[ index ] ) ).toEqual( [] );
+} );
+
 // Exercise the installed plugin's settings, renderer and enqueued styles together.
 test( 'installed WordPress rails honor saved auto-hide and every appearance', async ( { page } ) => {
 	test.setTimeout( 180_000 );

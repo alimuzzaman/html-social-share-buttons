@@ -5,11 +5,11 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 3.9.0 lets you move the floating rails, hide them on small screens, and
-limit them to single posts and pages. Existing sites keep their current output,
-with one exception: a post without a share image or a featured image is now shared
-with the first image in its content. Its Pinterest link names that image, and so do
-its social preview tags if they are on.
+Version 3.10.0 gives each block, shortcode, widget and builder element its own size,
+color, network names and alignment, and adds an alignment for the whole site.
+Existing sites keep their current output, with one exception: a shortcode or PHP call
+with a class of its own used to count as a floating rail. It now follows the network
+names setting and no longer gets the classes of the rails.
 
 ## Features
 
@@ -34,6 +34,8 @@ its social preview tags if they are on.
 - A global Button appearance selector with Legacy (current), Minimal, Framed,
   and Soft shadow modes. Modern modes use one shared CSS layer across every
   rendering integration; Legacy keeps the established pack-specific output.
+- Button size, brand or gray color, network names, and alignment. They are set for
+  the whole site, and one block, shortcode, widget or builder element can differ.
 - Six local icon sets. Bootstrap Solid is the new-install default. The
   historical Default pack remains available only to existing selections;
   Flat, Long Shadow, Prajin, Bootstrap Solid, and Tabler Outline support
@@ -65,7 +67,19 @@ Historical and descriptive shortcode tags are both supported:
 ```text
 [zm_sh_btn iconset="long-shadows" iconset_type="square" icons="facebook,x,linkedin,pinterest,mail"]
 [html-social-share-buttons iconset="tabler-outline" iconset_type="circle" profile_links_mode="inherit"]
+[html-social-share-buttons iconset="bootstrap-solid" size="large" labels="show" alignment="center"]
 ```
+
+One shortcode, block or `zm_sh_btn()` call can differ from the settings of the site:
+
+| Name | Values |
+| --- | --- |
+| `size` | `default` (the size of the icon set), `small`, `large` |
+| `color` | `brand`, `mono` |
+| `labels` | `show`, `hide` |
+| `alignment` | `left`, `center`, `right` |
+
+A missing or unknown value follows the settings. So does `inherit`.
 
 Share actions use the current page by default. Profile links are separate
 destinations. Public output uses server-rendered HTML and CSS without frontend

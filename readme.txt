@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.9.0
+Stable tag: 3.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,7 +36,7 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * A share title, text and image for each post, set in the editor.
 * Optional social preview tags (Open Graph and X card), so Facebook and LinkedIn show the right title, text and image. They stay off while an SEO plugin prints its own.
 * Optional small share window, so visitors stay on your page.
-* Button size, gray buttons with brand color on hover, and optional network names.
+* Button size, gray buttons with brand color on hover, optional network names, and alignment to the left, center or right. Set them once for the whole site, or choose them for one block, shortcode, widget or builder element.
 * **HTML Share Quote** block: readers share a quote together with the link to your post.
 * Settings export and import for moving between sites.
 * Optional BetterLinks support (Free and Pro): share the short link of a post, including Pro custom domains.
@@ -47,6 +47,8 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 `[html-social-share-buttons iconset="bootstrap-solid" iconset_type="circle" icons="facebook,x,linkedin,bluesky,threads,mastodon,whatsapp,mail"]`
 
 `[zm_sh_btn iconset="long-shadows" iconset_type="square" icons="facebook,x,linkedin,pinterest,mail"]`
+
+`[html-social-share-buttons iconset="bootstrap-solid" size="large" labels="show" alignment="center" icons="facebook,x,whatsapp"]`
 
 == Installation ==
 
@@ -101,6 +103,17 @@ If a membership plugin hides a whole post, or all of it after a teaser, give tha
 
 Facebook and LinkedIn keep a copy of the page. Open the page in the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) or the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) to make them read it again.
 
+= Can I center the buttons, or make one group of buttons larger? =
+
+Yes. **Button alignment** and **Button size** under **Settings > HTML Social Share** apply to the whole site. To change one group only, use the same choices in the settings of its block, widget, Elementor element or WPBakery element.
+
+A shortcode accepts these attributes. Leave one out to follow the plugin settings.
+
+* `size`: `small`, `large`, or `default` for the size of the icon set
+* `color`: `brand`, or `mono` for gray buttons
+* `labels`: `show` or `hide` the network names
+* `alignment`: `left`, `center` or `right`
+
 = Can I move the floating buttons, or hide them on phones? =
 
 Yes. Under **Display placement** in **Settings > HTML Social Share**, set **Floating rail position** and **Mobile floating rail layout**. **Show floating rails only on single posts and pages** takes them off the blog page, archives, the shop page, search results and 404 pages.
@@ -118,6 +131,17 @@ Visit the [WordPress.org support forum](https://wordpress.org/support/plugin/htm
 Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains credited for the historical Prajin pack. Maintainer attestation (2026-08-12): the Flat, Long Shadow, and Prajin PNG packs are used with authorization from their respective rights holders. The Default PNG pack is retained under the release owner's accepted compatibility exception. Generated Bootstrap Icons v1.13.1 and Tabler Icons v3.46.0 sources and their MIT license notices are included with the plugin. Full uncompressed source code, asset provenance (`resources/iconsets/ASSET-SOURCES.md`), and build instructions (`pnpm install && pnpm run build`) are maintained at [GitHub](https://github.com/alimuzzaman/html-social-share-buttons).
 
 == Changelog ==
+
+= 3.10.0 - 2027-01-12 =
+* **FEATURE**: Added size, color, network names and alignment to each block, shortcode, widget, Elementor element and WPBakery element, and to `zm_sh_btn()`. A choice you leave alone follows the plugin settings.
+* **FEATURE**: Added a button alignment for the whole site: left, center or right. The heading moves with the buttons. Floating rails and the titles of classic widgets stay where they are.
+* **FIX**: Showed the buttons in the block editor again with the appearance Minimal, Framed or Soft shadow. Current WordPress versions showed an empty space there.
+* **FIX**: Showed the buttons in the block editor with the size, color and names that visitors see.
+* **FIX**: Treated a shortcode or PHP call with a class of its own as a normal row. It counted as a floating rail, so it ignored the network names setting and got the classes for the position and the phone layout of the rails.
+* **FIX**: Loaded the styles of the HTML Share Quote block, and of a shortcode without an icon set, in the head of the page. They came at the end, so the buttons could jump while the page loaded.
+* **FIX**: Put profile links in line with the share buttons when the network names show. They stood up to 33 pixels higher.
+* **FIX**: Stopped a PHP notice on WordPress 5.3 about the network list of the blocks.
+* **FIX**: Returned no image for a password-protected post from the old `zm_sh_filters::image_url()` function. The plugin does not use it, but an old theme may.
 
 = 3.9.0 - 2027-01-05 =
 * **FEATURE**: Added a position for the floating rails: near the top, upper third (as before), middle, or near the bottom.
@@ -153,6 +177,9 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 See `changelog.txt` for 3.6.0 and earlier release history.
 
 == Upgrade Notice ==
+
+= 3.10.0 =
+Gives each block, shortcode, widget and builder element its own size, color, network names and alignment, and adds an alignment for the whole site. Shows the buttons in the block editor again with the appearances Minimal, Framed and Soft shadow.
 
 = 3.9.0 =
 Lets you move the floating buttons, hide them on phones, or show them only on single posts and pages. Pinterest links use the first image in the content when a post has no share image or featured image.

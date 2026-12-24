@@ -87,6 +87,7 @@ context.window.zm_sh_react_settings = {
 	],
 	button_sizes: [{ value: 'default', label: 'Default' }, { value: 'small', label: 'Small' }, { value: 'large', label: 'Large' }],
 	button_colors: [{ value: 'brand', label: 'Brand' }, { value: 'mono', label: 'Gray' }],
+	button_alignments: [{ value: 'default', label: 'Theme' }, { value: 'center', label: 'Center' }],
 	mobile_floating_styles: [{ value: 'inline', label: 'Row' }, { value: 'fixed_bottom', label: 'Bar' }, { value: 'hidden', label: 'Hide', help: 'No rails here.' }],
 	floating_positions: [{ value: 'upper', label: 'Upper' }, { value: 'bottom', label: 'Bottom' }],
 	assets_img: '/assets/image/',
@@ -350,7 +351,7 @@ if (appInstance.state.options.button_appearance !== 'framed') {
 }
 
 [
-	[ 'button_size', 'large' ], [ 'button_color', 'mono' ], [ 'show_labels', true ],
+	[ 'button_size', 'large' ], [ 'button_color', 'mono' ], [ 'button_alignment', 'center' ], [ 'show_labels', true ],
 	[ 'mobile_floating_style', 'hidden' ], [ 'floating_position', 'bottom' ], [ 'floating_singular_only', true ],
 ].forEach(([key, value]) => {
 	nodes.find((node) => node.props && node.props.name === `zm_shbt_fld[${key}]`).props.onChange(value);

@@ -10,12 +10,13 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Bootstrap;
  * legacy bootstrap for plugin state.
  */
 final class PluginConfig {
-	const VERSION = '3.9.0';
+	const VERSION = '3.10.0';
 	const OPTION_NAME = 'zm_shbt_fld';
 	const SHORTCODE = 'zm_sh_btn';
 	const SHORTCODE_ALIAS = 'html-social-share-buttons';
 	const SHARE_BLOCK = 'html-social-share/social-share';
 	const SOCIAL_LINKS_BLOCK = 'html-social-share/social-links';
+	const SHARE_QUOTE_BLOCK = 'html-social-share/share-quote';
 	const DISABLE_META_KEY = '_zm_sh_disable_share';
 	const SETTINGS_AJAX_EXPORT = 'hssb_export_settings';
 	const SETTINGS_AJAX_IMPORT = 'hssb_import_settings';
@@ -29,6 +30,7 @@ final class PluginConfig {
 	const BUTTON_APPEARANCE_STYLE_HANDLE = 'hssb-button-appearance';
 	const SHARE_BLOCK_EDITOR_HANDLE = 'zm-sh-social-share-block';
 	const SOCIAL_LINKS_BLOCK_EDITOR_HANDLE = 'zm-sh-social-links-block';
+	const BLOCK_EDITOR_STYLE_HANDLE = 'hssb-block-editor';
 	const ADMIN_NONCE_ACTION = 'zm_sh_admin';
 	const SETTINGS_AJAX_SAVE = 'zm_sh_save_settings';
 	const SHARE_TEMPLATE_PREVIEW_AJAX = 'hssb_preview_share_template';
@@ -92,6 +94,10 @@ final class PluginConfig {
 
 	public function socialLinksBlockName() {
 		return self::SOCIAL_LINKS_BLOCK;
+	}
+
+	public function shareQuoteBlockName() {
+		return self::SHARE_QUOTE_BLOCK;
 	}
 
 	public function disabledMetaKey() {
@@ -180,6 +186,10 @@ final class PluginConfig {
 
 	public function shareQuoteBlockEditorHandle() {
 		return self::SHARE_QUOTE_BLOCK_EDITOR_HANDLE;
+	}
+
+	public function blockEditorStyleHandle() {
+		return self::BLOCK_EDITOR_STYLE_HANDLE;
 	}
 
 	public function settingsAjaxExportAction() {

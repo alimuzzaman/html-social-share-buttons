@@ -93,7 +93,8 @@ final class OptionSettingsCodec implements SettingsCodec {
 			new ButtonStyle(
 				isset( $stored['button_size'] ) ? $stored['button_size'] : null,
 				isset( $stored['button_color'] ) ? $stored['button_color'] : null,
-				OptionSettingsTruthiness::isStrictBoolean( isset( $stored['show_labels'] ) ? $stored['show_labels'] : false )
+				OptionSettingsTruthiness::isStrictBoolean( isset( $stored['show_labels'] ) ? $stored['show_labels'] : false ),
+				isset( $stored['button_alignment'] ) ? $stored['button_alignment'] : null
 			),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['social_preview_tags'] ) ? $stored['social_preview_tags'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['open_in_popup'] ) ? $stored['open_in_popup'] : false ),
@@ -165,12 +166,15 @@ final class OptionSettingsCodec implements SettingsCodec {
 		}
 		$this->writeBoolean( $original, 'floating_singular_only', $settings->floatingSingularOnly() );
 		$style = $settings->buttonStyle();
-		unset( $original['button_size'], $original['button_color'] );
+		unset( $original['button_size'], $original['button_color'], $original['button_alignment'] );
 		if ( ButtonStyle::SIZE_DEFAULT !== $style->size() ) {
 			$original['button_size'] = $style->size();
 		}
 		if ( ButtonStyle::COLOR_BRAND !== $style->color() ) {
 			$original['button_color'] = $style->color();
+		}
+		if ( ButtonStyle::ALIGN_DEFAULT !== $style->alignment() ) {
+			$original['button_alignment'] = $style->alignment();
 		}
 		$this->writeBoolean( $original, 'show_labels', $style->showLabels() );
 		$this->writeBoolean( $original, 'use_betterlinks', $settings->useBetterLinks() );

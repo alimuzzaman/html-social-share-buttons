@@ -65,6 +65,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 			'button_appearance'        => 'framed',
 			'button_size'              => 'small',
 			'button_color'             => 'mono',
+			'button_alignment'         => 'center',
 			'show_labels'              => true,
 			'excludes'                 => '42,about',
 			'post_types'               => array( 'page' ),
@@ -102,7 +103,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 
 	public function testAFileFromAnOlderVersionSetsNewerChoicesToTheirDefaults(): void {
 		$this->_setRole( 'administrator' );
-		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true ) );
+		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_alignment' => 'right' ) );
 		$_POST = wp_slash(
 			array(
 				'nonce' => wp_create_nonce( 'zm_sh_admin' ),
@@ -115,6 +116,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		$this->assertSame( array( 'Old', 'fixed_bottom' ), array( $stored['title'], $stored['mobile_floating_style'] ) );
 		$this->assertArrayNotHasKey( 'floating_position', $stored );
 		$this->assertArrayNotHasKey( 'floating_singular_only', $stored );
+		$this->assertArrayNotHasKey( 'button_alignment', $stored );
 	}
 
 	public function testImportRejectsOtherFilesAndKeepsSettings(): void {

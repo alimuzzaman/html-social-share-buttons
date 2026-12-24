@@ -13,8 +13,14 @@
             "Button shape": [
                 "Forme des boutons"
             ],
+            "Appearance": [
+                "Apparence"
+            ],
             "Icon set": [
                 "Jeu d\u2019ic\u00f4nes"
+            ],
+            "Share\u2026": [
+                "Partager\u2026"
             ],
             "Copy link": [
                 "Copier le lien"
@@ -84,6 +90,12 @@
             ],
             "Quote source": [
                 "Source de la citation"
+            ],
+            "Contact email": [
+                "Adresse e-mail de contact"
+            ],
+            "%s profile": [
+                "Profil %s"
             ]
         }
     }

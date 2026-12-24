@@ -1,5 +1,16 @@
 HTML Social Share Buttons historical changelog
 
+= 3.10.0 - 2027-01-12 =
+* **FEATURE**: Added size, color, network names and alignment to each block, shortcode, widget, Elementor element and WPBakery element, and to `zm_sh_btn()`. A choice you leave alone follows the plugin settings.
+* **FEATURE**: Added a button alignment for the whole site: left, center or right. The heading moves with the buttons. Floating rails and the titles of classic widgets stay where they are.
+* **FIX**: Showed the buttons in the block editor again with the appearance Minimal, Framed or Soft shadow. Current WordPress versions showed an empty space there.
+* **FIX**: Showed the buttons in the block editor with the size, color and names that visitors see.
+* **FIX**: Treated a shortcode or PHP call with a class of its own as a normal row. It counted as a floating rail, so it ignored the network names setting and got the classes for the position and the phone layout of the rails.
+* **FIX**: Loaded the styles of the HTML Share Quote block, and of a shortcode without an icon set, in the head of the page. They came at the end, so the buttons could jump while the page loaded.
+* **FIX**: Put profile links in line with the share buttons when the network names show. They stood up to 33 pixels higher.
+* **FIX**: Stopped a PHP notice on WordPress 5.3 about the network list of the blocks.
+* **FIX**: Returned no image for a password-protected post from the old `zm_sh_filters::image_url()` function. The plugin does not use it, but an old theme may.
+
 = 3.9.0 - 2027-01-05 =
 * **FEATURE**: Added a position for the floating rails: near the top, upper third (as before), middle, or near the bottom.
 * **FEATURE**: Added a choice to hide the floating rails on screens 600px and narrower. Buttons above and below the content stay.

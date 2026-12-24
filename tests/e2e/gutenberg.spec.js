@@ -77,8 +77,9 @@ test.describe( 'Gutenberg integration', () => {
 		await login( page );
 		await page.waitForLoadState( 'load' );
 		await settleEditorRequests();
+		// WordPress covers the editor of an empty page with a choice of patterns.
 		const fixture = await createPublishedPage( page, {
-			content: '',
+			content: '<!-- wp:paragraph --><p>Fixture</p><!-- /wp:paragraph -->',
 			title: 'HSSB iframe editor fixture',
 		} );
 		await settleEditorRequests();
@@ -166,6 +167,11 @@ test.describe( 'Gutenberg integration', () => {
 		await sidebar
 			.getByLabel( 'Button shape', { exact: true } )
 			.selectOption( 'circle' );
+		await sidebar.getByRole( 'button', { name: 'Appearance', exact: true } ).click();
+		for ( const [ label, word ] of [ [ 'Button size', 'large' ], [ 'Network names', 'show' ], [ 'Button alignment', 'right' ] ] ) {
+			await sidebar.getByLabel( label, { exact: true } ).selectOption( word );
+		}
+		await expectLargeNamedRowOnTheRight( sharePreview.locator( '.zmshbt' ) );
 
 		await selectBlockAndOpenInspector( page, clientIds.links );
 		await sidebar
@@ -208,6 +214,10 @@ test.describe( 'Gutenberg integration', () => {
 					iconset: 'flat',
 					iconset_type: 'circle',
 					icons: [ 'facebook', 'x' ],
+					size: 'large',
+					color: 'inherit',
+					labels: 'show',
+					alignment: 'right',
 				} ),
 			} ),
 			expect.objectContaining( {
@@ -237,6 +247,7 @@ test.describe( 'Gutenberg integration', () => {
 		await expect( shareWrapper ).toBeVisible();
 		await expect( shareWrapper ).toHaveClass( /\bflat\b/ );
 		await expect( shareWrapper ).toHaveClass( /\bcircle\b/ );
+		await expectLargeNamedRowOnTheRight( shareWrapper );
 		const facebookShare = shareWrapper.locator(
 			'a.facebook:not(.zmshbt-profile-link)'
 		);
@@ -296,6 +307,16 @@ test.describe( 'Gutenberg integration', () => {
 		);
 	} );
 } );
+
+// The preview in the editor and the public page both have to look like this.
+async function expectLargeNamedRowOnTheRight( row ) {
+	await expect( row.locator( 'a' ) ).toHaveText( [ 'Facebook', 'X' ] );
+	await expect.poll( () => row.evaluate( ( element ) => {
+		const last = element.querySelector( 'a:last-of-type' ).getBoundingClientRect();
+		const space = element.getBoundingClientRect().right - last.right;
+		return { height: Math.round( last.height ), isAtTheRight: space >= 0 && space < 12 };
+	} ) ).toEqual( { height: 48, isAtTheRight: true } );
+}
 
 async function selectBlockAndOpenInspector( page, clientId ) {
 	await page.evaluate( ( id ) => {

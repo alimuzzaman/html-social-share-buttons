@@ -153,10 +153,14 @@ final class RenderRequest {
 	}
 
 	/**
-	 * Wrapper classes for the size, color and label choices of this placement.
+	 * Wrapper classes for the size, color, label and alignment choices of this placement.
 	 */
 	public function styleModifiers() {
 		return $this->buttonStyle->modifiers( $this->isFloating() );
+	}
+
+	public function alignmentModifier() {
+		return $this->buttonStyle->alignmentModifier();
 	}
 
 	/**
