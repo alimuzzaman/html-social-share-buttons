@@ -376,7 +376,7 @@ if ( ! class_exists( 'zm_sh_filters' ) ) {
 		}
 		public function ico_link( $ico_link ) { return $ico_link; }
 		public function make_title( $url ) { $home = get_home_url(); $title = ( $home === $url || $home . '/' === $url ) ? get_bloginfo( 'name' ) : ( url_to_postid( $url ) ? get_the_title( url_to_postid( $url ) ) : get_the_title() ); return LegacyHooks::title( $title ); }
-		public function image_url( $url ) { global $post; if ( ! is_object( $post ) || empty( $post->ID ) ) { return ''; } $image = wp_get_attachment_url( get_post_thumbnail_id( $post->ID ) ); if ( $image ) { return $image; } $linked = url_to_postid( $url ) ? get_post( url_to_postid( $url ), 'OBJECT' ) : null; if ( ! is_object( $linked ) ) { return ''; } preg_match_all( '/<img.+src=[\'\"]([^\'\"]+)[\'\"].*>/i', str_replace( 'zm_sh_btn', '', do_shortcode( $linked->post_content ) ), $matches ); return isset( $matches[1][0] ) ? $matches[1][0] : ''; }
+		public function image_url( $url ) { global $post; if ( ! is_object( $post ) || empty( $post->ID ) ) { return ''; } $image = wp_get_attachment_url( get_post_thumbnail_id( $post->ID ) ); if ( $image ) { return $image; } $linked = url_to_postid( $url ) ? get_post( url_to_postid( $url ), 'OBJECT' ) : null; if ( ! is_object( $linked ) || '' !== $linked->post_password ) { return ''; } preg_match_all( '/<img.+src=[\'\"]([^\'\"]+)[\'\"].*>/i', str_replace( 'zm_sh_btn', '', do_shortcode( $linked->post_content ) ), $matches ); return isset( $matches[1][0] ) ? $matches[1][0] : ''; }
 	}
 }
 

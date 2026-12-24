@@ -84,13 +84,13 @@ final class WidgetMetaboxContractTest extends WP_UnitTestCase {
 
 		ob_start();
 		$widget->form( array() );
-		$newForm = (string) ob_get_clean();
+		$newForm = $this->iconSetField( (string) ob_get_clean() );
 		$this->assertStringContainsString( 'value="bootstrap-solid"', $newForm );
 		$this->assertStringNotContainsString( 'value="default"', $newForm );
 
 		ob_start();
 		$widget->form( array( 'iconset' => 'default' ) );
-		$legacyForm = (string) ob_get_clean();
+		$legacyForm = $this->iconSetField( (string) ob_get_clean() );
 		$this->assertMatchesRegularExpression( '/value="default"\s+selected=/', $legacyForm );
 		$this->assertStringContainsString(
 			__( 'Default (legacy)', 'html-social-share-buttons' ),
@@ -216,6 +216,15 @@ final class WidgetMetaboxContractTest extends WP_UnitTestCase {
 		);
 		$metabox->save( $postId );
 		$this->assertSame( 'on', get_post_meta( $postId, '_zm_sh_disable_share', true ) );
+	}
+
+	/**
+	 * The size field has a "default" option too.
+	 */
+	private function iconSetField( $form ) {
+		$this->assertSame( 1, preg_match( '/<select[^>]*\[iconset\]">.*?<\/select>/s', $form, $field ) );
+
+		return $field[0];
 	}
 
 	private function widget() {

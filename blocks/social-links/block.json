@@ -2,7 +2,7 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "html-social-share/social-links",
-  "version": "3.9.0",
+  "version": "3.10.0",
   "title": "HTML Social Links",
   "category": "widgets",
   "icon": "admin-links",
@@ -30,6 +30,18 @@
       "type": "string",
       "default": "square"
     },
+    "size": {
+      "type": "string",
+      "default": "inherit"
+    },
+    "color": {
+      "type": "string",
+      "default": "inherit"
+    },
+    "alignment": {
+      "type": "string",
+      "default": "inherit"
+    },
     "profile_links_mode": {
       "type": "string",
       "default": "inherit"
@@ -53,5 +65,6 @@
     }
   },
   "usesContext": ["postId", "postType"],
-  "editorScript": "zm-sh-social-links-block"
+  "editorScript": "zm-sh-social-links-block",
+  "editorStyle": "hssb-block-editor"
 }

@@ -1,0 +1,183 @@
+import { networks } from './networks';
+
+/**
+ * The choices of one block over the plugin settings. Any other word keeps the
+ * setting, as in ButtonStyle::with().
+ *
+ * @param {Object} localized  Editor data.
+ * @param {Object} attributes Block attributes.
+ * @return {Object} Size, color, labels and alignment.
+ */
+function styleOf( localized, attributes ) {
+	const style = Object.assign( {}, localized.buttonStyle );
+	Object.keys( localized.styleFields ).forEach( ( name ) => {
+		const words = Object.keys( localized.styleFields[ name ].options );
+		if ( attributes[ name ] !== 'inherit' && words.includes( attributes[ name ] ) ) {
+			style[ name ] = attributes[ name ];
+		}
+	} );
+	return style;
+}
+
+/**
+ * The icon set, shape and icons that a block shows. An unknown icon set shows
+ * the default one, as on the public page.
+ *
+ * @param {Object} localized  Editor data.
+ * @param {Object} attributes Block attributes.
+ * @return {Object} Identifier, icons, supported types and shape.
+ */
+export function activeIconSet( localized, attributes ) {
+	const requested =
+		attributes.iconset === 'inherit' ? localized.inheritedIconset : attributes.iconset;
+	const id = localized.iconsetAssets[ requested ] ? requested : 'default';
+	const { types = [], icons = {} } = localized.iconsetAssets[ id ] || {};
+	const supportedTypes = types.length ? types : [ 'square' ];
+
+	return {
+		id,
+		icons,
+		supportedTypes,
+		shape: supportedTypes.includes( attributes.iconset_type )
+			? attributes.iconset_type
+			: supportedTypes[ 0 ],
+	};
+}
+
+/**
+ * The class that a row of buttons and its heading share.
+ *
+ * @param {Object} localized  Editor data.
+ * @param {Object} attributes Block attributes.
+ * @return {string|undefined} Class name, or nothing when the theme decides.
+ */
+export function alignmentClass( localized, attributes ) {
+	const { alignment } = styleOf( localized, attributes );
+	return alignment === 'default' ? undefined : 'hssb-align--' + alignment;
+}
+
+/**
+ * The buttons with the elements and classes of HtmlRenderer, so the stylesheets
+ * of the public page draw them.
+ *
+ * @param {Object}   localized  Editor data.
+ * @param {Object}   attributes Block attributes.
+ * @param {string[]} shares     Networks with a share button.
+ * @param {string[]} profiles   Networks with a profile link.
+ * @return {Object} Element.
+ */
+export function buttonRow( localized, attributes, shares, profiles = [] ) {
+	const { createElement: el, Fragment } = window.wp.element;
+	const { __, sprintf } = window.wp.i18n;
+	const { id: iconSetId, icons, shape } = activeIconSet( localized, attributes );
+	const style = styleOf( localized, attributes );
+	const labels = {};
+	networks( __ ).forEach( ( { id, label } ) => {
+		labels[ id ] = label;
+	} );
+	const button = ( id, props, name ) =>
+		icons[ id ] && icons[ id ][ shape ]
+			? el(
+					Fragment,
+					{ key: id },
+					el(
+						'a',
+						{
+							role: 'img',
+							style: { backgroundImage: 'url("' + icons[ id ][ shape ] + '")' },
+							...props,
+						},
+						name && el( 'span', { className: 'hssb-label' }, name )
+					),
+					// The public page has a line break here. It is a gap between the buttons.
+					'\n'
+			  )
+			: null;
+
+	return el(
+		'div',
+		{
+			key: 'buttons',
+			className: [
+				'zmshbt in_block',
+				iconSetId,
+				shape,
+				localized.buttonAppearance !== 'legacy' && 'hssb-appearance--' + localized.buttonAppearance,
+				style.size !== 'default' && 'hssb-size--' + style.size,
+				style.color !== 'brand' && 'hssb-color--' + style.color,
+				style.labels === 'show' && 'hssb-labels',
+				alignmentClass( localized, attributes ),
+			]
+				.filter( Boolean )
+				.join( ' ' ),
+		},
+		shares.map( ( id ) =>
+			button(
+				id,
+				{ 'aria-label': labels[ id ] || id },
+				// The browser script gives Native share this name.
+				style.labels === 'show' &&
+					( id === 'native' ? __( 'Share…', 'html-social-share-buttons' ) : labels[ id ] )
+			)
+		),
+		shares.length > 0 &&
+			profiles.length > 0 &&
+			el(
+				Fragment,
+				{},
+				el( 'span', { className: 'zmshbt-profile-separator', 'aria-hidden': true } ),
+				'\n'
+			),
+		profiles.map( ( id ) =>
+			button( id, {
+				className: 'zmshbt-profile-link',
+				'aria-label':
+					id === 'mail'
+						? __( 'Contact email', 'html-social-share-buttons' )
+						: sprintf(
+								/* translators: %s is the social network name. */
+								__( '%s profile', 'html-social-share-buttons' ),
+								labels[ id ]
+						  ),
+			} )
+		)
+	);
+}
+
+/**
+ * Size, color, names and alignment of one block. BuilderLabels::styleFields()
+ * holds the words. A block without one of the attributes has no field for it.
+ *
+ * @param {Object} localized Editor data.
+ * @param {Object} props     Properties of the block's edit function.
+ * @return {Object} Element.
+ */
+export function stylePanel( localized, props ) {
+	const el = window.wp.element.createElement;
+	const { PanelBody, SelectControl } = window.wp.components;
+	const { __ } = window.wp.i18n;
+
+	return el(
+		PanelBody,
+		{
+			key: 'appearance',
+			title: __( 'Appearance', 'html-social-share-buttons' ),
+			initialOpen: false,
+		},
+		Object.keys( localized.styleFields )
+			.filter( ( name ) => name in props.attributes )
+			.map( ( name ) => {
+				const { label, options } = localized.styleFields[ name ];
+				return el( SelectControl, {
+					key: name,
+					label,
+					value: props.attributes[ name ],
+					options: Object.keys( options ).map( ( value ) => ( {
+						label: options[ value ],
+						value,
+					} ) ),
+					onChange: ( value ) => props.setAttributes( { [ name ]: value } ),
+				} );
+			} )
+	);
+}

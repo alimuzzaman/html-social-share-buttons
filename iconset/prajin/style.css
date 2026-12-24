@@ -47,6 +47,7 @@
 .zmshbt.prajin.in_php_function a{
 	display:inline-block;
 	margin: 5px;
+	margin: var(--hssb-margin, 5px);
 }
 .zmshbt.Prajin a,
 .zmshbt.prajin a {
@@ -63,6 +64,7 @@
 .zmshbt.Prajin.circle a,
 .zmshbt.prajin.circle a {
 	height: 41px;
+	height: var(--hssb-size, var(--hssb-target-size, 41px));
 }
 .zmshbt.Prajin a:hover, .zmshbt.Prajin a:active,
 .zmshbt.prajin a:hover, .zmshbt.prajin a:active {

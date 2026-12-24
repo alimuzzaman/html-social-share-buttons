@@ -25,6 +25,7 @@ class Widget_Base {
 
 class Controls_Manager {
 	const TAB_CONTENT = 'content';
+	const TAB_STYLE = 'style';
 	const TEXT = 'text';
 	const SELECT = 'select';
 	const SELECT2 = 'select2';

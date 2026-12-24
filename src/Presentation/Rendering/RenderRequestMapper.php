@@ -180,10 +180,12 @@ final class RenderRequestMapper {
 			'in_php_function' => RenderPlacement::PHP_API,
 		);
 		$className = $this->htmlClass( $className );
+		if ( isset( $placements[ $className ] ) ) {
+			return $placements[ $className ];
+		}
 
-		return isset( $placements[ $className ] )
-			? $placements[ $className ]
-			: RenderPlacement::FLOATING_LEFT;
+		// A row without a class prints `left`. Any other class is not a floating rail.
+		return '' === $className ? RenderPlacement::FLOATING_LEFT : RenderPlacement::PHP_API;
 	}
 
 	private function networkId( $networkId ) {

@@ -298,6 +298,7 @@ final class FrontendController {
 		$floatingEnabled = $hasAutoPlacement && ! empty( $this->floatingPlacements( $settings ) );
 		if (
 			$settings->needsAppearanceStylesheet() ||
+			! empty( $detected['appearance'] ) ||
 			( $floatingEnabled && array() !== $settings->floatingModifiers() )
 		) {
 			wp_enqueue_style(
@@ -634,8 +635,9 @@ final class FrontendController {
 
 	private function detectPostPlacementRequirements( Settings $settings ) {
 		$result = array(
-			'iconsets' => array(),
-			'native'   => false,
+			'iconsets'   => array(),
+			'native'     => false,
+			'appearance' => false,
 		);
 		if ( null === $this->config || null === $this->iconSets ) {
 			return $result;
@@ -648,13 +650,12 @@ final class FrontendController {
 			return $result;
 		}
 
-		$defaultSetId = $this->iconSets->has( $settings->iconSetId() ) ? $settings->iconSetId() : 'default';
-
 		if ( function_exists( 'has_block' ) && function_exists( 'parse_blocks' ) ) {
 			$hasShareBlock = has_block( $this->config->shareBlockName(), $post );
 			$hasLinksBlock = has_block( $this->config->socialLinksBlockName(), $post );
-			if ( $hasShareBlock || $hasLinksBlock ) {
-				$this->collectBlockRequirements( parse_blocks( $post->post_content ), $settings, $defaultSetId, $result );
+			$hasQuoteBlock = has_block( $this->config->shareQuoteBlockName(), $post );
+			if ( $hasShareBlock || $hasLinksBlock || $hasQuoteBlock ) {
+				$this->collectBlockRequirements( parse_blocks( $post->post_content ), $settings, $result );
 			}
 		}
 
@@ -671,11 +672,8 @@ final class FrontendController {
 					foreach ( $matches as $match ) {
 						$atts = shortcode_parse_atts( isset( $match[3] ) ? $match[3] : '' );
 						$atts = is_array( $atts ) ? $atts : array();
-						$requested = isset( $atts['iconset'] ) ? sanitize_key( (string) $atts['iconset'] ) : '';
-						$resolved = ( '' !== $requested && 'inherit' !== $requested && $this->iconSets->has( $requested ) )
-							? $requested
-							: $defaultSetId;
-						$result['iconsets'][ $resolved ] = $resolved;
+						// A shortcode without an icon set prints the oldest one, not the one in the settings.
+						$this->requireStyles( $atts + array( 'iconset' => 'default' ), $settings, $result );
 						if ( isset( $atts['icons'] ) && is_string( $atts['icons'] ) ) {
 							$iconList = array_map( 'trim', explode( ',', strtolower( $atts['icons'] ) ) );
 							if ( in_array( 'native', $iconList, true ) ) {
@@ -690,7 +688,20 @@ final class FrontendController {
 		return $result;
 	}
 
-	private function collectBlockRequirements( array $blocks, Settings $settings, $defaultSetId, array &$result ) {
+	/**
+	 * The icon set and the size, color, name or alignment choice of one block or shortcode.
+	 */
+	private function requireStyles( array $attributes, Settings $settings, array &$result ) {
+		$iconSetId = isset( $attributes['iconset'] ) && is_scalar( $attributes['iconset'] ) ? sanitize_key( (string) $attributes['iconset'] ) : 'inherit';
+		$iconSetId = 'inherit' === $iconSetId ? $settings->iconSetId() : $iconSetId;
+		$iconSetId = $this->iconSets->has( $iconSetId ) ? $iconSetId : 'default';
+		$result['iconsets'][ $iconSetId ] = $iconSetId;
+		if ( array() !== $settings->buttonStyle()->with( $attributes )->modifiers() ) {
+			$result['appearance'] = true;
+		}
+	}
+
+	private function collectBlockRequirements( array $blocks, Settings $settings, array &$result ) {
 		foreach ( $blocks as $block ) {
 			if ( ! is_array( $block ) ) {
 				continue;
@@ -699,11 +710,7 @@ final class FrontendController {
 			$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
 			if ( $this->config->shareBlockName() === $name ) {
 				if ( empty( $attrs['respect_exclusions'] ) || ! $this->excluded ) {
-					$requested = isset( $attrs['iconset'] ) ? sanitize_key( (string) $attrs['iconset'] ) : 'inherit';
-					$resolved = ( '' !== $requested && 'inherit' !== $requested && $this->iconSets->has( $requested ) )
-						? $requested
-						: $defaultSetId;
-					$result['iconsets'][ $resolved ] = $resolved;
+					$this->requireStyles( $attrs, $settings, $result );
 					if ( isset( $attrs['icons'] ) && is_array( $attrs['icons'] ) && in_array( 'native', $attrs['icons'], true ) ) {
 						$result['native'] = true;
 					}
@@ -713,15 +720,16 @@ final class FrontendController {
 				$hasProfiles = ( 'inherit' === $mode && ! empty( $settings->profileLinks() ) )
 					|| ( 'custom' === $mode && ! empty( $attrs['profile_links'] ) && is_array( $attrs['profile_links'] ) );
 				if ( $hasProfiles ) {
-					$requested = isset( $attrs['iconset'] ) ? sanitize_key( (string) $attrs['iconset'] ) : 'inherit';
-					$resolved = ( '' !== $requested && 'inherit' !== $requested && $this->iconSets->has( $requested ) )
-						? $requested
-						: $defaultSetId;
-					$result['iconsets'][ $resolved ] = $resolved;
+					$this->requireStyles( $attrs, $settings, $result );
+				}
+			} elseif ( $this->config->shareQuoteBlockName() === $name && ! empty( $attrs['quote'] ) && ( ! isset( $attrs['icons'] ) || ! empty( $attrs['icons'] ) ) ) {
+				$this->requireStyles( $attrs, $settings, $result );
+				if ( isset( $attrs['icons'] ) && is_array( $attrs['icons'] ) && in_array( 'native', $attrs['icons'], true ) ) {
+					$result['native'] = true;
 				}
 			}
 			if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
-				$this->collectBlockRequirements( $block['innerBlocks'], $settings, $defaultSetId, $result );
+				$this->collectBlockRequirements( $block['innerBlocks'], $settings, $result );
 			}
 		}
 	}

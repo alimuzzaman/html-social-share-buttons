@@ -7,6 +7,7 @@ namespace Elementor {
 
 	class Controls_Manager {
 		const TAB_CONTENT = 'content';
+		const TAB_STYLE = 'style';
 		const TEXT = 'text';
 		const SELECT = 'select';
 		const SELECT2 = 'select2';
@@ -199,6 +200,51 @@ namespace {
 			$this->assertStringContainsString( '<style>', $output );
 			$this->assertStringContainsString( '.zmshbt.flat.circle .facebook', $output );
 			$this->assertStringContainsString( 'Facebook.png', $output );
+		}
+
+		public function testElementorStyleTabOffersTheChoicesOfOneElement(): void {
+			$section = $this->widget->contractControls()['style_section'];
+
+			$this->assertSame( \Elementor\Controls_Manager::TAB_STYLE, $section['definition']['tab'] );
+			$this->assertSame( array( 'size', 'color', 'labels', 'alignment' ), array_keys( $section['controls'] ) );
+			foreach ( array( 'size' => 'large', 'color' => 'mono', 'labels' => 'show', 'alignment' => 'center' ) as $name => $word ) {
+				$field = $section['controls'][ $name ];
+				$this->assertSame( array( \Elementor\Controls_Manager::SELECT, 'inherit' ), array( $field['type'], $field['default'] ) );
+				$this->assertArrayHasKey( $word, $field['options'] );
+			}
+
+			$chosen = $this->widget->contractRender( $this->contract['settings'] + array( 'size' => 'large', 'color' => 'mono', 'labels' => 'show', 'alignment' => 'center' ) );
+			$this->assertMatchesRegularExpression( '/class=[\'"]zmshbt in_elementor flat circle hssb-size--large hssb-color--mono hssb-labels hssb-align--center[\'"]/', $chosen );
+			$inherited = $this->widget->contractRender( $this->contract['settings'] + array( 'size' => 'inherit', 'color' => 'inherit', 'labels' => 'inherit', 'alignment' => 'inherit' ) );
+			$this->assertMatchesRegularExpression( '/class=[\'"]zmshbt in_elementor flat circle[\'"]/', $inherited );
+		}
+
+		public function testOnlyThePageInsideTheEditorLoadsTheStylesOfEveryChoice(): void {
+			$answer = static function ( $method, $value ) {
+				return 'is_edit_mode' === $method
+					? new class( $value ) {
+						private $value;
+						public function __construct( $value ) { $this->value = $value; }
+						public function is_edit_mode() { return $this->value; }
+					}
+					: new class( $value ) {
+						private $value;
+						public function __construct( $value ) { $this->value = $value; }
+						public function is_preview_mode() { return $this->value; }
+					};
+			};
+			$optional = array( 'hssb-button-appearance', 'social-share-hssb-native-share' );
+			$states = array(
+				'public page'                  => array( null, array() ),
+				'older Elementor'              => array( (object) array( 'editor' => new stdClass() ), array() ),
+				// Elementor keeps the list from this request with the page, for its visitors.
+				'request that saves the page'  => array( (object) array( 'editor' => $answer( 'is_edit_mode', true ), 'preview' => $answer( 'is_preview_mode', false ) ), array() ),
+				'page inside the editor'       => array( (object) array( 'editor' => $answer( 'is_edit_mode', false ), 'preview' => $answer( 'is_preview_mode', true ) ), $optional ),
+			);
+			foreach ( $states as $state => list( $elementor, $expected ) ) {
+				\Elementor\Plugin::$instance = $elementor;
+				$this->assertSame( $expected, array_values( array_intersect( $this->widget->get_style_depends(), $optional ) ), $state );
+			}
 		}
 
 		public function testEmptyElementorNetworkSelectionRendersNothing(): void {

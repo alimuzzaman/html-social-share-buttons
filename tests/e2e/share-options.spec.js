@@ -18,18 +18,20 @@ test.describe( 'Share options', () => {
 		try {
 			await page.locator( '#button_size' ).selectOption( 'large' );
 			await page.locator( '#button_color' ).selectOption( 'mono' );
+			await page.locator( '#button_alignment' ).selectOption( 'center' );
 			await page.getByLabel( 'Show network names', { exact: true } ).check();
 			await saveSettings( page );
 			await exportSettings( page, styled );
 			expect( JSON.parse( fs.readFileSync( styled, 'utf8' ) ).settings ).toMatchObject( {
 				button_size: 'large',
 				button_color: 'mono',
+				button_alignment: 'center',
 				show_labels: true,
 			} );
 
 			const fixture = await createPublishedPage( page, {
 				title: 'HSSB button style fixture',
-				content: '[zm_sh_btn icons="facebook,line"][zm_sh_btn iconset="prajin" iconset_type="square" icons="facebook"]',
+				content: '[zm_sh_btn icons="facebook,line"][zm_sh_btn iconset="prajin" iconset_type="square" icons="facebook"][zm_sh_btn icons="facebook" class="own" size="small" color="brand" labels="hide" alignment="left"]',
 			} );
 			await page.goto( `/?p=${ fixture.id }` );
 			const wrapper = page.locator( '.zmshbt.hssb-labels.hssb-size--large.hssb-color--mono' ).first();
@@ -38,6 +40,13 @@ test.describe( 'Share options', () => {
 			const box = await button.boundingBox();
 			expect( Math.round( box.height ) ).toBe( 48 );
 			expect( box.width ).toBeGreaterThan( 90 );
+			const row = await wrapper.boundingBox();
+			expect( Math.abs( ( row.x + row.width / 2 ) - ( box.x + box.width / 2 ) ) ).toBeLessThan( 60 );
+			// One shortcode can differ from every setting.
+			const own = page.locator( '.zmshbt.own' );
+			await expect( own ).toHaveClass( 'zmshbt own default square hssb-size--small hssb-align--left' );
+			await expect( own.locator( 'a.facebook' ) ).toHaveText( '' );
+			expect( Math.round( ( await own.locator( 'a.facebook' ).boundingBox() ).height ) ).toBe( 28 );
 			// Prajin squares are 1.28 times as wide as they are tall, in both directions.
 			const wide = page.locator( '.zmshbt.prajin.square.hssb-labels a.facebook' ).first();
 			await expect( wide ).toHaveCSS( 'padding-left', /^69\.44\d*px$/ );
@@ -47,11 +56,13 @@ test.describe( 'Share options', () => {
 
 			await page.goto( SETTINGS_URL );
 			await page.locator( '#button_size' ).selectOption( 'default' );
+			await page.locator( '#button_alignment' ).selectOption( 'default' );
 			await page.getByLabel( 'Show network names', { exact: true } ).uncheck();
 			await saveSettings( page );
 			await importSettings( page, styled );
 			await expect( page.locator( '#button_size' ) ).toHaveValue( 'large' );
 			await expect( page.locator( '#button_color' ) ).toHaveValue( 'mono' );
+			await expect( page.locator( '#button_alignment' ) ).toHaveValue( 'center' );
 			await expect( page.getByLabel( 'Show network names', { exact: true } ) ).toBeChecked();
 		} finally {
 			await page.goto( SETTINGS_URL );
@@ -60,7 +71,7 @@ test.describe( 'Share options', () => {
 		await expect( page.getByLabel( 'Show network names', { exact: true } ) ).not.toBeChecked();
 	} );
 
-	test( 'keeps the Minimal target size when names are shown', async ( { page } ) => {
+	test( 'keeps the Minimal target size when names are shown, in the editor too', async ( { page } ) => {
 		await login( page );
 		await page.goto( SETTINGS_URL );
 		const appearance = page.locator( '#button_appearance' );
@@ -71,11 +82,15 @@ test.describe( 'Share options', () => {
 		try {
 			const fixture = await createPublishedPage( page, {
 				title: 'HSSB minimal names fixture',
-				content: '[zm_sh_btn icons="facebook"]',
+				content: '<!-- wp:html-social-share/social-share {"icons":["facebook"]} /-->',
 			} );
 			await page.goto( `/?p=${ fixture.id }` );
-			const button = page.locator( '.zmshbt.hssb-labels a.facebook' ).first();
-			await expect( button ).toHaveCSS( 'height', '44px' );
+			await expect( page.locator( '.zmshbt.hssb-labels a.facebook' ).first() ).toHaveCSS( 'height', '44px' );
+			// The stylesheet has to reach the frame of the editor.
+			await page.goto( `/wp-admin/post.php?post=${ fixture.id }&action=edit` );
+			const preview = page.frameLocator( 'iframe[name="editor-canvas"]' ).locator( '.zmshbt.hssb-labels a' );
+			await expect( preview ).toHaveCSS( 'height', '44px' );
+			await expect( preview ).toHaveText( 'Facebook' );
 		} finally {
 			await page.goto( SETTINGS_URL );
 			await appearance.selectOption( before );

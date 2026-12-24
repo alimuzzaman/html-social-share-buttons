@@ -17,6 +17,11 @@ export function editorData( globalName ) {
 		buttonAppearance: [ 'minimal', 'framed', 'soft-shadow' ].indexOf( localized.buttonAppearance ) === -1
 			? 'legacy'
 			: localized.buttonAppearance,
+		buttonStyle: Object.assign(
+			{ size: 'default', color: 'brand', labels: 'hide', alignment: 'default' },
+			localized.buttonStyle
+		),
+		styleFields: localized.styleFields || {},
 		profileLinks: localized.profileLinks || {},
 	};
 }

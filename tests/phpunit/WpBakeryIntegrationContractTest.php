@@ -38,7 +38,7 @@ final class WpBakeryIntegrationContractTest extends WP_UnitTestCase {
 		}
 
 		$this->assertSame(
-			array( 'title', 'iconset', 'iconset_type', 'icons', 'profile_links_mode' ),
+			array( 'title', 'iconset', 'iconset_type', 'icons', 'profile_links_mode', 'size', 'color', 'labels', 'alignment' ),
 			array_keys( $params )
 		);
 		$this->assertSame( 'textfield', $params['title']['type'] );
@@ -51,6 +51,10 @@ final class WpBakeryIntegrationContractTest extends WP_UnitTestCase {
 		$this->assertContains( 'x', $params['icons']['value'] );
 		$this->assertSame( 'inherit', $params['profile_links_mode']['std'] );
 		$this->assertContains( 'none', $params['profile_links_mode']['value'] );
+		foreach ( array( 'size' => 'large', 'color' => 'mono', 'labels' => 'hide', 'alignment' => 'center' ) as $name => $word ) {
+			$this->assertSame( array( 'dropdown', 'inherit' ), array( $params[ $name ]['type'], $params[ $name ]['std'] ) );
+			$this->assertContains( $word, $params[ $name ]['value'] );
+		}
 	}
 
 	public function testStoredLegacyDefaultStillRendersThroughWpbakery(): void {

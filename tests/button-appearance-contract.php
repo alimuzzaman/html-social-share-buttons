@@ -254,11 +254,16 @@ if ( array( 'social-share-default', 'social-share-prajin', 'hssb-button-appearan
 	hssb_appearance_fail( 'Core rail CSS must follow packs collected after a modern appearance.' );
 }
 
+/*
+ * The four older packs read their margin, and Prajin its circle height, from custom
+ * properties that only a modern appearance or a size sets. Without them every value is
+ * the one from before, so the Legacy appearance stays the same.
+ */
 $legacyHashes = array(
-	'iconset/default/style.css'                 => '2271544a347d007cbc3ab908f316e1c25f44437d4c95e5f326582db7a4f73a9e',
-	'iconset/flat/style.css'                    => '1118ae837f3b1eca4a635e8c58cefce9c8a0bdc8f44f5f20e71e550452975d5c',
-	'iconset/long_shadow/style.css'             => 'cf627e71015ebc04615be86e178619e02034ac0c541f4109f0c1a419c7e277f5',
-	'iconset/prajin/style.css'                  => '5bc8e7123bae71fca9636d295a7ce503708e2a666ba7299051da4d2863105469',
+	'iconset/default/style.css'                 => 'd41b620874fd8734b3a481748486c18e991b51a924541407fecca707884b7ce9',
+	'iconset/flat/style.css'                    => 'd7f91c6e7b1c1c7b167441aa2b9a1120c7af6205789fa922ccd2a17824b0f148',
+	'iconset/long_shadow/style.css'             => '5e10fd0ea7e4a582a18332b347d29ba6971fe250d80336e6fa9edfd09b7a6f85',
+	'iconset/prajin/style.css'                  => 'f6e3124848d1faa76ccdd59cdc447f8023e998f4ab5abad486323c54749a9056',
 	'assets/iconsets/bootstrap-solid/style.css' => '4729617c1391dda36dd7af1b15f668e7fc2a43fa8838d9079083063b7038242a',
 	'assets/iconsets/tabler-outline/style.css'  => '31a24fc6719c7d15f7924848dee091157c42a1d200b848235c1cec413350f76a',
 );
