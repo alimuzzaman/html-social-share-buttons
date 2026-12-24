@@ -14,6 +14,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderPlacement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Placement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\WooCommerce;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Translation\TranslationLoader;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ViewerVisibilityPolicy;
@@ -36,6 +37,8 @@ final class FrontendController {
 	private $optionCodec;
 	private $legacyTextDomain;
 	private $excluded = false;
+	private $productSummaryPlace = '';
+	private $preparedProductSummary = '';
 	private $registered = false;
 	private $translationsLoaded = false;
 	private $legacyTranslationFilterRegistered = false;
@@ -101,6 +104,11 @@ final class FrontendController {
 		) {
 			add_filter( 'the_content', array( $this, 'filterContent' ) );
 		}
+		if ( $this->settings()->productSummary() ) {
+			add_action( 'woocommerce_share', array( $this, 'printProductSummary' ) );
+			add_filter( 'render_block_context', array( $this, 'prepareProductSummary' ), 10, 2 );
+			add_filter( 'render_block', array( $this, 'addProductSummary' ), 10, 3 );
+		}
 
 		$this->registered = true;
 	}
@@ -145,6 +153,7 @@ final class FrontendController {
 
 	public function detectExclusion() {
 		$this->excluded = false;
+		$this->productSummaryPlace = '';
 		$post = $this->currentPost();
 		if ( ! $post ) {
 			return;
@@ -167,11 +176,80 @@ final class FrontendController {
 	}
 
 	public function filterContent( $content ) {
-		if ( is_feed() || is_embed() || ! is_main_query() || ! $this->isInMainContentContext() ) {
+		if ( '' !== $this->productSummaryPlace || is_feed() || is_embed() || ! is_main_query() || ! $this->isInMainContentContext() ) {
 			return $content;
 		}
 
 		return $this->filterContentWithSettings( $content, $this->settings() );
+	}
+
+	/**
+	 * Classic templates of WooCommerce run this action right after the product meta. For block
+	 * templates WooCommerce runs it too, while it filters a block, and at another place.
+	 */
+	public function printProductSummary() {
+		if ( ! doing_filter( 'render_block' ) ) {
+			echo wp_kses_post( $this->productSummary( 'woocommerce_share' ) );
+		}
+	}
+
+	/**
+	 * In a block template the row stands after the product meta. When the product details come
+	 * first, it stands above them. They hold the description, which must know of the row, so the
+	 * row is made before WordPress renders them.
+	 */
+	public function prepareProductSummary( $context, $block ) {
+		if ( 'woocommerce/product-details' === $block['blockName'] && $this->isAboutThisPage( $context ) ) {
+			$this->preparedProductSummary = $this->productSummary( $block['blockName'], $block );
+		}
+
+		return $context;
+	}
+
+	/**
+	 * @param \WP_Block|null $instance WordPress passes the block itself since version 5.9.
+	 */
+	public function addProductSummary( $html, $block, $instance = null ) {
+		$isMeta = 'woocommerce/product-meta' === $block['blockName'];
+		if (
+			( ! $isMeta && 'woocommerce/product-details' !== $block['blockName'] ) ||
+			! $this->isAboutThisPage( isset( $instance->context ) ? $instance->context : array() )
+		) {
+			return $html;
+		}
+		if ( $isMeta ) {
+			return $html . $this->productSummary( $block['blockName'], $block );
+		}
+		$html = $this->preparedProductSummary . $html;
+		$this->preparedProductSummary = '';
+
+		return $html;
+	}
+
+	/**
+	 * A block can show another product, as in the block Single Product or in a list of products.
+	 */
+	private function isAboutThisPage( $context ) {
+		return empty( $context['postId'] ) || get_queried_object_id() === (int) $context['postId'];
+	}
+
+	/**
+	 * The first place on the page decides where the row stands. A template can have that place
+	 * twice, such as in one group for phones and in one for wide screens, so each gets the row.
+	 * A second block that is hidden by itself gets none: WordPress hides the block, not the row.
+	 */
+	private function productSummary( $place, array $block = array() ) {
+		$isHiddenByItself = isset( $block['attrs']['metadata']['blockVisibility'] );
+		if (
+			! is_main_query() ||
+			! WooCommerce::isProduct() ||
+			( '' !== $this->productSummaryPlace && ( $place !== $this->productSummaryPlace || $isHiddenByItself ) )
+		) {
+			return '';
+		}
+		$this->productSummaryPlace = $place;
+
+		return (string) $this->renderPlacement( Placement::AFTER_CONTENT, 'in_widget' );
 	}
 
 	/**
@@ -207,6 +285,7 @@ final class FrontendController {
 			is_embed() ||
 			$this->excluded ||
 			! $this->visibility->allows( $settings, $this->currentPostId() ) ||
+			$this->hidesOnThisPage( $settings ) ||
 			! $this->allowsCurrentPostType( $settings )
 		) {
 			return $content;
@@ -238,6 +317,7 @@ final class FrontendController {
 		if (
 			$this->excluded ||
 			! $this->visibility->allows( $settings, $this->currentPostId() ) ||
+			$this->hidesOnThisPage( $settings ) ||
 			( is_singular() && ! $this->allowsCurrentPostType( $settings ) )
 		) {
 			if ( $this->assets->hasCollectedAssets() ) {
@@ -418,6 +498,7 @@ final class FrontendController {
 		if (
 			$this->excluded ||
 			! $this->visibility->allows( $settings, $this->currentPostId() ) ||
+			$this->hidesOnThisPage( $settings ) ||
 			( is_singular() && ! $this->allowsCurrentPostType( $settings ) ) ||
 			( array() === $placements && $settings->floatingSingularOnly() )
 		) {
@@ -599,6 +680,10 @@ final class FrontendController {
 		return $post ? (int) $post->ID : 0;
 	}
 
+	private function hidesOnThisPage( Settings $settings ) {
+		return $settings->hideOnCustomerPages() && WooCommerce::isCustomerPage();
+	}
+
 	private function allowsCurrentPostType( Settings $settings ) {
 		$post = $this->currentPost();
 		if ( ! $post || empty( $post->post_type ) ) {
@@ -618,8 +703,11 @@ final class FrontendController {
 	}
 
 	private function hasActiveAutomaticPlacement( Settings $settings ) {
+		if ( $settings->productSummary() && WooCommerce::isProduct() ) {
+			return true;
+		}
 		$isSingular = is_singular();
-		if ( $isSingular && ! $this->allowsCurrentPostType( $settings ) ) {
+		if ( $this->hidesOnThisPage( $settings ) || ( $isSingular && ! $this->allowsCurrentPostType( $settings ) ) ) {
 			return false;
 		}
 		if ( ! empty( $this->floatingPlacements( $settings ) ) ) {

@@ -56,6 +56,8 @@ export function attachSettingsRenderer(App, dependencies) {
 		var buttonAppearances = data.button_appearances || [];
 		var availablePostTypes = data.available_post_types || [];
 		var mobileFloatingStyles = data.mobile_floating_styles || [];
+		// The stored values decide, so the group does not vanish while someone turns it off.
+		var showWooCommerce = data.woocommerce_active || toBoolean(data.options.product_summary) || toBoolean(data.options.hide_on_customer_pages);
 		var selectedPostTypes = Array.isArray(options.post_types) ? options.post_types : [];
 		var currentMobileFloatingStyle = mobileFloatingStyles.filter(function (style) {
 			return style.value === options.mobile_floating_style;
@@ -248,6 +250,8 @@ export function attachSettingsRenderer(App, dependencies) {
 							iconset: currentIconset,
 							type: ensureType(currentIconset, options[placement.id]),
 								enabled: options.show_in[placement.id],
+								// The row under the product summary uses these choices too.
+								keepOpen: placement.id === 'show_after_post' && options.product_summary,
 								profileLinkMode: options.profile_link_placements[placement.id],
 							onEnabled: function (value) {
 								self.update('show_in.' + placement.id, value);
@@ -350,6 +354,34 @@ export function attachSettingsRenderer(App, dependencies) {
 						help: text('floatingSingularOnlyHelp', 'Hides them on the blog page, archives, the shop page, search results and 404 pages.'),
 						onChange: function (value) {
 							self.update('floating_singular_only', value);
+						}
+					})
+				]) : null,
+				showWooCommerce ? e('div', { key: 'woocommerce', className: 'zm_floating_controls' }, [
+					e('div', { key: 'heading' }, [
+						e('h3', { key: 'label', className: 'zm_subsection_heading' }, 'WooCommerce'),
+						data.woocommerce_active ? null : e('p', { key: 'inactive', className: 'components-base-control__help' }, text('wooCommerceInactive', 'WooCommerce is not active, so these two options do nothing.'))
+					]),
+					e(CheckboxInput, {
+						key: 'product_summary',
+						id: 'product_summary',
+						label: text('productSummary', 'Show the buttons under the product summary'),
+						name: 'zm_shbt_fld[product_summary]',
+						checked: options.product_summary,
+						help: text('productSummaryHelp', 'On product pages, one row of buttons stands below the price and the cart button. It takes the place of the rows in the description. It has the shape and the profile links of After post, and also shows when products are off in the list above.'),
+						onChange: function (value) {
+							self.update('product_summary', value);
+						}
+					}),
+					e(CheckboxInput, {
+						key: 'hide_on_customer_pages',
+						id: 'hide_on_customer_pages',
+						label: text('hideOnCustomerPages', 'Hide automatic buttons on the cart, checkout and account pages'),
+						name: 'zm_shbt_fld[hide_on_customer_pages]',
+						checked: options.hide_on_customer_pages,
+						help: text('hideOnCustomerPagesHelp', 'Blocks, shortcodes and widgets that you put on these pages stay.'),
+						onChange: function (value) {
+							self.update('hide_on_customer_pages', value);
 						}
 					})
 				]) : null
@@ -519,7 +551,7 @@ export function attachSettingsRenderer(App, dependencies) {
 							label: text('useBrowserUrl', 'Use browser URL for sharing'),
 							name: 'zm_shbt_fld[use_browser_url]',
 							checked: options.use_browser_url,
-							help: text('useBrowserUrlHelp', 'Adds JavaScript to public pages so eligible automatic share links use the exact browser address at click time, including query strings and fragments. Custom, post-specific, and archive links keep their server-generated URL.'),
+							help: text('useBrowserUrlHelp', 'Adds JavaScript to public pages so eligible automatic share links use the exact browser address at click time, including query strings and fragments. Custom, post-specific, and archive links keep their server-generated URL. So do links on the cart, checkout and account pages of WooCommerce.'),
 							frontendJsFeature: browserFeature.requires_frontend_js ? {
 								label: text('frontendJsBadge', 'Adds frontend JavaScript'),
 								description: text('useBrowserUrlBadgeHelp', 'Uses the browser address for page-level sharing. Includes query parameters and fragments. Custom URLs and post-specific links keep their existing targets.'),

@@ -16,6 +16,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\ExtensionHooks;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\BetterLinks;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\WooCommerce;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\HookedShareUrlResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ShareContextFactory;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ViewerVisibilityPolicy;
@@ -140,7 +141,8 @@ final class RenderFacade {
 			&& ! empty( $options['browser_url_eligible'] )
 			&& in_array( $browserUrlSource, array( 'automatic_singular', 'automatic_page' ), true )
 			&& null === $context
-			&& ( $singularBrowserUrl || $pageLevelBrowserUrl );
+			&& ( $singularBrowserUrl || $pageLevelBrowserUrl )
+			&& ! WooCommerce::isCustomerPage();
 		if ( $pageLevelBrowserUrl ) {
 			$options['url'] = $this->contexts->pagePermalink();
 		}

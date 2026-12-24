@@ -56,6 +56,8 @@ final class OptionSettingsRequestMapper {
 		'mobile_floating_style',
 		'floating_position',
 		'floating_singular_only',
+		'product_summary',
+		'hide_on_customer_pages',
 		'delete_data_on_uninstall',
 		'use_betterlinks',
 		'create_betterlinks',
@@ -154,6 +156,8 @@ final class OptionSettingsRequestMapper {
 				: 'inline',
 			'floating_position'        => isset( $input['floating_position'] ) ? $input['floating_position'] : '',
 			'floating_singular_only'   => isset( $input['floating_singular_only'] ) ? $input['floating_singular_only'] : false,
+			'product_summary'          => isset( $input['product_summary'] ) ? $input['product_summary'] : false,
+			'hide_on_customer_pages'   => isset( $input['hide_on_customer_pages'] ) ? $input['hide_on_customer_pages'] : false,
 			'delete_data_on_uninstall' => isset( $input['delete_data_on_uninstall'] )
 				? OptionSettingsTruthiness::isStrictBoolean( $input['delete_data_on_uninstall'] )
 				: false,
@@ -273,6 +277,8 @@ final class OptionSettingsRequestMapper {
 			'nofollow'                 => $settings->noFollow(),
 			'use_browser_url'          => $settings->useBrowserUrl(),
 			'floating_singular_only'   => $settings->floatingSingularOnly(),
+			'product_summary'          => $settings->productSummary(),
+			'hide_on_customer_pages'   => $settings->hideOnCustomerPages(),
 			'delete_data_on_uninstall' => $settings->deleteDataOnUninstall(),
 			'use_betterlinks'          => $settings->useBetterLinks(),
 			'create_betterlinks'       => $settings->createBetterLinks(),

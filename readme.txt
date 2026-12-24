@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.10.0
+Stable tag: 3.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,7 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * Independent audience controls for the post author, other logged-in users, and logged-out visitors.
 * Bootstrap Solid default for new sites alongside Tabler Outline, Flat, Long Shadow, Prajin, and retained Legacy Default.
 * Four heights for the floating rails, and options to hide them on small screens or show them only on single posts and pages.
+* On WooCommerce product pages, an optional row under the product summary. Automatic buttons can stay off the cart, checkout and account pages.
 * A share title, text and image for each post, set in the editor.
 * Optional social preview tags (Open Graph and X card), so Facebook and LinkedIn show the right title, text and image. They stay off while an SEO plugin prints its own.
 * Optional small share window, so visitors stay on your page.
@@ -118,6 +119,14 @@ A shortcode accepts these attributes. Leave one out to follow the plugin setting
 
 Yes. Under **Display placement** in **Settings > HTML Social Share**, set **Floating rail position** and **Mobile floating rail layout**. **Show floating rails only on single posts and pages** takes them off the blog page, archives, the shop page, search results and 404 pages.
 
+= Can I show the buttons below the price and the cart button of WooCommerce products? =
+
+Yes. While WooCommerce is active, **Display placement** in **Settings > HTML Social Share** has the choice **Show the buttons under the product summary**. The row takes the place of the rows in the product description.
+
+Some themes and page builders have a product page of their own without this place. The rows in the description then stay. Add the **HTML Social Share** block, the Elementor element or the `[zm_sh_btn]` shortcode to that product page instead.
+
+**Hide automatic buttons on the cart, checkout and account pages** is a choice in the same place.
+
 = Can I restrict automatic buttons to specific post types or exclude individual pages? =
 
 Yes. Choose public post types under **Display placement**, search and exclude any public post/page/CPT in Settings, or toggle **Disable Social share for this page** in the post editor metabox.
@@ -131,6 +140,12 @@ Visit the [WordPress.org support forum](https://wordpress.org/support/plugin/htm
 Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains credited for the historical Prajin pack. Maintainer attestation (2026-08-12): the Flat, Long Shadow, and Prajin PNG packs are used with authorization from their respective rights holders. The Default PNG pack is retained under the release owner's accepted compatibility exception. Generated Bootstrap Icons v1.13.1 and Tabler Icons v3.46.0 sources and their MIT license notices are included with the plugin. Full uncompressed source code, asset provenance (`resources/iconsets/ASSET-SOURCES.md`), and build instructions (`pnpm install && pnpm run build`) are maintained at [GitHub](https://github.com/alimuzzaman/html-social-share-buttons).
 
 == Changelog ==
+
+= 3.11.0 - 2027-01-19 =
+* **FEATURE**: Added a row of buttons under the product summary of WooCommerce, below the price and the cart button. It takes the place of the rows in the product description.
+* **FEATURE**: Added a choice to hide the automatic buttons on the cart, checkout and account pages of WooCommerce. Blocks, shortcodes and widgets on these pages stay.
+* **FIX**: Stopped sharing the browser address of these three pages. With **Use browser URL for sharing** on, a button on the page after an order shared an address with the key of that order.
+* **FIX**: Returned no image for a draft, pending, scheduled or private post from the old `zm_sh_filters::image_url()` function. The plugin does not use it, but an old theme may.
 
 = 3.10.0 - 2027-01-12 =
 * **FEATURE**: Added size, color, network names and alignment to each block, shortcode, widget, Elementor element and WPBakery element, and to `zm_sh_btn()`. A choice you leave alone follows the plugin settings.
@@ -175,6 +190,9 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 See `changelog.txt` for 3.6.0 and earlier release history.
 
 == Upgrade Notice ==
+
+= 3.11.0 =
+Adds a row of buttons under the product summary of WooCommerce, and a choice to hide automatic buttons on the cart, checkout and account pages. With the browser URL option on, the page after an order no longer shares the key of that order.
 
 = 3.10.0 =
 Gives each block, shortcode, widget and builder element its own size, color, network names and alignment, and adds an alignment for the whole site. Shows the buttons in the block editor again with the appearances Minimal, Framed and Soft shadow.

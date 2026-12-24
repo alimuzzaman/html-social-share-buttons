@@ -41,6 +41,7 @@ export function createSettingsComponents(runtime) {
 
 	function ExpandableTogglePanel(props) {
 		var enabled = toBoolean(props.checked);
+		var open = enabled || toBoolean(props.keepOpen);
 		var headerContent = props.headerContent;
 		var descriptionId = props.title && props.description ? props.name.replace(/\W+/g, '-') + 'description' : null;
 
@@ -54,7 +55,7 @@ export function createSettingsComponents(runtime) {
 			]);
 		}
 
-		return e('div', { className: 'zm_expandable_toggle_panel' + (props.className ? ' ' + props.className : '') + (enabled ? ' is-enabled' : '') }, [
+		return e('div', { className: 'zm_expandable_toggle_panel' + (props.className ? ' ' + props.className : '') + (open ? ' is-enabled' : '') }, [
 			e(ToggleInput, {
 				key: 'toggle',
 				className: 'zm_panel_toggle' + (props.headerClassName ? ' ' + props.headerClassName : ''),
@@ -72,7 +73,7 @@ export function createSettingsComponents(runtime) {
 				'aria-describedby': descriptionId,
 				disabled: props.disabled
 			}),
-			enabled ? e('div', { key: 'details', className: 'zm_expandable_toggle_panel_details' + (props.detailsClassName ? ' ' + props.detailsClassName : '') }, props.children) : (props.preservedControl || null)
+			open ? e('div', { key: 'details', className: 'zm_expandable_toggle_panel_details' + (props.detailsClassName ? ' ' + props.detailsClassName : '') }, props.children) : (props.preservedControl || null)
 		]);
 	}
 
@@ -143,6 +144,7 @@ export function createSettingsComponents(runtime) {
 			label: props.enabled ? text('enabled', 'Enabled') : text('disabled', 'Disabled'),
 			name: 'zm_shbt_fld[show_in][' + props.id + ']',
 			checked: props.enabled,
+			keepOpen: props.keepOpen,
 			onChange: function (checked) {
 				props.onEnabled(checked ? 1 : 0);
 			},

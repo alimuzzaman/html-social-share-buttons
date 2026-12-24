@@ -5,11 +5,11 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 3.10.0 gives each block, shortcode, widget and builder element its own size,
-color, network names and alignment, and adds an alignment for the whole site.
-Existing sites keep their current output, with one exception: a shortcode or PHP call
-with a class of its own used to count as a floating rail. It now follows the network
-names setting and no longer gets the classes of the rails.
+Version 3.11.0 can show a row of buttons under the product summary of WooCommerce,
+and can keep automatic buttons off the cart, checkout and account pages. Existing
+sites keep their current output, with one exception: the setting "Use browser URL for
+sharing" no longer applies to these three pages, because the address of the page after
+an order holds the key of that order.
 
 ## Features
 
@@ -45,6 +45,8 @@ names setting and no longer gets the classes of the rails.
   bottom of the screen, or disappear.
 - Four heights for the floating rails on wider screens, and an option to show them
   only on single posts and pages.
+- An optional row under the product summary of WooCommerce, and an option to keep
+  automatic buttons off its cart, checkout and account pages.
 - Existing `zm_shbt_fld` settings, `_zm_sh_disable_share` metadata, legacy
   symbols/hooks, builder identifiers, wrapper/CSS contracts, and link behavior
   preserved through a thin compatibility boundary. Share anchors add translated
