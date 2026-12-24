@@ -40,8 +40,11 @@ test.describe( 'Share options', () => {
 			const box = await button.boundingBox();
 			expect( Math.round( box.height ) ).toBe( 48 );
 			expect( box.width ).toBeGreaterThan( 90 );
+			// Centered: as much free space before the first button as after the last one, whatever the font.
 			const row = await wrapper.boundingBox();
-			expect( Math.abs( ( row.x + row.width / 2 ) - ( box.x + box.width / 2 ) ) ).toBeLessThan( 60 );
+			const last = await wrapper.locator( 'a.line' ).boundingBox();
+			expect( box.x - row.x ).toBeGreaterThan( 12 );
+			expect( Math.abs( ( box.x - row.x ) - ( row.x + row.width - last.x - last.width ) ) ).toBeLessThan( 12 );
 			// One shortcode can differ from every setting.
 			const own = page.locator( '.zmshbt.own' );
 			await expect( own ).toHaveClass( 'zmshbt own default square hssb-size--small hssb-align--left' );
