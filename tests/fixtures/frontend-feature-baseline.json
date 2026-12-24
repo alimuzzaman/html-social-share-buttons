@@ -8,5 +8,10 @@
     "id": "copy_link",
     "setting": "icons.copy",
     "requires_frontend_js": true
+  },
+  "share_popup": {
+    "id": "share_popup",
+    "setting": "open_in_popup",
+    "requires_frontend_js": true
   }
 }

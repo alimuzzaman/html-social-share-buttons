@@ -6,6 +6,19 @@ export function createSettingsComponents(runtime) {
 	var toBoolean = runtime.toBoolean;
 	var useState = runtime.useState;
 
+	/* Before WordPress 7.0, ToggleControl does not pass these on to its checkbox. A checkbox without a name is not saved. */
+	function completeCheckbox(toggle, props) {
+		var checkbox = toggle && toggle.querySelector('input[type="checkbox"]');
+		if (!checkbox) {
+			return;
+		}
+		checkbox.setAttribute('name', props.name);
+		checkbox.setAttribute('value', '1');
+		if (props['aria-describedby']) {
+			checkbox.setAttribute('aria-describedby', props['aria-describedby']);
+		}
+	}
+
 	function ToggleInput(props) {
 		var label = props.label;
 		var feature = props.frontendJsFeature;
@@ -21,7 +34,12 @@ export function createSettingsComponents(runtime) {
 			]);
 		}
 
-		return e('div', { className: 'zm_native_toggle' + (props.className ? ' ' + props.className : '') }, [
+		return e('div', {
+			className: 'zm_native_toggle' + (props.className ? ' ' + props.className : ''),
+			ref: function (toggle) {
+				completeCheckbox(toggle, props);
+			}
+		}, [
 			props.headerContent || null,
 			e(ToggleControl, {
 				key: 'control',
@@ -42,13 +60,14 @@ export function createSettingsComponents(runtime) {
 	function ExpandableTogglePanel(props) {
 		var enabled = toBoolean(props.checked);
 		var headerContent = props.headerContent;
+		var descriptionId = props.title && props.description ? props.name.replace(/\W+/g, '-') + 'description' : null;
 
 		if (props.title) {
 			headerContent = e('div', { key: 'identity', className: 'zm_panel_identity' }, [
 				props.marker || null,
 				e('div', { key: 'copy', className: 'zm_panel_copy' }, [
 					e('h3', { key: 'title' }, props.title),
-					props.description ? e('p', { key: 'description' }, props.description) : null
+					props.description ? e('p', { key: 'description', id: descriptionId }, props.description) : null
 				])
 			]);
 		}
@@ -59,12 +78,16 @@ export function createSettingsComponents(runtime) {
 				className: 'zm_panel_toggle' + (props.headerClassName ? ' ' + props.headerClassName : ''),
 				headerContent: headerContent,
 				id: props.id,
-				label: props.label,
+				// "Enabled" alone does not say what the switch controls.
+				label: props.title ? e('span', null, [
+					e('span', { key: 'subject', className: 'screen-reader-text' }, props.title + ': '),
+					props.label
+				]) : props.label,
 				name: props.name,
 				checked: enabled,
 				onChange: props.onChange,
 				frontendJsFeature: props.frontendJsFeature,
-				'aria-describedby': props['aria-describedby'],
+				'aria-describedby': descriptionId,
 				disabled: props.disabled
 			}),
 			enabled ? e('div', { key: 'details', className: 'zm_expandable_toggle_panel_details' + (props.detailsClassName ? ' ' + props.detailsClassName : '') }, props.children) : (props.preservedControl || null)
@@ -184,7 +207,10 @@ export function createSettingsComponents(runtime) {
 
 	function CheckboxInput(props) {
 		var feature = props.frontendJsFeature;
-		var helpId = feature && props.id ? (feature.id || props.id) + '-frontend-js-warning' : null;
+		var helpId = null;
+		if (props.help && props.id) {
+			helpId = feature ? (feature.id || props.id) + '-frontend-js-warning' : props.id + '-help';
+		}
 		return e('div', { className: 'zm_checkbox_input' }, [e(ToggleInput, {
 			key: 'toggle',
 			id: props.id,

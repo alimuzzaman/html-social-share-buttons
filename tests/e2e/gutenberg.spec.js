@@ -53,6 +53,13 @@ test.describe( 'Gutenberg integration', () => {
 			}
 		} );
 		page.on( 'pageerror', ( error ) => {
+			// Core's heartbeat may be in flight when the test leaves the editor.
+			if (
+				error.message.includes( '/wp-admin/admin-ajax.php due to access control checks.' ) &&
+				/\/wp-includes\/js\/heartbeat(\.min)?\.js/.test( error.stack || '' )
+			) {
+				return;
+			}
 			// When navigation cancels a core request, WebKit reports the cancelled
 			// request and then the bare object that core's apiFetch rejects with.
 			// Any other rejection is kept, with its stack so the log names the source.

@@ -134,7 +134,9 @@ final class SettingsRequestSanitizer {
 				isset( $input['button_size'] ) ? $input['button_size'] : null,
 				isset( $input['button_color'] ) ? $input['button_color'] : null,
 				OptionSettingsTruthiness::isStrictBoolean( isset( $input['show_labels'] ) ? $input['show_labels'] : false )
-			)
+			),
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['social_preview_tags'] ) ? $input['social_preview_tags'] : false ),
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['open_in_popup'] ) ? $input['open_in_popup'] : false )
 		);
 	}
 

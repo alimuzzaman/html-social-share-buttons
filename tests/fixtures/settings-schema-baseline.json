@@ -81,6 +81,8 @@
     "zm_shbt_fld[use_port]",
     "zm_shbt_fld[use_betterlinks]",
     "zm_shbt_fld[create_betterlinks]",
+    "zm_shbt_fld[social_preview_tags]",
+    "zm_shbt_fld[open_in_popup]",
     "zm_shbt_fld[nofollow]",
     "zm_shbt_fld[show_for_current_user]",
     "zm_shbt_fld[show_for_logged_in_user]",

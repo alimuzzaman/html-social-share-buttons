@@ -96,6 +96,7 @@ final class RenderFacade {
 			? $settings->buttonAppearance()
 			: ButtonAppearance::LEGACY;
 		$options['button_style'] = $settings ? $settings->buttonStyle() : null;
+		$options['open_in_popup'] = $settings ? $settings->openInPopup() : false;
 		$options['auto_hide_enabled'] = $settings
 			? $settings->autoHideEnabled()
 			: false;
@@ -170,6 +171,9 @@ final class RenderFacade {
 		$frontendFeatures = array();
 		if ( $request->browserUrlEnabled() && $this->hasBrowserDescriptors( $result ) ) {
 			$frontendFeatures[] = FrontendFeatureRegistry::BROWSER_URL;
+		}
+		if ( $request->openInPopup() && $result->hasExternalShareLink() ) {
+			$frontendFeatures[] = FrontendFeatureRegistry::SHARE_POPUP;
 		}
 		if ( $this->hasCopyAction( $result ) ) {
 			$frontendFeatures[] = FrontendFeatureRegistry::COPY_LINK;
