@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.11.0
+Stable tag: 3.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,6 +37,7 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * A share title, text and image for each post, set in the editor.
 * Optional social preview tags (Open Graph and X card), so Facebook and LinkedIn show the right title, text and image. They stay off while an SEO plugin prints its own.
 * Optional small share window, so visitors stay on your page.
+* Optional campaign name for share links, so your statistics show which button brought a visitor.
 * Button size, gray buttons with brand color on hover, optional network names, and alignment to the left, center or right. Set them once for the whole site, or choose them for one block, shortcode, widget or builder element.
 * **HTML Share Quote** block: readers share a quote together with the link to your post.
 * Settings export and import for moving between sites.
@@ -104,6 +105,14 @@ If a membership plugin hides a whole post, or all of it after a teaser, give tha
 
 Facebook and LinkedIn keep a copy of the page. Open the page in the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) or the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) to make them read it again.
 
+= Can I see in my statistics which button brought a visitor? =
+
+Yes. Type a name in **Campaign name for shared links** under **Settings > HTML Social Share**. Each share link then passes on the address of your page with the tags `utm_source` (the network), `utm_medium` and `utm_campaign` (your name). Google Analytics and most other statistics tools read these tags. WooCommerce shows the network as the origin of an order. The plugin itself counts nothing and stores nothing about visitors.
+
+A visitor can arrive with the tags of a newsletter or an ad in the address. With a campaign name, share links leave out those `utm_` tags and click IDs such as `gclid` and `fbclid`. Copy link, Native share, BetterLinks short links and addresses that you wrote yourself get no tags. A share template of yours can go on with the address, as in `%%permalink%%?ref=share`. That network keeps your address and gets no tags.
+
+LinkedIn and Facebook can share the canonical address of your page, which has no tags. Your statistics can still show the website that such a visitor came from.
+
 = Can I center the buttons, or make one group of buttons larger? =
 
 Yes. **Button alignment** and **Button size** under **Settings > HTML Social Share** apply to the whole site. To change one group only, use the same choices in the settings of its block, widget, Elementor element or WPBakery element.
@@ -140,6 +149,10 @@ Visit the [WordPress.org support forum](https://wordpress.org/support/plugin/htm
 Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains credited for the historical Prajin pack. Maintainer attestation (2026-08-12): the Flat, Long Shadow, and Prajin PNG packs are used with authorization from their respective rights holders. The Default PNG pack is retained under the release owner's accepted compatibility exception. Generated Bootstrap Icons v1.13.1 and Tabler Icons v3.46.0 sources and their MIT license notices are included with the plugin. Full uncompressed source code, asset provenance (`resources/iconsets/ASSET-SOURCES.md`), and build instructions (`pnpm install && pnpm run build`) are maintained at [GitHub](https://github.com/alimuzzaman/html-social-share-buttons).
 
 == Changelog ==
+
+= 3.12.0 - 2027-01-26 =
+* **FEATURE**: Added a campaign name for share links. With a name, each link adds the tags `utm_source`, `utm_medium` and `utm_campaign` to the address it shares, so your statistics show which button brought a visitor. Without a name, nothing changes.
+* **FEATURE**: While a campaign name is set, the shared address leaves out the `utm_` tags and the ad click IDs that a visitor arrived with.
 
 = 3.11.0 - 2027-01-19 =
 * **FEATURE**: Added a row of buttons under the product summary of WooCommerce, below the price and the cart button. It takes the place of the rows in the product description.
@@ -192,6 +205,9 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 See `changelog.txt` for 3.6.0 and earlier release history.
 
 == Upgrade Notice ==
+
+= 3.12.0 =
+Adds an optional campaign name for share links, so your statistics show which button brought a visitor. Nothing changes until you type a name.
 
 = 3.11.0 =
 Adds a row of buttons under the product summary of WooCommerce, and a choice to hide automatic buttons on the cart, checkout and account pages. With the browser URL option on, the page after an order no longer shares the key of that order.

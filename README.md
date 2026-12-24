@@ -5,11 +5,9 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 3.11.0 can show a row of buttons under the product summary of WooCommerce,
-and can keep automatic buttons off the cart, checkout and account pages. Existing
-sites keep their current output, with one exception: the setting "Use browser URL for
-sharing" no longer applies to these three pages, because the address of the page after
-an order holds the key of that order.
+Version 3.12.0 can add campaign tags to share links, so your statistics show which
+button brought a visitor. It adds them only after you type a campaign name in the
+settings. Existing sites keep their current output.
 
 ## Features
 
@@ -22,6 +20,8 @@ an order holds the key of that order.
   the first image in its content.
 - Optional small share window for desktop visitors, with a normal new tab on touch
   devices and without JavaScript.
+- Optional campaign name. Share links then add `utm_source`, `utm_medium` and
+  `utm_campaign` to the address they share. The plugin itself counts nothing.
 - Admin-only sample URL previews and template diagnostics, without saving or
   contacting sharing services.
 - Separate global profile/contact links with placement-level inherit or

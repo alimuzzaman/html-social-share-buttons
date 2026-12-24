@@ -34,6 +34,7 @@ export function normalizeSettingsOptions($, defaults, raw) {
 	options.nofollow = toBoolean(options.nofollow);
 	options.show_labels = toBoolean(options.show_labels);
 	options.use_browser_url = toBoolean(options.use_browser_url);
+	options.campaign_name = options.campaign_name || '';
 	options.delete_data_on_uninstall = toBoolean(options.delete_data_on_uninstall);
 	options.post_types = Array.isArray(options.post_types) ? options.post_types.slice() : [];
 	options.mobile_floating_style = ['fixed_bottom', 'hidden'].indexOf(options.mobile_floating_style) === -1 ? 'inline' : options.mobile_floating_style;

@@ -1,0 +1,22 @@
+{
+  "tags": "utm_source=x&utm_medium=social&utm_campaign=Share%20buttons",
+  "addresses": {
+    "no query": ["https://example.test/post/", "https://example.test/post/?TAGS"],
+    "plain permalink": ["https://example.test/?p=12", "https://example.test/?p=12&TAGS"],
+    "fragment stays last": ["https://example.test/post/#comments", "https://example.test/post/?TAGS#comments"],
+    "fragment that looks like a query": ["https://example.test/#/list?utm_source=app&page=2", "https://example.test/?TAGS#/list?utm_source=app&page=2"],
+    "second number sign": ["https://example.test/post/#a#b", "https://example.test/post/?TAGS#a#b"],
+    "tags of the visit before": ["https://example.test/post/?utm_source=facebook&utm_medium=social&utm_campaign=Share%20buttons", "https://example.test/post/?TAGS"],
+    "between other arguments": ["https://example.test/?s=tea&utm_source=mail&utm_id=7&paged=2#list", "https://example.test/?s=tea&paged=2&TAGS#list"],
+    "upper case": ["https://example.test/?UTM_Source=News&A=1", "https://example.test/?A=1&TAGS"],
+    "repeated and array keys": ["https://example.test/?utm_source=a&utm_source=b&utm_term[]=c&utm_term%5B%5D=d&tag[]=1&tag[]=2", "https://example.test/?tag[]=1&tag[]=2&TAGS"],
+    "tag without a value": ["https://example.test/?utm_source&a", "https://example.test/?a&TAGS"],
+    "click IDs of ads": ["https://example.test/?gclid=1&gclsrc=2&dclid=3&gbraid=4&wbraid=5&msclkid=6&fbclid=7&li_fat_id=8&epik=9&rdt_cid=10&ttclid=11&twclid=12&GCLID=13&fbclid&id=14", "https://example.test/?id=14&TAGS"],
+    "names that only look alike": ["https://example.test/?my_utm_source=1&gclid_note=2&utm=3&nofbclid=4&epikur=5", "https://example.test/?my_utm_source=1&gclid_note=2&utm=3&nofbclid=4&epikur=5&TAGS"],
+    "text inside a value": ["https://example.test/?q=a%26utm_source%3Db&next=%3Futm_source%3Dc", "https://example.test/?q=a%26utm_source%3Db&next=%3Futm_source%3Dc&TAGS"],
+    "encoded and Unicode text": ["https://example.test/caf%C3%A9/?s=ümlaut+x%20y", "https://example.test/caf%C3%A9/?s=ümlaut+x%20y&TAGS"],
+    "second question mark": ["https://example.test/?utm_source=c&back=/a?b=1&utm_medium=d", "https://example.test/?back=/a?b=1&TAGS"],
+    "empty query": ["https://example.test/post/?", "https://example.test/post/?TAGS"],
+    "empty parts": ["https://example.test/?&a=1&&b=2&#", "https://example.test/?a=1&b=2&TAGS#"]
+  }
+}

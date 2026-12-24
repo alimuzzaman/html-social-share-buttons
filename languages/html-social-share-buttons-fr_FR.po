@@ -128,12 +128,12 @@ msgid "No settings were received."
 msgstr ""
 
 #: src/Presentation/Admin/SettingsAjaxController.php:80
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:238
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:239
 msgid "Settings could not be saved. Try again."
 msgstr ""
 
 #: src/Presentation/Admin/SettingsAjaxController.php:84
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:237
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:238
 msgid "Settings saved."
 msgstr ""
 
@@ -146,7 +146,7 @@ msgid "This is not an HTML Social Share Buttons settings file."
 msgstr ""
 
 #: src/Presentation/Admin/SettingsAjaxController.php:141
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:276
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:277
 msgid "Settings could not be imported. Try again."
 msgstr ""
 
@@ -165,7 +165,7 @@ msgid ""
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPageController.php:126
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:235
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:236
 msgid "Loading settings..."
 msgstr ""
 
@@ -175,87 +175,87 @@ msgid ""
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPageController.php:132
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:239
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:240
 msgid "Save Changes"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:94
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:95
 msgid "Theme default"
 msgstr "Par défaut du thème"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:120
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:121
 msgid "Legacy (current)"
 msgstr "Classique (actuel)"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:121
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:122
 msgid ""
 "Keep the current size, spacing, and hover behavior for the selected icon set."
 msgstr ""
 "Conserver la taille, l’espacement et le comportement au survol actuels du "
 "jeu d’icônes sélectionné."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:125
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:126
 msgid "Minimal (recommended)"
 msgstr "Minimal (recommandé)"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:126
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:127
 msgid ""
 "Use consistent 44-pixel targets, balanced spacing, and a subtle hover lift."
 msgstr ""
 "Utiliser des cibles uniformes de 44 pixels, un espacement équilibré et un "
 "léger soulèvement au survol."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:130
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:131
 msgid "Framed"
 msgstr "Encadré"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:131
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:132
 msgid "Add a clean, shape-aware outline around each button."
 msgstr "Ajouter un contour net adapté à la forme de chaque bouton."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:135
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:136
 msgid "Soft shadow"
 msgstr "Ombre douce"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:136
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:137
 msgid "Place each icon on a quiet raised surface with a subtle shadow."
 msgstr ""
 "Placer chaque icône sur une surface légèrement surélevée avec une ombre "
 "discrète."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:180
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:181
 msgid "Posts"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:184
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:185
 msgid "Pages"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:196
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:197
 msgid "Inline row at bottom (default)"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:197
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:198
 msgid ""
 "Floating rails enter document flow as centered wrapping rows on screens "
 "600px and narrower."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:201
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:202
 msgid "Fixed sticky bottom bar"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:202
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:203
 msgid ""
 "Pins enabled floating rails to a CSS-only sticky bar along the bottom edge "
 "on mobile screens."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:206
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:207
 msgid "Hide on small screens"
 msgstr "Masquer sur les petits écrans"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:207
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:208
 msgid ""
 "Does not show the floating rails on screens 600px and narrower. Buttons "
 "above and below the content stay."
@@ -263,65 +263,65 @@ msgstr ""
 "N’affiche pas les barres flottantes sur les écrans de 600 px ou moins. Les "
 "boutons au-dessus et au-dessous du contenu restent."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:216
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:217
 msgid "Near the top"
 msgstr "Près du haut"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:220
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:221
 msgid "Upper third (default)"
 msgstr "Tiers supérieur (par défaut)"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:224
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:225
 msgid "Middle"
 msgstr "Au milieu"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:228
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:229
 msgid "Near the bottom"
 msgstr "Près du bas"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:236
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:237
 msgid "Saving..."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:240
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:241
 msgid "Post title"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:241
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:242
 msgid "The title of the shared post"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:242
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:243
 msgid "Permalink"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:243
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:244
 msgid "The canonical post URL"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:244
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:245
 msgid "Image URL"
 msgstr "URL de l’image"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:245
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:246
 msgid "The share image, featured image or first content image of the post"
 msgstr ""
 "L’image de partage, l’image mise en avant ou la première image du contenu de "
 "l’article"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:246
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:247
 msgid "Share this with your friends"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:247
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:248
 msgid "Enabled"
 msgstr "Activé"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:248
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:249
 msgid "Disabled"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:249
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:250
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:203
 #: src/js/blocks/share-quote/register.js:66
 #: src/js/blocks/social-links/register.js:113
@@ -329,7 +329,7 @@ msgstr ""
 msgid "Button shape"
 msgstr "Forme des boutons"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:250
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:251
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:229
 #: src/Presentation/Integration/Widget/ShareWidget.php:153
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:94
@@ -337,7 +337,7 @@ msgstr "Forme des boutons"
 msgid "Profile links"
 msgstr "Liens de profil"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:251
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:252
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:232
 #: src/Presentation/Integration/Widget/ShareWidget.php:155
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:97
@@ -345,43 +345,43 @@ msgstr "Liens de profil"
 msgid "Show configured profile links"
 msgstr "Afficher les liens de profil configurés"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:252
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:253
 msgid "Hide profile links in this placement"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:253
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:254
 msgid "Header"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:254
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:255
 msgid ""
 "Set the text shown with the share buttons and choose pages where buttons "
 "should stay hidden."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:255
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:256
 msgid "Enter a title"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:256
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:257
 msgid "Exclude pages or posts"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:257
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:258
 msgid "Search published pages and posts, or press Enter to add a custom value."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:258
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:259
 msgid "Search pages, posts, or add a custom value"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:259
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:260
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:244
 #: src/js/blocks/shared/appearance.js:164
 msgid "Appearance"
 msgstr "Apparence"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:260
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:261
 msgid ""
 "Choose the icon set and how the buttons are presented on your site. A block, "
 "shortcode, widget or builder element can choose its own size, color, names "
@@ -391,7 +391,7 @@ msgstr ""
 "bloc, un code court, un widget ou un élément de constructeur de page peut "
 "choisir sa taille, sa couleur, ses noms et son alignement."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:261
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:262
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:193
 #: src/js/blocks/share-quote/register.js:56
 #: src/js/blocks/social-links/register.js:99
@@ -399,26 +399,26 @@ msgstr ""
 msgid "Icon set"
 msgstr "Jeu d’icônes"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:262
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:263
 msgid "Button appearance"
 msgstr "Apparence des boutons"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:263
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:264
 #: src/Presentation/Integration/BuilderLabels.php:107
 msgid "Button size"
 msgstr "Taille des boutons"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:264
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:265
 #: src/Presentation/Integration/BuilderLabels.php:111
 msgid "Button color"
 msgstr "Couleur des boutons"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:265
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:266
 #: src/Presentation/Integration/BuilderLabels.php:122
 msgid "Button alignment"
 msgstr "Alignement des boutons"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:266
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:267
 msgid ""
 "Moves the buttons and the heading above them. Floating rails and the titles "
 "of classic widgets stay where they are."
@@ -426,136 +426,136 @@ msgstr ""
 "Déplace les boutons et le titre au-dessus. Les barres flottantes et les "
 "titres des widgets classiques restent à leur place."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:267
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:268
 msgid "Show network names"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:268
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:269
 msgid ""
 "Adds the name beside each share icon. Floating side bars and profile links "
 "keep icons only."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:269
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:270
 msgid "Export and import"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:270
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:271
 msgid "Move these settings to another site. Per-post options are not included."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:271
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:272
 msgid "Export settings"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:272
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:273
 msgid "Export downloads the saved settings. Save your changes first."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:273
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:274
 msgid "Import settings"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:274
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:275
 msgid "Replace the current settings with this file?"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:275
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:276
 msgid "Settings could not be exported. Try again."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:277
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:278
 msgid "Preview"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:278
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:279
 msgid "Preview sample"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:279
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:280
 msgid ""
 "Uses sample content without saving or opening a share service. Live URLs may "
 "differ if another plugin customizes sharing."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:280
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:281
 msgid "Sample content"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:281
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:282
 msgid "Preparing preview…"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:282
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:283
 msgid "Preview could not be loaded. Try again. Your settings have not changed."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:283
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:284
 msgid "Resolved URL using the default template:"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:284
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:285
 msgid "Resolved URL:"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:285
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:286
 msgid "This template does not produce a usable link."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:286
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:287
 msgid "Share text or site tagline"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:287
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:288
 msgid "The post's own share text, or the tagline from Settings > General"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:288
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:289
 msgid "Display placement"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:289
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:290
 msgid "Turn each placement on or off and pick its shape."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:290
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:291
 msgid "Automatic placement post types"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:291
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:292
 msgid ""
 "Choose which public post types show automatic share buttons. Keeping \"All "
 "public post types\" selected also includes post types added later."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:292
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:293
 msgid "All public post types (recommended — includes future post types)"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:293
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:294
 msgid "Mobile floating rail layout"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:294
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:295
 msgid ""
 "Choose how floating left/right rails behave on screens 600px and narrower "
 "(CSS-only, zero JavaScript)."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:295
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:296
 msgid "Floating rail position"
 msgstr "Position des barres flottantes"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:296
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:297
 msgid "Where the left and right rails stand on screens wider than 600px."
 msgstr "Hauteur des barres gauche et droite sur les écrans de plus de 600 px."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:297
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:298
 msgid "Show floating rails only on single posts and pages"
 msgstr ""
 "Afficher les barres flottantes uniquement sur les articles et les pages"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:298
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:299
 msgid ""
 "Hides them on the blog page, archives, the shop page, search results and 404 "
 "pages."
@@ -563,232 +563,261 @@ msgstr ""
 "Les masque sur la page du blog, les archives, la page boutique, les "
 "résultats de recherche et les pages 404."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:299
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:300
 msgid "Show the buttons under the product summary"
 msgstr "Afficher les boutons sous le résumé du produit"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:300
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:301
 msgid ""
 "On product pages, one row of buttons stands below the price and the cart "
 "button. It takes the place of the rows in the description. It has the shape "
 "and the profile links of After post, and also shows when products are off in "
 "the list above."
-msgstr "Sur les pages de produits, une rangée de boutons se trouve sous le prix et le bouton du panier. Elle remplace les rangées de la description. Elle a la forme et les liens de profil de « Après l’article », et s’affiche aussi quand les produits sont désactivés dans la liste ci-dessus."
-
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:301
-msgid "Hide automatic buttons on the cart, checkout and account pages"
-msgstr "Masquer les boutons automatiques sur les pages panier, validation de la commande et compte"
+msgstr ""
+"Sur les pages de produits, une rangée de boutons se trouve sous le prix et "
+"le bouton du panier. Elle remplace les rangées de la description. Elle a la "
+"forme et les liens de profil de « Après l’article », et s’affiche aussi "
+"quand les produits sont désactivés dans la liste ci-dessus."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:302
-msgid "Blocks, shortcodes and widgets that you put on these pages stay."
-msgstr "Les blocs, codes courts et widgets que vous avez placés sur ces pages restent."
+msgid "Hide automatic buttons on the cart, checkout and account pages"
+msgstr ""
+"Masquer les boutons automatiques sur les pages panier, validation de la "
+"commande et compte"
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:303
+msgid "Blocks, shortcodes and widgets that you put on these pages stay."
+msgstr ""
+"Les blocs, codes courts et widgets que vous avez placés sur ces pages "
+"restent."
+
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:304
 msgid "WooCommerce is not active, so these two options do nothing."
 msgstr "WooCommerce n’est pas activé, ces deux options n’ont donc aucun effet."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:304
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:305
 msgid "Left side"
 msgstr "Côté gauche"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:305
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:306
 msgid "A vertical rail on the left edge of the screen."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:306
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:307
 msgid "Before post"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:307
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:308
 msgid "A row of buttons placed above post content."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:308
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:309
 msgid "Right side"
 msgstr "Côté droit"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:309
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:310
 msgid "A vertical rail on the right edge of the screen."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:310
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:311
 msgid "After post"
 msgstr "Après l’article"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:311
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:312
 msgid "A row of buttons placed below post content."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:312
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:313
 msgid "Social Networks"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:313
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:314
 msgid "Select the share buttons that should be available in the output."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:314
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:315
 msgid "Share the current page by email."
 msgstr ""
 
 #. translators: %s is the social network name.
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:316
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:317
 #, php-format
 msgid "Share the current page on %s."
 msgstr ""
 
 #. translators: %s is the social network name.
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:318
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:319
 #, php-format
 msgid "%s share template"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:319
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:320
 msgid "Restore defaults"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:320
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:321
 msgid "Share URL"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:321
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:322
 msgid "Share parameters"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:322
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:323
 msgid "Parameter names are managed automatically"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:323
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:324
 msgid "Parameter"
 msgstr ""
 
 #. translators: 1: social network name, 2: parameter name.
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:325
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:326
 #, php-format
 msgid "%1$s %2$s value"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:326
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:327
 msgid "Custom template saved for this platform."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:327
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:328
 msgid "Using the canonical template shown as the placeholder."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:328
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:329
 msgid "Social profile links"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:329
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:330
 msgid ""
 "Add direct profile or contact destinations beside the share buttons. Leave a "
 "field empty to hide it."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:330
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:331
 #: src/js/blocks/social-links/register.js:179
 msgid "Email destination"
 msgstr "Adresse e-mail de destination"
 
 #. translators: %s is the social network name.
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:332
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:333
 #: src/js/blocks/social-links/register.js:185
 #, php-format
 msgid "%s profile URL"
 msgstr "URL du profil %s"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:333
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:334
 msgid "Use one mailto: address without subject or body parameters."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:334
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:335
 msgid "HTTPS links only."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:335
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:336
 msgid "Audience"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:336
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:337
 msgid ""
 "Choose which visitors can see share buttons across automatic placements, "
 "blocks, shortcodes, widgets, and builder integrations."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:337
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:338
 msgid ""
 "Note: Audience rules are evaluated on the server. Sites using full-page "
 "caching (WP Rocket, LiteSpeed, Cloudflare APO, Nginx FastCGI) serve cached "
 "HTML unless logged-in users bypass page cache."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:338
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:339
 msgid "Current user (content author)"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:339
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:340
 msgid "Other logged-in users"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:340
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:341
 msgid "Logged-out users"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:341
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:342
 msgid "Advanced options"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:342
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:343
 msgid "Fine tune behavior and link output."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:343
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:344
 msgid ""
 "Google Social analytics has been retired. The plugin no longer adds tracking "
 "scripts."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:344
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:345
 msgid "Auto hide button"
 msgstr "Masquer automatiquement le bouton"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:345
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:346
 msgid "Sharing uses WordPress canonical URLs, including any configured port."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:346
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:347
 msgid "No follow social link"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:347
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:348
 msgid "Remove plugin data on uninstall"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:348
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:349
 msgid ""
 "When enabled, deleting this plugin from WordPress also deletes its saved "
 "settings, classic widget instances, and per-post sharing options."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:349
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:350
 msgid "Use browser URL for sharing"
 msgstr "Partager l’URL du navigateur"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:350
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:351
 msgid ""
 "Adds JavaScript to public pages so eligible automatic share links use the "
 "exact browser address at click time, including query strings and fragments. "
 "Custom, post-specific, and archive links keep their server-generated URL. So "
 "do links on the cart, checkout and account pages of WooCommerce."
-msgstr "Ajoute du JavaScript aux pages publiques. Au moment du clic, les liens de partage automatiques concernés prennent l’adresse exacte du navigateur, avec ses paramètres et son ancre. Les liens personnalisés, ceux d’un article précis et ceux des archives gardent l’URL donnée par le serveur. Il en va de même sur les pages panier, validation de la commande et compte de WooCommerce."
+msgstr ""
+"Ajoute du JavaScript aux pages publiques. Au moment du clic, les liens de "
+"partage automatiques concernés prennent l’adresse exacte du navigateur, avec "
+"ses paramètres et son ancre. Les liens personnalisés, ceux d’un article "
+"précis et ceux des archives gardent l’URL donnée par le serveur. Il en va de "
+"même sur les pages panier, validation de la commande et compte de "
+"WooCommerce."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:351
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:352
+msgid "Campaign name for shared links"
+msgstr "Nom de campagne pour les liens partagés"
+
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:353
+msgid ""
+"Type a name, such as Share buttons, to see in your statistics which button "
+"brought a visitor. Each share link then gets the tags utm_source (the "
+"network), utm_medium and utm_campaign (this name). They take the place of "
+"the utm_ tags and ad click IDs that a visitor arrived with. Copy link, "
+"Native share, BetterLinks short links and custom URLs get no tags. LinkedIn "
+"and Facebook can share your page without the tags. Leave the name empty to "
+"add nothing."
+msgstr "Saisissez un nom, par exemple Boutons de partage, pour voir dans vos statistiques quel bouton a amené un visiteur. Chaque lien de partage reçoit alors les balises utm_source (le réseau), utm_medium et utm_campaign (ce nom). Elles remplacent les balises utm_ et les identifiants de clic publicitaire avec lesquels un visiteur est arrivé. Copier le lien, Partage natif, les liens courts BetterLinks et les URL personnalisées ne reçoivent pas de balises. LinkedIn et Facebook peuvent partager votre page sans les balises. Laissez le nom vide pour ne rien ajouter."
+
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:354
 msgid "Open share links in a small window"
 msgstr "Ouvrir les liens de partage dans une petite fenêtre"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:352
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:355
 msgid ""
 "Visitors stay on your page while they share. Phones and tablets keep opening "
 "a new tab."
@@ -796,7 +825,7 @@ msgstr ""
 "Les visiteurs restent sur votre page pendant le partage. Les téléphones et "
 "tablettes continuent d’ouvrir un nouvel onglet."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:353
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:356
 msgid ""
 "Loads a small script on pages that show share buttons. Without JavaScript "
 "the links open in a new tab."
@@ -804,11 +833,11 @@ msgstr ""
 "Charge un petit script sur les pages qui affichent des boutons de partage. "
 "Sans JavaScript, les liens s’ouvrent dans un nouvel onglet."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:354
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:357
 msgid "Add social preview tags"
 msgstr "Ajouter les balises d’aperçu social"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:355
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:358
 msgid ""
 "Adds Open Graph and X card tags to posts, pages and the home page, so a "
 "shared link shows a title, text and image. The share title, text and image "
@@ -820,7 +849,7 @@ msgstr ""
 "Laissez cette option désactivée si votre thème ajoute déjà ces balises."
 
 #. translators: %s is the name of an active plugin, such as Yoast SEO.
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:357
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:360
 #, php-format
 msgid ""
 "%s already adds these tags. This option does nothing while that plugin is "
@@ -829,11 +858,11 @@ msgstr ""
 "%s ajoute déjà ces balises. Cette option n’a aucun effet tant que cette "
 "extension est active."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:358
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:361
 msgid "Share BetterLinks short links"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:359
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:362
 msgid ""
 "Share buttons use the BetterLinks short link of the post when it has a "
 "published one. Custom URLs, posts without a short link, and links with a "
@@ -841,48 +870,48 @@ msgid ""
 "takes priority over the browser URL."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:360
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:363
 msgid ""
 "Needs the BetterLinks plugin, Free or Pro. BetterLinks is not active, so "
 "post URLs are shared as before."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:361
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:364
 msgid "Create missing BetterLinks short links"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:362
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:365
 msgid ""
 "Creates a short link when a post without one is published or updated. "
 "Requires the option above and BetterLinks 3.1.1 or newer."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:363
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:366
 msgid "Adds frontend JavaScript"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:364
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:367
 msgid "Enabling this feature adds JavaScript to public pages on your site."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:365
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:368
 msgid ""
 "Uses the browser address for page-level sharing. Includes query parameters "
 "and fragments. Custom URLs and post-specific links keep their existing "
 "targets."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:366
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:369
 msgid "Open the device sharing menu, with a Copy link fallback."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:367
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:370
 msgid ""
 "Loads a local script only where Native share is shown. Unsupported browsers "
 "use Copy link."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:368
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:371
 #, fuzzy
 msgid ""
 "Shares the resolved page URL. Without JavaScript a page link is available. "
@@ -891,51 +920,51 @@ msgstr ""
 "Copie la même URL que celle partagée par les autres boutons. Il n’a pas de "
 "modèle de partage."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:369
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:372
 msgid "Copy the shared page link to the clipboard."
 msgstr "Copier le lien de la page partagée dans le presse-papiers."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:370
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:373
 msgid ""
 "Loads a small script on pages that show the Copy link button. Without "
 "JavaScript the button is a plain link to the page."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:371
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:374
 msgid "Copies the same URL the other buttons share. It has no share template."
 msgstr ""
 "Copie la même URL que celle partagée par les autres boutons. Il n’a pas de "
 "modèle de partage."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:372
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:375
 msgid "Code generator"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:373
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:376
 msgid "Generate embed code from the same icon set and selected networks."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:374
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:377
 msgid "Get PHP Code"
 msgstr "Obtenir le code PHP"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:375
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:378
 msgid "Get Shortcode"
 msgstr "Obtenir le code court"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:376
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:379
 msgid "Copy code"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:377
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:380
 msgid "Copied!"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:378
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:381
 msgid "Close"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:379
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:382
 msgid "Insert share parameter placeholder"
 msgstr ""
 

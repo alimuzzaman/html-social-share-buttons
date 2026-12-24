@@ -1,5 +1,9 @@
 HTML Social Share Buttons historical changelog
 
+= 3.12.0 - 2027-01-26 =
+* **FEATURE**: Added a campaign name for share links. With a name, each link adds the tags `utm_source`, `utm_medium` and `utm_campaign` to the address it shares, so your statistics show which button brought a visitor. Without a name, nothing changes.
+* **FEATURE**: While a campaign name is set, the shared address leaves out the `utm_` tags and the ad click IDs that a visitor arrived with.
+
 = 3.11.0 - 2027-01-19 =
 * **FEATURE**: Added a row of buttons under the product summary of WooCommerce, below the price and the cart button. It takes the place of the rows in the product description.
 * **FEATURE**: Added a choice to hide the automatic buttons on the cart, checkout and account pages of WooCommerce. Blocks, shortcodes and widgets on these pages stay.

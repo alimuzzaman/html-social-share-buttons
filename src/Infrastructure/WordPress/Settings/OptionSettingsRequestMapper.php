@@ -52,6 +52,7 @@ final class OptionSettingsRequestMapper {
 		'auto_hide_btn',
 		'nofollow',
 		'use_browser_url',
+		'campaign_name',
 		'post_types',
 		'mobile_floating_style',
 		'floating_position',
@@ -148,6 +149,7 @@ final class OptionSettingsRequestMapper {
 			'use_browser_url'          => isset( $input['use_browser_url'] )
 			? OptionSettingsTruthiness::isStrictBoolean( $input['use_browser_url'] )
 			: false,
+			'campaign_name'            => isset( $input['campaign_name'] ) ? $input['campaign_name'] : '',
 			'post_types'               => isset( $input['post_types'] ) && is_array( $input['post_types'] )
 				? array_values( $input['post_types'] )
 				: array(),
@@ -384,6 +386,10 @@ final class OptionSettingsRequestMapper {
 			} elseif ( 'floating_position' === $key ) {
 				if ( FloatingStyle::POSITION_DEFAULT !== $settings->floatingPosition() ) {
 					$sanitized['floating_position'] = $settings->floatingPosition();
+				}
+			} elseif ( 'campaign_name' === $key ) {
+				if ( '' !== $settings->campaignName() ) {
+					$sanitized['campaign_name'] = $settings->campaignName();
 				}
 			} elseif ( 'post_types' === $key ) {
 				$postTypes = $settings->postTypes();

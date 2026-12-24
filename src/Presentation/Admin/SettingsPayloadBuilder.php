@@ -58,6 +58,7 @@ final class SettingsPayloadBuilder {
 		$options['auto_hide_btn'] = $loaded->autoHideEnabled();
 		$options['nofollow'] = $loaded->noFollow();
 		$options['use_browser_url'] = $loaded->useBrowserUrl();
+		$options['campaign_name'] = $loaded->campaignName();
 		$options['post_types'] = $loaded->postTypes();
 		$options['mobile_floating_style'] = $loaded->mobileFloatingStyle();
 		$options['floating_position'] = $loaded->floatingPosition();
@@ -348,6 +349,8 @@ final class SettingsPayloadBuilder {
 			'deleteDataOnUninstallHelp'   => __( 'When enabled, deleting this plugin from WordPress also deletes its saved settings, classic widget instances, and per-post sharing options.', 'html-social-share-buttons' ),
 			'useBrowserUrl'               => __( 'Use browser URL for sharing', 'html-social-share-buttons' ),
 			'useBrowserUrlHelp'           => __( 'Adds JavaScript to public pages so eligible automatic share links use the exact browser address at click time, including query strings and fragments. Custom, post-specific, and archive links keep their server-generated URL. So do links on the cart, checkout and account pages of WooCommerce.', 'html-social-share-buttons' ),
+			'campaignName'                => __( 'Campaign name for shared links', 'html-social-share-buttons' ),
+			'campaignNameHelp'            => __( 'Type a name, such as Share buttons, to see in your statistics which button brought a visitor. Each share link then gets the tags utm_source (the network), utm_medium and utm_campaign (this name). They take the place of the utm_ tags and ad click IDs that a visitor arrived with. Copy link, Native share, BetterLinks short links and custom URLs get no tags. LinkedIn and Facebook can share your page without the tags. Leave the name empty to add nothing.', 'html-social-share-buttons' ),
 			'openInPopup'                 => __( 'Open share links in a small window', 'html-social-share-buttons' ),
 			'openInPopupHelp'             => __( 'Visitors stay on your page while they share. Phones and tablets keep opening a new tab.', 'html-social-share-buttons' ),
 			'openInPopupBadgeHelp'        => __( 'Loads a small script on pages that show share buttons. Without JavaScript the links open in a new tab.', 'html-social-share-buttons' ),

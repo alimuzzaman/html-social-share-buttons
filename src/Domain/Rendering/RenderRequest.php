@@ -25,6 +25,7 @@ final class RenderRequest {
 	private $buttonStyle;
 	private $openInPopup;
 	private $floatingPosition;
+	private $campaignName;
 
 	public function __construct(
 		$iconSetId,
@@ -43,7 +44,8 @@ final class RenderRequest {
 		$mobileFloatingStyle = FloatingStyle::MOBILE_DEFAULT,
 		$buttonStyle = null,
 		$openInPopup = false,
-		$floatingPosition = FloatingStyle::POSITION_DEFAULT
+		$floatingPosition = FloatingStyle::POSITION_DEFAULT,
+		$campaignName = ''
 	) {
 		RenderPlacement::assertValid( $placement );
 
@@ -94,6 +96,7 @@ final class RenderRequest {
 		$this->buttonStyle = $buttonStyle instanceof ButtonStyle ? $buttonStyle : new ButtonStyle();
 		$this->openInPopup = (bool) $openInPopup;
 		$this->floatingPosition = $floatingPosition;
+		$this->campaignName = (string) $campaignName;
 	}
 
 	public function iconSetId() {
@@ -174,6 +177,10 @@ final class RenderRequest {
 
 	public function openInPopup() {
 		return $this->openInPopup;
+	}
+
+	public function campaignName() {
+		return $this->campaignName;
 	}
 
 	public function showLabels() {

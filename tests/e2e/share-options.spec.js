@@ -119,7 +119,7 @@ test.describe( 'Share options', () => {
 		}
 	} );
 
-	test( 'places the floating bars, hides them on phones and keeps them off lists', async ( {
+	test( 'places the floating bars, hides them on phones, keeps them off lists and names a campaign', async ( {
 		page,
 	}, testInfo ) => {
 		test.setTimeout( 90_000 );
@@ -130,6 +130,7 @@ test.describe( 'Share options', () => {
 		const position = page.locator( '#floating_position' );
 		const phones = page.locator( '#mobile_floating_style' );
 		const singleOnly = page.getByLabel( 'Show floating rails only on single posts and pages', { exact: true } );
+		const campaign = page.getByLabel( 'Campaign name for shared links', { exact: true } );
 		await expect( position ).toHaveValue( 'upper' );
 		await expect( singleOnly ).not.toBeChecked();
 
@@ -141,15 +142,18 @@ test.describe( 'Share options', () => {
 			await position.selectOption( 'bottom' );
 			await phones.selectOption( 'hidden' );
 			await singleOnly.check();
+			await page.locator( 'input[name="zm_shbt_fld[use_browser_url]"]' ).check();
+			await campaign.fill( 'Share buttons' );
 			await saveSettings( page );
 			await page.reload();
+			await expect( campaign ).toHaveValue( 'Share buttons' );
 			await expect( position ).toHaveValue( 'bottom' );
 			await expect( phones ).toHaveValue( 'hidden' );
 			await expect( singleOnly ).toBeChecked();
 
 			const fixture = await createPublishedPage( page, {
 				title: 'HSSB floating bars fixture',
-				content: '[zm_sh_btn icons="facebook"]',
+				content: '[zm_sh_btn icons="facebook,copy"]',
 			} );
 			const rail = page.locator( '.zmshbt.left' );
 			// The two automatic places, before and after the shortcode.
@@ -163,6 +167,16 @@ test.describe( 'Share options', () => {
 			await page.setViewportSize( { width: 600, height: 800 } );
 			await expect( rail ).toBeHidden();
 			await expect( inContent.locator( 'visible=true' ) ).toHaveCount( 3 );
+
+			// A visitor whom a newsletter brought passes on the tags of the button, not those of the newsletter.
+			const { pathname } = new URL( fixture.link );
+			await page.goto( `${ pathname }?utm_source=newsletter&fbclid=1&view=full#part` );
+			const shared = new URL( `${ pathname }?view=full&utm_source=facebook&utm_medium=social&utm_campaign=Share%20buttons#part`, page.url() ).href;
+			await expect( rail.locator( 'a.facebook' ) ).toHaveAttribute( 'href', new RegExp( `=${ encodeURIComponent( shared ) }(?:&|$)` ) );
+			// A shortcode shares the permalink. Its copy link has no tags.
+			const own = page.locator( '.zmshbt.in_shortcode' );
+			await expect( own.locator( 'a.facebook' ) ).toHaveAttribute( 'href', new RegExp( `=${ encodeURIComponent( `${ fixture.link }?utm_source=facebook&` ) }` ) );
+			await expect( own.locator( 'a.copy' ) ).toHaveAttribute( 'href', fixture.link );
 
 			await page.goto( '/?s=HSSB' );
 			await expect( rail ).toHaveCount( 0 );

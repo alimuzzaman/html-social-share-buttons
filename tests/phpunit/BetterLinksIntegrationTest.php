@@ -38,6 +38,18 @@ final class BetterLinksIntegrationTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( rawurlencode( get_permalink( $postId ) ), $html );
 	}
 
+	public function testACampaignNameLeavesTheShortLinkAsItIs(): void {
+		$this->configure( array( 'use_betterlinks' => true, 'campaign_name' => 'Share buttons' ) );
+		$postId = $this->post();
+		$this->assertStringContainsString( rawurlencode( get_permalink( $postId ) . '&utm_source=' ), $this->shareHtml( $postId ) );
+
+		$postId = $this->post();
+		$this->link( $postId );
+		$html = $this->shareHtml( $postId );
+		$this->assertStringContainsString( rawurlencode( site_url( '/go/abc' ) ), $html );
+		$this->assertStringNotContainsString( 'utm_', $html );
+	}
+
 	/**
 	 * @dataProvider unusableStatuses
 	 */
