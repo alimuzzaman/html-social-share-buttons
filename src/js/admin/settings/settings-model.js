@@ -39,6 +39,8 @@ export function normalizeSettingsOptions($, defaults, raw) {
 	options.mobile_floating_style = ['fixed_bottom', 'hidden'].indexOf(options.mobile_floating_style) === -1 ? 'inline' : options.mobile_floating_style;
 	options.floating_position = ['top', 'middle', 'bottom'].indexOf(options.floating_position) === -1 ? 'upper' : options.floating_position;
 	options.floating_singular_only = toBoolean(options.floating_singular_only);
+	options.product_summary = toBoolean(options.product_summary);
+	options.hide_on_customer_pages = toBoolean(options.hide_on_customer_pages);
 	options.use_betterlinks = toBoolean(options.use_betterlinks);
 	options.create_betterlinks = toBoolean(options.create_betterlinks);
 	options.social_preview_tags = toBoolean(options.social_preview_tags);

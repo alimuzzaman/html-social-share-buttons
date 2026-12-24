@@ -44,6 +44,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			'empty' => array(),
 			'malformed' => 'legacy invalid scalar',
 			'partial' => array( 'icons' => array( 'twitter' => 'false' ), 'extension' => array( 'opaque' ) ),
+			'shop' => array( 'product_summary' => true, 'hide_on_customer_pages' => true ),
 			'full' => $codec->encode( SettingsDefaults::create(), array( 'g_analytics' => true, 'use_port' => true ) ),
 		);
 		foreach ( $cases as $name => $raw ) {
@@ -54,6 +55,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			$before = $store->load();
 			$built = $payload->build();
 			$this->assertArrayNotHasKey( 'assets_img', $built );
+			$this->assertFalse( $built['woocommerce_active'], $name );
 			$visible = $built['options'];
 			$this->assertSame( $before->title(), $visible['title'], $name );
 			$this->assertSame( $before->iconSetId(), $visible['iconset'], $name );
@@ -68,6 +70,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			$this->assertSame( $before->profileLinks(), $visible['profile_links'], $name );
 			$this->assertSame( $before->shareTemplates(), $visible['share_templates'], $name );
 			$this->assertSame( $before->excludedContent(), $visible['excludes'], $name );
+			$this->assertSame( array( 'shop' === $name, 'shop' === $name ), array( $visible['product_summary'], $visible['hide_on_customer_pages'] ), $name );
 			$decoded = $codec->decode( $visible );
 			$this->assertSame( $before->placements(), $decoded->placements(), $name );
 			$this->assertSame( $before->placementShapes(), $decoded->placementShapes(), $name );

@@ -67,6 +67,23 @@ test.describe( 'Share options', () => {
 			await expect( page.locator( '#button_color' ) ).toHaveValue( 'mono' );
 			await expect( page.locator( '#button_alignment' ) ).toHaveValue( 'center' );
 			await expect( page.getByLabel( 'Show network names', { exact: true } ) ).toBeChecked();
+
+			// Without WooCommerce its two choices show only while one of them is on, as after a file from a shop.
+			const productRow = page.getByLabel( 'Show the buttons under the product summary', { exact: true } );
+			const customerPages = page.getByLabel( 'Hide automatic buttons on the cart, checkout and account pages', { exact: true } );
+			await expect( productRow ).toHaveCount( 0 );
+			const shop = testInfo.outputPath( 'shop.json' );
+			fs.writeFileSync( shop, JSON.stringify( { plugin: 'html-social-share-buttons', settings: { product_summary: true } } ) );
+			await importSettings( page, shop );
+			await expect( productRow ).toBeChecked();
+			await expect( page.getByText( 'WooCommerce is not active' ) ).toBeVisible();
+			await customerPages.check();
+			await saveSettings( page );
+			await exportSettings( page, shop );
+			expect( JSON.parse( fs.readFileSync( shop, 'utf8' ) ).settings ).toMatchObject( {
+				product_summary: true,
+				hide_on_customer_pages: true,
+			} );
 		} finally {
 			await page.goto( SETTINGS_URL );
 			await importSettings( page, original );

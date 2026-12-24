@@ -72,6 +72,8 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		mobile_floating_style: 'inline',
 		floating_position: 'upper',
 		floating_singular_only: 0,
+		product_summary: 0,
+		hide_on_customer_pages: 0,
 		delete_data_on_uninstall: 0,
 		use_betterlinks: 0,
 		create_betterlinks: 0,
@@ -355,6 +357,8 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'social_preview_tags':
 				case 'open_in_popup':
 				case 'floating_singular_only':
+				case 'product_summary':
+				case 'hide_on_customer_pages':
 				case 'nofollow':
 				case 'show_labels':
 				case 'delete_data_on_uninstall':

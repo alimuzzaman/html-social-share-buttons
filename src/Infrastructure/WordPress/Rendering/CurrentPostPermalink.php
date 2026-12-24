@@ -2,6 +2,8 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering;
 
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\WooCommerce;
+
 final class CurrentPostPermalink {
 	public function resolve( $contextPostId = 0 ) {
 		$postId = absint( $contextPostId );
@@ -66,6 +68,10 @@ final class CurrentPostPermalink {
 		}
 		$uri = (string) preg_replace( '/[\x00-\x1F\x7F]+/', '', $uri );
 		$uri = trim( $uri );
+		if ( WooCommerce::isCustomerPage() ) {
+			// The query string of such a page can hold the key that opens an order.
+			$uri = explode( '?', $uri, 2 )[0];
+		}
 		if ( '' === $uri ) {
 			$uri = '/';
 		}

@@ -34,6 +34,8 @@ final class Settings {
 	private $openInPopup;
 	private $floatingPosition;
 	private $floatingSingularOnly;
+	private $productSummary;
+	private $hideOnCustomerPages;
 
 	public function __construct(
 		$title,
@@ -64,7 +66,9 @@ final class Settings {
 		$socialPreviewTags = false,
 		$openInPopup = false,
 		$floatingPosition = FloatingStyle::POSITION_DEFAULT,
-		$floatingSingularOnly = false
+		$floatingSingularOnly = false,
+		$productSummary = false,
+		$hideOnCustomerPages = false
 	) {
 		$this->title             = (string) $title;
 		$this->iconSetId         = (string) $iconSetId;
@@ -95,6 +99,8 @@ final class Settings {
 		$this->openInPopup            = (bool) $openInPopup;
 		$this->floatingPosition       = FloatingStyle::position( $floatingPosition );
 		$this->floatingSingularOnly   = (bool) $floatingSingularOnly;
+		$this->productSummary         = (bool) $productSummary;
+		$this->hideOnCustomerPages    = (bool) $hideOnCustomerPages;
 	}
 
 	public function title() {
@@ -238,6 +244,20 @@ final class Settings {
 
 	public function floatingSingularOnly() {
 		return $this->floatingSingularOnly;
+	}
+
+	/**
+	 * One row under the product summary of WooCommerce, in place of the rows in the description.
+	 */
+	public function productSummary() {
+		return $this->productSummary;
+	}
+
+	/**
+	 * No automatic buttons on the cart, checkout and account pages of WooCommerce.
+	 */
+	public function hideOnCustomerPages() {
+		return $this->hideOnCustomerPages;
 	}
 
 	public function floatingModifiers() {
