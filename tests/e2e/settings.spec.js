@@ -147,9 +147,8 @@ test.describe( 'Settings accessibility', () => {
 		await expect( page.locator( 'input[name="zm_shbt_fld[share_templates][facebook]"]' ) ).toHaveValue( /[?]u=See %%permalink%%[?]ref=share %%title%%!$/ );
 
 		// A letter inside a placeholder makes it plain text. Without that letter it is a placeholder again.
-		for ( let step = 0; step < 4; step++ ) {
-			await page.keyboard.press( 'ArrowLeft' );
-		}
+		// The cursor goes there directly. With arrow keys, Firefox stops twice where a line breaks.
+		await placeholders.nth( 1 ).evaluate( ( placeholder ) => window.getSelection().collapse( placeholder.firstChild, 6 ) );
 		await page.keyboard.type( 'x' );
 		await expect( field ).toHaveText( 'See %%permalink%%?ref=share %%titlxe%%!' );
 		await expect( placeholders ).toHaveText( [ '%%permalink%%' ] );
