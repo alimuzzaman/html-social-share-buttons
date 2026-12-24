@@ -140,7 +140,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		this.templateFields = {};
 		this.activeTemplateField = {};
 		this.templateSelections = {};
-		this.templateEditorVersions = {};
+		this.templateEditors = {};
 		this.templatePreviewRequests = {};
 		this.changeRevision = 0;
 	}
@@ -151,6 +151,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		$: $,
 		data: data,
 		createElement: e,
+		Component: Component,
 		sharePlaceholders: sharePlaceholders,
 		text: text,
 	});
@@ -202,6 +203,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		if (this.state.modalOpen && !prevState.modalOpen && this.modalCloseButton) {
 			this.modalCloseButton.focus();
 		}
+		this.restoreTemplateSelections();
 	};
 
 	App.prototype.componentWillUnmount = function () {
