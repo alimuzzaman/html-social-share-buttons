@@ -290,6 +290,21 @@ nodes.forEach((node) => {
 	}
 });
 
+// ToggleControl drops the name of a switch before WordPress 7.0. Then the settings have to put it on the checkbox.
+const switches = nodes.filter((node) => node.props && String(node.props.className).startsWith('zm_native_toggle'));
+switches.forEach((node) => {
+	const expected = collectNodes(node).find((child) => child.props && child.props.type === 'checkbox').props;
+	const attributes = {};
+	node.props.ref(null);
+	node.props.ref({ querySelector: () => ({ setAttribute(name, value) { attributes[name] = String(value); } }) });
+	if (!attributes.name || ['name', 'value', 'aria-describedby'].some((name) => (attributes[name] || null) !== (expected[name] || null))) {
+		throw new Error(`The checkbox of ${expected.name} should get its own name, value and description. Got ${JSON.stringify(attributes)}.`);
+	}
+});
+if (switches.length < 20) {
+	throw new Error(`Expected the switches of all networks and placements. Got ${switches.length}.`);
+}
+
 const phpGenerator = nodes.find((node) => node.props && String(node.props.className).includes('get_phpcode'));
 const shortcodeGenerator = nodes.find((node) => node.props && String(node.props.className).includes('get_shortcode'));
 const codeModal = nodes.find((node) => node.props && node.props.id === 'zm-sh-thick-box');
@@ -514,16 +529,21 @@ if (appInstance.state.options.share_templates.x !== 'https://example.com/custom?
 
 appInstance.getTemplateSelection = function () { return null; };
 const editorAfterInsertion = collectNodes(appInstance.render()).find((node) => node.props && node.props.id === 'share_template_x_0');
+// A field in a browser has an element for each placeholder and text nodes for the rest.
+const asText = (textContent) => ({ nodeType: 3, textContent });
+const inElement = (textContent) => ({ nodeType: 1, textContent });
+const fieldOf = (...childNodes) => ({ childNodes, textContent: childNodes.map((node) => node.textContent).join('') });
+const typedField = (...texts) => fieldOf(...texts.map((text) => (/^%%[a-z]+%%$/.test(text) ? inElement(text) : asText(text))));
 const plainTextValue = 'ordinary text ';
 appInstance.getTemplateSelection = function () { return { start: plainTextValue.length, end: plainTextValue.length }; };
-editorAfterInsertion.props.onInput({ currentTarget: { textContent: plainTextValue } });
+editorAfterInsertion.props.onInput({ currentTarget: typedField(plainTextValue) });
 if (appInstance.state.templateAutocomplete) {
 	throw new Error('Ordinary spaces should not open the placeholder listbox.');
 }
 
 const triggerValue = 'ordinary text %%';
 appInstance.getTemplateSelection = function () { return { start: triggerValue.length, end: triggerValue.length }; };
-editorAfterInsertion.props.onInput({ currentTarget: { textContent: triggerValue } });
+editorAfterInsertion.props.onInput({ currentTarget: typedField(triggerValue) });
 if (!appInstance.state.templateAutocomplete) {
 	throw new Error('Typing %% should open the placeholder listbox at the caret.');
 }
@@ -636,6 +656,65 @@ const updatedTemplateNodes = collectNodes(appInstance.render());
 const xSerializedTemplate = updatedTemplateNodes.find((node) => node.props && node.props.name === 'zm_shbt_fld[share_templates][x]');
 if (!xSerializedTemplate || xSerializedTemplate.props.value !== appInstance.state.options.share_templates.x) {
 	throw new Error('Template form serialization did not preserve the full URL contract.');
+}
+
+const xEditor = () => collectNodes(appInstance.render()).find((node) => node.props && node.props.id === 'share_template_x_0');
+function typeIntoX(field, event) {
+	appInstance.getTemplateSelection = () => ({ start: field.textContent.length, end: field.textContent.length });
+	xEditor().props.onInput(Object.assign({ currentTarget: field }, event));
+	return xEditor().props.key;
+}
+typeIntoX(typedField('see ', '%%title%%'));
+if (appInstance.state.templateAutocomplete) {
+	throw new Error('The end of a placeholder should not open the placeholder listbox.');
+}
+typeIntoX(typedField('see ', '%%title%%', '%%'));
+if (!appInstance.state.templateAutocomplete) {
+	throw new Error('Typing %% right after a placeholder should open the placeholder listbox.');
+}
+// Browsers put text that is typed next to a placeholder into its element.
+const intoPlaceholder = fieldOf(asText('see '), inElement('%%title%%!'));
+[
+	intoPlaceholder,
+	fieldOf(inElement('%%title%%!'), asText(' b')),
+	fieldOf(inElement('%%title%')),
+	fieldOf(asText('see '), inElement('')),
+	fieldOf(asText('%%title%%')),
+].forEach((field) => {
+	const key = typeIntoX(typedField('plain'));
+	if (typeIntoX(field) === key) {
+		throw new Error(`"${field.textContent}" should remount the editor, because its elements do not match the text.`);
+	}
+});
+const inOrderKey = typeIntoX(typedField('see ', '%%title%%'));
+if (typeIntoX(intoPlaceholder, { nativeEvent: { isComposing: true } }) !== inOrderKey) {
+	throw new Error('Text that an input method composes should not remount the editor.');
+}
+const newKey = typeIntoX(intoPlaceholder);
+if (newKey === inOrderKey || collectText(xEditor()) !== 'see %%title%%!' || xEditor().children.flat(Infinity).length !== 3) {
+	throw new Error('Text inside a placeholder should remount the editor with the text next to the placeholder.');
+}
+const focused = [];
+const newField = { focus() { focused.push('focus'); } };
+appInstance.setTemplateSelection = (field, start, end) => focused.push(field === newField, start, end);
+appInstance.templateFields['x:0'] = newField;
+appInstance.restoreTemplateSelections();
+appInstance.restoreTemplateSelections();
+if (focused.join() !== 'focus,true,14,14') {
+	throw new Error(`A remounted editor should get the cursor of the old one, once. Got ${focused.join()}.`);
+}
+const fieldThatStays = typedField('see ', '%%title%%', '!?');
+if (typeIntoX(fieldThatStays) !== newKey) {
+	throw new Error('Text next to a placeholder should not remount the editor again.');
+}
+appInstance.templateFields['x:0'] = fieldThatStays;
+appInstance.restoreTemplateSelections();
+if (focused.length !== 4) {
+	throw new Error('An editor that stays should keep its own cursor.');
+}
+appInstance.resetShareTemplate('x');
+if (xEditor().props.key === newKey || collectText(xEditor()) !== '%%permalink%%') {
+	throw new Error('Restore defaults should show the default template in the editor.');
 }
 
 const excludeTokenField = nodes.find((node) => node.props && node.props.className === 'mock-form-token-field');
