@@ -6,6 +6,19 @@ export function createSettingsComponents(runtime) {
 	var toBoolean = runtime.toBoolean;
 	var useState = runtime.useState;
 
+	/* Before WordPress 7.0, ToggleControl does not pass these on to its checkbox. A checkbox without a name is not saved. */
+	function completeCheckbox(toggle, props) {
+		var checkbox = toggle && toggle.querySelector('input[type="checkbox"]');
+		if (!checkbox) {
+			return;
+		}
+		checkbox.setAttribute('name', props.name);
+		checkbox.setAttribute('value', '1');
+		if (props['aria-describedby']) {
+			checkbox.setAttribute('aria-describedby', props['aria-describedby']);
+		}
+	}
+
 	function ToggleInput(props) {
 		var label = props.label;
 		var feature = props.frontendJsFeature;
@@ -21,7 +34,12 @@ export function createSettingsComponents(runtime) {
 			]);
 		}
 
-		return e('div', { className: 'zm_native_toggle' + (props.className ? ' ' + props.className : '') }, [
+		return e('div', {
+			className: 'zm_native_toggle' + (props.className ? ' ' + props.className : ''),
+			ref: function (toggle) {
+				completeCheckbox(toggle, props);
+			}
+		}, [
 			props.headerContent || null,
 			e(ToggleControl, {
 				key: 'control',

@@ -167,6 +167,8 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 = 3.8.0 - 2026-12-29 =
 * **FEATURE**: Added social preview tags (Open Graph and X card), off by default. Posts, pages and the home page can tell Facebook, LinkedIn and other networks which title, text and image to show. The share details of a post come first. The option does nothing while Jetpack or an SEO plugin such as Yoast SEO or Rank Math prints its own tags.
 * **FEATURE**: Added an option to open share links in a small window, off by default. Visitors stay on your page while they share. Phones and tablets keep opening a new tab.
+* **FIX**: Fixed saving the settings on WordPress 6.9 and older. A save turned off all networks, all placements and the other switches, so the share buttons left the site. If that happened to you, turn them on again after the update.
+* **FIX**: Fixed the share template fields in the settings. Text typed next to a placeholder appeared more than once, and deleting all text of a field left the settings screen empty.
 * **DEVELOPER**: Added the `hssb/social_preview_tags` filter to change or remove the preview tags.
 * **ACCESSIBILITY**: Gave the on/off switches in Settings the name of their network or placement. Screen readers announced most of them only as "Enabled" or "Disabled".
 
@@ -201,7 +203,7 @@ Gives each block, shortcode, widget and builder element its own size, color, net
 Lets you move the floating buttons, hide them on phones, or show them only on single posts and pages. Pinterest links use the first image in the content when a post has no share image or featured image.
 
 = 3.8.0 =
-Adds optional social preview tags for Facebook and LinkedIn and an optional small share window. Both are off until you turn them on. Names the settings switches for screen readers.
+Fixes the settings on WordPress 6.9 and older, where a save turned off every network and placement. If that happened to you, turn them on again. Adds optional social preview tags and an optional small share window, both off until you turn them on.
 
 = 3.7.0 =
 Adds BetterLinks support, per-post share details, button size, color and names, a share-quote block, LINE, Microsoft Teams, and settings export. Fixes WPBakery access for editors.

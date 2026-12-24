@@ -459,7 +459,7 @@ export function attachSettingsRenderer(App, dependencies) {
 									return e('div', { key: inputId, className: 'zm_template_parameter' }, [
 										e('span', { key: 'name', className: 'zm_template_parameter_name' }, parameter.name || text('parameter', 'Parameter')),
 										e('div', {
-											key: 'value-' + (self.templateEditorVersions[fieldKey] || 0),
+											key: self.templateEditorKey(fieldKey, parameter.value),
 											id: inputId,
 											className: 'zm_template_parameter_editor',
 											contentEditable: true,
