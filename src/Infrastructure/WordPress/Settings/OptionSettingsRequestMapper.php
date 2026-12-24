@@ -3,6 +3,7 @@
 namespace Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings;
 
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\FloatingStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Placement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
 
@@ -52,6 +53,8 @@ final class OptionSettingsRequestMapper {
 		'use_browser_url',
 		'post_types',
 		'mobile_floating_style',
+		'floating_position',
+		'floating_singular_only',
 		'delete_data_on_uninstall',
 		'use_betterlinks',
 		'create_betterlinks',
@@ -147,6 +150,8 @@ final class OptionSettingsRequestMapper {
 			'mobile_floating_style'    => isset( $input['mobile_floating_style'] ) && is_scalar( $input['mobile_floating_style'] )
 				? (string) $input['mobile_floating_style']
 				: 'inline',
+			'floating_position'        => isset( $input['floating_position'] ) ? $input['floating_position'] : '',
+			'floating_singular_only'   => isset( $input['floating_singular_only'] ) ? $input['floating_singular_only'] : false,
 			'delete_data_on_uninstall' => isset( $input['delete_data_on_uninstall'] )
 				? OptionSettingsTruthiness::isStrictBoolean( $input['delete_data_on_uninstall'] )
 				: false,
@@ -265,6 +270,7 @@ final class OptionSettingsRequestMapper {
 			'use_port'                 => $settings->preserveUrlPort(),
 			'nofollow'                 => $settings->noFollow(),
 			'use_browser_url'          => $settings->useBrowserUrl(),
+			'floating_singular_only'   => $settings->floatingSingularOnly(),
 			'delete_data_on_uninstall' => $settings->deleteDataOnUninstall(),
 			'use_betterlinks'          => $settings->useBetterLinks(),
 			'create_betterlinks'       => $settings->createBetterLinks(),
@@ -360,8 +366,12 @@ final class OptionSettingsRequestMapper {
 					$sanitized['button_color'] = $settings->buttonStyle()->color();
 				}
 			} elseif ( 'mobile_floating_style' === $key ) {
-				if ( 'fixed_bottom' === $settings->mobileFloatingStyle() ) {
-					$sanitized['mobile_floating_style'] = 'fixed_bottom';
+				if ( FloatingStyle::MOBILE_DEFAULT !== $settings->mobileFloatingStyle() ) {
+					$sanitized['mobile_floating_style'] = $settings->mobileFloatingStyle();
+				}
+			} elseif ( 'floating_position' === $key ) {
+				if ( FloatingStyle::POSITION_DEFAULT !== $settings->floatingPosition() ) {
+					$sanitized['floating_position'] = $settings->floatingPosition();
 				}
 			} elseif ( 'post_types' === $key ) {
 				$postTypes = $settings->postTypes();

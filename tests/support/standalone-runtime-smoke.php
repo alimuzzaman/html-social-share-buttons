@@ -178,7 +178,8 @@ if ( ! function_exists( 'hssb_run_standalone_runtime_smoke' ) ) {
 			}
 
 			$floating = ( new \Alimuzzaman\HtmlSocialShareButtons\Application\Frontend\FloatingPlacementPlanner() )->enabled(
-				\Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults::create()
+				\Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults::create(),
+				true
 			);
 			if ( empty( $floating ) ) {
 				throw new RuntimeException( 'FloatingPlacementPlanner returned no placements in standalone smoke.' );

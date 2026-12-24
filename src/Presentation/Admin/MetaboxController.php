@@ -138,7 +138,7 @@ final class MetaboxController {
 			$post,
 			PostShareDetails::IMAGE,
 			__( 'Share image URL', 'html-social-share-buttons' ),
-			__( 'Used instead of the featured image, by Pinterest and by social preview tags.', 'html-social-share-buttons' ),
+			__( 'Used by Pinterest and by social preview tags. If it is empty, they use the featured image, then the first image in the content.', 'html-social-share-buttons' ),
 			'url'
 		);
 	}

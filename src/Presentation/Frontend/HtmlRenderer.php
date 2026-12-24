@@ -30,15 +30,6 @@ final class HtmlRenderer {
 		}
 
 		$appearanceClass = ButtonAppearance::modifier( $request->buttonAppearance() );
-		$isFloating = $request->isFloating();
-		$autoHideClass = '';
-		if ( $request->autoHideEnabled() && $isFloating ) {
-			$autoHideClass = 'hssb-rail--auto-hide';
-		}
-		$mobileFloatingClass = '';
-		if ( 'fixed_bottom' === $request->mobileFloatingStyle() && $isFloating ) {
-			$mobileFloatingClass = 'hssb-mobile--fixed-bottom';
-		}
 
 		$output .= "<div class='zmshbt " .
 			esc_attr(
@@ -51,13 +42,7 @@ final class HtmlRenderer {
 		if ( '' !== $appearanceClass ) {
 			$output .= ' ' . esc_attr( $appearanceClass );
 		}
-		if ( '' !== $autoHideClass ) {
-			$output .= ' ' . esc_attr( $autoHideClass );
-		}
-		if ( '' !== $mobileFloatingClass ) {
-			$output .= ' ' . esc_attr( $mobileFloatingClass );
-		}
-		foreach ( $request->styleModifiers() as $modifier ) {
+		foreach ( array_merge( $request->floatingModifiers(), $request->styleModifiers() ) as $modifier ) {
 			$output .= ' ' . esc_attr( $modifier );
 		}
 		if ( $request->browserUrlEnabled() && $this->hasBrowserDescriptors( $result ) ) {

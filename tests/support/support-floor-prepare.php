@@ -16,7 +16,7 @@ if ( ! $postId || is_wp_error( $postId ) ) {
 $previewId = wp_insert_post(
 	array(
 		'post_title'   => 'HSSB preview fixture',
-		'post_content' => '<!-- wp:paragraph {"className":"members"} --><p>Members only [gallery]</p><!-- /wp:paragraph --><!-- wp:paragraph {"align":"center"} --><p>Preview text</p><!-- /wp:paragraph -->',
+		'post_content' => '<!-- wp:paragraph {"className":"members"} --><p>Members only [gallery]</p><!-- /wp:paragraph --><!-- wp:paragraph {"align":"center"} --><p>Preview text</p><!-- /wp:paragraph --><!-- wp:image {"align":"wide"} --><figure><img src="assets/v1../skipped.jpg" alt=""/><img src="https://example.org/floor.jpg" alt=""/></figure><!-- /wp:image -->',
 		'post_status'  => 'publish',
 	)
 );
@@ -34,6 +34,7 @@ update_option(
 		'icons'                  => array( 'facebook' => '1', 'x' => '1' ),
 		'profile_links'          => array( 'facebook' => 'https://www.facebook.com/example' ),
 		'social_preview_tags'    => true,
+		'floating_position'      => 'bottom',
 		'support_floor_extension' => 'retained',
 	)
 );

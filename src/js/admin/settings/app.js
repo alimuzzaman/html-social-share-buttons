@@ -38,7 +38,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		{ syntax: '%%title%%', label: text('postTitle', 'Post title'), description: text('postTitleDescription', 'The title of the shared post') },
 		{ syntax: '%%permalink%%', label: text('permalink', 'Permalink'), description: text('permalinkDescription', 'The canonical post URL') },
 		{ syntax: '%%description%%', label: text('postDescription', 'Share text or site tagline'), description: text('postDescriptionHelp', 'The post\'s own share text, or the tagline from Settings > General') },
-		{ syntax: '%%imageurl%%', label: text('featuredImageUrl', 'Featured image URL'), description: text('featuredImageDescription', 'The post\'s featured image') }
+		{ syntax: '%%imageurl%%', label: text('imageUrl', 'Image URL'), description: text('imageUrlDescription', 'The share image, featured image or first content image of the post') }
 	];
 	var defaults = {
 		title: text('defaultTitle', 'Share this with your friends'),
@@ -69,6 +69,8 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		use_browser_url: 0,
 		post_types: [],
 		mobile_floating_style: 'inline',
+		floating_position: 'upper',
+		floating_singular_only: 0,
 		delete_data_on_uninstall: 0,
 		use_betterlinks: 0,
 		create_betterlinks: 0,
@@ -311,10 +313,9 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 					break;
 				case 'button_size':
 				case 'button_color':
-					nextOptions[path] = value;
-					break;
 				case 'mobile_floating_style':
-					nextOptions.mobile_floating_style = value === 'fixed_bottom' ? 'fixed_bottom' : 'inline';
+				case 'floating_position':
+					nextOptions[path] = value;
 					break;
 				case 'post_types':
 					nextOptions.post_types = Array.isArray(value) ? value.slice() : [];
@@ -351,6 +352,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'create_betterlinks':
 				case 'social_preview_tags':
 				case 'open_in_popup':
+				case 'floating_singular_only':
 				case 'nofollow':
 				case 'show_labels':
 				case 'delete_data_on_uninstall':

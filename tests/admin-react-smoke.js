@@ -87,6 +87,8 @@ context.window.zm_sh_react_settings = {
 	],
 	button_sizes: [{ value: 'default', label: 'Default' }, { value: 'small', label: 'Small' }, { value: 'large', label: 'Large' }],
 	button_colors: [{ value: 'brand', label: 'Brand' }, { value: 'mono', label: 'Gray' }],
+	mobile_floating_styles: [{ value: 'inline', label: 'Row' }, { value: 'fixed_bottom', label: 'Bar' }, { value: 'hidden', label: 'Hide', help: 'No rails here.' }],
+	floating_positions: [{ value: 'upper', label: 'Upper' }, { value: 'bottom', label: 'Bottom' }],
 	assets_img: '/assets/image/',
 	iconsets: [
 		{
@@ -347,7 +349,10 @@ if (appInstance.state.options.button_appearance !== 'framed') {
 	throw new Error('Button appearance changes should update canonical settings state.');
 }
 
-[ [ 'button_size', 'large' ], [ 'button_color', 'mono' ], [ 'show_labels', true ] ].forEach(([key, value]) => {
+[
+	[ 'button_size', 'large' ], [ 'button_color', 'mono' ], [ 'show_labels', true ],
+	[ 'mobile_floating_style', 'hidden' ], [ 'floating_position', 'bottom' ], [ 'floating_singular_only', true ],
+].forEach(([key, value]) => {
 	nodes.find((node) => node.props && node.props.name === `zm_shbt_fld[${key}]`).props.onChange(value);
 	if (appInstance.state.options[key] !== value) {
 		throw new Error(`${key} changes should update canonical settings state.`);
@@ -356,6 +361,9 @@ if (appInstance.state.options.button_appearance !== 'framed') {
 const styledPreview = collectNodes(appInstance.render()).find(
 	(node) => node.props && String(node.props.className || '').includes('hssb-size--large hssb-color--mono hssb-labels')
 );
+if (!collectNodes(appInstance.render()).some((node) => node.props && node.props.id === 'mobile_floating_style' && node.props.help === 'No rails here.')) {
+	throw new Error('The small-screen choice should explain itself.');
+}
 if (!styledPreview || !collectText(styledPreview).includes('facebook')) {
 	throw new Error('The live preview should show the size, color and label choices.');
 }

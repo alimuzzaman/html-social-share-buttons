@@ -8,6 +8,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\FloatingStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\BetterLinks;
@@ -56,6 +57,8 @@ final class SettingsPayloadBuilder {
 		$options['use_browser_url'] = $loaded->useBrowserUrl();
 		$options['post_types'] = $loaded->postTypes();
 		$options['mobile_floating_style'] = $loaded->mobileFloatingStyle();
+		$options['floating_position'] = $loaded->floatingPosition();
+		$options['floating_singular_only'] = $loaded->floatingSingularOnly();
 		$options['delete_data_on_uninstall'] = $loaded->deleteDataOnUninstall();
 		$options['use_betterlinks'] = $loaded->useBetterLinks();
 		$options['create_betterlinks'] = $loaded->createBetterLinks();
@@ -84,6 +87,7 @@ final class SettingsPayloadBuilder {
 			'button_colors'                  => $this->buttonColors(),
 			'available_post_types'           => $this->availablePostTypes(),
 			'mobile_floating_styles'         => $this->mobileFloatingStyles(),
+			'floating_positions'             => $this->floatingPositions(),
 			'frontend_features'              => FrontendFeatureRegistry::all(),
 			'betterlinks_active'             => BetterLinks::isActive(),
 			'social_tags_provider'           => SocialPreviewTags::activeProvider(),
@@ -194,14 +198,40 @@ final class SettingsPayloadBuilder {
 	private function mobileFloatingStyles() {
 		return array(
 			array(
-				'value' => 'inline',
+				'value' => FloatingStyle::MOBILE_DEFAULT,
 				'label' => __( 'Inline row at bottom (default)', 'html-social-share-buttons' ),
 				'help'  => __( 'Floating rails enter document flow as centered wrapping rows on screens 600px and narrower.', 'html-social-share-buttons' ),
 			),
 			array(
-				'value' => 'fixed_bottom',
+				'value' => FloatingStyle::MOBILE_BAR,
 				'label' => __( 'Fixed sticky bottom bar', 'html-social-share-buttons' ),
 				'help'  => __( 'Pins enabled floating rails to a CSS-only sticky bar along the bottom edge on mobile screens.', 'html-social-share-buttons' ),
+			),
+			array(
+				'value' => FloatingStyle::MOBILE_HIDDEN,
+				'label' => __( 'Hide on small screens', 'html-social-share-buttons' ),
+				'help'  => __( 'Does not show the floating rails on screens 600px and narrower. Buttons above and below the content stay.', 'html-social-share-buttons' ),
+			),
+		);
+	}
+
+	private function floatingPositions() {
+		return array(
+			array(
+				'value' => FloatingStyle::POSITION_TOP,
+				'label' => __( 'Near the top', 'html-social-share-buttons' ),
+			),
+			array(
+				'value' => FloatingStyle::POSITION_DEFAULT,
+				'label' => __( 'Upper third (default)', 'html-social-share-buttons' ),
+			),
+			array(
+				'value' => FloatingStyle::POSITION_MIDDLE,
+				'label' => __( 'Middle', 'html-social-share-buttons' ),
+			),
+			array(
+				'value' => FloatingStyle::POSITION_BOTTOM,
+				'label' => __( 'Near the bottom', 'html-social-share-buttons' ),
 			),
 		);
 	}
@@ -217,8 +247,8 @@ final class SettingsPayloadBuilder {
 			'postTitleDescription'        => __( 'The title of the shared post', 'html-social-share-buttons' ),
 			'permalink'                   => __( 'Permalink', 'html-social-share-buttons' ),
 			'permalinkDescription'        => __( 'The canonical post URL', 'html-social-share-buttons' ),
-			'featuredImageUrl'            => __( 'Featured image URL', 'html-social-share-buttons' ),
-			'featuredImageDescription'    => __( "The post's featured image", 'html-social-share-buttons' ),
+			'imageUrl'                    => __( 'Image URL', 'html-social-share-buttons' ),
+			'imageUrlDescription'         => __( 'The share image, featured image or first content image of the post', 'html-social-share-buttons' ),
 			'defaultTitle'                => __( 'Share this with your friends', 'html-social-share-buttons' ),
 			'enabled'                     => __( 'Enabled', 'html-social-share-buttons' ),
 			'disabled'                    => __( 'Disabled', 'html-social-share-buttons' ),
@@ -266,6 +296,10 @@ final class SettingsPayloadBuilder {
 			'allPostTypes'                => __( 'All public post types (recommended — includes future post types)', 'html-social-share-buttons' ),
 			'mobileFloatingStyle'         => __( 'Mobile floating rail layout', 'html-social-share-buttons' ),
 			'mobileFloatingStyleHelp'     => __( 'Choose how floating left/right rails behave on screens 600px and narrower (CSS-only, zero JavaScript).', 'html-social-share-buttons' ),
+			'floatingPosition'            => __( 'Floating rail position', 'html-social-share-buttons' ),
+			'floatingPositionHelp'        => __( 'Where the left and right rails stand on screens wider than 600px.', 'html-social-share-buttons' ),
+			'floatingSingularOnly'        => __( 'Show floating rails only on single posts and pages', 'html-social-share-buttons' ),
+			'floatingSingularOnlyHelp'    => __( 'Hides them on the blog page, archives, the shop page, search results and 404 pages.', 'html-social-share-buttons' ),
 			'leftSide'                    => __( 'Left side', 'html-social-share-buttons' ),
 			'leftSideDescription'         => __( 'A vertical rail on the left edge of the screen.', 'html-social-share-buttons' ),
 			'beforePost'                  => __( 'Before post', 'html-social-share-buttons' ),
