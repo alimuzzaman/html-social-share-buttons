@@ -9,6 +9,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderResult;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ResolvedButton;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ResolvedProfileLink;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ShareContext;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\CampaignTags;
 
 final class BuildShareButtons {
 	private $networks;
@@ -34,6 +35,7 @@ final class BuildShareButtons {
 			? $request->shape()
 			: $iconSet->shapes()[0];
 		$overrides = $request->templateOverrides();
+		$campaign = $request->campaignName();
 		$buttons = array();
 		$profileLinks = array();
 
@@ -44,13 +46,21 @@ final class BuildShareButtons {
 
 			$network = $this->networks->get( $networkId );
 			$templateOverride = isset( $overrides[ $networkId ] ) ? $overrides[ $networkId ] : '';
+			$permalink = $request->permalinkOverride();
+			$tags = '' === $campaign ? null : CampaignTags::forNetwork( $network, $campaign, $templateOverride );
+			if ( null !== $tags ) {
+				$permalink = CampaignTags::apply( $permalink, $tags );
+			}
 			$resolved = $this->resolveButton(
 				$network,
 				$context,
 				$templateOverride,
-				$request->permalinkOverride(),
+				$permalink,
 				$request->browserUrlEnabled()
 			);
+			if ( null !== $tags && $resolved['descriptor'] ) {
+				$resolved['descriptor']['tags'] = $tags;
+			}
 			$buttons[] = new ResolvedButton(
 				$network,
 				$resolved['url'],

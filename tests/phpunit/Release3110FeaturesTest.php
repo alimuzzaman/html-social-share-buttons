@@ -268,6 +268,7 @@ final class Release3110FeaturesTest extends WP_UnitTestCase {
 			'button_alignment'  => 'center',
 			'use_browser_url'   => true,
 			'button_appearance' => 'minimal',
+			'campaign_name'     => 'Tea',
 		);
 		$look['show_in'] = array( 'show_after_post' => '1' );
 		$after = strstr( $this->view( $look )[ self::CONTENT ], '<h3' );
@@ -278,6 +279,7 @@ final class Release3110FeaturesTest extends WP_UnitTestCase {
 			$this->assertStringContainsString( 'zmshbt in_widget flat circle', $row, $place );
 			$this->assertStringContainsString( 'https://x.com/example', $row, $place );
 			$this->assertStringContainsString( rawurlencode( get_permalink( $this->postId ) ), $row, $place );
+			$this->assertStringContainsString( rawurlencode( '&utm_source=facebook&utm_medium=social&utm_campaign=Tea' ), $row, $place );
 			$this->assertGreaterThan( 20, count( $this->elements( $row ) ), $place );
 			$this->assertSame( $this->elements( $after ), $this->elements( $row ), $place );
 		}
@@ -410,9 +412,10 @@ final class Release3110FeaturesTest extends WP_UnitTestCase {
 		foreach ( self::CUSTOMER_PAGES as $page ) {
 			self::$page = $page;
 			foreach ( array( false, true ) as $browserUrl ) {
-				$view = $this->view( array( 'use_browser_url' => $browserUrl ) + $settings, array(), $address );
+				$view = $this->view( array( 'use_browser_url' => $browserUrl, 'campaign_name' => $browserUrl ? '' : 'Share buttons' ) + $settings, array(), $address );
 				$this->assertSame( '1', $this->groups( $view ), $page );
 				$this->assertStringContainsString( rawurlencode( home_url( '/' ) ), $view['footer'], $page );
+				$this->assertSame( $browserUrl, false === strpos( $view['footer'], rawurlencode( home_url( '/?utm_source=facebook&' ) ) ), $page );
 				$this->assertStringNotContainsString( self::ORDER_KEY, $view['footer'], $page );
 				$this->assertStringNotContainsString( 'data-hssb-browser-url', $view['footer'], $page );
 				$this->assertSame( home_url( '/' ), zm_sh_curentPageURL(), $page );

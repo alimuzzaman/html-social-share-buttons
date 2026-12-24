@@ -139,7 +139,8 @@ final class SettingsRequestSanitizer {
 			isset( $input['floating_position'] ) ? $input['floating_position'] : null,
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['floating_singular_only'] ) ? $input['floating_singular_only'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['product_summary'] ) ? $input['product_summary'] : false ),
-			OptionSettingsTruthiness::isStrictBoolean( isset( $input['hide_on_customer_pages'] ) ? $input['hide_on_customer_pages'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['hide_on_customer_pages'] ) ? $input['hide_on_customer_pages'] : false ),
+			isset( $input['campaign_name'] ) ? $input['campaign_name'] : ''
 		);
 	}
 

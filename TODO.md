@@ -12,9 +12,10 @@ own compatibility, privacy, and runtime evidence before implementation.
 - [ ] Add a broader user-facing URL mode (`permalink`, `current request`, or
       `custom`) after the opt-in browser URL mode is proven across shortcodes,
       blocks, widgets, builders, AJAX, and legacy calls.
-- [ ] Add an explicit query-parameter policy for functional arguments versus
-      tracking arguments. Do not strip `utm_*`, `fbclid`, `gclid`, or similar
-      values by default until preview/editor and repeated-key cases are tested.
+- [x] Add an explicit query-parameter policy for functional arguments versus
+      tracking arguments. By default a shared address keeps all of them. With a
+      campaign name, the `utm_*` tags and the click IDs of ads leave the address, and
+      the tags of the button take their place (3.12.0).
 - [x] Add Copy Link with a real link fallback, Clipboard API enhancement,
       keyboard support, and screen-reader status feedback (3.4.0).
 - [x] Validate native Web Share and its deterministic Copy link/direct-link fallback for 3.5.0.

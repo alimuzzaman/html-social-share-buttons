@@ -43,7 +43,7 @@ function setup(options = {}) {
 			'data-hssb-copied-label': 'Link copied', 'data-hssb-copy-failed-label': 'Could not copy the link',
 			'aria-label': 'Copy link',
 			...(options.browserUrl ? {
-				'data-hssb-browser-descriptor': JSON.stringify({ template: '%%permalink%%', permalink_slot: '%%permalink%%', encoding: 'raw' }),
+				'data-hssb-browser-descriptor': JSON.stringify({ template: '%%permalink%%', permalink_slot: '%%permalink%%', encoding: 'raw', tags: options.tags }),
 				'data-hssb-server-href': url,
 			} : {}),
 		}));
@@ -165,6 +165,11 @@ function setup(options = {}) {
 	browser.window.location.href = 'https://example.test/updated/?q=%26&q=2#new';
 	browser.click(); await browser.settle();
 	assert.equal(browser.shares[0].url, browser.window.location.href);
+	// While a campaign has a name, the tags that a visitor arrived with stay out of the shared address.
+	const campaign = setup({ browserUrl: true, tags: '' });
+	campaign.window.location.href = 'https://example.test/updated/?utm_source=newsletter&q=2#new';
+	campaign.click(); await campaign.settle();
+	assert.equal(campaign.shares[0].url, 'https://example.test/updated/?q=2#new');
 	const custom = setup(); custom.window.location.href = 'https://unrelated.test/'; custom.click();
 	assert.equal(custom.shares[0].url, 'https://example.test/loop/?a=1&b=2');
 	for (const url of ['javascript:alert(1)', 'mailto:a@example.test', 'not a URL']) {
