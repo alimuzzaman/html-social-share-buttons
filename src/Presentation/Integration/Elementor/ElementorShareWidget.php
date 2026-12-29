@@ -25,6 +25,8 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 	private $networks;
 	private $assets;
 	private $config;
+	/** The settings of one saved element. The widget type itself has none. */
+	private $elementSettings = null;
 
 	/**
 	 * Elementor creates a new widget instance for each stored element using its
@@ -56,6 +58,10 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 			$this->setConfiguredDependencies();
 			$elementData = is_array( $rendererOrData ) ? $rendererOrData : array();
 			$elementArgs = is_array( $settingsOrArgs ) ? $settingsOrArgs : array();
+			if ( ! empty( $elementData ) ) {
+				$this->elementSettings = isset( $elementData['settings'] ) && is_array( $elementData['settings'] )
+					? $elementData['settings'] : array();
+			}
 		}
 
 		/* Elementor initializes its internal data in Widget_Base::__construct(). */
@@ -144,12 +150,44 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 	}
 
 	/**
-	 * Let Elementor load the canonical packs before it paints either the editor
-	 * iframe or the public widget. Dependency discovery can run before display
-	 * settings are hydrated, so this method deliberately does not read settings
-	 * or render. WordPress deduplicates the registered handles.
+	 * Elementor asks a saved element for its styles when the page is saved, and loads the list in the
+	 * head for visitors. For the page inside the editor it asks the widget type, which has no settings.
 	 */
 	public function get_style_depends() {
+		return null === $this->elementSettings || $this->isPreviewPage()
+			? $this->stylesOfEveryChoice()
+			: $this->stylesOfElement( $this->elementSettings );
+	}
+
+	/**
+	 * Elementor keeps the list with the page. What the plugin settings decide stands in it under a name
+	 * of its own, so a later change of the settings needs no new list.
+	 */
+	private function stylesOfElement( array $settings ) {
+		$icons = $this->normalizeIconSelection(
+			isset( $settings['icons'] ) ? $settings['icons'] : $this->defaultNetworks()
+		);
+		if ( empty( $icons ) ) {
+			return array();
+		}
+
+		$iconSet = $this->ownIconSet( isset( $settings['iconset'] ) ? $settings['iconset'] : 'inherit' );
+		$handles = array(
+			'' === $iconSet ? ElementorRegistrar::SITE_ICON_SET_STYLE : 'social-share-' . $iconSet,
+			ElementorRegistrar::SITE_APPEARANCE_STYLE,
+		);
+		$ownStyle = new ButtonStyle();
+		if ( array() !== $ownStyle->with( $settings )->modifiers() ) {
+			$handles[] = $this->config->buttonAppearanceStyleHandle();
+		}
+		if ( isset( $icons['native'] ) ) {
+			$handles[] = 'social-share-hssb-native-share';
+		}
+
+		return $handles;
+	}
+
+	private function stylesOfEveryChoice() {
 		$handles = array();
 		foreach ( $this->iconSets->all() as $iconSet ) {
 			$handles[] = 'social-share-' . sanitize_key( $iconSet->id() );
@@ -343,12 +381,18 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 	}
 
 	private function resolveIconSet( $iconSet ) {
-		$iconSet = sanitize_key( $this->scalar( $iconSet, 'inherit' ) );
-		if ( 'inherit' === $iconSet || ! $this->iconSets->has( $iconSet ) ) {
-			return $this->settings->load()->iconSetId();
-		}
+		$iconSet = $this->ownIconSet( $iconSet );
 
-		return $iconSet;
+		return '' === $iconSet ? $this->settings->load()->iconSetId() : $iconSet;
+	}
+
+	/**
+	 * The icon set that an element names itself, or nothing when it follows the plugin settings.
+	 */
+	private function ownIconSet( $iconSet ) {
+		$iconSet = sanitize_key( $this->scalar( $iconSet, 'inherit' ) );
+
+		return 'inherit' !== $iconSet && $this->iconSets->has( $iconSet ) ? $iconSet : '';
 	}
 
 	private function resolveShape( $shape ) {

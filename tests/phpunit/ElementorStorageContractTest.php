@@ -191,6 +191,64 @@ namespace {
 			$this->assertTrue( wp_style_is( 'social-share-flat', 'registered' ) );
 		}
 
+		/**
+		 * Elementor stores this list with the page and loads it in the head.
+		 */
+		public function testASavedElementNamesTheStylesItNeedsAndNoOthers(): void {
+			$class = get_class( $this->widget );
+			$site = array( 'hssb-site-icon-set', 'hssb-site-appearance' );
+			$inherit = array_fill_keys( array( 'iconset', 'size', 'color', 'labels', 'alignment' ), 'inherit' );
+			$elements = array(
+				'nothing chosen'       => array( array(), $site ),
+				'everything inherited' => array( $inherit, $site ),
+				'own icon set'         => array( array( 'iconset' => 'flat' ), array( 'social-share-flat', 'hssb-site-appearance' ) ),
+				'icon set that left'   => array( array( 'iconset' => 'gone' ), $site ),
+				'own size'             => array( array( 'size' => 'large' ), array_merge( $site, array( 'hssb-button-appearance' ) ) ),
+				'own alignment'        => array( array( 'alignment' => 'center' ), array_merge( $site, array( 'hssb-button-appearance' ) ) ),
+				'own usual look'       => array( array( 'size' => 'default', 'color' => 'brand', 'labels' => 'hide' ), $site ),
+				'share button'         => array( array( 'icons' => array( 'facebook', 'native' ) ), array_merge( $site, array( 'social-share-hssb-native-share' ) ) ),
+				'malformed'            => array( array( 'iconset' => array( 'flat' ), 'icons' => 'native', 'size' => array( 'large' ) ), $site ),
+				'no network'           => array( array( 'icons' => array() ), array() ),
+				'networks that left'   => array( array( 'icons' => array( 'gone' ) ), array() ),
+			);
+			$options = array(
+				'usual'              => array( array(), array() ),
+				'other look'         => array( array( 'iconset' => 'tabler-outline', 'button_appearance' => 'framed' ), array( 'hssb-button-appearance' ) ),
+				'share button'       => array( array( 'iconset' => 'flat', 'show_labels' => '1', 'icons' => array( 'native' => '1' ) ), array( 'hssb-button-appearance' ) ),
+				'icon set that left' => array( array( 'iconset' => 'gone' ), array() ),
+			);
+			foreach ( $options as $site => list( $settings, $look ) ) {
+				update_option( 'zm_shbt_fld', $settings );
+				// A visitor's request registers the styles once, with the settings of that moment.
+				wp_deregister_style( 'hssb-site-icon-set' );
+				wp_deregister_style( 'hssb-site-appearance' );
+				$plugin = \Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi::plugin();
+				$plugin->elementor()->registerWidget( new class() { public function register() {} } );
+				$this->assertSame( $look, wp_styles()->registered['hssb-site-appearance']->deps, $site );
+				foreach ( $elements as $name => list( $chosen, $expected ) ) {
+					hssb_test_start_page_view();
+					$element = new $class( array( 'settings' => $chosen ) + $this->contract['document_element'], array() );
+					$handles = $element->get_style_depends();
+					$this->assertSame( $expected, $handles, "{$site}, {$name}" );
+
+					$loaded = array();
+					foreach ( $handles as $handle ) {
+						$style = wp_styles()->registered[ $handle ];
+						$loaded = array_merge( $loaded, $style->src ? array( $handle ) : $style->deps );
+					}
+					$this->assertSame( array(), array_filter( $loaded, static function ( $handle ) { return ! wp_styles()->registered[ $handle ]->src; } ) );
+					$element->contractRenderStoredData();
+					foreach ( array_keys( $plugin->frontend()->assets()->stylesheets() ) as $id ) {
+						$this->assertContains( 'hssb-button-appearance' === $id ? $id : 'social-share-' . $id, $loaded, "{$site}, {$name}" );
+					}
+				}
+			}
+			$this->assertSame( array( 'social-share-default' ), wp_styles()->registered['hssb-site-icon-set']->deps );
+			wp_deregister_style( 'hssb-site-icon-set' );
+			wp_deregister_style( 'hssb-site-appearance' );
+			hssb_test_start_page_view();
+		}
+
 		public function testElementorEditorPreviewIncludesTheRenderedIconRules(): void {
 			\Elementor\Plugin::$instance = (object) array(
 				'editor' => new class() {
@@ -238,6 +296,7 @@ namespace {
 						public function is_preview_mode() { return $this->value; }
 					};
 			};
+			$class = get_class( $this->widget );
 			$optional = array( 'hssb-button-appearance', 'social-share-hssb-native-share' );
 			$states = array(
 				'public page'                  => array( null, array() ),
@@ -249,6 +308,8 @@ namespace {
 			foreach ( $states as $state => list( $elementor, $expected ) ) {
 				\Elementor\Plugin::$instance = $elementor;
 				$this->assertSame( $expected, array_values( array_intersect( $this->widget->get_style_depends(), $optional ) ), $state );
+				$stored = new $class( $this->contract['document_element'], array() );
+				$this->assertSame( $expected ? $this->widget->get_style_depends() : array( 'social-share-flat', 'hssb-site-appearance' ), $stored->get_style_depends(), $state );
 			}
 		}
 

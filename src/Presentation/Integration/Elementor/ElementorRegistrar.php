@@ -11,6 +11,10 @@ use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
 
 final class ElementorRegistrar {
+	/* Styles without a file. WordPress prints the stylesheets they need instead. */
+	const SITE_ICON_SET_STYLE   = 'hssb-site-icon-set';
+	const SITE_APPEARANCE_STYLE = 'hssb-site-appearance';
+
 	private $renderer;
 	private $settings;
 	private $iconSets;
@@ -122,6 +126,21 @@ final class ElementorRegistrar {
 			'social-share-hssb-native-share',
 			$this->config->nativeShareStylesheet(),
 			array(),
+			$this->config->version()
+		);
+
+		$settings = $this->settings->load();
+		$iconSetId = $this->iconSets->has( $settings->iconSetId() ) ? $settings->iconSetId() : 'default';
+		wp_register_style(
+			self::SITE_ICON_SET_STYLE,
+			false,
+			array( 'social-share-' . sanitize_key( $iconSetId ) ),
+			$this->config->version()
+		);
+		wp_register_style(
+			self::SITE_APPEARANCE_STYLE,
+			false,
+			$settings->needsAppearanceStylesheet() ? array( $this->config->buttonAppearanceStyleHandle() ) : array(),
 			$this->config->version()
 		);
 	}

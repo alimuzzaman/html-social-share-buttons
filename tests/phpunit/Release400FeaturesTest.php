@@ -299,7 +299,7 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 		set_current_screen( 'front' );
 		$post = self::factory()->post->create( array( 'post_content' => wp_slash( '<!-- wp:html-social-share/social-links ' . $attributes . '/-->' ) ) );
 		$this->go_to( get_permalink( $post ) );
-		wp_dequeue_style( 'social-share-flat' );
+		hssb_test_start_page_view();
 
 		LegacyApi::plugin()->frontend()->enqueueHeadStyles();
 

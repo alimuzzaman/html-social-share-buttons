@@ -107,15 +107,7 @@ final class HookedShareUrlResolver implements ShareUrlResolver {
 			return array();
 		}
 
-		$resolvedTemplate = str_replace(
-			array( '%%title%%', '%%description%%', '%%imageurl%%' ),
-			array(
-				rawurlencode( $context->title() ),
-				rawurlencode( $context->description() ),
-				rawurlencode( $context->imageUrl() ),
-			),
-			$template
-		);
+		$resolvedTemplate = $context->fill( $template );
 		if ( ! $this->hasSafeDescriptorProtocol( $resolvedTemplate ) ) {
 			return array();
 		}

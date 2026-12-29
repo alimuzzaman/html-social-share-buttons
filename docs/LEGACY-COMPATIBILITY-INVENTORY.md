@@ -163,6 +163,8 @@ versus JSON behavior are covered by the isolated AJAX suite.
 | WPBakery localized object | `zm_sh` |
 | Frontend icon styles | `social-share-{iconset}` |
 | Default frontend style | `social-share-default` |
+| Rules that show the icons | new in 4.0.2: `hssb-icons`, then `hssb-icons-2` and so on for icons that come after the head |
+| Styles that Elementor stores for an element that follows the settings | new in 4.0.2: `hssb-site-icon-set`, `hssb-site-appearance` |
 
 Frontend DOM/API identifiers that must remain covered include:
 

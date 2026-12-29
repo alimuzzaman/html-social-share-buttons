@@ -2,10 +2,17 @@
 
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\HookRegistrar;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginFactory;
+use Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults;
 
 final class CanonicalKernelTest extends WP_UnitTestCase {
+	protected function tearDown(): void {
+		// WordPress takes back the hooks of a second plugin, but not its shortcode.
+		LegacyApi::plugin()->shortcode()->register();
+		parent::tearDown();
+	}
+
 	public function testCanonicalInstallationConstantsAreDefinedByTheEntryPoint(): void {
 		$this->assertTrue( defined( 'HSSB_PLUGIN_FILE' ) );
 		$this->assertTrue( defined( 'HSSB_PLUGIN_DIR' ) );

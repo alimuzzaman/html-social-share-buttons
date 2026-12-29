@@ -191,9 +191,11 @@ final class VisibleContent {
 	}
 
 	/**
+	 * The synced patterns that these blocks use, also those inside each other, each once.
+	 *
 	 * @return array[] Blocks of the synced patterns by post ID.
 	 */
-	private static function patterns( array $blocks, array $found = array() ) {
+	public static function patterns( array $blocks, array $found = array() ) {
 		foreach ( $blocks as $block ) {
 			$id = 'core/block' === $block['blockName'] && isset( $block['attrs']['ref'] ) ? absint( $block['attrs']['ref'] ) : 0;
 			$pattern = $id && ! isset( $found[ $id ] ) ? get_post( $id ) : null;

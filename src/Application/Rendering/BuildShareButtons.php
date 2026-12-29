@@ -103,15 +103,7 @@ final class BuildShareButtons {
 			? ResolveShareUrl::copyDescriptor()
 			: array(
 				'permalink_slot' => '%%permalink%%',
-				'template'       => str_replace(
-					array( '%%title%%', '%%description%%', '%%imageurl%%' ),
-					array(
-						rawurlencode( $context->title() ),
-						rawurlencode( $context->description() ),
-						rawurlencode( $context->imageUrl() ),
-					),
-					$template
-				),
+				'template'       => $context->fill( $template ),
 			);
 		$tags = CampaignTags::forNetwork( $network, $campaignName, $template );
 

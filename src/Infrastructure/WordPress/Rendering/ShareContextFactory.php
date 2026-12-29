@@ -43,7 +43,9 @@ final class ShareContextFactory {
 			$this->permalink( $postId ),
 			$this->extensions->shareTitle( $this->plainText( $title ) ),
 			$this->description( $postId ),
-			$this->imageUrl( $postId )
+			function () use ( $postId ) {
+				return $this->imageUrl( $postId );
+			}
 		);
 	}
 

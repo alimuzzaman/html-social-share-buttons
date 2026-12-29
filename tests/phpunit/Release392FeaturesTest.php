@@ -345,6 +345,23 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 		$this->assertSame( array( '0 0 0', '' ), array( $this->groups( $view ), $view['head'] ) );
 	}
 
+	/**
+	 * Since version 4.0.2 the head has only the styles of what this page shows.
+	 */
+	public function testTheHeadHasTheStylesOfTheRowAlone(): void {
+		$rails = array( 'product_summary' => true, 'floating_position' => 'top' ) + self::AROUND;
+		$cases = array(
+			'rails and row'      => array( $rails, '1 0 1', 'social-share-flat hssb-button-appearance' ),
+			'products off'       => array( array( 'post_types' => array( 'post' ) ) + $rails, '1 0 0', 'social-share-flat' ),
+			'no buttons'         => array( array( 'icons' => array() ) + $rails, '0 0 0', '' ),
+			'links not in a row' => array( array( 'icons' => array(), 'profile_links' => array( 'x' => 'https://x.com/example' ), 'profile_link_placements' => array( 'show_after_post' => 'none' ), 'post_types' => array( 'post' ) ) + $rails, '0 0 0', '' ),
+		);
+		foreach ( $cases as $name => list( $settings, $groups, $head ) ) {
+			$view = $this->view( $settings );
+			$this->assertSame( array( $groups, $head ), array( $this->groups( $view ), $view['head'] ), $name );
+		}
+	}
+
 	public function testNoRowStandsWhereAShortcodeShowsAProduct(): void {
 		$query = $GLOBALS['wp_query'];
 		$withOtherQuery = function () use ( &$query ) {

@@ -96,9 +96,10 @@
 	box-shadow: var(--hssb-shadow);
 }
 
-.zmshbt.hssb-appearance--minimal a:focus,
-.zmshbt.hssb-appearance--framed a:focus,
-.zmshbt.hssb-appearance--soft-shadow a:focus {
+/* `[class]` keeps the ring of these looks when the icon set of another element is printed later. */
+.zmshbt[class].hssb-appearance--minimal a:focus,
+.zmshbt[class].hssb-appearance--framed a:focus,
+.zmshbt[class].hssb-appearance--soft-shadow a:focus {
 	outline: 2px solid #f9f9f9;
 	outline: 2px solid var(--hssb-focus-inner);
 	outline-offset: 2px;
@@ -106,19 +107,19 @@
 	box-shadow: 0 0 0 4px var(--hssb-focus-outer);
 }
 
-.zmshbt.hssb-appearance--soft-shadow a:focus {
+.zmshbt[class].hssb-appearance--soft-shadow a:focus {
 	box-shadow: 0 2px 8px rgb(0 0 0 / 16%), 0 0 0 4px #193146;
 	box-shadow: var(--hssb-shadow), 0 0 0 4px var(--hssb-focus-outer);
 }
 
-.zmshbt.hssb-appearance--minimal a:focus:not(:focus-visible),
-.zmshbt.hssb-appearance--framed a:focus:not(:focus-visible),
-.zmshbt.hssb-appearance--soft-shadow a:focus:not(:focus-visible) {
+.zmshbt[class].hssb-appearance--minimal a:focus:not(:focus-visible),
+.zmshbt[class].hssb-appearance--framed a:focus:not(:focus-visible),
+.zmshbt[class].hssb-appearance--soft-shadow a:focus:not(:focus-visible) {
 	outline: 0;
 	box-shadow: none;
 }
 
-.zmshbt.hssb-appearance--soft-shadow a:focus:not(:focus-visible) {
+.zmshbt[class].hssb-appearance--soft-shadow a:focus:not(:focus-visible) {
 	box-shadow: 0 2px 8px rgb(0 0 0 / 16%);
 	box-shadow: var(--hssb-shadow);
 }

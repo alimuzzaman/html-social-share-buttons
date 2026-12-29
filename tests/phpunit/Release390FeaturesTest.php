@@ -77,7 +77,7 @@ final class Release390FeaturesTest extends WP_UnitTestCase {
 		$pages = array();
 		foreach ( $this->urls as $name => $url ) {
 			$this->go_to( $url );
-			wp_styles()->queue = array();
+			hssb_test_start_page_view();
 			$frontend->enqueueHeadStyles();
 			$styles = wp_styles()->queue;
 			ob_start();

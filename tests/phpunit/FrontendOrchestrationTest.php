@@ -276,7 +276,7 @@ final class FrontendOrchestrationTest extends WP_UnitTestCase {
 			$emptyController->detectExclusion();
 			$this->assertTrue( $emptyController->isExcluded() );
 
-			wp_dequeue_style( 'social-share-default' );
+			hssb_test_start_page_view();
 			wp_deregister_style( 'social-share-default' );
 			wp_dequeue_script( 'hssb-copy-link' );
 			wp_deregister_script( 'hssb-copy-link' );
@@ -286,7 +286,7 @@ final class FrontendOrchestrationTest extends WP_UnitTestCase {
 			$emptyFooter = (string) ob_get_clean();
 
 			$this->assertSame( '', $emptyFooter );
-			$this->assertNotContains( 'social-share-default', wp_styles()->queue );
+			$this->assertSame( array(), wp_styles()->queue );
 			$this->assertNotContains( 'hssb-copy-link', wp_scripts()->queue );
 
 			$explicitAssets     = $emptyAssets->fresh();
@@ -317,13 +317,12 @@ final class FrontendOrchestrationTest extends WP_UnitTestCase {
 			$explicitController->footer();
 			$explicitFooter = (string) ob_get_clean();
 
-			$this->assertStringNotContainsString( 'zmshbt left', $explicitFooter );
-			$this->assertStringNotContainsString( 'zmshbt right', $explicitFooter );
-			$this->assertStringContainsString( '.zmshbt.default.square .facebook', $explicitFooter );
-			$this->assertContains( 'social-share-default', wp_styles()->queue );
+			$this->assertSame( '', $explicitFooter );
+			$this->assertSame( array( 'social-share-default', 'hssb-icons' ), wp_styles()->queue );
+			$this->assertStringContainsString( '.zmshbt.default.square .facebook', wp_styles()->registered['hssb-icons']->extra['after'][0] );
 			$this->assertContains( 'hssb-copy-link', wp_scripts()->queue );
 		} finally {
-			wp_dequeue_style( 'social-share-default' );
+			hssb_test_start_page_view();
 			wp_deregister_style( 'social-share-default' );
 			wp_dequeue_script( 'hssb-copy-link' );
 			wp_deregister_script( 'hssb-copy-link' );

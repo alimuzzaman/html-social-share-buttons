@@ -192,22 +192,22 @@
 	box-shadow: 0 2px 8px rgb(0 0 0 / 16%);
 	box-shadow: var(--hssb-shadow);
 }
-.zmshbt.hssb-appearance--minimal button.hssb-native-button:focus,.zmshbt.hssb-appearance--framed button.hssb-native-button:focus,.zmshbt.hssb-appearance--soft-shadow button.hssb-native-button:focus{
+.zmshbt[class].hssb-appearance--minimal button.hssb-native-button:focus,.zmshbt[class].hssb-appearance--framed button.hssb-native-button:focus,.zmshbt[class].hssb-appearance--soft-shadow button.hssb-native-button:focus{
 	outline: 2px solid #f9f9f9;
 	outline: 2px solid var(--hssb-focus-inner);
 	outline-offset: 2px;
 	box-shadow: 0 0 0 4px #193146;
 	box-shadow: 0 0 0 4px var(--hssb-focus-outer);
 }
-.zmshbt.hssb-appearance--soft-shadow button.hssb-native-button:focus{
+.zmshbt[class].hssb-appearance--soft-shadow button.hssb-native-button:focus{
 	box-shadow: 0 2px 8px rgb(0 0 0 / 16%), 0 0 0 4px #193146;
 	box-shadow: var(--hssb-shadow), 0 0 0 4px var(--hssb-focus-outer);
 }
-.zmshbt.hssb-appearance--minimal button.hssb-native-button:focus:not(:focus-visible),.zmshbt.hssb-appearance--framed button.hssb-native-button:focus:not(:focus-visible),.zmshbt.hssb-appearance--soft-shadow button.hssb-native-button:focus:not(:focus-visible){
+.zmshbt[class].hssb-appearance--minimal button.hssb-native-button:focus:not(:focus-visible),.zmshbt[class].hssb-appearance--framed button.hssb-native-button:focus:not(:focus-visible),.zmshbt[class].hssb-appearance--soft-shadow button.hssb-native-button:focus:not(:focus-visible){
 	outline: 0;
 	box-shadow: none;
 }
-.zmshbt.hssb-appearance--soft-shadow button.hssb-native-button:focus:not(:focus-visible){
+.zmshbt[class].hssb-appearance--soft-shadow button.hssb-native-button:focus:not(:focus-visible){
 	box-shadow: 0 2px 8px rgb(0 0 0 / 16%);
 	box-shadow: var(--hssb-shadow);
 }

@@ -160,5 +160,10 @@ test.describe( 'Elementor integration', () => {
 		await expect(
 			page.locator( '.zmshbt.in_elementor' )
 		).not.toContainText( builderStorage.elementor.settings.title );
+		// Elementor stores which styles the page needs. The widget names its own icon set, not all of them.
+		await expect( page.locator( `#social-share-${ builderStorage.elementor.settings.iconset }-css` ) ).toHaveCount( 1 );
+		for ( const iconSet of [ 'long-shadows', 'prajin', 'tabler-outline' ] ) {
+			await expect( page.locator( `#social-share-${ iconSet }-css` ) ).toHaveCount( 0 );
+		}
 	} );
 } );

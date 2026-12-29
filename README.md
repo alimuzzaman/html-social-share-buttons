@@ -5,9 +5,9 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 4.0.1 adds a default share image, a button that takes images from the media library,
-and social preview tags for categories, tags, author pages and the WooCommerce shop. Sites
-that have the preview tags on get them on those lists. Buttons and pages look the same as before.
+Version 4.0.2 loads the styles of the buttons in the head on block themes, so the page no
+longer moves while it loads. A page made with Elementor loads only the icon set it uses. An
+automatic placement without any button prints nothing. The buttons look the same as before.
 
 ## Features
 
@@ -41,6 +41,9 @@ that have the preview tags on get them on those lists. Buttons and pages look th
 - Button size, brand or gray color, network names, and alignment. They are set for
   the whole site, and one block, shortcode, widget or builder element can differ.
 - A list for the order of the buttons, in the settings and in the sidebar of the blocks.
+- Styles in the head of the page. On a block theme that covers every button, also in a
+  header or a synced pattern. On a classic theme it covers the automatic buttons, and the
+  blocks, synced patterns and shortcodes in the content of a post.
 - Six local icon sets. Bootstrap Solid is the new-install default. The
   historical Default pack remains available only to existing selections;
   Flat, Long Shadow, Prajin, Bootstrap Solid, and Tabler Outline support

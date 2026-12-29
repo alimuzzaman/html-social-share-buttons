@@ -18,6 +18,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\WooC
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Translation\TranslationLoader;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ViewerVisibilityPolicy;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\VisibleContent;
 
 /**
  * The canonical owner of automatic frontend placement and frontend assets.
@@ -342,6 +343,9 @@ final class FrontendController {
 	 * Pre-enqueue CSS in <head> when automatic placements or detected post
 	 * blocks/shortcodes are expected on the current request to minimize
 	 * Cumulative Layout Shift (CLS).
+	 *
+	 * A block theme renders its whole template before the head. What stands in it is known by now,
+	 * also in a header, a synced pattern or a list of posts.
 	 */
 	public function enqueueHeadStyles() {
 		if ( is_admin() || null === $this->iconSets || null === $this->iconAssets || null === $this->config ) {
@@ -349,17 +353,15 @@ final class FrontendController {
 		}
 
 		$settings = $this->settings();
-		$detected = $this->detectPostPlacementRequirements( $settings );
-		$hasAutoPlacement = ! $this->excluded
-			&& $this->visibility->allows( $settings, $this->currentPostId() )
-			&& $this->hasActiveAutomaticPlacement( $settings );
+		$detected = $this->withRenderedStyles( $this->detectPostPlacementRequirements( $settings ) );
+		$placements = $this->automaticPlacements( $settings );
 
-		if ( ! $hasAutoPlacement && empty( $detected['iconsets'] ) ) {
+		if ( empty( $placements ) && empty( $detected['iconsets'] ) ) {
 			return;
 		}
 
 		$iconSetIds = $detected['iconsets'];
-		if ( $hasAutoPlacement ) {
+		if ( $placements ) {
 			$defaultSetId = $this->iconSets->has( $settings->iconSetId() ) ? $settings->iconSetId() : 'default';
 			$iconSetIds[ $defaultSetId ] = $defaultSetId;
 		}
@@ -377,11 +379,10 @@ final class FrontendController {
 			);
 		}
 
-		$floatingEnabled = $hasAutoPlacement && ! empty( $this->floatingPlacements( $settings ) );
 		if (
 			$settings->needsAppearanceStylesheet() ||
 			! empty( $detected['appearance'] ) ||
-			( $floatingEnabled && array() !== $settings->floatingModifiers() )
+			( array_intersect( array( Placement::LEFT, Placement::RIGHT ), $placements ) && array() !== $settings->floatingModifiers() )
 		) {
 			wp_enqueue_style(
 				$this->config->buttonAppearanceStyleHandle(),
@@ -392,7 +393,7 @@ final class FrontendController {
 		}
 
 		$networkStates = $settings->networkStates();
-		$needsNativeStyle = ( $hasAutoPlacement && ! empty( $networkStates['native'] ) ) || ! empty( $detected['native'] );
+		$needsNativeStyle = ( $placements && ! empty( $networkStates['native'] ) ) || ! empty( $detected['native'] );
 		if ( $needsNativeStyle && '' !== $this->config->nativeShareStylesheet() ) {
 			wp_enqueue_style(
 				'social-share-hssb-native-share',
@@ -400,6 +401,9 @@ final class FrontendController {
 				array(),
 				$this->config->version()
 			);
+		}
+		if ( $this->assets->hasCollectedAssets() ) {
+			$this->assets->enqueueIconStyles( $settings->autoHideEnabled() );
 		}
 	}
 
@@ -463,6 +467,9 @@ final class FrontendController {
 			$options['profile_links'] = $this->settings()->profileLinks();
 		}
 		$outcome = $this->renderer->render( $options, (int) $contextPostId );
+		if ( ! empty( $options['needs_a_button'] ) && array() === $outcome->printedIcons() ) {
+			return '';
+		}
 		( $assets ? $assets : $this->assets )->collect( $outcome );
 
 		return $outcome->html();
@@ -594,6 +601,8 @@ final class FrontendController {
 				? $renderPlacement[ $placement ] : RenderPlacement::PHP_API,
 			'browser_url_eligible' => (bool) $browserUrlEligible,
 			'browser_url_source'   => $browserUrlEligible ? (string) ( $browserUrlSource ? $browserUrlSource : 'automatic_singular' ) : '',
+			// The heading alone would announce buttons that are not there.
+			'needs_a_button'       => true,
 		);
 	}
 
@@ -631,8 +640,8 @@ final class FrontendController {
 
 	private function flushFooterAssets( Settings $settings ) {
 		$this->assets->enqueueStyles();
+		$this->assets->enqueueIconStyles( $settings->autoHideEnabled() );
 		$this->assets->enqueueScripts();
-		echo $this->assets->inlineIconStyles( $settings->autoHideEnabled() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	private function isInMainContentContext() {
@@ -711,23 +720,49 @@ final class FrontendController {
 		return $this->floatingPlacement->enabled( $settings, is_singular() && ! $isShop );
 	}
 
-	private function hasActiveAutomaticPlacement( Settings $settings ) {
-		if ( $this->hasProductSummary( $settings ) ) {
-			return true;
+	/**
+	 * The placements that the settings alone put on this page.
+	 *
+	 * @return string[]
+	 */
+	private function automaticPlacements( Settings $settings ) {
+		if ( $this->excluded || ! $this->visibility->allows( $settings, $this->currentPostId() ) || $this->hidesOnThisPage( $settings ) ) {
+			return array();
 		}
 		$isSingular = is_singular();
-		if ( $this->hidesOnThisPage( $settings ) || ( $isSingular && ! $this->allowsCurrentPostType( $settings ) ) ) {
-			return false;
+		$placements = array();
+		if ( ! $isSingular || $this->allowsCurrentPostType( $settings ) ) {
+			$placements = $this->floatingPlacements( $settings );
+			if ( $isSingular ) {
+				$inContent = array( Placement::BEFORE_CONTENT, Placement::AFTER_CONTENT );
+				$placements = array_merge( $placements, array_intersect( $inContent, array_keys( array_filter( $settings->placements() ) ) ) );
+			}
 		}
-		if ( ! empty( $this->floatingPlacements( $settings ) ) ) {
-			return true;
+		if ( $this->hasProductSummary( $settings ) ) {
+			$placements[] = Placement::AFTER_CONTENT;
 		}
-		$placements = $settings->placements();
 
-		return $isSingular && (
-			! empty( $placements[ Placement::BEFORE_CONTENT ] ) ||
-			! empty( $placements[ Placement::AFTER_CONTENT ] )
+		return array_filter(
+			$placements,
+			static function ( $placement ) use ( $settings ) {
+				return array() !== $settings->networkStates()
+					|| ( array() !== $settings->profileLinks() && 'none' !== $settings->profileLinkMode( $placement ) );
+			}
 		);
+	}
+
+	private function withRenderedStyles( array $result ) {
+		foreach ( array_keys( $this->assets->stylesheets() ) as $id ) {
+			if ( $this->config->buttonAppearanceStyleHandle() === $id ) {
+				$result['appearance'] = true;
+			} elseif ( 'hssb-native-share' === $id ) {
+				$result['native'] = true;
+			} else {
+				$result['iconsets'][ $id ] = $id;
+			}
+		}
+
+		return $result;
 	}
 
 	private function detectPostPlacementRequirements( Settings $settings ) {
@@ -747,25 +782,52 @@ final class FrontendController {
 			return $result;
 		}
 
+		foreach ( array_merge( array( $post->post_content ), $this->patternContents( $post->post_content ) ) as $content ) {
+			$this->requireStylesOfContent( $content, $settings, $result );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * What is saved in the synced patterns of this content. The page prints it as if it stood there.
+	 *
+	 * @return string[]
+	 */
+	private function patternContents( $content ) {
+		$contents = array();
+		if ( has_block( 'core/block', $content ) ) {
+			foreach ( array_keys( VisibleContent::patterns( parse_blocks( $content ) ) ) as $id ) {
+				$pattern = get_post( $id );
+				if ( 'wp_block' === $pattern->post_type && 'publish' === $pattern->post_status && '' === $pattern->post_password ) {
+					$contents[] = $pattern->post_content;
+				}
+			}
+		}
+
+		return $contents;
+	}
+
+	private function requireStylesOfContent( $content, Settings $settings, array &$result ) {
 		if ( function_exists( 'has_block' ) && function_exists( 'parse_blocks' ) ) {
-			$hasShareBlock = has_block( $this->config->shareBlockName(), $post );
-			$hasLinksBlock = has_block( $this->config->socialLinksBlockName(), $post );
-			$hasQuoteBlock = has_block( $this->config->shareQuoteBlockName(), $post );
+			$hasShareBlock = has_block( $this->config->shareBlockName(), $content );
+			$hasLinksBlock = has_block( $this->config->socialLinksBlockName(), $content );
+			$hasQuoteBlock = has_block( $this->config->shareQuoteBlockName(), $content );
 			if ( $hasShareBlock || $hasLinksBlock || $hasQuoteBlock ) {
-				$this->collectBlockRequirements( parse_blocks( $post->post_content ), $settings, $result );
+				$this->collectBlockRequirements( parse_blocks( $content ), $settings, $result );
 			}
 		}
 
 		if ( function_exists( 'has_shortcode' ) && function_exists( 'get_shortcode_regex' ) && function_exists( 'shortcode_parse_atts' ) ) {
 			$matchedTags = array();
 			foreach ( $this->config->shortcodeAliases() as $shortcode ) {
-				if ( has_shortcode( $post->post_content, $shortcode ) ) {
+				if ( has_shortcode( $content, $shortcode ) ) {
 					$matchedTags[] = $shortcode;
 				}
 			}
 			if ( ! empty( $matchedTags ) ) {
 				$pattern = get_shortcode_regex( $matchedTags );
-				if ( preg_match_all( '/' . $pattern . '/s', $post->post_content, $matches, PREG_SET_ORDER ) ) {
+				if ( preg_match_all( '/' . $pattern . '/s', $content, $matches, PREG_SET_ORDER ) ) {
 					foreach ( $matches as $match ) {
 						$atts = shortcode_parse_atts( isset( $match[3] ) ? $match[3] : '' );
 						$atts = is_array( $atts ) ? $atts : array();
@@ -785,8 +847,6 @@ final class FrontendController {
 				}
 			}
 		}
-
-		return $result;
 	}
 
 	/**
