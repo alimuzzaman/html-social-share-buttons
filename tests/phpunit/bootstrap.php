@@ -48,6 +48,16 @@ tests_add_filter(
 	}
 );
 
+// The Ajax tests of WordPress run admin_init, and without this each of them asks WordPress.org for updates.
+tests_add_filter(
+	'wp_loaded',
+	static function () {
+		foreach ( array( 'core', 'plugins', 'themes' ) as $type ) {
+			remove_action( 'admin_init', '_maybe_update_' . $type );
+		}
+	}
+);
+
 tests_add_filter(
 	'plugins_loaded',
 	static function () {

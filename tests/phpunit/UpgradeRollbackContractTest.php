@@ -25,9 +25,9 @@ final class UpgradeRollbackContractTest extends WP_UnitTestCase {
 		$this->assertSame(
 			array(
 				'facebook' => true,
+				'x' => true,
 				'linkedin' => true,
 				'mail' => true,
-				'x' => true,
 			),
 			array_intersect_key(
 				$runtime->networkStates(),

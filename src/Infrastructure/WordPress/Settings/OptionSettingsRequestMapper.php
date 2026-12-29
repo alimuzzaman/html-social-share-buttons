@@ -261,7 +261,7 @@ final class OptionSettingsRequestMapper {
 
 		foreach ( $this->mapStoredSubmission( $settings, $input, true ) as $key => $value ) {
 			if ( is_array( $value ) && isset( $replacement[ $key ] ) && is_array( $replacement[ $key ] ) ) {
-				$replacement[ $key ] = array_replace( $replacement[ $key ], $value );
+				$replacement[ $key ] = $value + $replacement[ $key ];
 			} else {
 				$replacement[ $key ] = $value;
 			}
@@ -316,7 +316,7 @@ final class OptionSettingsRequestMapper {
 				}
 			} elseif ( 'icons' === $key ) {
 				if ( is_array( $value ) ) {
-					$icons = $this->sanitizeIcons( $value, $strictAdmin );
+					$icons = $this->sanitizeIcons( $this->inChosenOrder( $value, $input ), $strictAdmin );
 					if ( ! empty( $icons ) ) {
 						$sanitized['icons'] = $icons;
 					}
@@ -408,12 +408,25 @@ final class OptionSettingsRequestMapper {
 				if ( $booleanFields[ $key ] ) {
 					$sanitized[ $key ] = true;
 				}
-			} elseif ( ! $strictAdmin && is_string( $key ) && 1 === preg_match( '/^[a-z0-9_-]+$/i', $key ) && isset( $input[ $key ] ) && $input[ $key ] ) {
+			} elseif ( ! $strictAdmin && 'icon_order' !== $key && is_string( $key ) && 1 === preg_match( '/^[a-z0-9_-]+$/i', $key ) && isset( $input[ $key ] ) && $input[ $key ] ) {
 				$sanitized[ $key ] = true;
 			}
 		}
 
 		return $sanitized;
+	}
+
+	/**
+	 * The settings screen sends its switches column by column, and the chosen
+	 * order in a field of its own. The option keeps the networks in that order.
+	 */
+	private function inChosenOrder( array $icons, array $input ) {
+		if ( ! isset( $input['icon_order'] ) || ! is_string( $input['icon_order'] ) ) {
+			return $icons;
+		}
+		$order = array_flip( explode( ',', $input['icon_order'] ) );
+
+		return array_replace( array_intersect_key( $order, $icons ), $icons );
 	}
 
 	private function sanitizeShape( $value, $fallback ) {

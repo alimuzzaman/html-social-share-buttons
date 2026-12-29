@@ -141,7 +141,7 @@ class ShareWidget extends \WP_Widget {
 		</p>
 		<fieldset>
 			<legend><?php esc_html_e( 'Select Buttons', 'html-social-share-buttons' ); ?></legend>
-			<?php foreach ( $this->networks->all() as $network ) : ?>
+			<?php foreach ( $this->networks->inOrder( array_keys( $this->settings->load()->networkStates() ) ) as $network ) : ?>
 				<label>
 					<input type="checkbox" name="<?php echo esc_attr( $this->get_field_name( 'icons' ) ); ?>[<?php echo esc_attr( $network->id() ); ?>]" value="1" <?php checked( isset( $options['icons'][ $network->id() ] ) ); ?> />
 					<?php echo esc_html( BuilderLabels::network( $network->id(), $network->label() ) ); ?>

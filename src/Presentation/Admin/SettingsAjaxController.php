@@ -167,7 +167,7 @@ final class SettingsAjaxController {
 		$this->verifyIconSetRequest( 'iconset' );
 		$id = sanitize_key( wp_unslash( $_POST['iconset'] ) );
 		try {
-			wp_send_json( $this->iconSets->iconNames( $id ) );
+			wp_send_json( $this->iconSets->iconNames( $id, array_keys( $this->settings->load()->networkStates() ) ) );
 		} catch ( InvalidArgumentException $exception ) {
 			wp_die( 'Invalid iconset' );
 		}

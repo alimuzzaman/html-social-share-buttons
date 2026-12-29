@@ -334,7 +334,8 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 
 	private function networkOptions() {
 		$options = array();
-		foreach ( $this->networks->all() as $network ) {
+		// Elementor saves a selection in the order of this list.
+		foreach ( $this->networks->inOrder( array_keys( $this->settings->load()->networkStates() ) ) as $network ) {
 			$options[ $network->id() ] = BuilderLabels::network( $network->id(), $network->label() );
 		}
 

@@ -5,9 +5,9 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 3.12.0 can add campaign tags to share links, so your statistics show which
-button brought a visitor. It adds them only after you type a campaign name in the
-settings. Existing sites keep their current output.
+Version 3.13.0 has a list that puts the buttons in the order you want, for the whole
+site or for one block. Saving the settings no longer changes the order. Existing sites
+keep their current output.
 
 ## Features
 
@@ -36,6 +36,7 @@ settings. Existing sites keep their current output.
   rendering integration; Legacy keeps the established pack-specific output.
 - Button size, brand or gray color, network names, and alignment. They are set for
   the whole site, and one block, shortcode, widget or builder element can differ.
+- A list for the order of the buttons, in the settings and in the sidebar of the blocks.
 - Six local icon sets. Bootstrap Solid is the new-install default. The
   historical Default pack remains available only to existing selections;
   Flat, Long Shadow, Prajin, Bootstrap Solid, and Tabler Outline support

@@ -1,3 +1,4 @@
+import { createButtonOrder } from '../button-order';
 import { createSettingsComponents } from './components';
 import { attachExcludeSelectorBehavior } from './exclude-selector-behavior';
 import { attachModalBehavior } from './modal-behavior';
@@ -176,6 +177,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 	});
 	attachSettingsRenderer(App, {
 		createElement: e,
+		ButtonOrder: createButtonOrder(wp.element),
 		data: data,
 		iconsets: iconsets,
 		findIconset: findIconset,
@@ -311,6 +313,12 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'iconset':
 					nextOptions.iconset = value;
 					nextOptions = normalizeForIconset(nextOptions);
+					break;
+				case 'button_order':
+					nextOptions.icons = {};
+					value.concat(Object.keys(prev.options.icons)).forEach(function (id) {
+						nextOptions.icons[id] = prev.options.icons[id];
+					});
 					break;
 				case 'button_appearance':
 					nextOptions.button_appearance = value;

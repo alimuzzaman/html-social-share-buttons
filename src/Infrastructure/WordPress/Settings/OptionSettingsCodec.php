@@ -44,7 +44,9 @@ final class OptionSettingsCodec implements SettingsCodec {
 			: array();
 
 		if ( array_key_exists( 'twitter', $icons ) && ! array_key_exists( 'x', $icons ) ) {
-			$icons['x'] = $icons['twitter'];
+			// X stands right behind its old key, where the site shows it.
+			$end = 1 + array_search( 'twitter', array_keys( $icons ), true );
+			$icons = array_slice( $icons, 0, $end, true ) + array( 'x' => $icons['twitter'] ) + $icons;
 		}
 		if ( array_key_exists( 'twitter', $profileLinks ) && ! array_key_exists( 'x', $profileLinks ) ) {
 			$profileLinks['x'] = $profileLinks['twitter'];

@@ -795,6 +795,29 @@
 	gap: 14px;
 }
 
+.zm_button_order {
+	margin-bottom: 20px;
+}
+
+.zm_button_order .components-base-control__help {
+	margin: 0 0 12px;
+	color: var(--zmsh-muted);
+}
+
+.zm_button_order li {
+	padding: 4px 4px 4px 10px;
+	border: 1px solid var(--zmsh-inner-border);
+	border-radius: 6px;
+}
+
+[dir="rtl"] .zm_button_order li {
+	padding: 4px 10px 4px 4px;
+}
+
+[dir="rtl"] .zm_button_order .dashicons {
+	transform: scaleX(-1);
+}
+
 .zm_native_toggle {
 	min-width: 0;
 	padding: 12px 14px;

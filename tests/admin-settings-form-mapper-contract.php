@@ -137,8 +137,9 @@ $hardenedAdmin = $mapper->toStoredReplacement(
 );
 $expectedAdmin = array(
 	'extension_state' => 'keep',
-	'icons'           => array( 'extension-net' => 'custom', 'facebook' => '1' ),
-	'show_in'         => array( 'extension-slot' => '1', 'show_left' => '1' ),
+	// What the form sent comes first, because the site prints the networks in this order.
+	'icons'           => array( 'facebook' => '1', 'extension-net' => 'custom' ),
+	'show_in'         => array( 'show_left' => '1', 'extension-slot' => '1' ),
 	'iconset'         => 'flat',
 	'iconset_type'    => 'square',
 	'show_left'       => 'square',

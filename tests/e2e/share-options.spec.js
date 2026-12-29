@@ -91,6 +91,49 @@ test.describe( 'Share options', () => {
 		await expect( page.getByLabel( 'Show network names', { exact: true } ) ).not.toBeChecked();
 	} );
 
+	test( 'keeps the buttons in the chosen order', async ( { page }, testInfo ) => {
+		test.setTimeout( 60_000 );
+		await login( page );
+		await page.goto( SETTINGS_URL );
+		const original = testInfo.outputPath( 'original.json' );
+		const three = testInfo.outputPath( 'three.json' );
+		await exportSettings( page, original );
+		fs.writeFileSync( three, JSON.stringify( {
+			plugin: 'html-social-share-buttons',
+			settings: { icons: { facebook: '1', x: '1', linkedin: '1' }, show_in: { show_after_post: '1' } },
+		} ) );
+
+		try {
+			await importSettings( page, three );
+			const list = page.getByRole( 'list', { name: 'Button order', exact: true } );
+			const chosen = [ 'X (formerly Twitter)', 'LinkedIn', 'Facebook' ];
+			const later = list.getByRole( 'button', { name: 'Move Facebook later', exact: true } );
+			await later.focus();
+			await page.keyboard.press( 'Enter' );
+			await page.keyboard.press( 'Enter' );
+			await expect( list.getByRole( 'listitem' ) ).toHaveText( chosen );
+			// The button is at the end now, and the keyboard stays where it was.
+			await expect( later ).toBeFocused();
+			await expect( later ).toHaveAttribute( 'aria-disabled', 'true' );
+			await saveSettings( page );
+
+			// The next save, of something else, keeps the order.
+			await page.reload();
+			await expect( list.getByRole( 'listitem' ) ).toHaveText( chosen );
+			await page.getByLabel( 'Show network names', { exact: true } ).check();
+			await saveSettings( page );
+			await page.reload();
+			await expect( list.getByRole( 'listitem' ) ).toHaveText( chosen );
+
+			const fixture = await createPublishedPage( page, { title: 'HSSB button order fixture', content: 'Text.' } );
+			await page.goto( `/?p=${ fixture.id }` );
+			await expect( page.locator( '.zmshbt a' ) ).toHaveText( [ 'X', 'LinkedIn', 'Facebook' ] );
+		} finally {
+			await page.goto( SETTINGS_URL );
+			await importSettings( page, original );
+		}
+	} );
+
 	test( 'keeps the Minimal target size when names are shown, in the editor too', async ( { page } ) => {
 		await login( page );
 		await page.goto( SETTINGS_URL );
