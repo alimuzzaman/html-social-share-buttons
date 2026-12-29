@@ -15,7 +15,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
 final class AssetCollector {
 	private $stylesheets = array();
 	private $printedIcons = array();
-	private $styledIcons = array();
+	private $styledRules = array();
 	private $iconStyleCount = 0;
 	private $fallbackStylesheet;
 	private $version;
@@ -159,14 +159,14 @@ final class AssetCollector {
 	/**
 	 * The icons are background pictures, and their rules have no stylesheet. As a style of WordPress
 	 * they stand beside the stylesheets: in the head when the page was rendered before it, or moved
-	 * there from the footer by WordPress 6.9 and later. WordPress prints a style once, so icons that
-	 * are new after the head get another one.
+	 * there from the footer by WordPress 6.9 and later. WordPress prints a style once, so rules that
+	 * are new after the head get another one. An add-on can still change a network by then.
 	 *
 	 * @param array[] $expected Icons that the page prints later, in the form of printedIcons().
 	 */
 	public function enqueueIconStyles( $autoHideEnabled, array $expected = array() ) {
-		$icons = $this->printedIcons + $expected;
-		$css = $this->iconRules( array_diff_key( $icons, $this->styledIcons ) );
+		$rules = array_diff( $this->iconRules( $this->printedIcons + $expected ), $this->styledRules );
+		$css = implode( '', $rules );
 		if ( 0 === $this->iconStyleCount ) {
 			$css .= $this->floatingRules( $autoHideEnabled );
 		}
@@ -179,20 +179,20 @@ final class AssetCollector {
 		wp_register_style( $handle, false, array(), $this->version );
 		wp_enqueue_style( $handle );
 		wp_add_inline_style( $handle, $css );
-		$this->styledIcons += $icons;
+		$this->styledRules = array_merge( $this->styledRules, $rules );
 	}
 
 	/**
 	 * All rules collected so far, for a preview that WordPress prints no styles for.
 	 */
 	public function inlineIconStyles( $autoHideEnabled ) {
-		$css = $this->iconRules( $this->printedIcons ) . $this->floatingRules( $autoHideEnabled );
+		$css = implode( '', $this->iconRules( $this->printedIcons ) ) . $this->floatingRules( $autoHideEnabled );
 
 		return '' === $css ? '' : '<style>' . $css . '</style>';
 	}
 
 	private function iconRules( array $icons ) {
-		$css = '';
+		$rules = array();
 		foreach ( $icons as $iconSet ) {
 			$iconSetId = isset( $iconSet['iconset_id'] ) ? $iconSet['iconset_id'] : '';
 			$iconSetType = isset( $iconSet['iconset_type'] ) ? $iconSet['iconset_type'] : '';
@@ -204,12 +204,12 @@ final class AssetCollector {
 				continue;
 			}
 
-			$css .= '.zmshbt.' . esc_attr( $iconSetId ) . '.' . esc_attr( $iconSetType ) .
+			$rules[] = '.zmshbt.' . esc_attr( $iconSetId ) . '.' . esc_attr( $iconSetType ) .
 				' .' . esc_attr( $className ) . " {background-image:url('" .
 				esc_url( $iconSetUrl . $iconSetType . '/' . $image ) . "');}";
 		}
 
-		return $css;
+		return $rules;
 	}
 
 	private function floatingRules( $autoHideEnabled ) {

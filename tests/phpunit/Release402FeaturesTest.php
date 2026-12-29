@@ -1,7 +1,9 @@
 <?php
 
+use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginFactory;
 use Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSet;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\Network;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ShareContext;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Definition\BuiltInNetworkProvider;
@@ -229,17 +231,38 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 		$this->assertSame( array( 1, 0 ), array( substr_count( $late, '.zmshbt.flat.square .' ), substr_count( $late, '.zmshbt.flat.circle .' ) ) );
 		$this->assertSame( $this->neededRules(), $late . $head );
 		$this->assertStringEndsWith( self::RAIL, $head );
+		// Some themes and plugins run the end of the page twice.
+		$endAgain = function () {
+			LegacyApi::plugin()->frontend()->assets()->enqueueStyles();
+			LegacyApi::plugin()->frontend()->assets()->enqueueIconStyles( false );
+
+			return $this->styles( get_echo( 'print_late_styles' ) );
+		};
+		$this->assertSame( '', $endAgain() );
 
 		// The block has the icons that the head already knows.
 		$view = $this->view( $this->post( $share ), array( 'show_left' => 'square', 'icons' => array( 'x' => '1' ) ) + $rail );
 		$this->assertStringContainsString( 'zmshbt left', $view['rails'] );
-		$this->assertSame( '', $this->styles( $view['late'] ) );
+		$this->assertSame( array( '', '' ), array( $this->styles( $view['late'] ), $endAgain() ) );
+	}
 
-		// Some themes and plugins run the end of the page twice.
-		$frontend = LegacyApi::plugin()->frontend();
-		$frontend->assets()->enqueueStyles();
-		$frontend->assets()->enqueueIconStyles( false );
-		$this->assertSame( '', $this->styles( get_echo( 'print_late_styles' ) ) );
+	/**
+	 * An add-on can replace a network after the head. Its link then has another class.
+	 */
+	public function testAnIconWithANewClassGetsItsOwnRule(): void {
+		update_option( 'zm_shbt_fld', array( 'show_in' => array( 'show_left' => '1' ), 'show_left' => 'square', 'icons' => array( 'line' => '1', 'x' => '1' ) ) + self::SETTINGS );
+		$plugin = ( new PluginFactory() )->create( dirname( __DIR__, 2 ), LegacyApi::plugin()->settings() );
+		$this->go_to( get_permalink( $this->post() ) );
+		$plugin->frontend()->enqueueHeadStyles();
+		$plugin->networks()->register( new Network( 'line', 'LINE', 'own-line', 'https://line.example/?u=%%permalink%%', array( '%%permalink%%' ), false ) );
+		list( $head ) = $this->iconRules( get_echo( 'wp_print_styles' ) );
+		$rail = get_echo( array( $plugin->frontend(), 'footer' ) );
+		list( $late ) = $this->iconRules( get_echo( 'print_late_styles' ) );
+
+		$this->assertMatchesRegularExpression( '/<a [^>]*class=["\']own-line["\'][^>]*https:\/\/line\.example\/|<a [^>]*https:\/\/line\.example\/[^>]*class=["\']own-line["\']/', $rail );
+		$this->assertSame( array( 1, 1 ), array( substr_count( $head, '.zmshbt.flat.square .line {' ), substr_count( $head, '.zmshbt.flat.square .twitter {' ) ) );
+		$this->assertCount( 1, $this->eachRule( $late ) );
+		$this->assertStringStartsWith( '.zmshbt.flat.square .own-line {background-image:url(', $late );
 	}
 
 	/**
@@ -282,6 +305,8 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 			'draft and visible'  => array( $this->pattern( $twice, array( 'post_status' => 'draft' ) ) . $twice, $styles ),
 			'in the trash'       => array( $this->pattern( $share, array( 'post_status' => 'trash' ) ), '' ),
 			'with a password'    => array( $this->pattern( $share, array( 'post_password' => 'word' ) ), '' ),
+			// For WordPress this is no password.
+			'the password 0'     => array( $this->pattern( $share, array( 'post_password' => '0' ) ), $styles ),
 			'no pattern'         => array( $this->pattern( $share, array( 'post_type' => 'post' ) ), '' ),
 			'in a draft'         => array( $this->pattern( $this->pattern( $share ), array( 'post_status' => 'draft' ) ), '' ),
 			'in a private one'   => array( $this->pattern( $this->pattern( $share ), array( 'post_status' => 'private' ) ), '' ),
@@ -297,6 +322,34 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 			$this->assertSameItems( $this->neededStyles(), $this->styles( $view['head'] ), $name );
 			$this->assertSame( '' === $expected ? '' : 'hssb-icons', $this->styles( $view['late'] ), $name );
 		}
+	}
+
+	/**
+	 * A shortcode around text can end in a synced pattern. The preview must not show the text, whatever the pattern is.
+	 */
+	public function testThePreviewFindsTheEndOfAShortcodeInEveryPattern(): void {
+		add_shortcode( 'members', '__return_empty_string' );
+		$secret = '<!-- wp:paragraph --><p>SECRET</p><!-- /wp:paragraph --><!-- wp:image --><figure class="wp-block-image"><img src="https://example.org/secret.jpg" alt=""/></figure><!-- /wp:image -->';
+		$end = '<!-- wp:shortcode -->[/members]<!-- /wp:shortcode -->';
+		$patterns = array(
+			'published'      => array(),
+			'the password 0' => array( 'post_password' => '0' ),
+			'a password'     => array( 'post_password' => 'word' ),
+			'a draft'        => array( 'post_status' => 'draft' ),
+			'no pattern'     => array( 'post_type' => 'post' ),
+		);
+		foreach ( $patterns as $name => $values ) {
+			foreach ( array( $this->pattern( $end, $values ), $this->pattern( $this->pattern( $end ), $values ) ) as $pattern ) {
+				$view = $this->view( $this->post( '<!-- wp:paragraph --><p>Teaser</p><!-- /wp:paragraph --><!-- wp:shortcode -->[members]<!-- /wp:shortcode -->' . $secret . $pattern, array( 'post_excerpt' => '' ) ), array( 'social_preview_tags' => true ) );
+				$tags = get_echo( array( LegacyApi::plugin()->service( 'preview' ), 'output' ) );
+
+				// WordPress runs the shortcode where it shows its end.
+				$this->assertSame( in_array( $name, array( 'published', 'the password 0' ), true ), false === strpos( $view['page'], 'SECRET' ), $name );
+				$this->assertMatchesRegularExpression( '/property=["\']og:description["\'] content=["\']Teaser["\']/', $tags, $name );
+				$this->assertStringNotContainsString( 'og:image', $tags, $name );
+			}
+		}
+		remove_shortcode( 'members' );
 	}
 
 	/**

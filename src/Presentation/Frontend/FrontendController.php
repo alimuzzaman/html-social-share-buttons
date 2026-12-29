@@ -791,7 +791,7 @@ final class FrontendController {
 	private function patternContents( $content ) {
 		$contents = array();
 		if ( has_block( 'core/block', $content ) ) {
-			foreach ( array_keys( VisibleContent::patterns( parse_blocks( $content ) ) ) as $id ) {
+			foreach ( array_keys( VisibleContent::shownPatterns( parse_blocks( $content ) ) ) as $id ) {
 				$contents[] = get_post( $id )->post_content;
 			}
 		}
