@@ -772,8 +772,9 @@ final class FrontendController {
 		if ( ! $post || ! isset( $post->post_content ) || ! is_string( $post->post_content ) || '' === $post->post_content ) {
 			return $result;
 		}
-		// Without the password of a post, its page shows a form in place of the content.
-		if ( ! $this->visibility->allows( $settings, (int) $post->ID ) || post_password_required( $post ) ) {
+		// Without the password of a post, its own page shows a form in place of the content. A shop shows the text of its page.
+		$isLocked = is_singular() && post_password_required( $post );
+		if ( $isLocked || ! $this->visibility->allows( $settings, (int) $post->ID ) ) {
 			return $result;
 		}
 

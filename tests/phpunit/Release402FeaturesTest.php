@@ -349,6 +349,25 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * WooCommerce prints the text of its shop page above the products and asks for no password there.
+	 */
+	public function testAListShowsTheTextOfItsLockedPage(): void {
+		$pageId = $this->post( '[zm_sh_btn iconset="prajin" iconset_type="square" icons="x"]', array( 'post_type' => 'page', 'post_password' => 'word' ) );
+		$this->post();
+		$asList = static function ( $query ) use ( $pageId ) {
+			$query->queried_object = get_post( $pageId );
+			$query->queried_object_id = $pageId;
+		};
+		add_action( 'pre_get_posts', $asList );
+		$view = $this->view( home_url( '/' ) );
+		remove_action( 'pre_get_posts', $asList );
+
+		$this->assertFalse( is_singular() );
+		$this->assertTrue( post_password_required( get_queried_object() ) );
+		$this->assertSame( 'social-share-prajin', $this->styles( $view['head'] ) );
+	}
+
+	/**
 	 * A shortcode around text can end in a synced pattern. The preview must not show the text, whatever the pattern is.
 	 */
 	public function testThePreviewFindsTheEndOfAShortcodeInEveryPattern(): void {
