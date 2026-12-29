@@ -156,6 +156,12 @@ final class Release394FeaturesTest extends WP_Ajax_UnitTestCase {
 		update_option( 'zm_shbt_fld', self::SITE + array( 'icons' => array( 'facebook' => '1', 'twitter' => '1', 'mail' => '1' ) ) );
 
 		$this->assertThePagePrints( array( 'facebook', 'x', 'mail' ) );
+		// A classic widget without networks of its own printed X at the end.
+		$plugin = LegacyApi::plugin();
+		$widget = new ShareWidget( $plugin->renderer(), $plugin->settings(), $plugin->iconSets(), $plugin->networks(), $plugin->frontend()->assets(), $plugin->config() );
+		ob_start();
+		$widget->widget( array(), array() );
+		$this->assertSame( array( 'facebook', 'x', 'mail' ), $this->buttons( (string) ob_get_clean() ) );
 		// The screen shows no button for the old key.
 		$this->assertSame( array( 'facebook', 'x', 'mail' ), array_values( array_diff( $this->screen(), array( 'twitter' ) ) ) );
 		$stored = $this->save( array( 'icons' => array( 'facebook' => '1', 'mail' => '1', 'x' => '1' ), 'icon_order' => 'facebook,x,mail' ) );
