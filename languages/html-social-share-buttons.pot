@@ -295,7 +295,7 @@ msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:251
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:229
-#: src/Presentation/Integration/Widget/ShareWidget.php:153
+#: src/Presentation/Integration/Widget/ShareWidget.php:157
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:94
 #: src/js/blocks/social-links/register.js:139
 msgid "Profile links"
@@ -303,7 +303,7 @@ msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:252
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:232
-#: src/Presentation/Integration/Widget/ShareWidget.php:155
+#: src/Presentation/Integration/Widget/ShareWidget.php:159
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:97
 #: src/js/blocks/social-share/register.js:145
 msgid "Show configured profile links"
@@ -568,7 +568,7 @@ msgid "Button order"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:316
-msgid "The automatic buttons and the code generator follow this order. A block, shortcode, widget or builder element keeps the order of its own list."
+msgid "The automatic buttons and the code generator follow this order. A block, shortcode, widget or Elementor element keeps the order of its own list. A WPBakery element takes this order when you save it."
 msgstr ""
 
 #. translators: %s is the social network name.
@@ -1149,7 +1149,7 @@ msgid "Keep at least one network selected. Clearing all networks hides this widg
 msgstr ""
 
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:233
-#: src/Presentation/Integration/Widget/ShareWidget.php:156
+#: src/Presentation/Integration/Widget/ShareWidget.php:160
 msgid "Hide profile links in this widget"
 msgstr ""
 
@@ -1161,23 +1161,23 @@ msgstr ""
 msgid "Display lightweight HTML and CSS social share buttons with local icons and no frontend JavaScript by default."
 msgstr ""
 
-#: src/Presentation/Integration/Widget/ShareWidget.php:123
+#: src/Presentation/Integration/Widget/ShareWidget.php:127
 msgid "Enter a Title"
 msgstr ""
 
-#: src/Presentation/Integration/Widget/ShareWidget.php:127
+#: src/Presentation/Integration/Widget/ShareWidget.php:131
 msgid "Select Button Style"
 msgstr ""
 
-#: src/Presentation/Integration/Widget/ShareWidget.php:135
+#: src/Presentation/Integration/Widget/ShareWidget.php:139
 msgid "Select Type"
 msgstr ""
 
-#: src/Presentation/Integration/Widget/ShareWidget.php:143
+#: src/Presentation/Integration/Widget/ShareWidget.php:147
 msgid "Select Buttons"
 msgstr ""
 
-#: src/Presentation/Integration/Widget/ShareWidget.php:150
+#: src/Presentation/Integration/Widget/ShareWidget.php:154
 msgid "Copy link and Native share add frontend JavaScript."
 msgstr ""
 

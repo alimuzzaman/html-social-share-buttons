@@ -5,6 +5,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSet;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\Network;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Definition\BuiltInNetworkProvider;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\IconSetPayloadBuilder;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Widget\ShareWidget;
 
@@ -159,6 +160,68 @@ final class Release394FeaturesTest extends WP_Ajax_UnitTestCase {
 		$this->assertSame( array( 'facebook', 'x', 'mail' ), array_values( array_diff( $this->screen(), array( 'twitter' ) ) ) );
 		$stored = $this->save( array( 'icons' => array( 'facebook' => '1', 'mail' => '1', 'x' => '1' ), 'icon_order' => 'facebook,x,mail' ) );
 		$this->assertSame( array( 'facebook' => '1', 'x' => '1', 'mail' => '1' ), $stored['icons'] );
+	}
+
+	/**
+	 * Someone can have put the new key into an option that still holds the old one.
+	 *
+	 * @dataProvider optionsWithBothKeys
+	 */
+	public function testXStandsWhereTheFirstOfItsTwoKeysIs( array $icons, array $expected ): void {
+		update_option( 'zm_shbt_fld', self::SITE + array( 'icons' => array_fill_keys( $icons, '1' ) ) );
+
+		$this->assertThePagePrints( $expected );
+		$screen = array_values( array_diff( $this->screen(), array( 'twitter' ) ) );
+		$this->assertSame( $expected, $screen );
+		// A save of something else moves no button.
+		$stored = $this->save( array( 'title' => 'Tell a friend', 'icons' => array_intersect_key( self::SENT, array_flip( $expected ) ), 'icon_order' => implode( ',', $screen ) ) );
+		$this->assertSame( $expected, array_keys( $stored['icons'] ) );
+		$this->assertThePagePrints( $expected );
+	}
+
+	public function optionsWithBothKeys(): array {
+		return array(
+			'the old one first' => array( array( 'twitter', 'facebook', 'x', 'mail' ), array( 'x', 'facebook', 'mail' ) ),
+			'the new one first' => array( array( 'facebook', 'x', 'mail', 'twitter' ), array( 'facebook', 'x', 'mail' ) ),
+			'side by side'      => array( array( 'facebook', 'twitter', 'x', 'mail' ), array( 'facebook', 'x', 'mail' ) ),
+		);
+	}
+
+	public function testTheNewKeyOfXSaysWhetherItIsOn(): void {
+		$codec = new OptionSettingsCodec();
+		foreach ( array( '1' => true, '0' => false ) as $value => $on ) {
+			$states = $codec->decode( array( 'icons' => array( 'twitter' => $on ? '0' : '1', 'mail' => '1', 'x' => (string) $value ) ) )->networkStates();
+			$this->assertSame( array( 'twitter' => ! $on, 'x' => $on, 'mail' => true ), $states );
+		}
+	}
+
+	/**
+	 * A classic widget sends its networks in the order of the settings, whatever someone changed in it.
+	 */
+	public function testAClassicWidgetKeepsItsOrderUntilItsNetworksChange(): void {
+		update_option( 'zm_shbt_fld', self::SITE + array( 'icons' => array_fill_keys( self::CHOSEN, '1' ) ) );
+		$plugin = LegacyApi::plugin();
+		$widget = new ShareWidget( $plugin->renderer(), $plugin->settings(), $plugin->iconSets(), $plugin->networks(), $plugin->frontend()->assets(), $plugin->config() );
+		$submit = static function ( array $old, array $changes = array() ) use ( $widget ) {
+			ob_start();
+			$widget->form( $old );
+			preg_match_all( '/\[icons\]\[([a-z]+)\]" value="1"  checked/', (string) ob_get_clean(), $form );
+			$new = array( 'title' => 'Tell a friend', 'icons' => array_fill_keys( $form[1], '1' ), 'iconset' => 'flat', 'iconset_type' => 'square' );
+			foreach ( $changes as $id => $on ) {
+				$new['icons'] = array_intersect_key( array_fill_keys( self::CHOSEN, '1' ), $on ? $new['icons'] + array( $id => '1' ) : array_diff_key( $new['icons'], array( $id => '1' ) ) );
+			}
+
+			return array_keys( $widget->update( $new, $old )['icons'] );
+		};
+		$old = array( 'title' => 'Share', 'icons' => array( 'facebook' => '1', 'x' => '1', 'mail' => '1' ), 'iconset' => 'flat', 'iconset_type' => 'square' );
+
+		$this->assertSame( array( 'facebook', 'x', 'mail' ), $submit( $old ) );
+		$this->assertSame( array( 'facebook', 'x', 'mail' ), $submit( array( 'icons' => array( 'facebook', 'twitter', 'mail' ) ) + $old ) );
+		$this->assertSame( array( 'mail', 'x', 'facebook', 'linkedin' ), $submit( $old, array( 'linkedin' => true ) ) );
+		$this->assertSame( array( 'mail', 'facebook' ), $submit( $old, array( 'x' => false ) ) );
+		// A new widget, and one that followed the settings so far.
+		$this->assertSame( self::CHOSEN, $submit( array() ) );
+		$this->assertSame( self::CHOSEN, $submit( array_diff_key( $old, array( 'icons' => 1 ) ) ) );
 	}
 
 	/**

@@ -331,7 +331,7 @@ msgstr "Forme des boutons"
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:251
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:229
-#: src/Presentation/Integration/Widget/ShareWidget.php:153
+#: src/Presentation/Integration/Widget/ShareWidget.php:157
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:94
 #: src/js/blocks/social-links/register.js:139
 msgid "Profile links"
@@ -339,7 +339,7 @@ msgstr "Liens de profil"
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:252
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:232
-#: src/Presentation/Integration/Widget/ShareWidget.php:155
+#: src/Presentation/Integration/Widget/ShareWidget.php:159
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:97
 #: src/js/blocks/social-share/register.js:145
 msgid "Show configured profile links"
@@ -643,8 +643,9 @@ msgstr "Ordre des boutons"
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:316
 msgid ""
 "The automatic buttons and the code generator follow this order. A block, "
-"shortcode, widget or builder element keeps the order of its own list."
-msgstr "Les boutons automatiques et le générateur de code suivent cet ordre. Un bloc, un code court, un widget ou un élément de constructeur garde l’ordre de sa propre liste."
+"shortcode, widget or Elementor element keeps the order of its own list. A "
+"WPBakery element takes this order when you save it."
+msgstr "Les boutons automatiques et le générateur de code suivent cet ordre. Un bloc, un code court, un widget ou un élément Elementor garde l’ordre de sa propre liste. Un élément WPBakery prend cet ordre lorsque vous l’enregistrez."
 
 #. translators: %s is the social network name.
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:318
@@ -1306,7 +1307,7 @@ msgid ""
 msgstr ""
 
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:233
-#: src/Presentation/Integration/Widget/ShareWidget.php:156
+#: src/Presentation/Integration/Widget/ShareWidget.php:160
 msgid "Hide profile links in this widget"
 msgstr ""
 
@@ -1320,23 +1321,23 @@ msgid ""
 "no frontend JavaScript by default."
 msgstr ""
 
-#: src/Presentation/Integration/Widget/ShareWidget.php:123
+#: src/Presentation/Integration/Widget/ShareWidget.php:127
 msgid "Enter a Title"
 msgstr ""
 
-#: src/Presentation/Integration/Widget/ShareWidget.php:127
+#: src/Presentation/Integration/Widget/ShareWidget.php:131
 msgid "Select Button Style"
 msgstr "Sélectionner le style des boutons"
 
-#: src/Presentation/Integration/Widget/ShareWidget.php:135
+#: src/Presentation/Integration/Widget/ShareWidget.php:139
 msgid "Select Type"
 msgstr ""
 
-#: src/Presentation/Integration/Widget/ShareWidget.php:143
+#: src/Presentation/Integration/Widget/ShareWidget.php:147
 msgid "Select Buttons"
 msgstr "Sélectionner les boutons"
 
-#: src/Presentation/Integration/Widget/ShareWidget.php:150
+#: src/Presentation/Integration/Widget/ShareWidget.php:154
 msgid "Copy link and Native share add frontend JavaScript."
 msgstr ""
 

@@ -839,12 +839,17 @@ if (sentOrder() !== schemaIconIds.join(',')) {
 		throw new Error(`"${label}" has nowhere to go and should change nothing.`);
 	}
 });
+// A network that is off, here Telegram, keeps its place among the others.
+const withTelegram = (ids) => schemaIconIds.map((id) => (id === 'telegram' ? id : ids.shift())).join();
 arrow(`Move ${firstId} later`).onClick();
-if (!sentOrder().startsWith(`${secondId},${firstId},`) || sentOrder().split(',').sort().join() !== [...schemaIconIds].sort().join()) {
+if (sentOrder() !== withTelegram([secondId, firstId, ...enabledSchemaIconIds.slice(2)])) {
 	throw new Error(`The first button should be second now. Got ${sentOrder()}.`);
 }
 arrow(`Move ${firstId} earlier`).onClick();
 enabledSchemaIconIds.slice(1).forEach(() => arrow(`Move ${firstId} later`).onClick());
+if (sentOrder() !== withTelegram([...enabledSchemaIconIds.slice(1), firstId])) {
+	throw new Error(`The first button should be last now. Got ${sentOrder()}.`);
+}
 phpGeneratorAction.props.onClick({ currentTarget: { focus() {} } });
 if (!screenNode((props) => props.id === 'copy_shortcode').props.value.includes(`'${lastId}', '${firstId}' );`)) {
 	throw new Error('The code generator should follow the button order.');

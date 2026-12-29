@@ -129,7 +129,7 @@ A shortcode accepts these attributes. Leave one out to follow the plugin setting
 
 Yes. **Button order** under **Settings > HTML Social Share** lists the buttons that are on. Use the arrows beside each one. The automatic buttons follow this list.
 
-The HTML Social Share and HTML Share Quote blocks have the same list in their sidebar. A shortcode prints the networks in the order of its `icons` attribute. A classic widget, Elementor element or WPBakery element takes the order of the settings the next time you choose its networks.
+The HTML Social Share and HTML Share Quote blocks have the same list in their sidebar. A shortcode prints the networks in the order of its `icons` attribute. A classic widget or Elementor element takes the order of the settings the next time you choose its networks. A WPBakery element takes it the next time you save the element.
 
 = Can I move the floating buttons, or hide them on phones? =
 

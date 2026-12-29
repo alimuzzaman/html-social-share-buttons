@@ -315,9 +315,12 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 					nextOptions = normalizeForIconset(nextOptions);
 					break;
 				case 'button_order':
+					// The list holds only networks that are on. One that is off keeps its place.
+					var moved = 0;
 					nextOptions.icons = {};
-					value.concat(Object.keys(prev.options.icons)).forEach(function (id) {
-						nextOptions.icons[id] = prev.options.icons[id];
+					Object.keys(prev.options.icons).forEach(function (id) {
+						var next = prev.options.icons[id] ? value[moved++] : id;
+						nextOptions.icons[next] = prev.options.icons[next];
 					});
 					break;
 				case 'button_appearance':

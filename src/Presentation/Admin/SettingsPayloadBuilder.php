@@ -313,7 +313,7 @@ final class SettingsPayloadBuilder {
 			'socialNetworks'              => __( 'Social Networks', 'html-social-share-buttons' ),
 			'socialNetworksDescription'   => __( 'Select the share buttons that should be available in the output.', 'html-social-share-buttons' ),
 			'buttonOrder'                 => __( 'Button order', 'html-social-share-buttons' ),
-			'buttonOrderHelp'             => __( 'The automatic buttons and the code generator follow this order. A block, shortcode, widget or builder element keeps the order of its own list.', 'html-social-share-buttons' ),
+			'buttonOrderHelp'             => __( 'The automatic buttons and the code generator follow this order. A block, shortcode, widget or Elementor element keeps the order of its own list. A WPBakery element takes this order when you save it.', 'html-social-share-buttons' ),
 			/* translators: %s is the social network name. */
 			'moveEarlier'                 => __( 'Move %s earlier', 'html-social-share-buttons' ),
 			/* translators: %s is the social network name. */
