@@ -32,6 +32,8 @@ final class Settings {
 	private $buttonStyle;
 	private $socialPreviewTags;
 	private $openInPopup;
+	private $floatingPosition;
+	private $floatingSingularOnly;
 
 	public function __construct(
 		$title,
@@ -54,13 +56,15 @@ final class Settings {
 		$buttonAppearance = ButtonAppearance::LEGACY,
 		$useBrowserUrl = false,
 		array $postTypes = array(),
-		$mobileFloatingStyle = 'inline',
+		$mobileFloatingStyle = FloatingStyle::MOBILE_DEFAULT,
 		$deleteDataOnUninstall = false,
 		$useBetterLinks = false,
 		$createBetterLinks = false,
 		$buttonStyle = null,
 		$socialPreviewTags = false,
-		$openInPopup = false
+		$openInPopup = false,
+		$floatingPosition = FloatingStyle::POSITION_DEFAULT,
+		$floatingSingularOnly = false
 	) {
 		$this->title             = (string) $title;
 		$this->iconSetId         = (string) $iconSetId;
@@ -82,13 +86,15 @@ final class Settings {
 		$this->buttonAppearance       = ButtonAppearance::normalize( $buttonAppearance );
 		$this->useBrowserUrl          = (bool) $useBrowserUrl;
 		$this->postTypes              = $this->normalizePostTypes( $postTypes );
-		$this->mobileFloatingStyle    = 'fixed_bottom' === (string) $mobileFloatingStyle ? 'fixed_bottom' : 'inline';
+		$this->mobileFloatingStyle    = FloatingStyle::mobile( $mobileFloatingStyle );
 		$this->deleteDataOnUninstall  = (bool) $deleteDataOnUninstall;
 		$this->useBetterLinks         = (bool) $useBetterLinks;
 		$this->createBetterLinks      = (bool) $createBetterLinks;
 		$this->buttonStyle            = $buttonStyle instanceof ButtonStyle ? $buttonStyle : new ButtonStyle();
 		$this->socialPreviewTags      = (bool) $socialPreviewTags;
 		$this->openInPopup            = (bool) $openInPopup;
+		$this->floatingPosition       = FloatingStyle::position( $floatingPosition );
+		$this->floatingSingularOnly   = (bool) $floatingSingularOnly;
 	}
 
 	public function title() {
@@ -224,6 +230,18 @@ final class Settings {
 
 	public function mobileFloatingStyle() {
 		return $this->mobileFloatingStyle;
+	}
+
+	public function floatingPosition() {
+		return $this->floatingPosition;
+	}
+
+	public function floatingSingularOnly() {
+		return $this->floatingSingularOnly;
+	}
+
+	public function floatingModifiers() {
+		return FloatingStyle::modifiers( $this->autoHideEnabled, $this->mobileFloatingStyle, $this->floatingPosition );
 	}
 
 	public function deleteDataOnUninstall() {

@@ -8,6 +8,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\FloatingStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Placement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults;
@@ -95,7 +96,9 @@ final class OptionSettingsCodec implements SettingsCodec {
 				OptionSettingsTruthiness::isStrictBoolean( isset( $stored['show_labels'] ) ? $stored['show_labels'] : false )
 			),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['social_preview_tags'] ) ? $stored['social_preview_tags'] : false ),
-			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['open_in_popup'] ) ? $stored['open_in_popup'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['open_in_popup'] ) ? $stored['open_in_popup'] : false ),
+			isset( $stored['floating_position'] ) ? $stored['floating_position'] : null,
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['floating_singular_only'] ) ? $stored['floating_singular_only'] : false )
 		);
 	}
 
@@ -152,10 +155,15 @@ final class OptionSettingsCodec implements SettingsCodec {
 		}
 		if (
 			array_key_exists( 'mobile_floating_style', $original ) ||
-			'inline' !== $settings->mobileFloatingStyle()
+			FloatingStyle::MOBILE_DEFAULT !== $settings->mobileFloatingStyle()
 		) {
 			$original['mobile_floating_style'] = $settings->mobileFloatingStyle();
 		}
+		unset( $original['floating_position'] );
+		if ( FloatingStyle::POSITION_DEFAULT !== $settings->floatingPosition() ) {
+			$original['floating_position'] = $settings->floatingPosition();
+		}
+		$this->writeBoolean( $original, 'floating_singular_only', $settings->floatingSingularOnly() );
 		$style = $settings->buttonStyle();
 		unset( $original['button_size'], $original['button_color'] );
 		if ( ButtonStyle::SIZE_DEFAULT !== $style->size() ) {

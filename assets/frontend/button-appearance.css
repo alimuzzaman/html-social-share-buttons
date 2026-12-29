@@ -318,6 +318,33 @@
 	}
 }
 
+@media (max-width: 600px) {
+	.zmshbt[class].hssb-mobile--hidden.left,
+	.zmshbt[class].hssb-mobile--hidden.right {
+		display: none !important;
+	}
+}
+
+/* Every icon set starts its rails at 30%. Auto hide moves them with `transform`, so `translate` centers them. */
+@media not all and (max-width: 600px) {
+	.zmshbt[class].hssb-position--top.left,
+	.zmshbt[class].hssb-position--top.right {
+		top: 12%;
+	}
+
+	.zmshbt[class].hssb-position--middle.left,
+	.zmshbt[class].hssb-position--middle.right {
+		top: 50%;
+		translate: 0 -50%;
+	}
+
+	.zmshbt[class].hssb-position--bottom.left,
+	.zmshbt[class].hssb-position--bottom.right {
+		top: auto;
+		bottom: 12%;
+	}
+}
+
 /* Size, color and label choices come last so they apply to every pack and appearance. */
 .zmshbt.hssb-size--small {
 	--hssb-size: 28px;

@@ -84,6 +84,60 @@ test.describe( 'Share options', () => {
 		}
 	} );
 
+	test( 'places the floating bars, hides them on phones and keeps them off lists', async ( {
+		page,
+	}, testInfo ) => {
+		test.setTimeout( 90_000 );
+		await login( page );
+		await page.goto( SETTINGS_URL );
+		const original = testInfo.outputPath( 'original.json' );
+		await exportSettings( page, original );
+		const position = page.locator( '#floating_position' );
+		const phones = page.locator( '#mobile_floating_style' );
+		const singleOnly = page.getByLabel( 'Show floating rails only on single posts and pages', { exact: true } );
+		await expect( position ).toHaveValue( 'upper' );
+		await expect( singleOnly ).not.toBeChecked();
+
+		try {
+			for ( const placement of [ 'show_left', 'show_before_post', 'show_after_post' ] ) {
+				await page.locator( `input[name="zm_shbt_fld[show_in][${ placement }]"]` ).check();
+			}
+			await page.locator( 'input[name="zm_shbt_fld[auto_hide_btn]"]' ).uncheck();
+			await position.selectOption( 'bottom' );
+			await phones.selectOption( 'hidden' );
+			await singleOnly.check();
+			await saveSettings( page );
+			await page.reload();
+			await expect( position ).toHaveValue( 'bottom' );
+			await expect( phones ).toHaveValue( 'hidden' );
+			await expect( singleOnly ).toBeChecked();
+
+			const fixture = await createPublishedPage( page, {
+				title: 'HSSB floating bars fixture',
+				content: '[zm_sh_btn icons="facebook"]',
+			} );
+			const rail = page.locator( '.zmshbt.left' );
+			// The two automatic places, before and after the shortcode.
+			const inContent = page.locator( '.zmshbt.in_widget, .zmshbt.in_shortcode' );
+			await page.setViewportSize( { width: 1200, height: 800 } );
+			await page.goto( `/?p=${ fixture.id }` );
+			await expect( rail ).toBeVisible();
+			const box = await rail.boundingBox();
+			expect( Math.round( box.y + box.height ) ).toBe( 704 );
+
+			await page.setViewportSize( { width: 600, height: 800 } );
+			await expect( rail ).toBeHidden();
+			await expect( inContent.locator( 'visible=true' ) ).toHaveCount( 3 );
+
+			await page.goto( '/?s=HSSB' );
+			await expect( rail ).toHaveCount( 0 );
+		} finally {
+			await page.goto( SETTINGS_URL );
+			await importSettings( page, original );
+		}
+		await expect( position ).toHaveValue( 'upper' );
+	} );
+
 	test( 'reports a file that is not a settings export', async ( { page } ) => {
 		await login( page );
 		await page.goto( SETTINGS_URL );

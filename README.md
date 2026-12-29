@@ -5,9 +5,11 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 3.8.0 adds optional social preview tags (Open Graph and X card) and an
-optional small share window. Both are off by default, so existing sites keep their
-current output.
+Version 3.9.0 lets you move the floating rails, hide them on small screens, and
+limit them to single posts and pages. Existing sites keep their current output,
+with one exception: a post without a share image or a featured image is now shared
+with the first image in its content. Its Pinterest link names that image, and so do
+its social preview tags if they are on.
 
 ## Features
 
@@ -16,6 +18,8 @@ current output.
   buttons.
 - Optional social preview tags from the share title, text and image of a post. They
   stay off while an SEO plugin or Jetpack prints its own.
+- A share image for each post: its own share image field, its featured image, or
+  the first image in its content.
 - Optional small share window for desktop visitors, with a normal new tab on touch
   devices and without JavaScript.
 - Admin-only sample URL previews and template diagnostics, without saving or
@@ -35,7 +39,10 @@ current output.
   Flat, Long Shadow, Prajin, Bootstrap Solid, and Tabler Outline support
   square and circle buttons.
 - Responsive floating rails that enter document flow as centered, wrapping
-  rows at viewport widths of 600px and below.
+  rows at viewport widths of 600px and below. They can also become a bar at the
+  bottom of the screen, or disappear.
+- Four heights for the floating rails on wider screens, and an option to show them
+  only on single posts and pages.
 - Existing `zm_shbt_fld` settings, `_zm_sh_disable_share` metadata, legacy
   symbols/hooks, builder identifiers, wrapper/CSS contracts, and link behavior
   preserved through a thin compatibility boundary. Share anchors add translated

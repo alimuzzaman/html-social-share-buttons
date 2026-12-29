@@ -247,7 +247,7 @@ final class FrontendController {
 			return;
 		}
 
-		foreach ( $this->floatingPlacement->enabled( $settings ) as $placement ) {
+		foreach ( $this->floatingPlacements( $settings ) as $placement ) {
 			echo wp_kses_post( $this->renderPlacement( $placement, $placement ) );
 		}
 
@@ -295,10 +295,10 @@ final class FrontendController {
 			);
 		}
 
-		$floatingEnabled = $hasAutoPlacement && ! empty( $this->floatingPlacement->enabled( $settings ) );
+		$floatingEnabled = $hasAutoPlacement && ! empty( $this->floatingPlacements( $settings ) );
 		if (
 			$settings->needsAppearanceStylesheet() ||
-			( $floatingEnabled && ( $settings->autoHideEnabled() || 'fixed_bottom' === $settings->mobileFloatingStyle() ) )
+			( $floatingEnabled && array() !== $settings->floatingModifiers() )
 		) {
 			wp_enqueue_style(
 				$this->config->buttonAppearanceStyleHandle(),
@@ -413,10 +413,12 @@ final class FrontendController {
 		}
 
 		$settings = $this->optionCodec->decode( $options );
+		$placements = $this->floatingPlacements( $settings );
 		if (
 			$this->excluded ||
 			! $this->visibility->allows( $settings, $this->currentPostId() ) ||
-			( is_singular() && ! $this->allowsCurrentPostType( $settings ) )
+			( is_singular() && ! $this->allowsCurrentPostType( $settings ) ) ||
+			( array() === $placements && $settings->floatingSingularOnly() )
 		) {
 			if ( $assets->hasCollectedAssets() ) {
 				$assets->enqueueStyles();
@@ -429,8 +431,8 @@ final class FrontendController {
 		}
 
 		$html = '';
-		foreach ( $this->floatingPlacement->enabled( $settings ) as $placement ) {
-			$isSingular = is_singular();
+		$isSingular = is_singular();
+		foreach ( $placements as $placement ) {
 			$isPageLevelFloating = $this->isPageLevelFloatingPlacement( $placement );
 			$placementOptions = $this->placementOptionsFor(
 				$settings,
@@ -605,12 +607,21 @@ final class FrontendController {
 		return $settings->allowsPostType( $post->post_type );
 	}
 
+	/**
+	 * The shop of WooCommerce is a list of products, even where the theme shows it as a page.
+	 */
+	private function floatingPlacements( Settings $settings ) {
+		$isShop = function_exists( 'is_shop' ) && is_shop();
+
+		return $this->floatingPlacement->enabled( $settings, is_singular() && ! $isShop );
+	}
+
 	private function hasActiveAutomaticPlacement( Settings $settings ) {
 		$isSingular = is_singular();
 		if ( $isSingular && ! $this->allowsCurrentPostType( $settings ) ) {
 			return false;
 		}
-		if ( ! empty( $this->floatingPlacement->enabled( $settings ) ) ) {
+		if ( ! empty( $this->floatingPlacements( $settings ) ) ) {
 			return true;
 		}
 		$placements = $settings->placements();

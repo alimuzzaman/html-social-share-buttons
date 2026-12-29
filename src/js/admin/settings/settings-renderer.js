@@ -63,7 +63,7 @@ export function attachSettingsRenderer(App, dependencies) {
 		var currentAppearance = buttonAppearances.filter(function (appearance) {
 			return appearance.value === options.button_appearance;
 		})[0] || buttonAppearances[0] || { value: 'legacy', label: 'Legacy (current)', help: '' };
-		function styleSelect(key, label, choices) {
+		function styleSelect(key, label, choices, help) {
 			return e(SelectControl, {
 				key: key,
 				id: key,
@@ -71,6 +71,7 @@ export function attachSettingsRenderer(App, dependencies) {
 				name: 'zm_shbt_fld[' + key + ']',
 				value: options[key],
 				options: choices || [],
+				help: help,
 				onChange: function (value) {
 					self.update(key, value);
 				},
@@ -322,9 +323,10 @@ export function attachSettingsRenderer(App, dependencies) {
 						});
 					})));
 				}()) : null,
-				mobileFloatingStyles.length ? e('div', { key: 'mobile-floating-style', className: 'zm_mobile_floating_control' }, [
+				mobileFloatingStyles.length ? e('div', { key: 'floating-style', className: 'zm_floating_controls' }, [
+					styleSelect('floating_position', text('floatingPosition', 'Floating rail position'), data.floating_positions, text('floatingPositionHelp', 'Where the left and right rails stand on screens wider than 600px.')),
 					e(SelectControl, {
-						key: 'select',
+						key: 'mobile_floating_style',
 						id: 'mobile_floating_style',
 						label: text('mobileFloatingStyle', 'Mobile floating rail layout'),
 						name: 'zm_shbt_fld[mobile_floating_style]',
@@ -337,6 +339,17 @@ export function attachSettingsRenderer(App, dependencies) {
 							self.update('mobile_floating_style', value);
 						},
 						__nextHasNoMarginBottom: true
+					}),
+					e(CheckboxInput, {
+						key: 'floating_singular_only',
+						id: 'floating_singular_only',
+						label: text('floatingSingularOnly', 'Show floating rails only on single posts and pages'),
+						name: 'zm_shbt_fld[floating_singular_only]',
+						checked: options.floating_singular_only,
+						help: text('floatingSingularOnlyHelp', 'Hides them on the blog page, archives, the shop page, search results and 404 pages.'),
+						onChange: function (value) {
+							self.update('floating_singular_only', value);
+						}
 					})
 				]) : null
 			]),

@@ -111,6 +111,19 @@ test.describe( 'Icon-set browser matrix', () => {
 	} );
 } );
 
+const packs = {
+	default: 'iconset/default/style.css',
+	flat: 'iconset/flat/style.css',
+	'long-shadows': 'iconset/long_shadow/style.css',
+	prajin: 'iconset/prajin/style.css',
+	'bootstrap-solid': 'assets/iconsets/bootstrap-solid/style.css',
+	'tabler-outline': 'assets/iconsets/tabler-outline/style.css',
+};
+
+function shippedCSS( file ) {
+	return fs.readFileSync( path.resolve( __dirname, '../../..', file ), 'utf8' );
+}
+
 // Isolated shipped-CSS proof; this does not replace the WordPress matrix above.
 test("core auto-hide uses each pack width and reveals keyboard focus", async ({
   page,
@@ -123,23 +136,11 @@ test("core auto-hide uses each pack width and reveals keyboard focus", async ({
     viewport: { width: 1200, height: 800 },
   });
   const touchPage = await touchContext.newPage();
-  const root = path.resolve(__dirname, "../../..");
-  const packs = {
-    default: "iconset/default/style.css",
-    flat: "iconset/flat/style.css",
-    "long-shadows": "iconset/long_shadow/style.css",
-    prajin: "iconset/prajin/style.css",
-    "bootstrap-solid": "assets/iconsets/bootstrap-solid/style.css",
-    "tabler-outline": "assets/iconsets/tabler-outline/style.css",
-  };
-  const core = fs.readFileSync(
-    path.join(root, "assets/frontend/button-appearance.css"),
-    "utf8",
-  );
+  const core = shippedCSS( 'assets/frontend/button-appearance.css' );
   await page.setViewportSize({ width: 1200, height: 800 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   for (const [pack, file] of Object.entries(packs)) {
-    const packCSS = fs.readFileSync(path.join(root, file), "utf8");
+    const packCSS = shippedCSS( file );
     for (const appearance of ["legacy", "minimal", "framed", "soft-shadow"]) {
       for (const side of ["left", "right"]) {
         await page.setContent(
@@ -217,6 +218,70 @@ test("core auto-hide uses each pack width and reveals keyboard focus", async ({
   }
   await touchContext.close();
 });
+
+// Every pack sets its own rail height, so the shared rules must win over each of them.
+test( 'rail position and small-screen choices apply to every pack', async ( { page, browser } ) => {
+	const links = '<a href="#one">One</a><a href="#two">Two</a>';
+	const rails = Object.keys( packs ).flatMap( ( pack ) =>
+		[ 'left', 'right', 'left hssb-rail--auto-hide', 'right hssb-rail--auto-hide' ].map(
+			// One section each, because a bar at the bottom hides the rails that follow it.
+			( classes ) => `<section><div class="zmshbt ${ pack } square ${ classes }">${ links }</div></section>`
+		)
+	);
+	const css = [ ...Object.values( packs ), 'assets/frontend/button-appearance.css' ].map( shippedCSS ).join( '\n' );
+	// A real page has these classes from the start, so a change here must not be animated.
+	const markup = `<style>body{margin:0}${ css }.zmshbt,.zmshbt *{transition:none!important}</style>${ rails.join( '' ) }<div class="zmshbt flat square in_shortcode hssb-mobile--hidden">${ links }</div><i id="screen" style="position:fixed;top:0;bottom:0"></i>`;
+	// Boxes of all rails while they carry the given classes.
+	const boxesIn = ( frame, ...classes ) => frame.evaluate( ( names ) => {
+		const elements = [ ...document.querySelectorAll( '.zmshbt.left, .zmshbt.right' ) ];
+		elements.forEach( ( element ) => element.classList.add( ...names ) );
+		const measured = elements.map( ( element ) => {
+			const { top, bottom, height } = element.getBoundingClientRect();
+			return { top: Math.round( top ), middle: Math.round( ( top + bottom ) / 2 ), bottom: Math.round( bottom ), height };
+		} );
+		elements.forEach( ( element ) => element.classList.remove( ...names ) );
+		return measured;
+	}, classes );
+	const boxes = ( ...classes ) => boxesIn( page, ...classes );
+	const all = ( expected ) => rails.map( () => expect.objectContaining( expected ) );
+
+	await page.setViewportSize( { width: 601, height: 800 } );
+	await page.setContent( markup );
+	const wide = await boxes();
+	expect( wide ).toEqual( all( { top: 240 } ) );
+	expect( await boxes( 'hssb-position--top' ) ).toEqual( all( { top: 96 } ) );
+	expect( await boxes( 'hssb-position--middle' ) ).toEqual( all( { middle: 400 } ) );
+	expect( await boxes( 'hssb-position--bottom' ) ).toEqual( all( { bottom: 704 } ) );
+	expect( await boxes( 'hssb-mobile--hidden' ) ).toEqual( wide );
+
+	await page.setViewportSize( { width: 600, height: 800 } );
+	const narrow = await boxes();
+	const bar = await boxes( 'hssb-mobile--fixed-bottom' );
+	expect( bar ).toEqual( all( { bottom: 800 } ) );
+	for ( const position of [ 'top', 'middle', 'bottom' ] ) {
+		expect( await boxes( `hssb-position--${ position }` ) ).toEqual( narrow );
+		expect( await boxes( `hssb-position--${ position }`, 'hssb-mobile--fixed-bottom' ) ).toEqual( bar );
+	}
+	expect( await boxes( 'hssb-mobile--hidden' ) ).toEqual( all( { height: 0 } ) );
+	await expect( page.locator( '.zmshbt.in_shortcode' ) ).toBeVisible();
+
+	// Page zoom can make a window 600.8 pixels wide, and a zoomed frame does the same in Chromium.
+	const zoomed = await browser.newPage( { viewport: { width: 1000, height: 1100 } } );
+	await zoomed.setContent( '<iframe style="zoom:1.25;width:600.8px;height:800px;border:0"></iframe>' );
+	const frame = zoomed.frames()[ 1 ];
+	await frame.setContent( markup );
+	// In such a frame WebKit reports an `innerHeight` that differs from the height fixed elements get.
+	const [ height, isSmall ] = await frame.evaluate( () => [ document.getElementById( 'screen' ).getBoundingClientRect().height, window.matchMedia( '(max-width: 600px)' ).matches ] );
+	const unplaced = await boxesIn( frame );
+	for ( const [ position, box ] of Object.entries( {
+		top: { top: Math.round( height * 0.12 ) },
+		middle: { middle: Math.round( height * 0.5 ) },
+		bottom: { bottom: Math.round( height * 0.88 ) },
+	} ) ) {
+		expect( await boxesIn( frame, `hssb-position--${ position }` ) ).toEqual( isSmall ? unplaced : all( box ) );
+	}
+	await zoomed.close();
+} );
 
 // Exercise the installed plugin's settings, renderer and enqueued styles together.
 test( 'installed WordPress rails honor saved auto-hide and every appearance', async ( { page } ) => {

@@ -1,6 +1,7 @@
 <?php
 
 use Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ContentImage;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\VisibleContent;
 
 final class Release380FeaturesTest extends WP_UnitTestCase {
@@ -292,9 +293,9 @@ final class Release380FeaturesTest extends WP_UnitTestCase {
 	/**
 	 * A setting that a new WordPress version adds has to be looked at: does it only change the look?
 	 */
-	public function testEverySettingOfTheTextBlocksIsKnown(): void {
+	public function testEverySettingOfTheBlocksThatAreReadIsKnown(): void {
 		$unknown = array();
-		foreach ( VisibleContent::TEXT_BLOCKS as $name ) {
+		foreach ( array_merge( VisibleContent::TEXT_BLOCKS, ContentImage::PICTURE_BLOCKS ) as $name ) {
 			foreach ( WP_Block_Type_Registry::get_instance()->get_registered( $name )->attributes ?? array() as $setting => $schema ) {
 				// The other settings are not saved, or saved in the HTML of the block.
 				if ( ! isset( $schema['source'] ) && 'local' !== ( $schema['role'] ?? $schema['__experimentalRole'] ?? '' ) && ! in_array( $setting, VisibleContent::SAFE_SETTINGS, true ) ) {
@@ -302,6 +303,8 @@ final class Release380FeaturesTest extends WP_UnitTestCase {
 				}
 			}
 		}
+		// A gallery with this setting shows other pictures than the saved ones.
+		unset( $unknown['dynamicContent'] );
 		ksort( $unknown );
 
 		$this->assertSame( array( 'className', 'metadata', 'style' ), array_keys( $unknown ) );

@@ -963,10 +963,15 @@
 }
 
 .zm_post_types_group,
-.zm_mobile_floating_control {
+.zm_floating_controls {
 	margin-top: 18px;
 	padding-top: 16px;
 	border-top: 1px solid var(--zmsh-inner-border, #e5e7eb);
+}
+
+.zm_floating_controls {
+	display: grid;
+	gap: 16px;
 }
 
 .zm_subsection_heading {

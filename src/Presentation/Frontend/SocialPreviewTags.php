@@ -145,7 +145,16 @@ final class SocialPreviewTags {
 		$imageId = '' !== $post->post_password ? 0 : (int) get_post_thumbnail_id( $post );
 		$source = $imageId ? wp_get_attachment_image_src( $imageId, 'large' ) : false;
 		if ( ! is_array( $source ) || empty( $source[0] ) ) {
-			return array();
+			// The page chosen for the latest posts does not show its own content.
+			$contentImage = is_home() ? array() : $this->contexts->contentImage( $post->ID );
+			if ( ! $contentImage ) {
+				return array();
+			}
+
+			return array(
+				'og:image'     => $contentImage['url'],
+				'og:image:alt' => $this->text( $contentImage['alt'] ),
+			);
 		}
 		$image = array( 'og:image' => $source[0] );
 		if ( ! empty( $source[1] ) && ! empty( $source[2] ) ) {
