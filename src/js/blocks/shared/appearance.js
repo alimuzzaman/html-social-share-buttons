@@ -81,7 +81,8 @@ function alignmentClass( localized, attributes ) {
  * @return {Object|null} Element, or nothing without a title.
  */
 export function heading( localized, attributes ) {
-	return attributes.title.trim()
+	const { title } = attributes;
+	return typeof title === 'string' && title.trim()
 		? window.wp.element.createElement(
 				localized.headingTag,
 				{
@@ -90,7 +91,7 @@ export function heading( localized, attributes ) {
 						.filter( Boolean )
 						.join( ' ' ),
 				},
-				attributes.title
+				title
 		  )
 		: null;
 }

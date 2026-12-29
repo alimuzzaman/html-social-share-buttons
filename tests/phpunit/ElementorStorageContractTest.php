@@ -187,6 +187,9 @@ namespace {
 			// WordPress 7.2 writes the quotes of an attribute anew.
 			$titled = str_replace( "'hssb-heading'", '"hssb-heading"', $this->widget->contractRender( $settings + array( 'show_title' => 'yes' ) ) );
 			$this->assertSame( '<h3 class="hssb-heading">Fish &amp; chips</h3>' . $plain, $titled );
+			update_option( 'zm_shbt_fld', array( 'heading_tag' => 'p' ) );
+			$this->assertStringStartsWith( '<p class="hssb-heading">Fish &amp; chips</p><div ', str_replace( "'", '"', $this->widget->contractRender( $settings + array( 'show_title' => 'yes' ) ) ) );
+			delete_option( 'zm_shbt_fld' );
 			$this->assertSame( $plain, $this->widget->contractRender( array( 'title' => '', 'show_title' => 'yes' ) + $settings ) );
 		}
 

@@ -199,7 +199,9 @@ for ( const [ script, attributes, words ] of [ [ 'social-share', shown, 'Share t
 		const { title } = preview( script, { ...attributes, ...choices }, { headingTag } );
 		assert.deepEqual( title, [ headingTag, 'hssb-heading hssb-align--center', words ] );
 	}
-	assert.equal( preview( script, { ...attributes, title: ' ' } ).title, null );
+	for ( const title of [ ' ', '', null, undefined, 123 ] ) {
+		assert.equal( preview( script, { ...attributes, title } ).title, null );
+	}
 }
 for ( const attributes of [ titled, { ...titled, show_title: false }, shown ] ) {
 	const { title, boxes, changes } = preview( 'social-share', attributes );

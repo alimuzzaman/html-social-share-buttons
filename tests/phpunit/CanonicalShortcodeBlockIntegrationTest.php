@@ -4,6 +4,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Presentation\Rendering\RenderFacade;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginPaths;
+use Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
@@ -58,6 +59,12 @@ final class CanonicalShortcodeBlockIntegrationTest extends WP_UnitTestCase {
 			$this->assets,
 			$config
 		);
+	}
+
+	protected function tearDown(): void {
+		// WordPress keeps the shortcode of this test, so give it back to the running plugin.
+		LegacyApi::plugin()->shortcode()->register();
+		parent::tearDown();
 	}
 
 	public function testShortcodeResolvesTheCurrentPermalinkAndCollectsAssets(): void {

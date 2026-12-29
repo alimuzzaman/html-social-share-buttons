@@ -77,6 +77,23 @@ final class Release403FeaturesTest extends WP_UnitTestCase {
 		}
 	}
 
+	/**
+	 * CSS cannot measure the bar on a phone, so it counts the buttons: six on a line, or five large ones. A new
+	 * network can need one line more.
+	 */
+	public function testThePhoneBarHasRoomForEveryButton(): void {
+		$networks = LegacyApi::plugin()->networks();
+		$most = count( $networks->all() ) + 1 + count( $networks->forProfileLinks() );
+		$css = file_get_contents( dirname( __DIR__, 2 ) . '/assets/frontend/button-appearance.css' );
+		preg_match_all( '/> :nth-child\((\d+)\)\),\s+html:has\([^{]+--large[^{]+> :nth-child\((\d+)\)\) \{\s+--hssb-bar-lines: (\d+);/', $css, $steps, PREG_SET_ORDER );
+
+		$this->assertGreaterThan( 30, $most );
+		foreach ( $steps as $index => list( , $first, $firstLarge, $lines ) ) {
+			$this->assertSame( array( $index + 2, 6 * $index + 7, 5 * $index + 6 ), array( (int) $lines, (int) $first, (int) $firstLarge ) );
+		}
+		$this->assertGreaterThanOrEqual( $most, 5 * $lines );
+	}
+
 	public function testTheThemeDecidesAboutTheTitleOfAClassicWidget(): void {
 		update_option( 'zm_shbt_fld', array( 'heading_tag' => 'h2' ) );
 		$plugin = LegacyApi::plugin();

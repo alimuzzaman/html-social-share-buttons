@@ -285,7 +285,7 @@ test( 'rail position and small-screen choices apply to every pack', async ( { pa
 
 // The bar at the bottom of a phone covers the end of the page unless the page keeps room for it.
 test( 'the page ends above the phone bar of every pack, look and size', async ( { page } ) => {
-	test.setTimeout( 60_000 );
+	test.setTimeout( 120_000 );
 	const bars = Object.keys( packs ).flatMap( ( pack ) =>
 		// The oldest pack has only squares.
 		( 'default' === pack ? [ 'square' ] : [ 'square', 'circle' ] ).flatMap( ( shape ) =>
@@ -294,20 +294,48 @@ test( 'the page ends above the phone bar of every pack, look and size', async ( 
 			)
 		)
 	);
-	const css = [ ...Object.values( packs ), 'assets/frontend/button-appearance.css' ].map( shippedCSS ).join( '\n' );
-	await page.setContent( `<style>body{margin:0}${ css }.zmshbt,.zmshbt *{transition:none!important}</style><main>${ '<p><a href="#there">Link</a></p>'.repeat( 40 ) }</main><div class="zmshbt"></div>` );
-	// Bars that the page has too little room for, or more than one line too much, each with its height and the room.
+	const css = [ ...Object.values( packs ), 'assets/frontend/button-appearance.css', 'assets/frontend/native-share.css' ].map( shippedCSS ).join( '\n' );
+	// The page prints both bars, and CSS hides the right one when there is a left one.
+	await page.setContent( `<style>body{margin:0}${ css }.zmshbt,.zmshbt *{transition:none!important}</style><main>${ '<p><a href="#there">Link</a></p>'.repeat( 40 ) }</main><div></div><div></div>` );
+	await page.evaluate( () => {
+		// Share buttons with the Share button first, a line, and profile links.
+		window.fill = ( bar, classes, shares, profiles = 0 ) => {
+			bar.className = classes;
+			bar.innerHTML = '<button type="button" class="native hssb-native-button"></button>\n' +
+				'<a class="x" href="#one"></a>\n'.repeat( shares - 1 ) +
+				( profiles ? '<span class="zmshbt-profile-separator"></span>\n' : '' ) +
+				'<a class="x zmshbt-profile-link" href="#one"></a>\n'.repeat( profiles );
+		};
+	} );
+	// Bars that the page has too little room for, or far too much, each with its height and the room.
 	const misfits = ( names, spare ) => page.evaluate( ( [ classes, most ] ) => {
-		const bar = document.querySelector( '.zmshbt' );
+		const [ left, right ] = document.querySelectorAll( 'main ~ div' );
 		const found = [];
+		const room = () => [ getComputedStyle( document.body ).paddingBottom, getComputedStyle( document.documentElement ).scrollPaddingBottom ].map( parseFloat );
 		for ( const name of classes ) {
-			bar.className = name;
-			for ( const number of [ 1, 6, 7, 8, 12, 13, 18 ] ) {
-				bar.innerHTML = '<a class="x" href="#one"></a>\n'.repeat( number );
-				const { height } = bar.getBoundingClientRect();
-				const room = [ getComputedStyle( document.body ).paddingBottom, getComputedStyle( document.documentElement ).scrollPaddingBottom ].map( parseFloat );
-				if ( ! ( Math.min( ...room ) >= height && Math.max( ...room ) < height + most ) ) {
-					found.push( `${ name }, ${ number } buttons: ${ height } and ${ room }` );
+			// The last bar has every network that the plugin knows.
+			for ( const buttons of [ [ 1 ], [ 6 ], [ 7 ], [ 8 ], [ 12 ], [ 13 ], [ 18 ], [ 5, 6 ], [ 7, 4 ], [ 15, 5 ], [ 15, 9 ], [ 15, 14 ], [ 15, 18 ] ] ) {
+				const number = buttons.length + buttons.reduce( ( sum, part ) => sum + part ) - 1;
+				window.fill( left, name, ...buttons );
+				const { height } = left.getBoundingClientRect();
+				const alone = room();
+				// Seven buttons have a line of their own on a wider phone, unless they are wide.
+				const isOneLine = number < 8 && window.innerWidth > 393 && ! /prajin|large/.test( name );
+				if ( ! ( Math.min( ...alone ) >= height && Math.max( ...alone ) < height + ( isOneLine ? 20 : most * ( number > 18 ? 2 : 1 ) ) ) ) {
+					found.push( `${ name }, ${ buttons } buttons: ${ height } and ${ alone }` );
+				}
+				if ( name.includes( 'hssb-appearance' ) ) {
+					continue; // Which bars count has nothing to do with the look.
+				}
+				const otherShape = name.includes( 'square' ) ? name.replace( 'square', 'circle' ) : name.replace( 'circle', 'square' );
+				window.fill( right, otherShape.replace( 'left', 'right' ), ...( number > 7 ? [ 7 ] : [ 15, 18 ] ) );
+				if ( `${ room() }` !== `${ alone }` ) {
+					found.push( `${ name }, ${ buttons } buttons: ${ alone }, but ${ room() } with a hidden bar` );
+				}
+				window.fill( right, '', 1 );
+				left.className = name.replace( 'left', 'right' );
+				if ( `${ room() }` !== `${ alone }` ) {
+					found.push( `${ left.className }, ${ buttons } buttons: ${ room() }, but ${ alone } on the left` );
 				}
 			}
 		}
@@ -323,12 +351,12 @@ test( 'the page ends above the phone bar of every pack, look and size', async ( 
 	}
 
 	// A link that gets the focus, and the end of the page, stand above the bar.
-	await page.setViewportSize( { width: 390, height: 700 } );
+	await page.setViewportSize( { width: 412, height: 700 } );
 	for ( const name of [ bars[ 0 ], `${ bars[ 0 ] } hssb-size--large` ] ) {
 		expect( await page.evaluate( async ( classes ) => {
-			const bar = document.querySelector( '.zmshbt' );
-			bar.className = classes;
-			bar.innerHTML = '<a class="x" href="#one"></a>\n'.repeat( 14 );
+			const [ bar, hidden ] = document.querySelectorAll( 'main ~ div' );
+			window.fill( bar, classes, 7, 7 );
+			window.fill( hidden, classes.replace( 'left', 'right' ), 7 );
 			const isCovered = ( link ) => link.getBoundingClientRect().bottom > bar.getBoundingClientRect().top;
 			const links = [ ...document.querySelectorAll( 'main a' ) ];
 			window.scrollTo( 0, 0 );

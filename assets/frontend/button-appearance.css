@@ -319,7 +319,8 @@
 
 	/*
 	 * The bar covers the end of the page, and a link there that gets the focus. Both need room
-	 * for every line of buttons. A line holds six buttons, or five large ones.
+	 * for every line of buttons. A line holds six buttons, or five large ones. `:not()` leaves
+	 * out the bar that the rule above hides.
 	 */
 	html:has(.zmshbt.hssb-mobile--fixed-bottom) {
 		--hssb-bar-lines: 1;
@@ -328,35 +329,57 @@
 		scroll-padding-bottom: var(--hssb-bar-height);
 	}
 
-	html:has(.hssb-mobile--fixed-bottom.prajin.circle) {
+	html:has(.hssb-mobile--fixed-bottom.prajin.circle:not(.hssb-mobile--fixed-bottom.left ~ .right)) {
 		--hssb-bar-line: 59px;
 	}
 
-	html:has(.zmshbt.hssb-mobile--fixed-bottom.hssb-size--small) {
+	html:has(.zmshbt.hssb-mobile--fixed-bottom.hssb-size--small:not(.hssb-mobile--fixed-bottom.left ~ .right)) {
 		--hssb-bar-line: 46px;
 	}
 
-	html:has(.zmshbt.hssb-mobile--fixed-bottom.hssb-size--large) {
+	html:has(.zmshbt.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right)) {
 		--hssb-bar-line: 66px;
 	}
 
-	html:has(.hssb-mobile--fixed-bottom > :nth-child(7)),
-	html:has(.hssb-mobile--fixed-bottom.hssb-size--large > :nth-child(6)) {
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(7)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(6)) {
 		--hssb-bar-lines: 2;
 	}
 
-	html:has(.hssb-mobile--fixed-bottom > :nth-child(13)),
-	html:has(.hssb-mobile--fixed-bottom.hssb-size--large > :nth-child(11)) {
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(13)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(11)) {
 		--hssb-bar-lines: 3;
 	}
 
-	html:has(.hssb-mobile--fixed-bottom > :nth-child(19)),
-	html:has(.hssb-mobile--fixed-bottom.hssb-size--large > :nth-child(16)) {
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(19)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(16)) {
 		--hssb-bar-lines: 4;
+	}
+
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(25)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(21)) {
+		--hssb-bar-lines: 5;
+	}
+
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(31)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(26)) {
+		--hssb-bar-lines: 6;
+	}
+
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(37)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(31)) {
+		--hssb-bar-lines: 7;
 	}
 
 	body:has(.zmshbt.hssb-mobile--fixed-bottom) {
 		padding-bottom: var(--hssb-bar-height);
+	}
+
+	/* The line between share buttons and profile links is no taller than a small button. */
+	.zmshbt[class].hssb-mobile--fixed-bottom.hssb-size--small .zmshbt-profile-separator {
+		height: 28px;
+		margin-top: 0;
+		margin-bottom: 0;
 	}
 
 	/* The squares of Prajin are wider. Five large ones fit on a line when they stand closer. */
@@ -368,7 +391,7 @@
 
 /* Seven buttons fit on a line of a wider phone, except the wide ones of Prajin. */
 @media (min-width: 394px) and (max-width: 600px) {
-	html:has(.hssb-mobile--fixed-bottom:not(.prajin):not(.hssb-size--large) > :nth-child(7):last-child) {
+	html:has(.hssb-mobile--fixed-bottom:not(.prajin, .hssb-size--large, .hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(7):last-child) {
 		--hssb-bar-lines: 1;
 	}
 }
