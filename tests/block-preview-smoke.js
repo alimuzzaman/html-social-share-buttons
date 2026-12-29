@@ -5,8 +5,8 @@ const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 const vm = require( 'node:vm' );
 
-// What BlockRegistrar::editorConfig() sends, with a network of an add-on, two networks
-// that are only profile links and one of them without an icon.
+// What BlockRegistrar::editorConfig() sends, with a network of an add-on, networks that are
+// only profile links, and some without an icon. JavaScript finds "at" on every array.
 const icons = { facebook: { square: 'facebook.svg' }, pixelfed: { square: 'pixelfed.svg' } };
 const profileIcons = { youtube: { square: 'youtube.svg' }, rss: { square: 'rss.svg' } };
 const shareNetworks = [ { id: 'facebook', label: 'Facebook' }, { id: 'pixelfed', label: 'Pixelfed' } ];
@@ -18,8 +18,14 @@ const editorData = {
 		{ id: 'youtube', label: 'YouTube' },
 		{ id: 'github', label: 'GitHub' },
 		{ id: 'rss', label: 'RSS' },
+		{ id: 'at', label: 'At' },
 	],
-	iconsetAssets: { default: { types: [ 'square' ], icons, profileIcons } },
+	iconsetAssets: {
+		default: { types: [ 'square' ], icons, profileIcons },
+		// An empty list comes from PHP as an array.
+		older: { types: [ 'square' ], icons: { pixelfed: icons.pixelfed }, profileIcons: [] },
+		follow: { types: [ 'square' ], icons: [], profileIcons },
+	},
 	buttonStyle: { labels: 'show' },
 	styleFields: {
 		size: { options: { inherit: '', default: '', large: '' } },
@@ -36,8 +42,9 @@ const editorData = {
 };
 
 // Runs a built block script and returns the name and the text of each button in the
-// preview, the classes of their row and of the title, the arrows of the sidebar by their
-// name, what the arrows change and announce, and the label and the help of each address field.
+// preview, the classes of their row and of the title, whether the row has a divider, the
+// arrows of the sidebar by their name, what the arrows change and announce, and the label
+// and the help of each address field.
 function preview( script, attributes ) {
 	let edit;
 	const changes = [];
@@ -64,6 +71,7 @@ function preview( script, attributes ) {
 	const classes = [];
 	const arrows = {};
 	const fields = {};
+	let divider = false;
 	( function visit( node ) {
 		if ( Array.isArray( node ) ) {
 			node.forEach( visit );
@@ -75,6 +83,7 @@ function preview( script, attributes ) {
 		} else if ( node?.props?.type === 'url' ) {
 			fields[ node.props.label ] = node.props.help;
 		} else if ( node?.type ) {
+			divider = divider || node.props?.className === 'zmshbt-profile-separator';
 			if ( node.type === 'h3' || node.props?.key === 'buttons' ) {
 				classes.push( node.props.className );
 			}
@@ -86,7 +95,7 @@ function preview( script, attributes ) {
 			setAttributes: ( change ) => changes.push( [ ...change.icons ] ),
 		} )
 	);
-	return { buttons, classes, arrows, changes, fields };
+	return { buttons, classes, divider, arrows, changes, fields };
 }
 
 const shares = [ [ 'Facebook', 'Facebook' ], [ 'Pixelfed', 'Pixelfed' ] ];
@@ -102,13 +111,35 @@ const byHand = { icons: [ 'facebook', 'youtube' ], profile_links_mode: 'none' };
 assert.deepEqual( preview( 'social-share', byHand ).buttons, [ shares[ 0 ] ] );
 assert.deepEqual( preview( 'share-quote', byHand ).buttons, [ shares[ 0 ] ] );
 
+const noIcon = 'The chosen icon set has no icon for this network, so the link does not show.';
 assert.deepEqual( preview( 'social-links', links ).fields, {} );
 assert.deepEqual( preview( 'social-links', { ...links, profile_links_mode: 'custom' } ).fields, {
 	'Facebook profile URL': undefined,
 	'Pixelfed profile URL': undefined,
 	'YouTube profile URL': undefined,
-	'GitHub profile URL': 'The chosen icon set has no icon for this network, so the link does not show.',
+	'GitHub profile URL': noIcon,
 	'RSS feed URL': undefined,
+	'At profile URL': noIcon,
+} );
+
+// The preview leaves out what the page leaves out: a link without an icon in the chosen
+// set, the divider beside it, and a row with nothing in it.
+const older = { iconset: 'older' };
+assert.equal( preview( 'social-share', selected ).divider, true );
+assert.equal( preview( 'social-share', byHand ).divider, false );
+const alone = preview( 'social-share', { ...selected, ...older } );
+assert.deepEqual( [ alone.buttons, alone.divider ], [ [ shares[ 1 ] ], false ] );
+const follow = preview( 'social-share', { ...selected, iconset: 'follow' } );
+assert.deepEqual( [ follow.buttons, follow.divider ], [ profiles.slice( 1 ), false ] );
+const empty = preview( 'social-links', { ...links, ...older } );
+assert.deepEqual( [ empty.buttons, empty.classes ], [ [], [ undefined ] ] );
+assert.deepEqual( preview( 'social-links', { ...links, ...older, profile_links_mode: 'custom' } ).fields, {
+	'Facebook profile URL': noIcon,
+	'Pixelfed profile URL': undefined,
+	'YouTube profile URL': noIcon,
+	'GitHub profile URL': noIcon,
+	'RSS feed URL': noIcon,
+	'At profile URL': noIcon,
 } );
 
 // Each block has the classes that HtmlRenderer prints for the same choices.

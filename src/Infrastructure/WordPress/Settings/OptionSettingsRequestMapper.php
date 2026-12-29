@@ -79,12 +79,24 @@ final class OptionSettingsRequestMapper {
 	private $allowedNetworkKeys;
 	private $allowedProfileKeys;
 
-	public function __construct( array $registeredNetworkIds = array(), array $profileOnlyIds = array() ) {
+	/**
+	 * @param string[]      $registeredNetworkIds Networks with a share button.
+	 * @param string[]|null $profileOnlyIds       Networks without one. Null means those of this plugin.
+	 */
+	public function __construct( array $registeredNetworkIds = array(), $profileOnlyIds = null ) {
 		$this->allowedNetworkKeys = $this->withRegistered( $this->coreNetworkKeys, $registeredNetworkIds );
 		$this->allowedProfileKeys = $this->withRegistered(
-			array_merge( $this->allowedNetworkKeys, $this->coreProfileOnlyKeys ),
-			$profileOnlyIds
+			$this->allowedNetworkKeys,
+			is_array( $profileOnlyIds ) ? $profileOnlyIds : $this->coreProfileOnlyKeys
 		);
+	}
+
+	/**
+	 * The mapper for a settings file. The entries of add-ons never leave the site or
+	 * get replaced, also when an add-on took the ID of a network of this plugin.
+	 */
+	public function forBackup() {
+		return new self( array(), array_diff( $this->coreProfileOnlyKeys, $this->allowedNetworkKeys ) );
 	}
 
 	public function toCanonical( array $input ) {

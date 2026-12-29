@@ -884,6 +884,12 @@ const chosenOrder = sentOrder();
 	if (sentOrder() !== chosenOrder) {
 		throw new Error(`The icon set ${iconset} should not change the button order. Got ${sentOrder()}.`);
 	}
+	// Only the second set has an icon for YouTube.
+	const hasIcon = iconset === 'bootstrap-solid';
+	const { help } = screenNode((props) => props.name === 'zm_shbt_fld[profile_links][youtube]').props;
+	if (!!screenNode((props) => props.src === '/youtube.png') !== hasIcon || help.includes('no icon for this network') === hasIcon) {
+		throw new Error(`The YouTube field should follow the icon set ${iconset}. Its help is: ${help}`);
+	}
 });
 
 // The picture of the icon set has its size from the start, so the page stays still while it loads.

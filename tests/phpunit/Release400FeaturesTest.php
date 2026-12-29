@@ -1,5 +1,6 @@
 <?php
 
+use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginFactory;
 use Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi;
 use Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyIconSetAdapter;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSet;
@@ -196,8 +197,22 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 		// Written by hand.
 		update_option( 'zm_shbt_fld', array( 'icons' => array( 'youtube' => '1', 'facebook' => '1' ) ) + self::SITE );
 		$this->assertThePagePrints( array( 'facebook' ), array() );
-		$this->assertSame( array( 'facebook' ), $this->links( do_shortcode( '[zm_sh_btn icons="youtube,facebook"]' ) )['share'] );
-		$this->assertSame( array( 'facebook' ), $this->links( LegacyApi::plugin()->block()->renderShareBlock( array( 'icons' => array( 'youtube', 'facebook' ) ) ) )['share'] );
+		$plugin = LegacyApi::plugin();
+		$icons = array( 'youtube', 'facebook' );
+		$widget = $plugin->widgets()->update( array( 'icons' => array( 'youtube' => '1', 'facebook' => '1' ) ), array() );
+		$places = array(
+			'shortcode'   => do_shortcode( '[zm_sh_btn icons="youtube,facebook"]' ),
+			'share block' => $plugin->block()->renderShareBlock( array( 'icons' => $icons ) ),
+			'quote block' => $plugin->block()->renderShareQuoteBlock( array( 'quote' => 'Ship small', 'icons' => $icons ) ),
+			'WPBakery'    => $plugin->wpBakery()->render( array( 'icons' => 'youtube,facebook' ) ),
+			'widget'      => get_echo( array( $plugin->widgets(), 'render' ), array( array(), $widget ) ),
+			'function'    => zm_sh_btn( array( 'icons' => array( 'youtube' => '1', 'facebook' => '1' ) ) ),
+		);
+		foreach ( $places as $place => $html ) {
+			$this->assertSame( array( 'facebook' ), $this->links( $html )['share'], $place );
+		}
+		$this->assertStringNotContainsString( 'youtube', get_echo( array( $plugin->widgets(), 'form' ), array( $widget ) ) );
+		$this->assertFalse( $this->ajax( 'hssb_preview_share_template', array( 'network' => 'youtube', 'template' => 'https://example.com/?u=%%permalink%%' ) )['success'] );
 	}
 
 	public function testASaveKeepsTheButtonOfAnInactiveAddOn(): void {
@@ -220,6 +235,16 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 
 		$this->assertSame( $this->expectedProfiles( array_keys( self::LINKS ) ), $this->links( $block->renderSocialLinksBlock( $own ) )['profile'] );
 		$this->assertSame( $this->expectedProfiles( array( 'github' ) ), $this->links( $block->renderSocialLinksBlock( array( 'title' => 'Follow us' ) ) )['profile'] );
+	}
+
+	public function testTheOtherPlacesShowTheLinkToo(): void {
+		$this->save( array( 'profile_links' => array( 'youtube' => self::LINKS['youtube'] ) ) );
+		$plugin = LegacyApi::plugin();
+		$expected = array( 'share' => array( 'facebook' ), 'profile' => $this->expectedProfiles( array( 'youtube' ) ) );
+
+		$this->assertSame( $expected, $this->links( $plugin->block()->renderShareBlock( array( 'icons' => array( 'facebook' ) ) ) ), 'block' );
+		$this->assertSame( $expected, $this->links( $plugin->wpBakery()->render( array( 'icons' => 'facebook' ) ) ), 'WPBakery' );
+		$this->assertSame( $expected, $this->links( get_echo( array( $plugin->widgets(), 'render' ), array( array(), array( 'icons' => array( 'facebook' => '1' ) ) ) ) ), 'widget' );
 	}
 
 	public function testTheScreensListTheNewNetworksOnlyForProfileLinks(): void {
@@ -254,7 +279,9 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 		// The lists of the widget, Elementor and WPBakery.
 		$this->assertSame( $share, array_keys( $this->ajax( 'get_iconset_details', array( 'iconset' => 'flat' ) ) ) );
 
-		// Add-ons call this one.
+		// Add-ons call these.
+		$this->assertSame( $share, array_keys( $this->ajax( 'get_iconset', array( 'iconsetId' => 'flat' ) )['icons'] ) );
+		$this->assertSame( $share, array_keys( zm_sh_get_default_share_templates() ) );
 		$assets = zm_sh_get_builder_iconset_assets();
 		$this->assertCount( 6, $assets );
 		foreach ( $assets as $id => $iconSet ) {
@@ -264,6 +291,29 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 		}
 	}
 
+	/**
+	 * @dataProvider linksBlocks
+	 */
+	public function testThePageLoadsTheIconSetOfTheLinksBlockInItsHead( array $saved, $attributes ): void {
+		$this->save( array( 'show_in' => array(), 'profile_links' => $saved ) );
+		set_current_screen( 'front' );
+		$post = self::factory()->post->create( array( 'post_content' => wp_slash( '<!-- wp:html-social-share/social-links ' . $attributes . '/-->' ) ) );
+		$this->go_to( get_permalink( $post ) );
+		wp_dequeue_style( 'social-share-flat' );
+
+		LegacyApi::plugin()->frontend()->enqueueHeadStyles();
+
+		$this->assertTrue( wp_style_is( 'social-share-flat', 'enqueued' ) );
+		wp_dequeue_style( 'social-share-flat' );
+	}
+
+	public function linksBlocks(): array {
+		return array(
+			'the address of the settings' => array( array( 'youtube' => self::LINKS['youtube'] ), '' ),
+			'its own address'             => array( array(), '{"profile_links_mode":"custom","profile_links":{"youtube":"https://www.youtube.com/@example"}} ' ),
+		);
+	}
+
 	public function testAnExportedFileKeepsTheLinks(): void {
 		$this->save( array( 'profile_links' => self::LINKS ) );
 		$file = $this->ajax( 'hssb_export_settings', array() )['data'];
@@ -271,6 +321,180 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 
 		$this->assertTrue( $this->ajax( 'hssb_import_settings', array( 'file' => wp_json_encode( $file ) ) )['success'] );
 		$this->assertSame( self::LINKS, get_option( 'zm_shbt_fld' )['profile_links'] );
+	}
+
+	/**
+	 * Start the plugin once more, now with an add-on, and let it answer the settings
+	 * screen. The test case puts all hooks back at its end.
+	 */
+	private function startWith( callable $networks, $iconSets = null, $configure = null ) {
+		add_filter( ExtensionHooks::NETWORKS, $networks );
+		if ( $iconSets ) {
+			add_filter( ExtensionHooks::ICON_SETS, $iconSets );
+		}
+		$running = LegacyApi::plugin();
+		$plugin = ( new PluginFactory() )->create( dirname( __DIR__, 2 ), $running->settings(), array(), null, $configure );
+		// The running plugin removes what it does not know from the option.
+		remove_action( 'admin_init', array( $running->admin(), 'registerSettings' ) );
+		remove_all_filters( 'sanitize_option_zm_shbt_fld' );
+		foreach ( array( 'zm_sh_save_settings', 'hssb_export_settings', 'hssb_import_settings' ) as $action ) {
+			remove_all_actions( 'wp_ajax_' . $action );
+		}
+		$plugin->admin()->registerHooks();
+
+		return $plugin;
+	}
+
+	/**
+	 * The networks with an address field on the settings screen and in the blocks.
+	 */
+	private function assertAddressFields( array $names, $plugin ): void {
+		set_current_screen( 'settings_page_zm_shbt_opt' );
+		$plugin->admin()->enqueueAssets( 'settings_page_zm_shbt_opt' );
+		$this->assertSame( $names, array_column( $this->sentTo( 'zm_sh_react_settings' )['profile_networks'], 'name', 'id' ) );
+		$plugin->block()->localizeEditorScripts();
+		$this->assertSame( array_keys( $names ), array_column( $this->sentTo( 'hssbSocialLinksBlock' )['profileNetworks'], 'id' ) );
+	}
+
+	public function testAnAddOnCanAnswerWithItsOwnListOfNetworks(): void {
+		$before = $this->save( array( 'profile_links' => array( 'facebook' => 'https://www.facebook.com/example' ) + self::LINKS ) );
+		$running = LegacyApi::plugin();
+		$row = $running->shortcode()->render( array( 'icons' => 'mail,facebook,x' ) );
+
+		// This is how an add-on changes the order or the name of a network.
+		$plugin = $this->startWith(
+			static function ( NetworkRegistry $registry ) {
+				$own = new NetworkRegistry();
+				foreach ( array_reverse( $registry->all() ) as $network ) {
+					$own->register( $network );
+				}
+
+				return $own;
+			}
+		);
+
+		$this->assertSame( array_reverse( $running->networks()->ids() ), $plugin->networks()->ids() );
+		$this->assertSame( $running->iconSets()->ids(), $plugin->iconSets()->ids() );
+		$shown = $this->links( $plugin->shortcode()->render( array( 'icons' => 'mail,facebook,x' ) ) );
+		$this->assertSame( $this->links( $row )['share'], $shown['share'] );
+		$this->assertSame( array( 'facebook' ), array_keys( $shown['profile'] ) );
+
+		// Its settings screen has no field for the other addresses, so a save keeps them.
+		$stored = $this->save( array( 'profile_links' => array( 'facebook' => 'https://www.facebook.com/other' ) ) );
+		$this->assertEquals( array( 'facebook' => 'https://www.facebook.com/other' ) + $before['profile_links'], $stored['profile_links'] );
+	}
+
+	/**
+	 * An add-on with three share networks: two have an ID of this plugin.
+	 */
+	private function startWithAnAddOn() {
+		return $this->startWith(
+			static function ( NetworkRegistry $networks ) {
+				foreach ( array( 'youtube' => 'Tube', 'rss' => 'Reader', 'myspace' => 'Myspace' ) as $id => $name ) {
+					$networks->register( new Network( $id, $name, $id, 'https://addon.test/?u=%%permalink%%', array( '%%permalink%%' ), false ) );
+				}
+
+				return $networks;
+			},
+			static function ( IconSetRegistry $iconSets ) {
+				$icons = array( 'facebook' => 'facebook.png', 'youtube' => 'tube.png', 'rss' => 'reader.png', 'myspace' => 'myspace.png' );
+				$iconSets->register( new IconSet( 'community', 'Community', 'style.css', 'preview.png', array( 'square' ), $icons ) );
+
+				return $iconSets;
+			}
+		);
+	}
+
+	public function testTheNetworkOfAnAddOnHasAnAddressField(): void {
+		$plugin = $this->startWithAnAddOn();
+		$names = array(
+			'instagram' => 'Instagram',
+			'tiktok'    => 'TikTok',
+			'github'    => 'GitHub',
+			'youtube'   => 'YouTube',
+			'rss'       => 'RSS',
+			'myspace'   => 'Myspace',
+		);
+		$known = array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams' );
+		$this->assertAddressFields( array_diff_key( $this->namesOf( $known ), $names ) + array_slice( $names, 0, 3 ) + array( 'mail' => 'Email' ) + $names, $plugin );
+
+		$links = array(
+			'youtube' => 'https://addon.test/tube',
+			'rss'     => 'https://addon.test/reader',
+			'myspace' => 'https://addon.test/myspace',
+		);
+		$stored = $this->save( array( 'iconset' => 'community', 'profile_links' => $links ) );
+
+		$this->assertEquals( $links, $stored['profile_links'] );
+		$this->assertSame(
+			array(
+				'youtube' => array( $links['youtube'], 'Visit our Tube profile' ),
+				'rss'     => array( $links['rss'], 'Visit our Reader profile' ),
+				'myspace' => array( $links['myspace'], 'Visit our Myspace profile' ),
+			),
+			$this->links( $plugin->shortcode()->render( array( 'iconset' => 'community', 'icons' => 'facebook' ) ) )['profile']
+		);
+
+		// A set of this plugin has no icon for the share network of an add-on.
+		$assets = $plugin->block()->builderIconSetAssets();
+		$this->assertSame( array( 'instagram', 'tiktok', 'github' ), array_keys( $assets['flat']['profileIcons'] ) );
+		$this->assertSame( array( 'facebook', 'youtube', 'rss', 'myspace' ), array_keys( $assets['community']['icons'] ) );
+		$this->assertSame( array(), $assets['community']['profileIcons'] );
+	}
+
+	private function namesOf( array $ids ) {
+		$names = array();
+		foreach ( $ids as $id ) {
+			$names[ $id ] = 'x' === $id ? 'X (formerly Twitter)' : LegacyApi::plugin()->networks()->get( $id )->label();
+		}
+
+		return $names;
+	}
+
+	public function testASettingsFileLeavesTheAddressesOfAnAddOnAlone(): void {
+		$this->save( array( 'profile_links' => self::LINKS ) );
+		$other = $this->ajax( 'hssb_export_settings', array() )['data'];
+		$this->assertSame( self::LINKS, $other['settings']['profile_links'] );
+
+		$this->startWithAnAddOn();
+		$own = array( 'youtube' => 'https://addon.test/tube', 'rss' => 'https://addon.test/reader', 'myspace' => 'https://addon.test/myspace' );
+		$this->save( array( 'profile_links' => array( 'github' => 'https://github.com/other', 'facebook' => 'https://www.facebook.com/other' ) + $own ) );
+
+		$file = $this->ajax( 'hssb_export_settings', array() )['data'];
+		$this->assertEquals( array( 'github' => 'https://github.com/other', 'facebook' => 'https://www.facebook.com/other' ), $file['settings']['profile_links'] );
+
+		// The file of another site, and one of a version that did not know these networks.
+		$older = $other;
+		$older['settings']['profile_links'] = array( 'facebook' => 'https://www.facebook.com/older' );
+		foreach ( array( array( $other, array_diff_key( self::LINKS, $own ) ), array( $older, $older['settings']['profile_links'] ) ) as list( $imported, $expected ) ) {
+			$this->assertTrue( $this->ajax( 'hssb_import_settings', array( 'file' => wp_json_encode( $imported ) ) )['success'] );
+			$this->assertEquals( $expected + $own, get_option( 'zm_shbt_fld' )['profile_links'] );
+		}
+	}
+
+	public function testTheOldNameOfXHasNoAddressFieldOfItsOwn(): void {
+		$plugin = $this->startWith(
+			static function ( $networks ) {
+				return $networks;
+			},
+			null,
+			static function ( IconSetRegistry $iconSets, NetworkRegistry $networks ) {
+				$icon = static function ( $id ) {
+					return array( 'name' => ucfirst( $id ), 'class' => $id, 'image' => $id . '.png', 'url' => 'https://addon.test/?u=%%permalink%%' );
+				};
+				( new LegacyIconSetAdapter() )->register(
+					(object) array( 'id' => 'community', 'types' => array( 'square' ), 'icons' => array( 'facebook' => $icon( 'facebook' ), 'twitter' => $icon( 'twitter' ), 'myspace' => $icon( 'myspace' ) ) ),
+					$iconSets,
+					$networks
+				);
+			}
+		);
+
+		$this->assertTrue( $plugin->networks()->has( 'twitter' ) );
+		$fields = array_keys( $plugin->networks()->forProfileLinks() );
+		$this->assertSame( array( 'mail', 'myspace' ), array_slice( $fields, -2 ) );
+		$this->assertContains( 'x', $fields );
+		$this->assertAddressFields( $this->namesOf( array_slice( $fields, 0, 12 ) ) + array_combine( array_keys( self::LINKS ), array( 'Instagram', 'YouTube', 'TikTok', 'GitHub', 'RSS' ) ) + array( 'mail' => 'Email', 'myspace' => 'Myspace' ), $plugin );
 	}
 
 	/**

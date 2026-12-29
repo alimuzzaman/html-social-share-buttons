@@ -73,7 +73,10 @@ import { editorData } from '../shared/block-data';
 			const { supportedTypes } = activeIconSet( localized, attributes );
 			const profileLinks = profileLinksForPreview( attributes );
 			const selectedNetworks = localized.profileNetworks.filter( function ( network ) {
-				return !! profileLinks[ network.id ];
+				return (
+					profileLinks[ network.id ] &&
+					hasProfileIcon( localized, attributes, network.id )
+				);
 			} );
 			const blockProps = Object.assign(
 				{ key: 'preview' },

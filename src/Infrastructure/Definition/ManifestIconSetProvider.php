@@ -37,12 +37,22 @@ final class ManifestIconSetProvider {
 					$definition['shapes'],
 					$definition['icons'],
 					$definition['asset_path'],
-					isset( $definition['profile_icons'] ) ? $definition['profile_icons'] : array()
+					$this->profileIcons( $definition, $networks )
 				)
 			);
 		}
 
 		return $registry;
+	}
+
+	/**
+	 * An add-on may answer with a registry of its own, filled from all(). It does
+	 * not know the networks that are only a profile link.
+	 */
+	private function profileIcons( array $definition, NetworkRegistry $networks ) {
+		return isset( $definition['profile_icons'] )
+			? array_filter( $definition['profile_icons'], array( $networks, 'knows' ), ARRAY_FILTER_USE_KEY )
+			: array();
 	}
 
 	private function loadDefinition( $id ) {

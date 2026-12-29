@@ -260,6 +260,7 @@ namespace {
 				array(
 					'profile_links' => array(
 						'facebook' => 'https://www.facebook.com/hssb',
+						'youtube'  => 'https://www.youtube.com/@hssb',
 						'mail'     => 'mailto:hello@example.com',
 					),
 				)
@@ -268,6 +269,7 @@ namespace {
 			$output = $this->widget->contractRender( $this->contract['settings'] );
 
 			$this->assertMatchesRegularExpression( '/class=[\'"]facebook zmshbt-profile-link[\'"]/', $output );
+			$this->assertMatchesRegularExpression( '/class=[\'"]youtube zmshbt-profile-link[\'"]/', $output );
 			$this->assertMatchesRegularExpression( '/class=[\'"]mail zmshbt-profile-link[\'"]/', $output );
 			$this->assertStringContainsString( 'https://www.facebook.com/hssb', $output );
 		$this->assertStringContainsString( 'mailto:hello@example.com', $output );

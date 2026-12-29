@@ -72,13 +72,14 @@ final class NetworkRegistry {
 	}
 
 	/**
-	 * Every network that can be a profile link, by ID, in the order of printing.
+	 * Every network that can be a profile link, by ID, in the order of printing. An
+	 * old icon set can bring the network `twitter`. Its address is the one of X.
 	 */
 	public function forProfileLinks() {
 		return array_filter(
 			$this->networks,
 			static function ( Network $network ) {
-				return ! $network->isCopyAction() && ! $network->isNativeAction();
+				return ! $network->isCopyAction() && ! $network->isNativeAction() && 'twitter' !== $network->id();
 			}
 		);
 	}

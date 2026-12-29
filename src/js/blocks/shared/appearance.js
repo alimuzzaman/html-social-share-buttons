@@ -55,8 +55,9 @@ export function activeIconSet( localized, attributes ) {
  * @return {boolean} True with an icon.
  */
 export function hasProfileIcon( localized, attributes, networkId ) {
-	const { icons, profileIcons } = activeIconSet( localized, attributes );
-	return !! ( icons[ networkId ] || profileIcons[ networkId ] );
+	const { icons, profileIcons, shape } = activeIconSet( localized, attributes );
+	const icon = icons[ networkId ] || profileIcons[ networkId ];
+	return !! ( icon && icon[ shape ] );
 }
 
 /**
@@ -92,23 +93,23 @@ export function buttonRow( localized, attributes, shares, profiles = [] ) {
 		rss: __( 'RSS feed', 'html-social-share-buttons' ),
 	};
 	const button = ( id, icon, props, name ) =>
-		icon && icon[ shape ]
-			? el(
-					Fragment,
-					{ key: id },
-					el(
-						'a',
-						{
-							role: 'img',
-							style: { backgroundImage: 'url("' + icon[ shape ] + '")' },
-							...props,
-						},
-						name && el( 'span', { className: 'hssb-label' }, name )
-					),
-					// The public page has a line break here. It is a gap between the buttons.
-					'\n'
-			  )
-			: null;
+		el(
+			Fragment,
+			{ key: id },
+			el(
+				'a',
+				{
+					role: 'img',
+					style: { backgroundImage: 'url("' + icon[ shape ] + '")' },
+					...props,
+				},
+				name && el( 'span', { className: 'hssb-label' }, name )
+			),
+			// The public page has a line break here. It is a gap between the buttons.
+			'\n'
+		);
+	const shownShares = shares.filter( ( id ) => icons[ id ] && icons[ id ][ shape ] );
+	const shownProfiles = profiles.filter( ( id ) => hasProfileIcon( localized, attributes, id ) );
 
 	return el(
 		'div',
@@ -127,7 +128,7 @@ export function buttonRow( localized, attributes, shares, profiles = [] ) {
 				.filter( Boolean )
 				.join( ' ' ),
 		},
-		shares.map( ( id ) =>
+		shownShares.map( ( id ) =>
 			button(
 				id,
 				icons[ id ],
@@ -137,15 +138,15 @@ export function buttonRow( localized, attributes, shares, profiles = [] ) {
 					( id === 'native' ? __( 'Share…', 'html-social-share-buttons' ) : labels[ id ] )
 			)
 		),
-		shares.length > 0 &&
-			profiles.length > 0 &&
+		shownShares.length > 0 &&
+			shownProfiles.length > 0 &&
 			el(
 				Fragment,
 				{},
 				el( 'span', { className: 'zmshbt-profile-separator', 'aria-hidden': true } ),
 				'\n'
 			),
-		profiles.map( ( id ) =>
+		shownProfiles.map( ( id ) =>
 			button( id, icons[ id ] || profileIcons[ id ], {
 				className: 'zmshbt-profile-link',
 				'aria-label':

@@ -112,7 +112,7 @@ final class HtmlRenderer {
 		if ( 'mail' === $network->id() ) {
 			return __( 'Contact us by email', 'html-social-share-buttons' );
 		}
-		if ( 'rss' === $network->id() ) {
+		if ( 'rss' === $network->id() && $network->isProfileOnly() ) {
 			return __( 'Subscribe to our RSS feed', 'html-social-share-buttons' );
 		}
 

@@ -140,7 +140,7 @@ test.describe( 'Share options', () => {
 		}
 	} );
 
-	test( 'links to a profile on a network without a share button', async ( { page }, testInfo ) => {
+	test( 'links to a profile on a network without a share button', async ( { page, browser, baseURL }, testInfo ) => {
 		test.setTimeout( 60_000 );
 		await login( page );
 		await page.goto( SETTINGS_URL );
@@ -185,6 +185,25 @@ test.describe( 'Share options', () => {
 			await sidebar.getByLabel( 'TikTok profile URL', { exact: true } ).fill( 'https://www.tiktok.com/@example' );
 			await expect( icons ).toHaveCount( 1 );
 			await expect( icons ).toHaveAttribute( 'aria-label', 'TikTok profile' );
+			await page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).savePost() );
+
+			// A visitor needs no script for these links and asks no other server before a click.
+			const visitor = await browser.newContext( { baseURL } );
+			try {
+				const visitorPage = await visitor.newPage();
+				const requests = [];
+				visitorPage.on( 'request', ( request ) => requests.push( request.url() ) );
+				await visitorPage.goto( `/?p=${ fixture.id }` );
+				const own = visitorPage.locator( '.zmshbt.in_block a' );
+				await expect( own ).toHaveCount( 1 );
+				await expect( own ).toHaveAttribute( 'href', 'https://www.tiktok.com/@example' );
+				await expect( own ).toHaveAttribute( 'aria-label', 'Visit our TikTok profile' );
+				await expect( own ).toHaveCSS( 'background-image', /\/tiktok\.svg"\)$/ );
+				const { origin } = new URL( visitorPage.url() );
+				expect( requests.filter( ( url ) => new URL( url ).origin !== origin || /html-social-share-buttons\/.*\.js/.test( url ) ) ).toEqual( [] );
+			} finally {
+				await visitor.close();
+			}
 		} finally {
 			await page.goto( SETTINGS_URL );
 			await importSettings( page, original );

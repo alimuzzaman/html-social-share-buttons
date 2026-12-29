@@ -114,43 +114,43 @@ msgstr ""
 "Utilisée par Pinterest et par les balises d’aperçu social. Si ce champ est "
 "vide, ils utilisent l’image mise en avant, puis la première image du contenu."
 
-#: src/Presentation/Admin/SettingsAjaxController.php:52
+#: src/Presentation/Admin/SettingsAjaxController.php:51
 msgid "You are not allowed to search content."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:69
-#: src/Presentation/Admin/SettingsAjaxController.php:123
+#: src/Presentation/Admin/SettingsAjaxController.php:68
+#: src/Presentation/Admin/SettingsAjaxController.php:122
 msgid "You are not allowed to change these settings."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:75
+#: src/Presentation/Admin/SettingsAjaxController.php:74
 msgid "No settings were received."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:80
+#: src/Presentation/Admin/SettingsAjaxController.php:79
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:252
 msgid "Settings could not be saved. Try again."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:84
+#: src/Presentation/Admin/SettingsAjaxController.php:83
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:251
 msgid "Settings saved."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:96
+#: src/Presentation/Admin/SettingsAjaxController.php:95
 msgid "You are not allowed to export these settings."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:137
+#: src/Presentation/Admin/SettingsAjaxController.php:136
 msgid "This is not an HTML Social Share Buttons settings file."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:141
+#: src/Presentation/Admin/SettingsAjaxController.php:140
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:290
 msgid "Settings could not be imported. Try again."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:143
+#: src/Presentation/Admin/SettingsAjaxController.php:142
 msgid "Settings imported."
 msgstr ""
 
@@ -324,7 +324,7 @@ msgstr ""
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:263
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:203
 #: src/js/blocks/share-quote/register.js:67
-#: src/js/blocks/social-links/register.js:128
+#: src/js/blocks/social-links/register.js:131
 #: src/js/blocks/social-share/register.js:108
 msgid "Button shape"
 msgstr "Forme des boutons"
@@ -333,7 +333,7 @@ msgstr "Forme des boutons"
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:229
 #: src/Presentation/Integration/Widget/ShareWidget.php:157
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:94
-#: src/js/blocks/social-links/register.js:154
+#: src/js/blocks/social-links/register.js:157
 msgid "Profile links"
 msgstr "Liens de profil"
 
@@ -377,7 +377,7 @@ msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:273
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:244
-#: src/js/blocks/shared/appearance.js:180
+#: src/js/blocks/shared/appearance.js:181
 msgid "Appearance"
 msgstr "Apparence"
 
@@ -394,7 +394,7 @@ msgstr ""
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:275
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:193
 #: src/js/blocks/share-quote/register.js:57
-#: src/js/blocks/social-links/register.js:114
+#: src/js/blocks/social-links/register.js:117
 #: src/js/blocks/social-share/register.js:89
 msgid "Icon set"
 msgstr "Jeu d’icônes"
@@ -738,7 +738,7 @@ msgstr "Adresse e-mail de destination"
 
 #. translators: %s is the social network name.
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:354
-#: src/js/blocks/social-links/register.js:193
+#: src/js/blocks/social-links/register.js:196
 #, php-format
 msgid "%s profile URL"
 msgstr "URL du profil %s"
@@ -757,7 +757,7 @@ msgid "HTTPS links only."
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:358
-#: src/js/blocks/social-links/register.js:209
+#: src/js/blocks/social-links/register.js:212
 msgid ""
 "The chosen icon set has no icon for this network, so the link does not show."
 msgstr "Le jeu d’icônes choisi n’a pas d’icône pour ce réseau, donc le lien ne s’affiche pas."
@@ -1099,7 +1099,7 @@ msgid "Visit our %s profile"
 msgstr ""
 
 #: src/Presentation/Frontend/HtmlRenderer.php:145
-#: src/js/blocks/shared/appearance.js:137
+#: src/js/blocks/shared/appearance.js:138
 msgid "Share…"
 msgstr "Partager…"
 
@@ -1131,7 +1131,7 @@ msgstr "Impossible de copier le lien"
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:301
 #: src/Presentation/Integration/Shortcode/ShortcodeController.php:118
 #: src/js/blocks/social-links/register.js:27
-#: src/js/blocks/social-links/register.js:161
+#: src/js/blocks/social-links/register.js:164
 #: src/js/blocks/social-share/register.js:23
 msgid "Inherit from plugin settings"
 msgstr "Hériter des réglages de l’extension"
@@ -1254,14 +1254,14 @@ msgstr ""
 
 #: src/Presentation/Integration/BuilderLabels.php:71
 #: src/js/blocks/share-quote/register.js:73
-#: src/js/blocks/social-links/register.js:141
+#: src/js/blocks/social-links/register.js:144
 #: src/js/blocks/social-share/register.js:121
 msgid "Square"
 msgstr "Carré"
 
 #: src/Presentation/Integration/BuilderLabels.php:72
 #: src/js/blocks/share-quote/register.js:72
-#: src/js/blocks/social-links/register.js:137
+#: src/js/blocks/social-links/register.js:140
 #: src/js/blocks/social-share/register.js:117
 msgid "Circle"
 msgstr "Cercle"
@@ -1324,7 +1324,7 @@ msgstr "Boutons de partage"
 
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:183
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:58
-#: src/js/blocks/social-links/register.js:103
+#: src/js/blocks/social-links/register.js:106
 #: src/js/blocks/social-share/register.js:78
 msgid "Title"
 msgstr "Titre"
@@ -1440,32 +1440,32 @@ msgstr "Ajoutez une source (facultatif)"
 msgid "Quote source"
 msgstr "Source de la citation"
 
-#: src/js/blocks/shared/appearance.js:91
+#: src/js/blocks/shared/appearance.js:92
 msgid "Contact email"
 msgstr "Adresse e-mail de contact"
 
-#: src/js/blocks/shared/appearance.js:92
+#: src/js/blocks/shared/appearance.js:93
 msgid "RSS feed"
 msgstr "Flux RSS"
 
 #. translators: %s is the social network name.
-#: src/js/blocks/shared/appearance.js:155
+#: src/js/blocks/shared/appearance.js:156
 msgid "%s profile"
 msgstr "Profil %s"
 
-#: src/js/blocks/social-links/register.js:94
+#: src/js/blocks/social-links/register.js:97
 msgid "Social links"
 msgstr "Liens sociaux"
 
-#: src/js/blocks/social-links/register.js:168
+#: src/js/blocks/social-links/register.js:171
 msgid "Use custom profile links"
 msgstr "Utiliser des liens de profil personnalisés"
 
-#: src/js/blocks/social-links/register.js:175
+#: src/js/blocks/social-links/register.js:178
 msgid "Do not display profile links"
 msgstr "Ne pas afficher les liens de profil"
 
-#: src/js/blocks/social-links/register.js:258
+#: src/js/blocks/social-links/register.js:261
 msgid "Add profile links in the plugin settings or choose custom links."
 msgstr ""
 "Ajoutez des liens de profil dans les réglages de l’extension ou choisissez "

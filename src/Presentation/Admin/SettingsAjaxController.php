@@ -33,8 +33,7 @@ final class SettingsAjaxController {
 		$this->content = $content;
 		$this->iconSets = $iconSets;
 		$this->config = $config;
-		// Without registered networks, so add-on entries never leave the site or get replaced.
-		$this->backupMapper = new OptionSettingsRequestMapper();
+		$this->backupMapper = $mapper->forBackup();
 	}
 
 	public function registerHooks() {
@@ -133,11 +132,11 @@ final class SettingsAjaxController {
 				? $data['settings']
 				: array();
 		// A damaged file must not reset the settings it fails to describe.
-		if ( empty( $settings ) || $settings !== $this->backupMapper->ownedFields( $settings ) ) {
+		if ( empty( $settings ) || ( new OptionSettingsRequestMapper() )->ownedFields( $settings ) !== $settings ) {
 			wp_send_json_error( array( 'message' => __( 'This is not an HTML Social Share Buttons settings file.', 'html-social-share-buttons' ) ), 400 );
 		}
 
-		if ( false === $this->persist( $settings, $this->backupMapper ) ) {
+		if ( false === $this->persist( $this->backupMapper->ownedFields( $settings ), $this->backupMapper ) ) {
 			wp_send_json_error( array( 'message' => __( 'Settings could not be imported. Try again.', 'html-social-share-buttons' ) ), 500 );
 		}
 		wp_send_json_success( array( 'message' => __( 'Settings imported.', 'html-social-share-buttons' ) ) );
