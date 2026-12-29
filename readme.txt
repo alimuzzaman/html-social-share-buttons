@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.12.0
+Stable tag: 3.9.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -150,17 +150,17 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 
 == Changelog ==
 
-= 3.12.0 - 2027-01-04 =
+= 3.9.3 - 2027-01-04 =
 * **FEATURE**: Added a campaign name for share links. With a name, each link adds the tags `utm_source`, `utm_medium` and `utm_campaign` to the address it shares, so your statistics show which button brought a visitor. Without a name, nothing changes.
 * **FEATURE**: While a campaign name is set, the shared address leaves out the `utm_` tags and the ad click IDs that a visitor arrived with.
 
-= 3.11.0 - 2027-01-02 =
+= 3.9.2 - 2027-01-02 =
 * **FEATURE**: Added a row of buttons under the product summary of WooCommerce, below the price and the cart button. It takes the place of the rows in the product description.
 * **FEATURE**: Added a choice to hide the automatic buttons on the cart, checkout and account pages of WooCommerce. Blocks, shortcodes and widgets on these pages stay.
 * **FIX**: Stopped sharing the browser address of these three pages. With **Use browser URL for sharing** on, a button on the page after an order shared an address with the key of that order.
 * **FIX**: Returned no image for a draft, pending, scheduled or private post from the old `zm_sh_filters::image_url()` function. The plugin does not use it, but an old theme may.
 
-= 3.10.0 - 2026-12-31 =
+= 3.9.1 - 2026-12-31 =
 * **FEATURE**: Added size, color, network names and alignment to each block, shortcode, widget, Elementor element and WPBakery element, and to `zm_sh_btn()`. A choice you leave alone follows the plugin settings.
 * **FEATURE**: Added a button alignment for the whole site: left, center or right. The heading moves with the buttons. Floating rails and the titles of classic widgets stay where they are.
 * **FIX**: Showed the buttons in the block editor again with the appearance Minimal, Framed or Soft shadow. Current WordPress versions showed an empty space there.
@@ -206,13 +206,13 @@ See `changelog.txt` for 3.6.0 and earlier release history.
 
 == Upgrade Notice ==
 
-= 3.12.0 =
+= 3.9.3 =
 Adds an optional campaign name for share links, so your statistics show which button brought a visitor. Nothing changes until you type a name.
 
-= 3.11.0 =
+= 3.9.2 =
 Adds a row of buttons under the product summary of WooCommerce, and a choice to hide automatic buttons on the cart, checkout and account pages. With the browser URL option on, the page after an order no longer shares the key of that order.
 
-= 3.10.0 =
+= 3.9.1 =
 Gives each block, shortcode, widget and builder element its own size, color, network names and alignment, and adds an alignment for the whole site. Shows the buttons in the block editor again with the appearances Minimal, Framed and Soft shadow.
 
 = 3.9.0 =

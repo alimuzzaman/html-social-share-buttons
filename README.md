@@ -5,7 +5,7 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 3.12.0 can add campaign tags to share links, so your statistics show which
+Version 3.9.3 can add campaign tags to share links, so your statistics show which
 button brought a visitor. It adds them only after you type a campaign name in the
 settings. Existing sites keep their current output.
 

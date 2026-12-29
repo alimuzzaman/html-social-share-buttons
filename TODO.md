@@ -15,7 +15,7 @@ own compatibility, privacy, and runtime evidence before implementation.
 - [x] Add an explicit query-parameter policy for functional arguments versus
       tracking arguments. By default a shared address keeps all of them. With a
       campaign name, the `utm_*` tags and the click IDs of ads leave the address, and
-      the tags of the button take their place (3.12.0).
+      the tags of the button take their place (3.9.3).
 - [x] Add Copy Link with a real link fallback, Clipboard API enhancement,
       keyboard support, and screen-reader status feedback (3.4.0).
 - [x] Validate native Web Share and its deterministic Copy link/direct-link fallback for 3.5.0.
