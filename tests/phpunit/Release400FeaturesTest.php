@@ -449,14 +449,15 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 	}
 
 	/**
-	 * An add-on with an old icon set, which brings its networks along.
+	 * An icon set in the old form, which brings its networks along.
 	 */
-	private static function registerAnOldIconSet( array $ids, IconSetRegistry $iconSets, NetworkRegistry $networks ) {
+	private static function oldIconSet( $name, array $ids ) {
 		$icons = array();
 		foreach ( $ids as $id ) {
 			$icons[ $id ] = array( 'name' => ucfirst( $id ), 'class' => $id, 'image' => $id . '.png', 'url' => 'https://addon.test/?u=%%permalink%%' );
 		}
-		( new LegacyIconSetAdapter() )->register( (object) array( 'id' => 'community', 'types' => array( 'square' ), 'icons' => $icons ), $iconSets, $networks );
+
+		return (object) array( 'id' => $name, 'name' => ucfirst( $name ), 'types' => array( 'square' ), 'icons' => $icons );
 	}
 
 	private function startWithAnOldIconSet( array $ids ) {
@@ -466,9 +467,25 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 			},
 			null,
 			static function ( IconSetRegistry $iconSets, NetworkRegistry $networks ) use ( $ids ) {
-				self::registerAnOldIconSet( $ids, $iconSets, $networks );
+				( new LegacyIconSetAdapter() )->register( self::oldIconSet( 'community', $ids ), $iconSets, $networks );
 			}
 		);
+	}
+
+	/**
+	 * An old add-on can also wait until the plugin is there. Its set is then as late as
+	 * this one, on every request.
+	 */
+	private function startBeforeAnOldIconSet( $id ) {
+		$plugin = $this->startWithAnOldIconSet( array( 'facebook' ) );
+		$running = LegacyApi::plugin();
+		LegacyApi::register( $plugin );
+		$this->assertNotFalse( ( new zm_sh_iconset() )->add_iconset( self::oldIconSet( 'late-' . $id, array( $id ) ) ) );
+		LegacyApi::register( $running );
+		$this->assertTrue( $plugin->networks()->has( $id ) );
+		$this->assertTrue( $plugin->iconSets()->has( 'late-' . $id ) );
+
+		return $plugin;
 	}
 
 	/**
@@ -585,17 +602,60 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 	}
 
 	/**
-	 * zm_sh_iconset::add_iconset() works at any time, but the settings know only the
-	 * networks from the start.
+	 * An add-on can name networks without a share button too, also the old one of X.
+	 */
+	public function testAnAddOnCanBringItsOwnProfileNetworks(): void {
+		$plugin = $this->startWith(
+			static function ( NetworkRegistry $networks ) {
+				foreach ( array( 'twitter', 'twitch' ) as $id ) {
+					$networks->register( new Network( $id, ucfirst( $id ), $id, '', array(), false, Network::KIND_PROFILE ) );
+				}
+
+				return $networks;
+			},
+			static function ( IconSetRegistry $iconSets ) {
+				$icons = array( 'twitter' => 'twitter.png', 'twitch' => 'twitch.png', 'github' => 'github.png' );
+				$iconSets->register( new IconSet( 'community', 'Community', 'style.css', 'preview.png', array( 'square' ), array( 'facebook' => 'facebook.png' ), '', $icons ) );
+
+				return $iconSets;
+			}
+		);
+
+		$screen = $this->settingsScreen( $plugin );
+		$fields = array_column( $screen['profile_networks'], 'id' );
+		$this->assertContains( 'twitch', $fields );
+		$this->assertNotContains( 'twitter', $fields );
+		$icons = array_column( $screen['iconsets'], 'profile_icons', 'id' );
+		$this->assertSame( array( 'twitch', 'github' ), array_column( $icons['community'], 'id' ) );
+		$this->assertSame( array( 'twitch', 'github' ), array_keys( $plugin->block()->builderIconSetAssets()['community']['profileIcons'] ) );
+
+		// The address is stored, and a settings file does not touch it.
+		$links = array( 'github' => 'https://github.com/example', 'twitch' => 'https://www.twitch.tv/example' );
+		$this->assertEquals( $links, $this->save( array( 'profile_links' => $links ) )['profile_links'] );
+		$file = $this->ajax( 'hssb_export_settings', array() )['data'];
+		$this->assertSame( array( 'github' => $links['github'] ), $file['settings']['profile_links'] );
+		$this->assertTrue( $this->ajax( 'hssb_import_settings', array( 'file' => wp_json_encode( $file ) ) )['success'] );
+		$this->assertEquals( $links, get_option( 'zm_shbt_fld' )['profile_links'] );
+	}
+
+	/**
+	 * The settings know only the networks from the start.
 	 */
 	public function testANetworkThatComesLateHasNoFieldWithoutASave(): void {
-		$plugin = $this->startWithAnOldIconSet( array( 'facebook' ) );
+		$plugin = $this->startBeforeAnOldIconSet( 'myspace' );
+
 		$fields = array_keys( LegacyApi::plugin()->networks()->forProfileLinks() );
-
-		self::registerAnOldIconSet( array( 'myspace' ), new IconSetRegistry( $plugin->networks() ), $plugin->networks() );
-
-		$this->assertTrue( $plugin->networks()->has( 'myspace' ) );
 		$this->assertSame( $fields, array_column( $this->settingsScreen( $plugin )['profile_networks'], 'id' ) );
+	}
+
+	public function testASettingsFileLeavesTheAddressOfALateAddOnAlone(): void {
+		$this->save( array( 'profile_links' => self::LINKS ) );
+		$this->startBeforeAnOldIconSet( 'youtube' );
+
+		$file = $this->ajax( 'hssb_export_settings', array() )['data'];
+		$this->assertSame( array_diff_key( self::LINKS, array( 'youtube' => '' ) ), $file['settings']['profile_links'] );
+		$this->assertTrue( $this->ajax( 'hssb_import_settings', array( 'file' => wp_json_encode( $file ) ) )['success'] );
+		$this->assertEquals( self::LINKS, get_option( 'zm_shbt_fld' )['profile_links'] );
 	}
 
 	/**

@@ -80,7 +80,7 @@ final class NetworkRegistry {
 	}
 
 	public function profileOnlyIds() {
-		return array_keys( array_diff_key( $this->networks, $this->shareable() ) );
+		return array_keys( array_diff_key( $this->forProfileLinks(), $this->shareable() ) );
 	}
 
 	private function shareable() {

@@ -115,6 +115,9 @@
             "Do not display profile links": [
                 "Ne pas afficher les liens de profil"
             ],
+            "The chosen icon set has no icons for your profile links.": [
+                "Le jeu d\u2019ic\u00f4nes choisi n\u2019a pas d\u2019ic\u00f4ne pour vos liens de profil."
+            ],
             "Add profile links in the plugin settings or choose custom links.": [
                 "Ajoutez des liens de profil dans les r\u00e9glages de l\u2019extension ou choisissez des liens personnalis\u00e9s."
             ]

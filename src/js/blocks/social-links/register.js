@@ -51,14 +51,14 @@ import { ownEntries } from '../../own-entries';
 
 	function profileLinksForPreview( attributes ) {
 		if ( attributes.profile_links_mode === 'none' ) {
-			return {};
+			return ownEntries();
 		}
 
 		if ( attributes.profile_links_mode === 'custom' ) {
 			return ownEntries( attributes.profile_links );
 		}
 
-		return ownEntries( localized.profileLinks );
+		return localized.profileLinks;
 	}
 
 	blocks.registerBlockType( metadata.name, {
@@ -73,11 +73,11 @@ import { ownEntries } from '../../own-entries';
 			}
 			const { supportedTypes } = activeIconSet( localized, attributes );
 			const profileLinks = profileLinksForPreview( attributes );
-			const selectedNetworks = localized.profileNetworks.filter( function ( network ) {
-				return (
-					profileLinks[ network.id ] &&
-					hasProfileIcon( localized, attributes, network.id )
-				);
+			const linkedNetworks = localized.profileNetworks.filter( function ( network ) {
+				return profileLinks[ network.id ];
+			} );
+			const selectedNetworks = linkedNetworks.filter( function ( network ) {
+				return hasProfileIcon( localized, attributes, network.id );
 			} );
 			const blockProps = Object.assign(
 				{ key: 'preview' },
@@ -258,10 +258,15 @@ import { ownEntries } from '../../own-entries';
 										className:
 											'hssb-social-links-block-preview__empty',
 									},
-									__(
-										'Add profile links in the plugin settings or choose custom links.',
-										'html-social-share-buttons'
-									)
+									linkedNetworks.length
+										? __(
+												'The chosen icon set has no icons for your profile links.',
+												'html-social-share-buttons'
+										  )
+										: __(
+												'Add profile links in the plugin settings or choose custom links.',
+												'html-social-share-buttons'
+										  )
 								  ),
 					]
 				),

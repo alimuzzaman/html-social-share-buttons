@@ -95,12 +95,11 @@ final class OptionSettingsRequestMapper {
 	 * The mapper for a settings file. The entries of add-ons never leave the site or
 	 * get replaced, also when an add-on took the ID of a network of this plugin. An
 	 * address without a field on this site stays too, as when somebody saves.
+	 *
+	 * @param string[] $profileOnlyIds Networks without a share button on this site.
 	 */
-	public function forBackup() {
-		return new self(
-			array(),
-			array_diff( array_intersect( $this->coreProfileOnlyKeys, $this->allowedProfileKeys ), $this->allowedNetworkKeys )
-		);
+	public function forBackup( array $profileOnlyIds ) {
+		return new self( array(), array_intersect( $this->coreProfileOnlyKeys, $profileOnlyIds ) );
 	}
 
 	public function toCanonical( array $input ) {

@@ -185,7 +185,8 @@ final class PluginFactory {
 				new OptionSettingsRequestMapper( $networks->ids(), $networks->profileOnlyIds() ),
 				$contentLookup,
 				$iconSetPayloads,
-				$config
+				$config,
+				$networks
 			);
 			$services['shareTemplatePreview'] = new ShareTemplatePreviewController( new ShareTemplatePreview( $networks ), $config );
 			$services['admin'] = new SettingsPageController(

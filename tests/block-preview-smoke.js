@@ -47,8 +47,8 @@ const editorData = {
 
 // Runs a built block script and returns the name and the text of each button in the
 // preview, the classes of their row and of the title, whether the row has a divider, the
-// arrows of the sidebar by their name, what the arrows change and announce, and the label,
-// the help and the value of each address field.
+// arrows of the sidebar by their name, what the arrows change and announce, the label, the
+// help and the value of each address field, and the message of a block without buttons.
 function preview( script, attributes ) {
 	let edit;
 	const changes = [];
@@ -77,6 +77,7 @@ function preview( script, attributes ) {
 	const fields = {};
 	const values = [];
 	let divider = false;
+	let message = '';
 	( function visit( node ) {
 		if ( Array.isArray( node ) ) {
 			node.forEach( visit );
@@ -88,6 +89,8 @@ function preview( script, attributes ) {
 		} else if ( node?.props?.type === 'url' ) {
 			fields[ node.props.label ] = node.props.help;
 			values.push( node.props.value );
+		} else if ( node?.props?.key === 'empty' ) {
+			[ message ] = node.children;
 		} else if ( node?.type ) {
 			divider = divider || node.props?.className === 'zmshbt-profile-separator';
 			if ( node.type === 'h3' || node.props?.key === 'buttons' ) {
@@ -101,7 +104,7 @@ function preview( script, attributes ) {
 			setAttributes: ( change ) => changes.push( [ ...change.icons ] ),
 		} )
 	);
-	return { buttons, classes, divider, arrows, changes, fields, values };
+	return { buttons, classes, divider, arrows, changes, fields, values, message };
 }
 
 const shares = [ [ 'Facebook', 'Facebook' ], [ 'Pixelfed', 'Pixelfed' ] ];
@@ -140,6 +143,11 @@ const follow = preview( 'social-share', { ...selected, iconset: 'follow' } );
 assert.deepEqual( [ follow.buttons, follow.divider ], [ profiles.slice( 1 ), false ] );
 const empty = preview( 'social-links', { ...links, ...older } );
 assert.deepEqual( [ empty.buttons, empty.classes ], [ [], [ undefined ] ] );
+assert.equal( empty.message, 'The chosen icon set has no icons for your profile links.' );
+for ( const mode of [ 'custom', 'none' ] ) {
+	const { message } = preview( 'social-links', { ...links, profile_links_mode: mode } );
+	assert.equal( message, 'Add profile links in the plugin settings or choose custom links.' );
+}
 assert.deepEqual( preview( 'social-links', { ...links, ...older, profile_links_mode: 'custom' } ).fields, {
 	'Facebook profile URL': noIcon,
 	'Pixelfed profile URL': undefined,
@@ -156,7 +164,11 @@ const built = preview( 'social-links', { ...links, ...builders, iconset: 'built'
 assert.deepEqual( [ built.buttons, built.fields[ 'Builders profile URL' ] ], [ [ [ 'Builders profile', '' ] ], undefined ] );
 const unset = preview( 'social-links', { ...links, iconset: 'built', profile_links_mode: 'custom' } );
 assert.deepEqual( [ unset.buttons, unset.values ], [ [], [ '', '', '', '', '', '', '' ] ] );
-assert.deepEqual( preview( 'social-links', { ...links, iconset: 'built' } ).buttons, [] );
+for ( const mode of [ 'inherit', 'none' ] ) {
+	const shown = { ...links, iconset: 'built', profile_links_mode: mode };
+	assert.deepEqual( preview( 'social-links', shown ).buttons, [] );
+	assert.deepEqual( preview( 'social-share', shown ).buttons, [] );
+}
 
 // Each block has the classes that HtmlRenderer prints for the same choices.
 const plain = 'zmshbt in_block default square hssb-labels';

@@ -34,6 +34,8 @@ $require( 'hssb-block-editor' === $shareType->editor_style, 'Social Share block 
 $require( wp_style_is( 'hssb-block-editor', 'registered' ), 'editor style is not registered' );
 $require( isset( $shareType->attributes['icons']['items'] ), 'WordPress 5.3 prints a notice for a list without a type for its items' );
 $require( false !== strpos( $linksBlock, 'zmshbt-profile-link' ), 'stored Social Links block did not render' );
+$ownLinks = do_blocks( '<!-- wp:html-social-share/social-links {"profile_links_mode":"custom","profile_links":{"youtube":"https://www.youtube.com/@example"}} /-->' );
+$require( false !== strpos( $ownLinks, 'https://www.youtube.com/@example' ), 'Social Links block did not render its YouTube address' );
 $require( $blocks->is_registered( 'html-social-share/share-quote' ), 'Share Quote block is not registered' );
 $quoteBlock = do_blocks( '<!-- wp:html-social-share/share-quote {"quote":"Floor quote","icons":["x"]} /-->' );
 $require( false !== strpos( $quoteBlock, 'Floor quote' ) && false !== strpos( $quoteBlock, 'zmshbt' ), 'stored Share Quote block did not render' );

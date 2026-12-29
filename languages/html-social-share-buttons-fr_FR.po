@@ -114,43 +114,43 @@ msgstr ""
 "Utilisée par Pinterest et par les balises d’aperçu social. Si ce champ est "
 "vide, ils utilisent l’image mise en avant, puis la première image du contenu."
 
-#: src/Presentation/Admin/SettingsAjaxController.php:51
+#: src/Presentation/Admin/SettingsAjaxController.php:53
 msgid "You are not allowed to search content."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:68
-#: src/Presentation/Admin/SettingsAjaxController.php:122
+#: src/Presentation/Admin/SettingsAjaxController.php:70
+#: src/Presentation/Admin/SettingsAjaxController.php:125
 msgid "You are not allowed to change these settings."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:74
+#: src/Presentation/Admin/SettingsAjaxController.php:76
 msgid "No settings were received."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:79
+#: src/Presentation/Admin/SettingsAjaxController.php:81
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:255
 msgid "Settings could not be saved. Try again."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:83
+#: src/Presentation/Admin/SettingsAjaxController.php:85
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:254
 msgid "Settings saved."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:95
+#: src/Presentation/Admin/SettingsAjaxController.php:97
 msgid "You are not allowed to export these settings."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:136
+#: src/Presentation/Admin/SettingsAjaxController.php:139
 msgid "This is not an HTML Social Share Buttons settings file."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:140
+#: src/Presentation/Admin/SettingsAjaxController.php:144
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:293
 msgid "Settings could not be imported. Try again."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:142
+#: src/Presentation/Admin/SettingsAjaxController.php:146
 msgid "Settings imported."
 msgstr ""
 
@@ -1465,7 +1465,11 @@ msgstr "Utiliser des liens de profil personnalisés"
 msgid "Do not display profile links"
 msgstr "Ne pas afficher les liens de profil"
 
-#: src/js/blocks/social-links/register.js:261
+#: src/js/blocks/social-links/register.js:262
+msgid "The chosen icon set has no icons for your profile links."
+msgstr "Le jeu d’icônes choisi n’a pas d’icône pour vos liens de profil."
+
+#: src/js/blocks/social-links/register.js:266
 msgid "Add profile links in the plugin settings or choose custom links."
 msgstr ""
 "Ajoutez des liens de profil dans les réglages de l’extension ou choisissez "
