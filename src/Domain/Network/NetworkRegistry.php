@@ -5,6 +5,13 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Domain\Network;
 use InvalidArgumentException;
 use LogicException;
 
+/**
+ * The networks that share a page, and those that can only be a profile link.
+ *
+ * has(), get(), all(), ids() and inOrder() answer for share networks only. An
+ * add-on that asks has( 'instagram' ) before it registers a share network of its
+ * own gets the same answer as before this plugin had an Instagram profile link.
+ */
 final class NetworkRegistry {
 	private $networks = array();
 	private $replaceable = array();
@@ -17,18 +24,29 @@ final class NetworkRegistry {
 		if ( isset( $this->networks[ $id ] ) && empty( $this->replaceable[ $id ] ) ) {
 			throw new LogicException( 'A network with this ID is already registered.' );
 		}
+		if ( isset( $this->networks[ $id ] ) && $this->networks[ $id ]->isProfileOnly() ) {
+			// The share network of an add-on stands behind the others, as it did before.
+			unset( $this->networks[ $id ] );
+		}
 
 		$this->networks[ $id ] = $network;
 		$this->replaceable[ $id ] = (bool) $replaceable;
 	}
 
 	public function has( $id ) {
+		return $this->knows( $id ) && ! $this->networks[ (string) $id ]->isProfileOnly();
+	}
+
+	/**
+	 * Also true for a network that can only be a profile link.
+	 */
+	public function knows( $id ) {
 		return isset( $this->networks[ (string) $id ] );
 	}
 
 	public function get( $id ) {
 		$id = (string) $id;
-		if ( ! isset( $this->networks[ $id ] ) ) {
+		if ( ! $this->has( $id ) ) {
 			throw new InvalidArgumentException( 'Unknown network ID.' );
 		}
 
@@ -36,19 +54,45 @@ final class NetworkRegistry {
 	}
 
 	public function all() {
-		return array_values( $this->networks );
+		return array_values( $this->shareable() );
 	}
 
 	/**
 	 * Every network. Those with a given ID come first, in the order of the IDs.
 	 */
 	public function inOrder( array $ids ) {
-		$first = array_intersect_key( array_flip( $ids ), $this->networks );
+		$networks = $this->shareable();
+		$first = array_intersect_key( array_flip( $ids ), $networks );
 
-		return array_values( array_replace( $first, $this->networks ) );
+		return array_values( array_replace( $first, $networks ) );
 	}
 
 	public function ids() {
-		return array_keys( $this->networks );
+		return array_keys( $this->shareable() );
+	}
+
+	/**
+	 * Every network that can be a profile link, by ID, in the order of printing.
+	 */
+	public function forProfileLinks() {
+		return array_filter(
+			$this->networks,
+			static function ( Network $network ) {
+				return ! $network->isCopyAction() && ! $network->isNativeAction();
+			}
+		);
+	}
+
+	public function profileOnlyIds() {
+		return array_keys( array_diff_key( $this->networks, $this->shareable() ) );
+	}
+
+	private function shareable() {
+		return array_filter(
+			$this->networks,
+			static function ( Network $network ) {
+				return ! $network->isProfileOnly();
+			}
+		);
 	}
 }

@@ -2,6 +2,7 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet;
 
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\Network;
 use InvalidArgumentException;
 
 final class IconSet {
@@ -12,7 +13,12 @@ final class IconSet {
 	private $shapes;
 	private $iconFiles;
 	private $assetPath;
+	private $profileIconFiles;
 
+	/**
+	 * @param array $iconFiles        File by the ID of a share network.
+	 * @param array $profileIconFiles File by the ID of a network that can only be a profile link.
+	 */
 	public function __construct(
 		$id,
 		$label,
@@ -20,7 +26,8 @@ final class IconSet {
 		$preview,
 		array $shapes,
 		array $iconFiles,
-		$assetPath = ''
+		$assetPath = '',
+		array $profileIconFiles = array()
 	) {
 		$id = (string) $id;
 		$label = (string) $label;
@@ -51,15 +58,7 @@ final class IconSet {
 			throw new InvalidArgumentException( 'An icon set must support at least one shape.' );
 		}
 
-		$normalizedIcons = array();
-		foreach ( $iconFiles as $networkId => $fileName ) {
-			$networkId = (string) $networkId;
-			if ( ! preg_match( '/^[a-z][a-z0-9-]*$/', $networkId ) ) {
-				throw new InvalidArgumentException( 'Icon network IDs must be lowercase slugs.' );
-			}
-			$this->assertFileName( (string) $fileName );
-			$normalizedIcons[ $networkId ] = (string) $fileName;
-		}
+		$normalizedIcons = $this->normalizedIcons( $iconFiles );
 		if ( empty( $normalizedIcons ) ) {
 			throw new InvalidArgumentException( 'An icon set must define at least one icon.' );
 		}
@@ -71,6 +70,7 @@ final class IconSet {
 		$this->shapes = array_values( $normalizedShapes );
 		$this->iconFiles = $normalizedIcons;
 		$this->assetPath = $assetPath;
+		$this->profileIconFiles = $this->normalizedIcons( $profileIconFiles );
 	}
 
 	public function id() {
@@ -97,6 +97,10 @@ final class IconSet {
 		return $this->iconFiles;
 	}
 
+	public function profileIconFiles() {
+		return $this->profileIconFiles;
+	}
+
 	/**
 	 * Return the plugin-relative directory that contains this icon set.
 	 *
@@ -111,13 +115,37 @@ final class IconSet {
 		return isset( $this->iconFiles[ (string) $networkId ] );
 	}
 
+	/**
+	 * A share network that an add-on registered under the ID of a profile network
+	 * has only the icons of the add-on, as before this plugin had one of its own.
+	 */
+	public function hasProfileIcon( Network $network ) {
+		return $this->hasIcon( $network->id() ) ||
+			( $network->isProfileOnly() && isset( $this->profileIconFiles[ $network->id() ] ) );
+	}
+
 	public function iconFile( $networkId ) {
 		$networkId = (string) $networkId;
-		if ( ! isset( $this->iconFiles[ $networkId ] ) ) {
+		$iconFiles = $this->iconFiles + $this->profileIconFiles;
+		if ( ! isset( $iconFiles[ $networkId ] ) ) {
 			throw new InvalidArgumentException( 'The icon set does not contain this network.' );
 		}
 
-		return $this->iconFiles[ $networkId ];
+		return $iconFiles[ $networkId ];
+	}
+
+	private function normalizedIcons( array $iconFiles ) {
+		$normalized = array();
+		foreach ( $iconFiles as $networkId => $fileName ) {
+			$networkId = (string) $networkId;
+			if ( ! preg_match( '/^[a-z][a-z0-9-]*$/', $networkId ) ) {
+				throw new InvalidArgumentException( 'Icon network IDs must be lowercase slugs.' );
+			}
+			$this->assertFileName( (string) $fileName );
+			$normalized[ $networkId ] = (string) $fileName;
+		}
+
+		return $normalized;
 	}
 
 	private function assertFileName( $fileName ) {

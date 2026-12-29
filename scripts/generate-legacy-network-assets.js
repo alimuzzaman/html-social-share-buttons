@@ -3,8 +3,8 @@
 'use strict';
 
 /**
- * Build the WhatsApp, Reddit, and Copy link tiles for the four historical
- * icon packs (Default, Flat, Long Shadows, Prajin).
+ * Build the tiles of the networks below for the four historical icon packs
+ * (Default, Flat, Long Shadows, Prajin).
  *
  * Each tile reproduces the wrapper of the pack's existing hand-adapted
  * Telegram/Bluesky SVGs and places a glyph read from the pinned MIT-licensed
@@ -19,6 +19,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const rssWaves = require('./iconsets/rss-waves');
 
 const repositoryRoot = path.resolve(__dirname, '..');
 const sourceDirectory = path.join(__dirname, 'iconsets', 'upstream', 'bootstrap-icons-v1.13.1');
@@ -73,6 +74,36 @@ const networks = {
 		shadow: '#2f3744',
 		source: ['link-45deg.svg', '3a58b899539e6e96a8a279c4dcc603a562627e733484aa72f721cda06b60c1f8'],
 	},
+	instagram: {
+		label: 'Instagram',
+		color: '#E1306C',
+		shadow: '#a92451',
+		source: ['instagram.svg', '19e53b107d19b81cc92217e9389b5d1cf98a7637ed965a5d07d6e84e8d200cb0'],
+	},
+	youtube: {
+		label: 'YouTube',
+		color: '#FF0000',
+		shadow: '#bf0000',
+		source: ['youtube.svg', 'c0b162de4d7b47a90a67b518d7890a94b65d8eefab11a05cb8d68ac7505d891f'],
+	},
+	tiktok: {
+		label: 'TikTok',
+		color: '#111111',
+		shadow: '#000000',
+		source: ['tiktok.svg', '0647764edf4ee235bb49ffd6860dc2c0bf3b3e1bdace49469a8c0c0bc07f8ca6'],
+	},
+	github: {
+		label: 'GitHub',
+		color: '#24292F',
+		shadow: '#1b1f23',
+		source: ['github.svg', '419c5de58f4bfeb06ed2e15e475965bd39cfb040d1c8627eed00bcba5f59ae96'],
+	},
+	rss: {
+		label: 'RSS',
+		color: '#E85D04',
+		shadow: '#ae4603',
+		source: ['rss.svg', 'e1a8339008b350b6b61c71623205e02d6e89318497497eb918b835b07ec746d9', rssWaves],
+	},
 };
 
 // Bootstrap glyphs use a 16x16 grid.
@@ -83,7 +114,7 @@ const LONG_SHADOW_LAYERS = 64;
 const PRAJIN_SHADOW_LAYERS = 14;
 
 function sourceGlyph(network) {
-	const [file, checksum] = network.source;
+	const [file, checksum, adapt] = network.source;
 	const source = fs.readFileSync(path.join(sourceDirectory, file), 'utf8');
 	const digests = [
 		crypto.createHash('sha256').update(source).digest('hex'),
@@ -96,7 +127,9 @@ function sourceGlyph(network) {
 	if (!match) {
 		throw new Error(`Upstream icon is malformed: bootstrap-icons-v1.13.1/${file}`);
 	}
-	return match[1].replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').replace(/\s+/g, ' ').trim();
+	const glyph = match[1].replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').replace(/\s+/g, ' ').trim();
+
+	return adapt ? adapt(glyph) : glyph;
 }
 
 function document(network, viewBox, body) {
@@ -199,5 +232,5 @@ if (failures) {
 	process.exit(1);
 }
 process.stdout.write(checkOnly
-	? 'Historical pack WhatsApp, Reddit, and Copy link tiles are current.\n'
-	: 'Generated historical pack WhatsApp, Reddit, and Copy link tiles.\n');
+	? 'Generated tiles of the historical packs are current.\n'
+	: 'Generated the tiles of the historical packs.\n');

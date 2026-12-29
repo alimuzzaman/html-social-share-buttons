@@ -41,9 +41,10 @@ $socialLinksBlockSource = (string) file_get_contents(
 $shareQuoteBlockSource = $orderPanelSource . file_get_contents(
 	$root . '/src/js/blocks/share-quote/register.js'
 );
-$sharedBlockSource = (string) file_get_contents(
-	$root . '/src/js/blocks/shared/networks.js'
-) . file_get_contents( $root . '/src/js/blocks/shared/appearance.js' );
+$sharedBlockSource = (string) file_get_contents( $root . '/src/js/blocks/shared/appearance.js' );
+$networkListSource = (string) file_get_contents( $root . '/src/js/blocks/shared/networks.js' );
+$blockSource           .= $networkListSource;
+$shareQuoteBlockSource .= $networkListSource;
 if (
 	false === strpos( $blockSource, "const __ = i18n.__" ) ||
 	false === strpos( $blockSource, "'html-social-share-buttons'" ) ||

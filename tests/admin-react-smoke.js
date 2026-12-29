@@ -104,6 +104,8 @@ context.window.zm_sh_react_settings = {
 				name: id,
 				preview_url: `/${id}.png`,
 			})),
+			// This set has no icon for the RSS link.
+			profile_icons: [{ id: 'youtube', name: 'YouTube', preview_url: '/youtube.png' }],
 		},
 		{
 			id: 'reversed',
@@ -112,8 +114,13 @@ context.window.zm_sh_react_settings = {
 			preview_size: [244, 104],
 			types: ['square', 'circle'],
 			icons: schemaIconIds.map((id) => ({ id, name: id, preview_url: `/${id}.png` })).reverse(),
+			profile_icons: [],
 		},
 	],
+	profile_networks: schemaIconIds.filter((id) => id !== 'copy' && id !== 'native').map((id) => ({ id, name: id })).concat([
+		{ id: 'youtube', name: 'YouTube' },
+		{ id: 'rss', name: 'RSS' },
+	]),
 	options: Object.assign({}, settingsSchema.default_options, {
 		button_appearance: 'minimal',
 		excludes: '42,43,44',
@@ -443,12 +450,21 @@ const profileFields = nodes.filter((node) => node.props && String(node.props.nam
 const facebookProfile = profileFields.find((node) => node.props.name === 'zm_shbt_fld[profile_links][facebook]');
 const xProfile = profileFields.find((node) => node.props.name === 'zm_shbt_fld[profile_links][x]');
 const mailProfile = profileFields.find((node) => node.props.name === 'zm_shbt_fld[profile_links][mail]');
-if (profileFields.length !== schemaIconIds.filter((id) => id !== 'copy' && id !== 'native').length || !facebookProfile || facebookProfile.props.value !== 'https://www.facebook.com/example' || !xProfile || xProfile.props.value !== 'https://x.com/example' || !mailProfile || mailProfile.props.placeholder !== 'mailto:hello@example.com') {
+if (profileFields.length !== context.window.zm_sh_react_settings.profile_networks.length || !facebookProfile || facebookProfile.props.value !== 'https://www.facebook.com/example' || !xProfile || xProfile.props.value !== 'https://x.com/example' || !mailProfile || mailProfile.props.placeholder !== 'mailto:hello@example.com') {
 	throw new Error('Profile-link settings should render one independent destination for every canonical network.');
 }
 facebookProfile.props.onChange('https://www.facebook.com/updated');
 if (appInstance.state.options.profile_links.facebook !== 'https://www.facebook.com/updated') {
 	throw new Error('Profile-link edits should update the canonical nested settings state.');
+}
+
+const youtubeProfile = profileFields.find((node) => node.props.name === 'zm_shbt_fld[profile_links][youtube]');
+const rssProfile = profileFields.find((node) => node.props.name === 'zm_shbt_fld[profile_links][rss]');
+if (youtubeProfile.props.label !== 'YouTube profile URL' || youtubeProfile.props.help !== 'HTTPS links only.' || rssProfile.props.label !== 'RSS feed URL' || rssProfile.props.help !== 'HTTPS links only. The chosen icon set has no icon for this network, so the link does not show.') {
+	throw new Error('A profile field should say when the chosen icon set has no icon for its network.');
+}
+if (!nodes.some((node) => node.type === 'img' && node.props.src === '/youtube.png') || names.has('zm_shbt_fld[icons][youtube]') || names.has('zm_shbt_fld[share_templates][youtube]')) {
+	throw new Error('A network without a share address should have a profile link and no share button.');
 }
 
 const placementProfileFields = nodes.filter((node) => node.props && String(node.props.name || '').indexOf('zm_shbt_fld[profile_link_placements][') === 0);

@@ -5,6 +5,7 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSet;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\Network;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
@@ -81,30 +82,39 @@ final class IconSetPayloadBuilder {
 
 	private function settingsIconSet( IconSet $iconSet ) {
 		$icons = array();
-		$shapes = $iconSet->shapes();
-		$defaultShape = reset( $shapes );
 		foreach ( array_keys( $iconSet->iconFiles() ) as $networkId ) {
-			$previewUrls = array();
-			foreach ( $shapes as $shape ) {
-				$previewUrls[ $shape ] = esc_url_raw(
-					$this->assets->iconUrl( $iconSet, $shape, $networkId )
-				);
-			}
-			$icons[] = array(
-				'id'           => $networkId,
-				'name'         => BuilderLabels::wpBakeryNetwork( $networkId, $this->networks->get( $networkId )->label() ),
-				'preview_url'  => $previewUrls[ $defaultShape ],
-				'preview_urls' => $previewUrls,
+			$icons[] = $this->settingsIcon( $iconSet, $this->networks->get( $networkId ) );
+		}
+		$profileIcons = array();
+		$profileNetworks = $this->networks->forProfileLinks();
+		foreach ( $this->iconSets->profileIconIds( $iconSet ) as $networkId ) {
+			$profileIcons[] = $this->settingsIcon( $iconSet, $profileNetworks[ $networkId ] );
+		}
+
+		return array(
+			'id'            => $iconSet->id(),
+			'name'          => BuilderLabels::iconSet( $iconSet->id(), $iconSet->label() ),
+			'preview_img'   => esc_url_raw( $this->assets->previewUrl( $iconSet ) ),
+			'preview_size'  => $this->assets->previewSize( $iconSet ),
+			'types'         => $iconSet->shapes(),
+			'icons'         => $icons,
+			'profile_icons' => $profileIcons,
+		);
+	}
+
+	private function settingsIcon( IconSet $iconSet, Network $network ) {
+		$previewUrls = array();
+		foreach ( $iconSet->shapes() as $shape ) {
+			$previewUrls[ $shape ] = esc_url_raw(
+				$this->assets->iconUrl( $iconSet, $shape, $network->id() )
 			);
 		}
 
 		return array(
-			'id'           => $iconSet->id(),
-			'name'         => BuilderLabels::iconSet( $iconSet->id(), $iconSet->label() ),
-			'preview_img'  => esc_url_raw( $this->assets->previewUrl( $iconSet ) ),
-			'preview_size' => $this->assets->previewSize( $iconSet ),
-			'types'        => $shapes,
-			'icons'        => $icons,
+			'id'           => $network->id(),
+			'name'         => BuilderLabels::wpBakeryNetwork( $network->id(), $network->label() ),
+			'preview_url'  => reset( $previewUrls ),
+			'preview_urls' => $previewUrls,
 		);
 	}
 }

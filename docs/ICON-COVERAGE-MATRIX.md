@@ -20,6 +20,12 @@ visual, browser, trademark, or license review.
 | Bootstrap Solid | square, circle | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Tabler Outline | square, circle | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 
+Later networks are not columns of this table. Native share (3.5.0), Threads and
+Mastodon (3.6.0), LINE and Microsoft Teams (3.7.0) stand under `icons` in every
+manifest. Instagram, YouTube, TikTok, GitHub and RSS (4.0.0) have no share button,
+so they stand under `profile_icons`. Every set has a file for each of them in each
+of its shapes. `tests/phpunit/CanonicalIconAssetTest.php` checks both lists.
+
 The Default set does not declare a circle shape. Every declared shape now
 ships all ten built-in network assets. For a built-in set, an unsupported requested shape falls back to
 that set’s first declared shape; a selected network without an icon is omitted.

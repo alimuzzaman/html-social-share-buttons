@@ -11,6 +11,7 @@ export function editorData( globalName ) {
 	return {
 		apiVersion: Number( localized.apiVersion ) || 1,
 		networks: localized.networks || [],
+		profileNetworks: localized.profileNetworks || [],
 		iconsets: localized.iconsets || {},
 		legacyIconsets: localized.legacyIconsets || {},
 		iconsetAssets: localized.iconsetAssets || {},
@@ -35,7 +36,7 @@ export function editorData( globalName ) {
  */
 export function networkLabels( localized ) {
 	const labels = {};
-	localized.networks.forEach( ( { id, label } ) => {
+	localized.networks.concat( localized.profileNetworks ).forEach( ( { id, label } ) => {
 		labels[ id ] = label;
 	} );
 	return labels;

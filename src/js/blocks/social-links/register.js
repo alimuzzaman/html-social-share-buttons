@@ -1,7 +1,12 @@
 import metadata from '../../../../blocks/social-links/block.json';
-import { activeIconSet, alignmentClass, buttonRow, stylePanel } from '../shared/appearance';
+import {
+	activeIconSet,
+	alignmentClass,
+	buttonRow,
+	hasProfileIcon,
+	stylePanel,
+} from '../shared/appearance';
 import { editorData } from '../shared/block-data';
-import { networks } from '../shared/networks';
 
 /* Bundled at build time through src/js/social-links.js. */
 ( function ( blocks, element, blockEditor, components, i18n ) {
@@ -28,7 +33,17 @@ import { networks } from '../shared/networks';
 					'html-social-share-buttons'
 				),
 		  };
-	const availableNetworks = networks( __ ).filter( ( network ) => ! [ 'copy', 'native' ].includes( network.id ) );
+	// Every other network has "%s profile URL" and an address that starts with https://.
+	const fields = {
+		mail: {
+			label: __( 'Email destination', 'html-social-share-buttons' ),
+			placeholder: 'mailto:hello@example.com',
+		},
+		rss: {
+			label: __( 'RSS feed URL', 'html-social-share-buttons' ),
+			placeholder: 'https://example.com/feed/',
+		},
+	};
 	const supportsBlockApiV3 =
 		localized.apiVersion === 3 &&
 		typeof blockEditor.useBlockProps === 'function';
@@ -57,7 +72,7 @@ import { networks } from '../shared/networks';
 			}
 			const { supportedTypes } = activeIconSet( localized, attributes );
 			const profileLinks = profileLinksForPreview( attributes );
-			const selectedNetworks = availableNetworks.filter( function ( network ) {
+			const selectedNetworks = localized.profileNetworks.filter( function ( network ) {
 				return !! profileLinks[ network.id ];
 			} );
 			const blockProps = Object.assign(
@@ -171,29 +186,30 @@ import { networks } from '../shared/networks';
 								},
 							} ),
 							attributes.profile_links_mode === 'custom'
-								? availableNetworks.map( function ( network ) {
-										const isMail = network.id === 'mail';
+								? localized.profileNetworks.map( function ( network ) {
+										const field = fields[ network.id ] || {
+											label: sprintf(
+												/* translators: %s is the social network name. */
+												__(
+													'%s profile URL',
+													'html-social-share-buttons'
+												),
+												network.label
+											),
+											placeholder: 'https://',
+										};
 										return el( TextControl, {
+											...field,
 											key: network.id,
-											label: isMail
-												? __(
-														'Email destination',
-														'html-social-share-buttons'
-													)
-												: sprintf(
-														/* translators: %s is the social network name. */
-														__(
-															'%s profile URL',
-															'html-social-share-buttons'
-														),
-														network.label
-													  ),
 											type: 'url',
 											value:
 												( attributes.profile_links || {} )[ network.id ] || '',
-											placeholder: isMail
-												? 'mailto:hello@example.com'
-												: 'https://',
+											help: hasProfileIcon( localized, attributes, network.id )
+												? undefined
+												: __(
+														'The chosen icon set has no icon for this network, so the link does not show.',
+														'html-social-share-buttons'
+												  ),
 											onChange( value ) {
 													const updatedProfileLinks = Object.assign(
 													{},

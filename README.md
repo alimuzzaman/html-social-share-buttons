@@ -5,9 +5,8 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 3.9.4 has a list that puts the buttons in the order you want, for the whole
-site or for one block. Saving the settings no longer changes the order. Existing sites
-keep their current output.
+Version 4.0.0 adds profile links for Instagram, YouTube, TikTok, GitHub and an RSS feed.
+The number follows 3.9.4 and marks no break. Existing sites keep their current output.
 
 ## Features
 
@@ -24,8 +23,9 @@ keep their current output.
   `utm_campaign` to the address they share. The plugin itself counts nothing.
 - Admin-only sample URL previews and template diagnostics, without saving or
   contacting sharing services.
-- Separate global profile/contact links with placement-level inherit or
-  suppress controls.
+- Separate profile and contact links with placement-level inherit or suppress
+  controls. They cover the share networks, Instagram, YouTube, TikTok, GitHub, an RSS
+  feed and email.
 - Audience controls independently show or hide every share-button surface for
   the content author, other logged-in users, and logged-out visitors. Existing
   installations default all three audiences to visible.

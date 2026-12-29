@@ -28,6 +28,12 @@
             "%s profile URL": [
                 "URL du profil %s"
             ],
+            "RSS feed URL": [
+                "URL du flux RSS"
+            ],
+            "The chosen icon set has no icon for this network, so the link does not show.": [
+                "Le jeu d\u2019ic\u00f4nes choisi n\u2019a pas d\u2019ic\u00f4ne pour ce r\u00e9seau, donc le lien ne s\u2019affiche pas."
+            ],
             "Share\u2026": [
                 "Partager\u2026"
             ],
@@ -93,6 +99,9 @@
             ],
             "Contact email": [
                 "Adresse e-mail de contact"
+            ],
+            "RSS feed": [
+                "Flux RSS"
             ],
             "%s profile": [
                 "Profil %s"

@@ -50,7 +50,7 @@ final class CanonicalIconAssetTest extends WP_UnitTestCase {
 			$this->assertAssetFormat( $preview );
 
 			foreach ( $iconSet->shapes() as $shape ) {
-				foreach ( array_keys( $iconSet->iconFiles() ) as $networkId ) {
+				foreach ( array_keys( $iconSet->iconFiles() + $iconSet->profileIconFiles() ) as $networkId ) {
 					$canonical = $resolver->iconPath( $iconSet, $shape, $networkId );
 					$this->assertFileExists( $canonical );
 					$this->assertAssetFormat( $canonical );
@@ -74,6 +74,8 @@ final class CanonicalIconAssetTest extends WP_UnitTestCase {
 			'bootstrap-solid' => array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'copy', 'native', 'mail' ),
 			'tabler-outline'  => array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'copy', 'native', 'mail' ),
 		);
+		// These have no share button. They follow as profile links.
+		$profileIds = array( 'instagram', 'youtube', 'tiktok', 'github', 'rss' );
 		$context = new ShareContext(
 			'https://example.test/icon-contract/?source=asset',
 			'Icon asset contract'
@@ -83,13 +85,15 @@ final class CanonicalIconAssetTest extends WP_UnitTestCase {
 		foreach ( $registry->all() as $iconSet ) {
 			$networkIds = $expected[ $iconSet->id() ];
 			$this->assertSame( $networkIds, array_keys( $iconSet->iconFiles() ), $iconSet->id() . ' manifest networks' );
+			$this->assertSame( $profileIds, array_keys( $iconSet->profileIconFiles() ), $iconSet->id() . ' manifest profile networks' );
 
 			foreach ( $iconSet->shapes() as $shape ) {
 				$outcome = $facade->render(
 					array(
-						'iconset'      => $iconSet->id(),
-						'iconset_type' => $shape,
-						'icons'        => $networkIds,
+						'iconset'       => $iconSet->id(),
+						'iconset_type'  => $shape,
+						'icons'         => $networkIds,
+						'profile_links' => array_fill_keys( $profileIds, 'https://example.test/profile' ),
 					),
 					0,
 					$context
@@ -97,11 +101,11 @@ final class CanonicalIconAssetTest extends WP_UnitTestCase {
 				$printed = $outcome->printedIcons();
 
 				$this->assertCount(
-					count( $networkIds ),
+					count( $networkIds ) + count( $profileIds ),
 					$printed,
 					$iconSet->id() . '/' . $shape . ' rendered network count'
 				);
-				foreach ( $networkIds as $networkId ) {
+				foreach ( array_merge( $networkIds, $profileIds ) as $networkId ) {
 					$key = $iconSet->id() . '_' . $shape . "\0_" . $networkId;
 					$path = $assets->iconPath( $iconSet, $shape, $networkId );
 					$url = $assets->iconUrl( $iconSet, $shape, $networkId );

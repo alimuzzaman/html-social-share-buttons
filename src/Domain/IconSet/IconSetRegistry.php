@@ -25,8 +25,20 @@ final class IconSetRegistry {
 				throw new InvalidArgumentException( 'The icon set references an unknown network.' );
 			}
 		}
+		foreach ( array_keys( $iconSet->profileIconFiles() ) as $networkId ) {
+			if ( ! $this->networks->knows( $networkId ) ) {
+				throw new InvalidArgumentException( 'The icon set references an unknown network.' );
+			}
+		}
 
 		$this->iconSets[ $id ] = $iconSet;
+	}
+
+	/**
+	 * The networks without a share button that have an icon in this set.
+	 */
+	public function profileIconIds( IconSet $iconSet ) {
+		return array_intersect( array_keys( $iconSet->profileIconFiles() ), $this->networks->profileOnlyIds() );
 	}
 
 	public function has( $id ) {

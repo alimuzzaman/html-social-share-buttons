@@ -47,9 +47,6 @@ export function attachSettingsRenderer(App, dependencies) {
 		var modalTitle = this.state.modalMode === 'php' ? '<\\?> ' + text('getPhpCode', 'Get PHP Code') : '[] ' + text('getShortcode', 'Get Shortcode');
 		var socialNetworkColumns = [[], []];
 		var networkPreviewType = ensureType(currentIconset, options.show_before_post || options.show_after_post || options.show_left || options.show_right);
-		var profileNetworks = iconsets.length ? (iconsets[0].icons || []).filter(function (icon) {
-			return icon.id !== 'copy' && icon.id !== 'native';
-		}) : [];
 		var frontendFeatures = data.frontend_features || {};
 		var browserFeature = frontendFeatures.browser_url || {};
 		var copyFeature = frontendFeatures.copy_link || {};
@@ -542,8 +539,8 @@ export function attachSettingsRenderer(App, dependencies) {
 				TextControl: TextControl,
 				SectionHeader: SectionHeader,
 				values: options.profile_links,
-				networks: profileNetworks,
-				activeIcons: currentIconset ? currentIconset.icons : [],
+				networks: data.profile_networks,
+				activeIcons: currentIconset ? currentIconset.icons.concat(currentIconset.profile_icons) : [],
 				previewType: networkPreviewType,
 				getIconPreview: getIconPreview,
 				text: text,

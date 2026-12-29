@@ -5,12 +5,21 @@ const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 const vm = require( 'node:vm' );
 
-// What BlockRegistrar::editorConfig() sends, with a network of an add-on.
+// What BlockRegistrar::editorConfig() sends, with a network of an add-on, two networks
+// that are only profile links and one of them without an icon.
 const icons = { facebook: { square: 'facebook.svg' }, pixelfed: { square: 'pixelfed.svg' } };
+const profileIcons = { youtube: { square: 'youtube.svg' }, rss: { square: 'rss.svg' } };
+const shareNetworks = [ { id: 'facebook', label: 'Facebook' }, { id: 'pixelfed', label: 'Pixelfed' } ];
 const editorData = {
 	apiVersion: 3,
-	networks: [ { id: 'facebook', label: 'Facebook' }, { id: 'pixelfed', label: 'Pixelfed' } ],
-	iconsetAssets: { default: { types: [ 'square' ], icons } },
+	networks: shareNetworks,
+	profileNetworks: [
+		...shareNetworks,
+		{ id: 'youtube', label: 'YouTube' },
+		{ id: 'github', label: 'GitHub' },
+		{ id: 'rss', label: 'RSS' },
+	],
+	iconsetAssets: { default: { types: [ 'square' ], icons, profileIcons } },
 	buttonStyle: { labels: 'show' },
 	styleFields: {
 		size: { options: { inherit: '', default: '', large: '' } },
@@ -18,12 +27,17 @@ const editorData = {
 		labels: { options: { inherit: '', hide: '', show: '' } },
 		alignment: { options: { inherit: '', default: '', center: '' } },
 	},
-	profileLinks: { facebook: 'https://example.com/' },
+	profileLinks: {
+		facebook: 'https://example.com/',
+		youtube: 'https://example.com/channel',
+		github: 'https://example.com/code',
+		rss: 'https://example.com/feed/',
+	},
 };
 
 // Runs a built block script and returns the name and the text of each button in the
 // preview, the classes of their row and of the title, the arrows of the sidebar by their
-// name, and what the arrows change and announce.
+// name, what the arrows change and announce, and the label and the help of each address field.
 function preview( script, attributes ) {
 	let edit;
 	const changes = [];
@@ -49,6 +63,7 @@ function preview( script, attributes ) {
 	const buttons = [];
 	const classes = [];
 	const arrows = {};
+	const fields = {};
 	( function visit( node ) {
 		if ( Array.isArray( node ) ) {
 			node.forEach( visit );
@@ -57,6 +72,8 @@ function preview( script, attributes ) {
 			buttons.push( [ node.props[ 'aria-label' ], label ? label.children[ 0 ] : '' ] );
 		} else if ( node?.type === 'button' ) {
 			arrows[ node.props[ 'aria-label' ] ] = node.props.onClick;
+		} else if ( node?.props?.type === 'url' ) {
+			fields[ node.props.label ] = node.props.help;
 		} else if ( node?.type ) {
 			if ( node.type === 'h3' || node.props?.key === 'buttons' ) {
 				classes.push( node.props.className );
@@ -69,16 +86,30 @@ function preview( script, attributes ) {
 			setAttributes: ( change ) => changes.push( [ ...change.icons ] ),
 		} )
 	);
-	return { buttons, classes, arrows, changes };
+	return { buttons, classes, arrows, changes, fields };
 }
 
 const shares = [ [ 'Facebook', 'Facebook' ], [ 'Pixelfed', 'Pixelfed' ] ];
 const selected = { icons: [ 'facebook', 'pixelfed' ] };
-const profiles = [ [ 'Facebook profile', '' ] ];
+const profiles = [ [ 'Facebook profile', '' ], [ 'YouTube profile', '' ], [ 'RSS feed', '' ] ];
 const links = { title: 'Follow us', profile_links_mode: 'inherit' };
 assert.deepEqual( preview( 'social-share', selected ).buttons, [ ...shares, ...profiles ] );
 assert.deepEqual( preview( 'share-quote', selected ).buttons, shares );
 assert.deepEqual( preview( 'social-links', links ).buttons, profiles );
+
+// A network without a share address is never a share button, also not in a block written by hand.
+const byHand = { icons: [ 'facebook', 'youtube' ], profile_links_mode: 'none' };
+assert.deepEqual( preview( 'social-share', byHand ).buttons, [ shares[ 0 ] ] );
+assert.deepEqual( preview( 'share-quote', byHand ).buttons, [ shares[ 0 ] ] );
+
+assert.deepEqual( preview( 'social-links', links ).fields, {} );
+assert.deepEqual( preview( 'social-links', { ...links, profile_links_mode: 'custom' } ).fields, {
+	'Facebook profile URL': undefined,
+	'Pixelfed profile URL': undefined,
+	'YouTube profile URL': undefined,
+	'GitHub profile URL': 'The chosen icon set has no icon for this network, so the link does not show.',
+	'RSS feed URL': undefined,
+} );
 
 // Each block has the classes that HtmlRenderer prints for the same choices.
 const plain = 'zmshbt in_block default square hssb-labels';

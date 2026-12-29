@@ -94,13 +94,6 @@ final class HtmlRenderer {
 		foreach ( $result->profileLinks() as $profileLink ) {
 			$network = $profileLink->network();
 			$networkId = $network->id();
-			$label = 'mail' === $networkId
-				? __( 'Contact us by email', 'html-social-share-buttons' )
-				: sprintf(
-					/* translators: %s is the social network name. */
-					__( 'Visit our %s profile', 'html-social-share-buttons' ),
-					$network->label()
-				);
 			$output .= "<a class='" .
 				esc_attr( $this->cssClass( $network ) . ' zmshbt-profile-link' ) .
 				"' data-zmshbt-kind='profile'";
@@ -109,10 +102,25 @@ final class HtmlRenderer {
 					esc_attr( implode( ' ', $result->relTokens() ) ) . "'";
 			}
 			$output .= " href='" . esc_url( $profileLink->url() ) . "' aria-label='" .
-				esc_attr( $label ) . "'></a>\n";
+				esc_attr( $this->profileLabel( $network ) ) . "'></a>\n";
 		}
 
 		return $output . '</div>';
+	}
+
+	private function profileLabel( Network $network ) {
+		if ( 'mail' === $network->id() ) {
+			return __( 'Contact us by email', 'html-social-share-buttons' );
+		}
+		if ( 'rss' === $network->id() ) {
+			return __( 'Subscribe to our RSS feed', 'html-social-share-buttons' );
+		}
+
+		return sprintf(
+			/* translators: %s is the social network name. */
+			__( 'Visit our %s profile', 'html-social-share-buttons' ),
+			$network->label()
+		);
 	}
 
 	/**

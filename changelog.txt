@@ -1,5 +1,10 @@
 HTML Social Share Buttons historical changelog
 
+= 4.0.0 - 2027-01-08 =
+* **FEATURE**: Added profile links for Instagram, YouTube, TikTok, GitHub and an RSS feed, with icons in all six icon sets. Type an address under **Social profile links** in the settings or in the HTML Social Links block. An empty field prints nothing.
+* **FEATURE**: Added a note under an address field when the chosen icon set has no icon for that network. The page leaves such a link out, and the settings did not say so.
+* **FIX**: Gave every network of an add-on an address field for its profile link. The HTML Social Links block listed only the networks of the plugin, and the settings listed only networks with an icon in the first icon set.
+
 = 3.9.4 - 2027-01-06 =
 * **FEATURE**: Added a **Button order** list to the settings. Two arrows move each button. The automatic buttons and the code generator follow the list.
 * **FEATURE**: Added the same list to the sidebar of the HTML Social Share and HTML Share Quote blocks.

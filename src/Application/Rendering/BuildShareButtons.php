@@ -63,18 +63,13 @@ final class BuildShareButtons {
 		}
 
 		$requestedProfileLinks = $request->profileLinks();
-		foreach ( $this->networks->ids() as $networkId ) {
-			if (
-				! isset( $requestedProfileLinks[ $networkId ] ) ||
-				! $iconSet->hasIcon( $networkId ) ||
-				$this->networks->get( $networkId )->isCopyAction() ||
-				$this->networks->get( $networkId )->isNativeAction()
-			) {
+		foreach ( $this->networks->forProfileLinks() as $networkId => $network ) {
+			if ( ! isset( $requestedProfileLinks[ $networkId ] ) || ! $iconSet->hasProfileIcon( $network ) ) {
 				continue;
 			}
 
 			$profileLinks[] = new ResolvedProfileLink(
-				$this->networks->get( $networkId ),
+				$network,
 				$requestedProfileLinks[ $networkId ],
 				$iconSet->iconFile( $networkId )
 			);

@@ -25,23 +25,38 @@ function styleOf( localized, attributes ) {
  *
  * @param {Object} localized  Editor data.
  * @param {Object} attributes Block attributes.
- * @return {Object} Identifier, icons, supported types and shape.
+ * @return {Object} Identifier, icons, icons that only a profile link has, supported types and shape.
  */
 export function activeIconSet( localized, attributes ) {
 	const requested =
 		attributes.iconset === 'inherit' ? localized.inheritedIconset : attributes.iconset;
 	const id = localized.iconsetAssets[ requested ] ? requested : 'default';
-	const { types = [], icons = {} } = localized.iconsetAssets[ id ] || {};
+	const { types = [], icons = {}, profileIcons = {} } = localized.iconsetAssets[ id ] || {};
 	const supportedTypes = types.length ? types : [ 'square' ];
 
 	return {
 		id,
 		icons,
+		profileIcons,
 		supportedTypes,
 		shape: supportedTypes.includes( attributes.iconset_type )
 			? attributes.iconset_type
 			: supportedTypes[ 0 ],
 	};
+}
+
+/**
+ * Whether the icon set of a block has an icon for the profile link of a network.
+ * Without one the public page leaves the link out.
+ *
+ * @param {Object} localized  Editor data.
+ * @param {Object} attributes Block attributes.
+ * @param {string} networkId  Network.
+ * @return {boolean} True with an icon.
+ */
+export function hasProfileIcon( localized, attributes, networkId ) {
+	const { icons, profileIcons } = activeIconSet( localized, attributes );
+	return !! ( icons[ networkId ] || profileIcons[ networkId ] );
 }
 
 /**
@@ -69,11 +84,15 @@ export function alignmentClass( localized, attributes ) {
 export function buttonRow( localized, attributes, shares, profiles = [] ) {
 	const { createElement: el, Fragment } = window.wp.element;
 	const { __, sprintf } = window.wp.i18n;
-	const { id: iconSetId, icons, shape } = activeIconSet( localized, attributes );
+	const { id: iconSetId, icons, profileIcons, shape } = activeIconSet( localized, attributes );
 	const style = styleOf( localized, attributes );
 	const labels = networkLabels( localized );
-	const button = ( id, props, name ) =>
-		icons[ id ] && icons[ id ][ shape ]
+	const profileLabels = {
+		mail: __( 'Contact email', 'html-social-share-buttons' ),
+		rss: __( 'RSS feed', 'html-social-share-buttons' ),
+	};
+	const button = ( id, icon, props, name ) =>
+		icon && icon[ shape ]
 			? el(
 					Fragment,
 					{ key: id },
@@ -81,7 +100,7 @@ export function buttonRow( localized, attributes, shares, profiles = [] ) {
 						'a',
 						{
 							role: 'img',
-							style: { backgroundImage: 'url("' + icons[ id ][ shape ] + '")' },
+							style: { backgroundImage: 'url("' + icon[ shape ] + '")' },
 							...props,
 						},
 						name && el( 'span', { className: 'hssb-label' }, name )
@@ -111,6 +130,7 @@ export function buttonRow( localized, attributes, shares, profiles = [] ) {
 		shares.map( ( id ) =>
 			button(
 				id,
+				icons[ id ],
 				{ 'aria-label': labels[ id ] },
 				// The browser script gives Native share this name.
 				style.labels === 'show' &&
@@ -126,16 +146,15 @@ export function buttonRow( localized, attributes, shares, profiles = [] ) {
 				'\n'
 			),
 		profiles.map( ( id ) =>
-			button( id, {
+			button( id, icons[ id ] || profileIcons[ id ], {
 				className: 'zmshbt-profile-link',
 				'aria-label':
-					id === 'mail'
-						? __( 'Contact email', 'html-social-share-buttons' )
-						: sprintf(
-								/* translators: %s is the social network name. */
-								__( '%s profile', 'html-social-share-buttons' ),
-								labels[ id ]
-						  ),
+					profileLabels[ id ] ||
+					sprintf(
+						/* translators: %s is the social network name. */
+						__( '%s profile', 'html-social-share-buttons' ),
+						labels[ id ]
+					),
 			} )
 		)
 	);

@@ -42,7 +42,7 @@ import { networks } from '../shared/networks';
 			const selectedProfiles =
 				props.attributes.profile_links_mode === 'none'
 					? []
-					: availableNetworks.filter( function ( network ) {
+					: localized.profileNetworks.filter( function ( network ) {
 							return !! localized.profileLinks[ network.id ];
 					  } );
 			const selectableIconsets = Object.assign( {}, iconsets );

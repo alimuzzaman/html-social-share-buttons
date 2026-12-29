@@ -106,6 +106,9 @@
             "Contact email": [
                 "Adresse e-mail de contact"
             ],
+            "RSS feed": [
+                "Flux RSS"
+            ],
             "%s profile": [
                 "Profil %s"
             ]

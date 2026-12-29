@@ -36,7 +36,8 @@ final class ManifestIconSetProvider {
 					$definition['preview'],
 					$definition['shapes'],
 					$definition['icons'],
-					$definition['asset_path']
+					$definition['asset_path'],
+					isset( $definition['profile_icons'] ) ? $definition['profile_icons'] : array()
 				)
 			);
 		}

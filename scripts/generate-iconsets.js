@@ -5,6 +5,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const rssWaves = require('./iconsets/rss-waves');
 
 const repositoryRoot = path.resolve(__dirname, '..');
 const assetRoot = path.join(repositoryRoot, 'assets', 'iconsets');
@@ -27,6 +28,15 @@ const networkColors = {
 	native: '#2563eb',
 	mail: '#5f6368',
 };
+// These have a profile link and no share button, so the set preview leaves them out.
+const profileColors = {
+	instagram: '#e1306c',
+	youtube: '#ff0000',
+	tiktok: '#111111',
+	github: '#24292f',
+	rss: '#e85d04',
+};
+const tileColors = { ...networkColors, ...profileColors };
 
 const iconSets = {
 	'bootstrap-solid': {
@@ -51,6 +61,11 @@ const iconSets = {
 			copy: ['link-45deg.svg', '3a58b899539e6e96a8a279c4dcc603a562627e733484aa72f721cda06b60c1f8'],
 			native: ['share-fill.svg', 'bd7f81833491298ac8ff047f5c10396bd0dee6477d9f2f42804c10d2481f505e'],
 			mail: ['envelope.svg', '46354ede34e6acffd9828377884007ae3090db3b892e4b4a8fb8eec3e1017d63'],
+			instagram: ['instagram.svg', '19e53b107d19b81cc92217e9389b5d1cf98a7637ed965a5d07d6e84e8d200cb0'],
+			youtube: ['youtube.svg', 'c0b162de4d7b47a90a67b518d7890a94b65d8eefab11a05cb8d68ac7505d891f'],
+			tiktok: ['tiktok.svg', '0647764edf4ee235bb49ffd6860dc2c0bf3b3e1bdace49469a8c0c0bc07f8ca6'],
+			github: ['github.svg', '419c5de58f4bfeb06ed2e15e475965bd39cfb040d1c8627eed00bcba5f59ae96'],
+			rss: ['rss.svg', 'e1a8339008b350b6b61c71623205e02d6e89318497497eb918b835b07ec746d9', rssWaves],
 		},
 	},
 	'tabler-outline': {
@@ -75,6 +90,11 @@ const iconSets = {
 			copy: ['link.svg', '0c1448dddf85857b80da2c51ddb5a27399013d3830eb756654cce2eef93fff33'],
 			native: ['share.svg', 'e156e3233dedc6b4e94e7b4ed6b516e21220f94c6ca2f904cec20a0c3005c738'],
 			mail: ['mail.svg', '5f27eaf548faab23f994093fa56cc9011b8457a1f2b26dc50e7ed5afe95727df'],
+			instagram: ['brand-instagram.svg', '71d89029fa621118b36333fa076c47c62b8dfef60fede5fb0ec2538636ad8907'],
+			youtube: ['brand-youtube.svg', 'c696638a0475e291a0f3fef2f9cf4275b25b8d48b13ce660a563516e9acb7813'],
+			tiktok: ['brand-tiktok.svg', '3c86be3bc3abf73f4d2e3c1e81bfef431e7a93fd634c28f258f127782596d878'],
+			github: ['brand-github.svg', '5c6d0d81f0b91ead71db4a145d2446a33ef5f775434b2f84f173921a9c386e3a'],
+			rss: ['rss.svg', '8db6e66d83a74dc6f8078f7385b19c8fa5b70566da5f082d15da3db4f3a65c8b'],
 		},
 	},
 };
@@ -93,11 +113,13 @@ function sourceGlyph(set, networkId) {
 	if (!match) {
 		throw new Error(`Upstream icon is malformed: ${set.sourceDirectory}/${metadata[0]}`);
 	}
-	return match[1].replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim();
+	const glyph = match[1].replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').trim();
+
+	return metadata[2] ? metadata[2](glyph) : glyph;
 }
 
 function tile(set, networkId, shape) {
-	const color = networkColors[networkId];
+	const color = tileColors[networkId];
 	const background = set.mode === 'solid'
 		? shape === 'circle'
 			? `<circle cx="64" cy="64" r="60" fill="${color}"/>`
@@ -147,7 +169,7 @@ for (const [id, set] of Object.entries(iconSets)) {
 	expected.set(path.join(id, 'preview.svg'), preview(set));
 	expected.set(path.join(id, 'style.css'), stylesheet(id));
 	for (const shape of ['square', 'circle']) {
-		for (const networkId of Object.keys(networkColors)) {
+		for (const networkId of Object.keys(tileColors)) {
 			expected.set(path.join(id, shape, `${networkId}.svg`), svg(set, networkId, shape));
 		}
 	}

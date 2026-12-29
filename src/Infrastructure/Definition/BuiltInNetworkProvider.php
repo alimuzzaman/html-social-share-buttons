@@ -20,8 +20,8 @@ final class BuiltInNetworkProvider {
 					$definition['enabled_by_default'],
 					isset( $definition['kind'] ) ? $definition['kind'] : Network::KIND_SHARE
 				),
-				// Added in 3.7.0. An add-on that already registers one keeps working.
-				in_array( $definition['id'], array( 'line', 'teams' ), true )
+				// Added in 3.7.0 and 4.0.0. An add-on that already registers one keeps working.
+				in_array( $definition['id'], array( 'line', 'teams', 'instagram', 'youtube', 'tiktok', 'github', 'rss' ), true )
 			);
 		}
 
@@ -125,6 +125,51 @@ final class BuiltInNetworkProvider {
 				'template'           => 'https://teams.microsoft.com/share?href=%%permalink%%&msgText=%%title%%',
 				'placeholders'       => array( '%%permalink%%', '%%title%%' ),
 				'enabled_by_default' => false,
+			),
+			array(
+				'id'                 => 'instagram',
+				'label'              => 'Instagram',
+				'css_class'          => 'instagram',
+				'template'           => '',
+				'placeholders'       => array(),
+				'enabled_by_default' => false,
+				'kind'               => Network::KIND_PROFILE,
+			),
+			array(
+				'id'                 => 'youtube',
+				'label'              => 'YouTube',
+				'css_class'          => 'youtube',
+				'template'           => '',
+				'placeholders'       => array(),
+				'enabled_by_default' => false,
+				'kind'               => Network::KIND_PROFILE,
+			),
+			array(
+				'id'                 => 'tiktok',
+				'label'              => 'TikTok',
+				'css_class'          => 'tiktok',
+				'template'           => '',
+				'placeholders'       => array(),
+				'enabled_by_default' => false,
+				'kind'               => Network::KIND_PROFILE,
+			),
+			array(
+				'id'                 => 'github',
+				'label'              => 'GitHub',
+				'css_class'          => 'github',
+				'template'           => '',
+				'placeholders'       => array(),
+				'enabled_by_default' => false,
+				'kind'               => Network::KIND_PROFILE,
+			),
+			array(
+				'id'                 => 'rss',
+				'label'              => 'RSS',
+				'css_class'          => 'rss',
+				'template'           => '',
+				'placeholders'       => array(),
+				'enabled_by_default' => false,
+				'kind'               => Network::KIND_PROFILE,
 			),
 			array(
 				'id'                 => 'copy',
