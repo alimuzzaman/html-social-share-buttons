@@ -6,7 +6,8 @@ const path = require( 'node:path' );
 const vm = require( 'node:vm' );
 
 // What BlockRegistrar::editorConfig() sends, with a network of an add-on, networks that are
-// only profile links, and some without an icon. JavaScript finds "at" on every array.
+// only profile links, and some without an icon. JavaScript finds "at" on every array and
+// "constructor" on every object. The constructor has a property called "name".
 const icons = { facebook: { square: 'facebook.svg' }, pixelfed: { square: 'pixelfed.svg' } };
 const profileIcons = { youtube: { square: 'youtube.svg' }, rss: { square: 'rss.svg' } };
 const shareNetworks = [ { id: 'facebook', label: 'Facebook' }, { id: 'pixelfed', label: 'Pixelfed' } ];
@@ -19,12 +20,15 @@ const editorData = {
 		{ id: 'github', label: 'GitHub' },
 		{ id: 'rss', label: 'RSS' },
 		{ id: 'at', label: 'At' },
+		{ id: 'constructor', label: 'Builders' },
 	],
 	iconsetAssets: {
 		default: { types: [ 'square' ], icons, profileIcons },
 		// An empty list comes from PHP as an array.
 		older: { types: [ 'square' ], icons: { pixelfed: icons.pixelfed }, profileIcons: [] },
 		follow: { types: [ 'square' ], icons: [], profileIcons },
+		named: { types: [ 'name' ], icons: { facebook: { name: 'facebook.svg' } }, profileIcons: {} },
+		built: { types: [ 'square' ], icons: { constructor: { square: 'builders.svg' } }, profileIcons: {} },
 	},
 	buttonStyle: { labels: 'show' },
 	styleFields: {
@@ -43,8 +47,8 @@ const editorData = {
 
 // Runs a built block script and returns the name and the text of each button in the
 // preview, the classes of their row and of the title, whether the row has a divider, the
-// arrows of the sidebar by their name, what the arrows change and announce, and the label
-// and the help of each address field.
+// arrows of the sidebar by their name, what the arrows change and announce, and the label,
+// the help and the value of each address field.
 function preview( script, attributes ) {
 	let edit;
 	const changes = [];
@@ -71,6 +75,7 @@ function preview( script, attributes ) {
 	const classes = [];
 	const arrows = {};
 	const fields = {};
+	const values = [];
 	let divider = false;
 	( function visit( node ) {
 		if ( Array.isArray( node ) ) {
@@ -82,6 +87,7 @@ function preview( script, attributes ) {
 			arrows[ node.props[ 'aria-label' ] ] = node.props.onClick;
 		} else if ( node?.props?.type === 'url' ) {
 			fields[ node.props.label ] = node.props.help;
+			values.push( node.props.value );
 		} else if ( node?.type ) {
 			divider = divider || node.props?.className === 'zmshbt-profile-separator';
 			if ( node.type === 'h3' || node.props?.key === 'buttons' ) {
@@ -95,7 +101,7 @@ function preview( script, attributes ) {
 			setAttributes: ( change ) => changes.push( [ ...change.icons ] ),
 		} )
 	);
-	return { buttons, classes, divider, arrows, changes, fields };
+	return { buttons, classes, divider, arrows, changes, fields, values };
 }
 
 const shares = [ [ 'Facebook', 'Facebook' ], [ 'Pixelfed', 'Pixelfed' ] ];
@@ -120,6 +126,7 @@ assert.deepEqual( preview( 'social-links', { ...links, profile_links_mode: 'cust
 	'GitHub profile URL': noIcon,
 	'RSS feed URL': undefined,
 	'At profile URL': noIcon,
+	'Builders profile URL': noIcon,
 } );
 
 // The preview leaves out what the page leaves out: a link without an icon in the chosen
@@ -140,7 +147,16 @@ assert.deepEqual( preview( 'social-links', { ...links, ...older, profile_links_m
 	'GitHub profile URL': noIcon,
 	'RSS feed URL': noIcon,
 	'At profile URL': noIcon,
+	'Builders profile URL': noIcon,
 } );
+const builders = { profile_links_mode: 'custom', profile_links: { constructor: 'https://example.com/builders' } };
+const named = preview( 'social-links', { ...links, ...builders, iconset: 'named', iconset_type: 'name' } );
+assert.deepEqual( [ named.buttons, named.fields[ 'Builders profile URL' ] ], [ [], noIcon ] );
+const built = preview( 'social-links', { ...links, ...builders, iconset: 'built' } );
+assert.deepEqual( [ built.buttons, built.fields[ 'Builders profile URL' ] ], [ [ [ 'Builders profile', '' ] ], undefined ] );
+const unset = preview( 'social-links', { ...links, iconset: 'built', profile_links_mode: 'custom' } );
+assert.deepEqual( [ unset.buttons, unset.values ], [ [], [ '', '', '', '', '', '', '' ] ] );
+assert.deepEqual( preview( 'social-links', { ...links, iconset: 'built' } ).buttons, [] );
 
 // Each block has the classes that HtmlRenderer prints for the same choices.
 const plain = 'zmshbt in_block default square hssb-labels';

@@ -1,3 +1,5 @@
+import { ownEntries } from '../own-entries';
+
 export function normalizeProfileLinks(raw) {
 	var normalized = {};
 	Object.keys(raw || {}).forEach(function (networkId) {
@@ -10,13 +12,13 @@ export function renderProfileLinksSection(dependencies) {
 	var e = dependencies.createElement;
 	var TextControl = dependencies.TextControl;
 	var SectionHeader = dependencies.SectionHeader;
-	var values = dependencies.values || {};
+	var values = ownEntries(dependencies.values);
 	var activeIcons = dependencies.activeIcons || [];
 	var networks = dependencies.networks || [];
-	var activeById = {};
+	var activeById = ownEntries();
 	var text = dependencies.text;
 	// Every other network has "%s profile URL" and an address that starts with https://.
-	var fields = {
+	var fields = ownEntries({
 		mail: {
 			label: text('emailDestination', 'Email destination'),
 			placeholder: 'mailto:hello@example.com',
@@ -27,7 +29,7 @@ export function renderProfileLinksSection(dependencies) {
 			placeholder: 'https://example.com/feed/',
 			help: text('httpsLinksOnly', 'HTTPS links only.')
 		}
-	};
+	});
 
 	activeIcons.forEach(function (icon) {
 		activeById[icon.id] = icon;

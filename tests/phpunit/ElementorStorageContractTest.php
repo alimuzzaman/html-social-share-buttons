@@ -141,6 +141,11 @@ namespace {
 			array( 'facebook', 'x', 'linkedin', 'pinterest', 'mail' ),
 			$fields['icons']['default']
 		);
+		// Instagram and the others without a share address are only profile links.
+		$this->assertEqualsCanonicalizing(
+			\Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi::plugin()->networks()->ids(),
+			array_keys( $fields['icons']['options'] )
+		);
 		$this->assertSame( \Elementor\Controls_Manager::SELECT, $fields['profile_links_mode']['type'] );
 		$this->assertSame( 'inherit', $fields['profile_links_mode']['default'] );
 		}
@@ -266,8 +271,10 @@ namespace {
 				)
 			);
 
-			$output = $this->widget->contractRender( $this->contract['settings'] );
+			$output = $this->widget->contractRender( array( 'icons' => array( 'youtube', 'facebook' ) ) + $this->contract['settings'] );
 
+			$this->assertSame( 1, preg_match_all( '/class=[\'"](facebook|youtube)[\'"]/', $output, $share ) );
+			$this->assertSame( array( 'facebook' ), $share[1] );
 			$this->assertMatchesRegularExpression( '/class=[\'"]facebook zmshbt-profile-link[\'"]/', $output );
 			$this->assertMatchesRegularExpression( '/class=[\'"]youtube zmshbt-profile-link[\'"]/', $output );
 			$this->assertMatchesRegularExpression( '/class=[\'"]mail zmshbt-profile-link[\'"]/', $output );

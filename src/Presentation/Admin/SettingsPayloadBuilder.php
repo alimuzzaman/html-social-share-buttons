@@ -21,6 +21,7 @@ final class SettingsPayloadBuilder {
 	private $content;
 	private $iconSets;
 	private $networks;
+	private $profileNetworks;
 	private $config;
 	private $codec;
 
@@ -37,6 +38,8 @@ final class SettingsPayloadBuilder {
 		$this->content = $content;
 		$this->iconSets = $iconSets;
 		$this->networks = $networks;
+		// A save keeps the addresses of the networks known by now, not of later ones.
+		$this->profileNetworks = $networks->forProfileLinks();
 		unset( $pluginFile );
 		$this->config = $config;
 		$this->codec = $codec;
@@ -108,7 +111,7 @@ final class SettingsPayloadBuilder {
 
 	private function profileNetworks() {
 		$networks = array();
-		foreach ( $this->networks->forProfileLinks() as $network ) {
+		foreach ( $this->profileNetworks as $network ) {
 			$networks[] = array(
 				'id'   => $network->id(),
 				'name' => BuilderLabels::wpBakeryNetwork( $network->id(), $network->label() ),

@@ -345,13 +345,30 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 		return $plugin;
 	}
 
+	private function settingsScreen( $plugin ) {
+		set_current_screen( 'settings_page_zm_shbt_opt' );
+		$plugin->admin()->enqueueAssets( 'settings_page_zm_shbt_opt' );
+
+		return $this->sentTo( 'zm_sh_react_settings' );
+	}
+
+	/**
+	 * This is how an add-on changes the order or the name of a network.
+	 */
+	private static function copyOf( NetworkRegistry $networks ) {
+		$own = new NetworkRegistry();
+		foreach ( array_reverse( $networks->all() ) as $network ) {
+			$own->register( $network );
+		}
+
+		return $own;
+	}
+
 	/**
 	 * The networks with an address field on the settings screen and in the blocks.
 	 */
 	private function assertAddressFields( array $names, $plugin ): void {
-		set_current_screen( 'settings_page_zm_shbt_opt' );
-		$plugin->admin()->enqueueAssets( 'settings_page_zm_shbt_opt' );
-		$this->assertSame( $names, array_column( $this->sentTo( 'zm_sh_react_settings' )['profile_networks'], 'name', 'id' ) );
+		$this->assertSame( $names, array_column( $this->settingsScreen( $plugin )['profile_networks'], 'name', 'id' ) );
 		$plugin->block()->localizeEditorScripts();
 		$this->assertSame( array_keys( $names ), array_column( $this->sentTo( 'hssbSocialLinksBlock' )['profileNetworks'], 'id' ) );
 	}
@@ -361,15 +378,9 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 		$running = LegacyApi::plugin();
 		$row = $running->shortcode()->render( array( 'icons' => 'mail,facebook,x' ) );
 
-		// This is how an add-on changes the order or the name of a network.
 		$plugin = $this->startWith(
-			static function ( NetworkRegistry $registry ) {
-				$own = new NetworkRegistry();
-				foreach ( array_reverse( $registry->all() ) as $network ) {
-					$own->register( $network );
-				}
-
-				return $own;
+			static function ( NetworkRegistry $networks ) {
+				return self::copyOf( $networks );
 			}
 		);
 
@@ -382,6 +393,82 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 		// Its settings screen has no field for the other addresses, so a save keeps them.
 		$stored = $this->save( array( 'profile_links' => array( 'facebook' => 'https://www.facebook.com/other' ) ) );
 		$this->assertEquals( array( 'facebook' => 'https://www.facebook.com/other' ) + $before['profile_links'], $stored['profile_links'] );
+
+		// So does a settings file, its own and the one of another site.
+		$file = $this->ajax( 'hssb_export_settings', array() )['data'];
+		$this->assertSame( array( 'facebook' => 'https://www.facebook.com/other' ), $file['settings']['profile_links'] );
+		$other = $file;
+		$other['settings']['profile_links'] = array( 'facebook' => 'https://www.facebook.com/third', 'rss' => 'https://example.org/feed/' );
+		foreach ( array( $file, $other ) as $imported ) {
+			$this->assertTrue( $this->ajax( 'hssb_import_settings', array( 'file' => wp_json_encode( $imported ) ) )['success'] );
+			$this->assertEquals( array( 'facebook' => $imported['settings']['profile_links']['facebook'] ) + $before['profile_links'], get_option( 'zm_shbt_fld' )['profile_links'] );
+		}
+	}
+
+	/**
+	 * An add-on that changes the order of the icon sets needs a registry of its own, and
+	 * that one needs a list of networks. In 3.9.4 a copy did for it.
+	 *
+	 * @dataProvider copiedLists
+	 */
+	public function testAnAddOnCanRegisterTheIconSetsAgain( $copyForTheButtons, array $known ): void {
+		$this->save( array( 'profile_links' => self::LINKS ) );
+		$given = null;
+		$plugin = $this->startWith(
+			static function ( NetworkRegistry $networks ) use ( &$given, $copyForTheButtons ) {
+				$given = $networks;
+
+				return $copyForTheButtons ? self::copyOf( $networks ) : $networks;
+			},
+			static function ( IconSetRegistry $iconSets ) use ( &$given, $copyForTheButtons ) {
+				$own = new IconSetRegistry( $copyForTheButtons ? $given : self::copyOf( $given ) );
+				foreach ( array_reverse( $iconSets->all() ) as $iconSet ) {
+					$own->register( $iconSet );
+				}
+
+				return $own;
+			}
+		);
+
+		$this->assertSame( array_reverse( LegacyApi::plugin()->iconSets()->ids() ), $plugin->iconSets()->ids() );
+		$this->assertSame(
+			array( 'share' => array( 'facebook' ), 'profile' => $this->expectedProfiles( $known ) ),
+			$this->links( $plugin->shortcode()->render( array( 'iconset' => 'flat', 'icons' => 'facebook' ) ) )
+		);
+		// The screens agree with the page about the icons.
+		$icons = array_column( $this->settingsScreen( $plugin )['iconsets'], 'profile_icons', 'id' );
+		$this->assertSame( $known, array_column( $icons['flat'], 'id' ) );
+		$this->assertSame( $known, array_keys( $plugin->block()->builderIconSetAssets()['flat']['profileIcons'] ) );
+	}
+
+	public function copiedLists(): array {
+		return array(
+			'a copy for the icon sets' => array( false, array_keys( self::LINKS ) ),
+			'a copy for the buttons'   => array( true, array() ),
+		);
+	}
+
+	/**
+	 * An add-on with an old icon set, which brings its networks along.
+	 */
+	private static function registerAnOldIconSet( array $ids, IconSetRegistry $iconSets, NetworkRegistry $networks ) {
+		$icons = array();
+		foreach ( $ids as $id ) {
+			$icons[ $id ] = array( 'name' => ucfirst( $id ), 'class' => $id, 'image' => $id . '.png', 'url' => 'https://addon.test/?u=%%permalink%%' );
+		}
+		( new LegacyIconSetAdapter() )->register( (object) array( 'id' => 'community', 'types' => array( 'square' ), 'icons' => $icons ), $iconSets, $networks );
+	}
+
+	private function startWithAnOldIconSet( array $ids ) {
+		return $this->startWith(
+			static function ( NetworkRegistry $networks ) {
+				return $networks;
+			},
+			null,
+			static function ( IconSetRegistry $iconSets, NetworkRegistry $networks ) use ( $ids ) {
+				self::registerAnOldIconSet( $ids, $iconSets, $networks );
+			}
+		);
 	}
 
 	/**
@@ -451,12 +538,17 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 		return $names;
 	}
 
-	public function testASettingsFileLeavesTheAddressesOfAnAddOnAlone(): void {
+	/**
+	 * @testWith [false]
+	 *           [true]
+	 */
+	public function testASettingsFileLeavesTheAddressesOfAnAddOnAlone( $oldIconSet ): void {
 		$this->save( array( 'profile_links' => self::LINKS ) );
 		$other = $this->ajax( 'hssb_export_settings', array() )['data'];
 		$this->assertSame( self::LINKS, $other['settings']['profile_links'] );
 
-		$this->startWithAnAddOn();
+		$plugin = $oldIconSet ? $this->startWithAnOldIconSet( array( 'facebook', 'youtube', 'rss', 'myspace' ) ) : $this->startWithAnAddOn();
+		$this->assertSame( array( 'instagram', 'tiktok', 'github' ), $plugin->networks()->profileOnlyIds() );
 		$own = array( 'youtube' => 'https://addon.test/tube', 'rss' => 'https://addon.test/reader', 'myspace' => 'https://addon.test/myspace' );
 		$this->save( array( 'profile_links' => array( 'github' => 'https://github.com/other', 'facebook' => 'https://www.facebook.com/other' ) + $own ) );
 
@@ -473,28 +565,37 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 	}
 
 	public function testTheOldNameOfXHasNoAddressFieldOfItsOwn(): void {
-		$plugin = $this->startWith(
-			static function ( $networks ) {
-				return $networks;
-			},
-			null,
-			static function ( IconSetRegistry $iconSets, NetworkRegistry $networks ) {
-				$icon = static function ( $id ) {
-					return array( 'name' => ucfirst( $id ), 'class' => $id, 'image' => $id . '.png', 'url' => 'https://addon.test/?u=%%permalink%%' );
-				};
-				( new LegacyIconSetAdapter() )->register(
-					(object) array( 'id' => 'community', 'types' => array( 'square' ), 'icons' => array( 'facebook' => $icon( 'facebook' ), 'twitter' => $icon( 'twitter' ), 'myspace' => $icon( 'myspace' ) ) ),
-					$iconSets,
-					$networks
-				);
-			}
-		);
+		$plugin = $this->startWithAnOldIconSet( array( 'facebook', 'twitter', 'myspace' ) );
 
 		$this->assertTrue( $plugin->networks()->has( 'twitter' ) );
 		$fields = array_keys( $plugin->networks()->forProfileLinks() );
 		$this->assertSame( array( 'mail', 'myspace' ), array_slice( $fields, -2 ) );
 		$this->assertContains( 'x', $fields );
 		$this->assertAddressFields( $this->namesOf( array_slice( $fields, 0, 12 ) ) + array_combine( array_keys( self::LINKS ), array( 'Instagram', 'YouTube', 'TikTok', 'GitHub', 'RSS' ) ) + array( 'mail' => 'Email', 'myspace' => 'Myspace' ), $plugin );
+
+		// The old set has no icon for X, so the link shows with the sets of this plugin only.
+		$links = array( 'x' => 'https://x.com/example', 'myspace' => 'https://myspace.com/example' );
+		$this->assertEquals( $links, $this->save( array( 'profile_links' => $links ) )['profile_links'] );
+		foreach ( array( 'flat' => 'x', 'community' => 'myspace' ) as $iconSet => $id ) {
+			$shown = $this->links( $plugin->shortcode()->render( array( 'iconset' => $iconSet, 'icons' => 'facebook' ) ) )['profile'];
+			$this->assertSame( array( $links[ $id ] ), array_column( $shown, 0 ), $iconSet );
+		}
+		$icons = $plugin->block()->builderIconSetAssets()['community'];
+		$this->assertArrayNotHasKey( 'x', $icons['icons'] + $icons['profileIcons'] );
+	}
+
+	/**
+	 * zm_sh_iconset::add_iconset() works at any time, but the settings know only the
+	 * networks from the start.
+	 */
+	public function testANetworkThatComesLateHasNoFieldWithoutASave(): void {
+		$plugin = $this->startWithAnOldIconSet( array( 'facebook' ) );
+		$fields = array_keys( LegacyApi::plugin()->networks()->forProfileLinks() );
+
+		self::registerAnOldIconSet( array( 'myspace' ), new IconSetRegistry( $plugin->networks() ), $plugin->networks() );
+
+		$this->assertTrue( $plugin->networks()->has( 'myspace' ) );
+		$this->assertSame( $fields, array_column( $this->settingsScreen( $plugin )['profile_networks'], 'id' ) );
 	}
 
 	/**
@@ -533,7 +634,6 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 		);
 		$this->assertSame( array( 'share' => array( 'facebook' ), 'profile' => array() ), $this->render( $networks, $iconSets, 'flat' ) );
 
-		$this->assertSame( array( 'youtube', 'tiktok', 'github', 'rss' ), array_values( $iconSets->profileIconIds( $iconSets->get( 'flat' ) ) ) );
 		$assets = new IconSetAssetResolver( dirname( __DIR__, 2 ), 'https://example.test' );
 		$payload = array_column( ( new IconSetPayloadBuilder( $iconSets, $networks, $assets ) )->settingsPayload(), null, 'id' );
 		$this->assertSame( array( 'facebook', 'instagram' ), array_column( $payload['community']['icons'], 'id' ) );
@@ -612,7 +712,6 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 
 		return array(
 			'a share icon of a profile network' => array( $facebook + array( 'youtube' => 'youtube.png' ), array() ),
-			'an unknown network'                => array( $facebook, array( 'nobody' => 'nobody.png' ) ),
 			'a file in another folder'          => array( $facebook, array( 'youtube' => '../youtube.png' ) ),
 			'a name that is no slug'            => array( $facebook, array( 'You Tube' => 'youtube.png' ) ),
 		);

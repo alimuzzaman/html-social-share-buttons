@@ -7,6 +7,7 @@ import {
 	stylePanel,
 } from '../shared/appearance';
 import { editorData } from '../shared/block-data';
+import { ownEntries } from '../../own-entries';
 
 /* Bundled at build time through src/js/social-links.js. */
 ( function ( blocks, element, blockEditor, components, i18n ) {
@@ -34,7 +35,7 @@ import { editorData } from '../shared/block-data';
 				),
 		  };
 	// Every other network has "%s profile URL" and an address that starts with https://.
-	const fields = {
+	const fields = ownEntries( {
 		mail: {
 			label: __( 'Email destination', 'html-social-share-buttons' ),
 			placeholder: 'mailto:hello@example.com',
@@ -43,7 +44,7 @@ import { editorData } from '../shared/block-data';
 			label: __( 'RSS feed URL', 'html-social-share-buttons' ),
 			placeholder: 'https://example.com/feed/',
 		},
-	};
+	} );
 	const supportsBlockApiV3 =
 		localized.apiVersion === 3 &&
 		typeof blockEditor.useBlockProps === 'function';
@@ -54,10 +55,10 @@ import { editorData } from '../shared/block-data';
 		}
 
 		if ( attributes.profile_links_mode === 'custom' ) {
-			return attributes.profile_links || {};
+			return ownEntries( attributes.profile_links );
 		}
 
-		return localized.profileLinks;
+		return ownEntries( localized.profileLinks );
 	}
 
 	blocks.registerBlockType( metadata.name, {
@@ -205,8 +206,7 @@ import { editorData } from '../shared/block-data';
 											...field,
 											key: network.id,
 											type: 'url',
-											value:
-												( attributes.profile_links || {} )[ network.id ] || '',
+											value: profileLinks[ network.id ] || '',
 											help: hasProfileIcon( localized, attributes, network.id )
 												? undefined
 												: __(

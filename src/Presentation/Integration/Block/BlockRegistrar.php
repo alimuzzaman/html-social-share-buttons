@@ -228,7 +228,7 @@ final class BlockRegistrar {
 			$assets[ $iconSet->id() ] = array(
 				'types'        => $iconSet->shapes(),
 				'icons'        => $this->iconUrls( $iconSet, array_keys( $iconSet->iconFiles() ) ),
-				'profileIcons' => $this->iconUrls( $iconSet, $this->iconSets->profileIconIds( $iconSet ) ),
+				'profileIcons' => $this->iconUrls( $iconSet, $iconSet->profileIconIds( $this->networks ) ),
 			);
 		}
 

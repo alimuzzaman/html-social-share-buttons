@@ -87,7 +87,7 @@ final class IconSetPayloadBuilder {
 		}
 		$profileIcons = array();
 		$profileNetworks = $this->networks->forProfileLinks();
-		foreach ( $this->iconSets->profileIconIds( $iconSet ) as $networkId ) {
+		foreach ( $iconSet->profileIconIds( $this->networks ) as $networkId ) {
 			$profileIcons[] = $this->settingsIcon( $iconSet, $profileNetworks[ $networkId ] );
 		}
 

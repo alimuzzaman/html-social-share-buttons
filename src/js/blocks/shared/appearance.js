@@ -1,3 +1,4 @@
+import { ownEntries } from '../../own-entries';
 import { networkLabels } from './block-data';
 
 /**
@@ -31,13 +32,13 @@ export function activeIconSet( localized, attributes ) {
 	const requested =
 		attributes.iconset === 'inherit' ? localized.inheritedIconset : attributes.iconset;
 	const id = localized.iconsetAssets[ requested ] ? requested : 'default';
-	const { types = [], icons = {}, profileIcons = {} } = localized.iconsetAssets[ id ] || {};
+	const { types = [], icons, profileIcons } = localized.iconsetAssets[ id ] || {};
 	const supportedTypes = types.length ? types : [ 'square' ];
 
 	return {
 		id,
-		icons,
-		profileIcons,
+		icons: ownEntries( icons ),
+		profileIcons: ownEntries( profileIcons ),
 		supportedTypes,
 		shape: supportedTypes.includes( attributes.iconset_type )
 			? attributes.iconset_type
@@ -88,10 +89,10 @@ export function buttonRow( localized, attributes, shares, profiles = [] ) {
 	const { id: iconSetId, icons, profileIcons, shape } = activeIconSet( localized, attributes );
 	const style = styleOf( localized, attributes );
 	const labels = networkLabels( localized );
-	const profileLabels = {
+	const profileLabels = ownEntries( {
 		mail: __( 'Contact email', 'html-social-share-buttons' ),
 		rss: __( 'RSS feed', 'html-social-share-buttons' ),
-	};
+	} );
 	const button = ( id, icon, props, name ) =>
 		el(
 			Fragment,

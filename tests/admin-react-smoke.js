@@ -120,6 +120,8 @@ context.window.zm_sh_react_settings = {
 	profile_networks: schemaIconIds.filter((id) => id !== 'copy' && id !== 'native').map((id) => ({ id, name: id })).concat([
 		{ id: 'youtube', name: 'YouTube' },
 		{ id: 'rss', name: 'RSS' },
+		// Every object has a property with this name.
+		{ id: 'constructor', name: 'Builders' },
 	]),
 	options: Object.assign({}, settingsSchema.default_options, {
 		button_appearance: 'minimal',
@@ -462,6 +464,10 @@ const youtubeProfile = profileFields.find((node) => node.props.name === 'zm_shbt
 const rssProfile = profileFields.find((node) => node.props.name === 'zm_shbt_fld[profile_links][rss]');
 if (youtubeProfile.props.label !== 'YouTube profile URL' || youtubeProfile.props.help !== 'HTTPS links only.' || rssProfile.props.label !== 'RSS feed URL' || rssProfile.props.help !== 'HTTPS links only. The chosen icon set has no icon for this network, so the link does not show.') {
 	throw new Error('A profile field should say when the chosen icon set has no icon for its network.');
+}
+const buildersProfile = profileFields.find((node) => node.props.name === 'zm_shbt_fld[profile_links][constructor]').props;
+if (buildersProfile.label !== 'Builders profile URL' || buildersProfile.value !== '' || buildersProfile.help !== rssProfile.props.help) {
+	throw new Error(`A network called "constructor" is one like the others. Got ${buildersProfile.label}, ${buildersProfile.value}, ${buildersProfile.help}`);
 }
 if (!nodes.some((node) => node.type === 'img' && node.props.src === '/youtube.png') || names.has('zm_shbt_fld[icons][youtube]') || names.has('zm_shbt_fld[share_templates][youtube]')) {
 	throw new Error('A network without a share address should have a profile link and no share button.');

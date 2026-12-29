@@ -20,8 +20,9 @@ final class CanonicalIconAssetTest extends WP_UnitTestCase {
 	}
 	public function testBuiltInAssetsUseOneReleasedSourceTreePerIconSet(): void {
 		$root = dirname( __DIR__, 2 );
+		$networks = ( new BuiltInNetworkProvider() )->createRegistry();
 		$registry = ( new ManifestIconSetProvider( $root . '/resources/iconsets' ) )
-			->createRegistry( ( new BuiltInNetworkProvider() )->createRegistry() );
+			->createRegistry( $networks );
 		$resolver = new IconSetAssetResolver(
 			$root,
 			'https://example.test'
@@ -50,7 +51,7 @@ final class CanonicalIconAssetTest extends WP_UnitTestCase {
 			$this->assertAssetFormat( $preview );
 
 			foreach ( $iconSet->shapes() as $shape ) {
-				foreach ( array_keys( $iconSet->iconFiles() + $iconSet->profileIconFiles() ) as $networkId ) {
+				foreach ( array_merge( array_keys( $iconSet->iconFiles() ), $iconSet->profileIconIds( $networks ) ) as $networkId ) {
 					$canonical = $resolver->iconPath( $iconSet, $shape, $networkId );
 					$this->assertFileExists( $canonical );
 					$this->assertAssetFormat( $canonical );
@@ -85,7 +86,7 @@ final class CanonicalIconAssetTest extends WP_UnitTestCase {
 		foreach ( $registry->all() as $iconSet ) {
 			$networkIds = $expected[ $iconSet->id() ];
 			$this->assertSame( $networkIds, array_keys( $iconSet->iconFiles() ), $iconSet->id() . ' manifest networks' );
-			$this->assertSame( $profileIds, array_keys( $iconSet->profileIconFiles() ), $iconSet->id() . ' manifest profile networks' );
+			$this->assertSame( $profileIds, $iconSet->profileIconIds( $networks ), $iconSet->id() . ' manifest profile networks' );
 
 			foreach ( $iconSet->shapes() as $shape ) {
 				$outcome = $facade->render(

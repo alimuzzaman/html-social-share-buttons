@@ -3,6 +3,7 @@
 namespace Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet;
 
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\Network;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use InvalidArgumentException;
 
 final class IconSet {
@@ -97,8 +98,11 @@ final class IconSet {
 		return $this->iconFiles;
 	}
 
-	public function profileIconFiles() {
-		return $this->profileIconFiles;
+	/**
+	 * Those of the networks without a share button that have an icon in this set.
+	 */
+	public function profileIconIds( NetworkRegistry $networks ) {
+		return array_intersect( array_keys( $this->profileIconFiles ), $networks->profileOnlyIds() );
 	}
 
 	/**

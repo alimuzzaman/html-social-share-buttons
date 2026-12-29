@@ -34,14 +34,9 @@ final class NetworkRegistry {
 	}
 
 	public function has( $id ) {
-		return $this->knows( $id ) && ! $this->networks[ (string) $id ]->isProfileOnly();
-	}
+		$id = (string) $id;
 
-	/**
-	 * Also true for a network that can only be a profile link.
-	 */
-	public function knows( $id ) {
-		return isset( $this->networks[ (string) $id ] );
+		return isset( $this->networks[ $id ] ) && ! $this->networks[ $id ]->isProfileOnly();
 	}
 
 	public function get( $id ) {
