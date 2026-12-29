@@ -1,6 +1,6 @@
 HTML Social Share Buttons historical changelog
 
-= 3.10.0 - 2027-01-12 =
+= 3.10.0 - 2026-12-31 =
 * **FEATURE**: Added size, color, network names and alignment to each block, shortcode, widget, Elementor element and WPBakery element, and to `zm_sh_btn()`. A choice you leave alone follows the plugin settings.
 * **FEATURE**: Added a button alignment for the whole site: left, center or right. The heading moves with the buttons. Floating rails and the titles of classic widgets stay where they are.
 * **FIX**: Showed the buttons in the block editor again with the appearance Minimal, Framed or Soft shadow. Current WordPress versions showed an empty space there.
