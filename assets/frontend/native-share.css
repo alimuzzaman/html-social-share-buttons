@@ -261,12 +261,12 @@
 		margin-left: 0 !important;
 	}
 }
-@media (max-width: 369px){.zmshbt[class].hssb-mobile--fixed-bottom.prajin button.hssb-native-button{
+@media (max-width: 369px), (max-width: 386px) and (pointer: fine){.zmshbt[class].hssb-mobile--fixed-bottom.prajin button.hssb-native-button{
 		margin-right: 0 !important;
 		margin-left: 0 !important;
 	}
 }
-@media (max-width: 346px){.zmshbt[class].hssb-mobile--fixed-bottom button.hssb-native-button{
+@media (max-width: 346px), (max-width: 363px) and (pointer: fine){.zmshbt[class].hssb-mobile--fixed-bottom button.hssb-native-button{
 		margin-right: 0 !important;
 		margin-left: 0 !important;
 	}
