@@ -5,7 +5,7 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 3.10.0 gives each block, shortcode, widget and builder element its own size,
+Version 3.9.1 gives each block, shortcode, widget and builder element its own size,
 color, network names and alignment, and adds an alignment for the whole site.
 Existing sites keep their current output, with one exception: a shortcode or PHP call
 with a class of its own used to count as a floating rail. It now follows the network

@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.10.0
+Stable tag: 3.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -132,7 +132,7 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 
 == Changelog ==
 
-= 3.10.0 - 2026-12-31 =
+= 3.9.1 - 2026-12-31 =
 * **FEATURE**: Added size, color, network names and alignment to each block, shortcode, widget, Elementor element and WPBakery element, and to `zm_sh_btn()`. A choice you leave alone follows the plugin settings.
 * **FEATURE**: Added a button alignment for the whole site: left, center or right. The heading moves with the buttons. Floating rails and the titles of classic widgets stay where they are.
 * **FIX**: Showed the buttons in the block editor again with the appearance Minimal, Framed or Soft shadow. Current WordPress versions showed an empty space there.
@@ -178,7 +178,7 @@ See `changelog.txt` for 3.6.0 and earlier release history.
 
 == Upgrade Notice ==
 
-= 3.10.0 =
+= 3.9.1 =
 Gives each block, shortcode, widget and builder element its own size, color, network names and alignment, and adds an alignment for the whole site. Shows the buttons in the block editor again with the appearances Minimal, Framed and Soft shadow.
 
 = 3.9.0 =

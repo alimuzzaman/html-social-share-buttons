@@ -6,7 +6,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Widget\ShareWidget;
 
-final class Release3100FeaturesTest extends WP_UnitTestCase {
+final class Release391FeaturesTest extends WP_UnitTestCase {
 	const BLOCKS = array( 'html-social-share/social-share', 'html-social-share/social-links', 'html-social-share/share-quote' );
 	private $wordpressVersion;
 
