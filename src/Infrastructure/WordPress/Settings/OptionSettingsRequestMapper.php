@@ -55,6 +55,8 @@ final class OptionSettingsRequestMapper {
 		'delete_data_on_uninstall',
 		'use_betterlinks',
 		'create_betterlinks',
+		'social_preview_tags',
+		'open_in_popup',
 		'show_for_current_user',
 		'show_for_logged_in_user',
 		'show_for_logged_out_user',
@@ -153,6 +155,12 @@ final class OptionSettingsRequestMapper {
 			: false,
 			'create_betterlinks'       => isset( $input['create_betterlinks'] )
 			? OptionSettingsTruthiness::isStrictBoolean( $input['create_betterlinks'] )
+			: false,
+			'social_preview_tags'      => isset( $input['social_preview_tags'] )
+			? OptionSettingsTruthiness::isStrictBoolean( $input['social_preview_tags'] )
+			: false,
+			'open_in_popup'            => isset( $input['open_in_popup'] )
+			? OptionSettingsTruthiness::isStrictBoolean( $input['open_in_popup'] )
 			: false,
 			'show_for_current_user'    => $this->audienceInput( $input, 'show_for_current_user' ),
 			'show_for_logged_in_user'  => $this->audienceInput( $input, 'show_for_logged_in_user' ),
@@ -260,6 +268,8 @@ final class OptionSettingsRequestMapper {
 			'delete_data_on_uninstall' => $settings->deleteDataOnUninstall(),
 			'use_betterlinks'          => $settings->useBetterLinks(),
 			'create_betterlinks'       => $settings->createBetterLinks(),
+			'social_preview_tags'      => $settings->socialPreviewTags(),
+			'open_in_popup'            => $settings->openInPopup(),
 			'show_labels'              => $settings->buttonStyle()->showLabels(),
 		);
 		$audienceFields = array(

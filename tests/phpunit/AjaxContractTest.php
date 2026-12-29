@@ -72,6 +72,8 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 			'use_betterlinks'          => true,
 			'use_browser_url'          => true,
 			'nofollow'                 => true,
+			'open_in_popup'            => true,
+			'social_preview_tags'      => true,
 			'show_for_logged_out_user' => false,
 			'addon_secret'             => 'not exported',
 		);

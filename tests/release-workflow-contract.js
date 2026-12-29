@@ -22,6 +22,15 @@ assert.doesNotMatch(compatibilityText + deployText, /always\(\)|continue-on-erro
 assert.doesNotMatch(compatibilityText, /secrets\./);
 assert.equal(compatibility.on.workflow_dispatch.inputs.failure_probe.default, false);
 assert.equal(compatibility.on.workflow_call.inputs.failure_probe.default, false);
+// An unbounded browser download once hung until the job limit during publication.
+for (const [name, text] of Object.entries({ compatibilityText, deployText })) {
+	assert.doesNotMatch(text, /playwright install/, `${name} must use the bounded installer`);
+	assert.match(text, /bash scripts\/ci-install-browsers\.sh/);
+}
+const installer = fs.readFileSync('scripts/ci-install-browsers.sh', 'utf8');
+assert.match(installer, /timeout --kill-after=10 300 pnpm exec playwright install --with-deps chromium firefox webkit/);
+// A stopped try once left apt-get running with its lock, so both retries failed at once.
+assert.match(installer, /sudo pkill -x apt-get/);
 const failureProbe = compatibility.jobs.quality.steps.find((step) => step.if === 'inputs.failure_probe');
 assert.match(failureProbe.run, /exit 1/);
 for (const job of Object.values(compatibility.jobs)) {

@@ -5,12 +5,50 @@ import {
 } from '../share-template';
 import { hasOwn } from './settings-model';
 
+function splitPlaceholders(value) {
+	return String(value || '').split(/(%%(?:permalink|title|description|imageurl)%%)/).filter(Boolean);
+}
+
+function isPlaceholder(part) {
+	return /^%%(?:permalink|title|description|imageurl)%%$/.test(part);
+}
+
+/* A browser puts new text anywhere, also into the element of a placeholder. */
+function isInOrder(field, value) {
+	var parts = splitPlaceholders(value);
+	return field.childNodes.length === parts.length && parts.every(function (part, index) {
+		var node = field.childNodes[index];
+		return node.textContent === part && (node.nodeType === 3) !== isPlaceholder(part);
+	});
+}
+
 export function attachTemplateEditorBehavior(App, dependencies) {
 	var $ = dependencies.$;
 	var data = dependencies.data;
 	var e = dependencies.createElement;
+	var Component = dependencies.Component;
 	var sharePlaceholders = dependencies.sharePlaceholders;
 	var text = dependencies.text;
+
+	/* While someone types, the browser changes the text. React prints it once and then leaves it alone.
+	 * Otherwise new text appears twice, and React fails when it looks for elements that were deleted. */
+	function TemplateValue() {
+		Component.apply(this, arguments);
+	}
+	TemplateValue.prototype = Object.create(Component.prototype);
+	TemplateValue.prototype.constructor = TemplateValue;
+	TemplateValue.prototype.shouldComponentUpdate = function () {
+		return false;
+	};
+	TemplateValue.prototype.render = function () {
+		return splitPlaceholders(this.props.value).map(function (part, index) {
+			return isPlaceholder(part) ? e('span', {
+				key: index,
+				className: 'zm_template_placeholder',
+				title: part
+			}, part) : part;
+		});
+	};
 
 	App.prototype.resetShareTemplate = function (platform) {
 		this.update('share_templates.' + platform, '');
@@ -125,22 +163,27 @@ export function attachTemplateEditorBehavior(App, dependencies) {
 		selection.addRange(range);
 	};
 
-	App.prototype.restoreTemplateSelection = function (fieldKey) {
-		var selection = this.templateSelections[fieldKey];
-		var field = this.templateFields[fieldKey];
-		if (!selection || !field) {
-			return;
+	/* A new key makes the field anew. It needs that when the value did not come from typing, or when the text is not in order. */
+	App.prototype.templateEditorKey = function (fieldKey, value) {
+		var editor = this.templateEditors[fieldKey] || { version: 0, shows: value };
+		if (editor.shows !== value) {
+			editor = { version: editor.version + 1, shows: value };
 		}
-		field.focus();
-		this.setTemplateSelection(field, selection.start, selection.end);
-		delete this.templateSelections[fieldKey];
+		this.templateEditors[fieldKey] = editor;
+		return 'value-' + editor.version;
 	};
 
-	App.prototype.scheduleTemplateSelectionRestore = function (fieldKey) {
-		var self = this;
-		window.setTimeout(function () {
-			self.restoreTemplateSelection(fieldKey);
-		}, 0);
+	/* A field that was made anew gets the cursor of the old one. */
+	App.prototype.restoreTemplateSelections = function () {
+		Object.keys(this.templateSelections).forEach(function (fieldKey) {
+			var selection = this.templateSelections[fieldKey];
+			var field = this.templateFields[fieldKey];
+			delete this.templateSelections[fieldKey];
+			if (field && field !== selection.field) {
+				field.focus();
+				this.setTemplateSelection(field, selection.start, selection.end);
+			}
+		}, this);
 	};
 
 	App.prototype.getTemplateAutocompletePosition = function (field) {
@@ -217,13 +260,16 @@ export function attachTemplateEditorBehavior(App, dependencies) {
 		var fieldKey = this.templateFieldKey(platform, index);
 		var selection = this.getTemplateSelection(field);
 		var isComposing = !!(event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing));
+		var last = selection && selection.start === selection.end ? splitPlaceholders(value.substring(0, selection.start)).pop() || '' : '';
 
 		this.setActiveTemplateField(platform, index);
+		this.templateEditors[fieldKey].shows = isComposing || isInOrder(field, value) ? value : null;
 		if (selection) {
+			selection.field = field;
 			this.templateSelections[fieldKey] = selection;
 		}
 		this.updateShareTemplateParameter(platform, index, value);
-		if (!isComposing && selection && selection.start === selection.end && value.substring(0, selection.start).slice(-2) === '%%') {
+		if (!isComposing && last.slice(-2) === '%%' && !isPlaceholder(last)) {
 			this.openTemplateAutocomplete(platform, index, field, {
 				start: selection.start - 2,
 				end: selection.start
@@ -231,7 +277,6 @@ export function attachTemplateEditorBehavior(App, dependencies) {
 		} else {
 			this.closeTemplateAutocomplete();
 		}
-		this.scheduleTemplateSelectionRestore(fieldKey);
 	};
 
 	App.prototype.handleTemplateKeyDown = function (platform, index, event) {
@@ -301,17 +346,7 @@ export function attachTemplateEditorBehavior(App, dependencies) {
 	};
 
 	App.prototype.renderTemplateValue = function (value) {
-		var parts = String(value || '').split(/(%%(?:permalink|title|description|imageurl)%%)/g);
-		return parts.map(function (part, index) {
-			if (/^%%(?:permalink|title|description|imageurl)%%$/.test(part)) {
-				return e('span', {
-					key: index,
-					className: 'zm_template_placeholder',
-					title: part
-				}, part);
-			}
-			return part;
-		});
+		return e(TemplateValue, { value: value });
 	};
 
 	App.prototype.renderTemplateAutocomplete = function (platform, index, autocomplete) {
@@ -366,10 +401,8 @@ export function attachTemplateEditorBehavior(App, dependencies) {
 		}
 		var next = current.substring(0, start) + placeholder + current.substring(end);
 
-		this.templateEditorVersions[fieldKey] = (this.templateEditorVersions[fieldKey] || 0) + 1;
 		this.templateSelections[fieldKey] = { start: start + placeholder.length, end: start + placeholder.length };
 		this.updateShareTemplateParameter(platform, index, next);
 		this.closeTemplateAutocomplete();
-		this.scheduleTemplateSelectionRestore(fieldKey);
 	};
 }

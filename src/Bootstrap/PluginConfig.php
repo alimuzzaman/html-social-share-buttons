@@ -10,7 +10,7 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Bootstrap;
  * legacy bootstrap for plugin state.
  */
 final class PluginConfig {
-	const VERSION = '3.7.0';
+	const VERSION = '3.8.0';
 	const OPTION_NAME = 'zm_shbt_fld';
 	const SHORTCODE = 'zm_sh_btn';
 	const SHORTCODE_ALIAS = 'html-social-share-buttons';
@@ -156,6 +156,14 @@ final class PluginConfig {
 
 	public function nativeShareScriptUrl() {
 		return $this->paths->url() . 'build/native-share.js';
+	}
+
+	public function sharePopupScriptHandle() {
+		return 'hssb-share-popup';
+	}
+
+	public function sharePopupScriptUrl() {
+		return $this->paths->url() . 'build/share-popup.js';
 	}
 
 	public function nativeShareStylesheet() {

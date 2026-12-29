@@ -5,17 +5,19 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 3.7.0 adds BetterLinks support, a share title, text and image for each post,
-button size, color and network names, an HTML Share Quote block, LINE and Microsoft
-Teams buttons, and settings export and import. Existing sites keep their current
-output unless these options are used, except that an empty title no longer prints an
-empty heading.
+Version 3.8.0 adds optional social preview tags (Open Graph and X card) and an
+optional small share window. Both are off by default, so existing sites keep their
+current output.
 
 ## Features
 
 - Facebook, X, LinkedIn, Pinterest, Telegram, Bluesky, WhatsApp, Reddit, Threads,
   Mastodon, LINE, Microsoft Teams, and email share actions, plus optional Copy link and Native share
   buttons.
+- Optional social preview tags from the share title, text and image of a post. They
+  stay off while an SEO plugin or Jetpack prints its own.
+- Optional small share window for desktop visitors, with a normal new tab on touch
+  devices and without JavaScript.
 - Admin-only sample URL previews and template diagnostics, without saving or
   contacting sharing services.
 - Separate global profile/contact links with placement-level inherit or

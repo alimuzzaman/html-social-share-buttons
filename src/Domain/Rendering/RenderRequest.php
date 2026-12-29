@@ -22,6 +22,7 @@ final class RenderRequest {
 	private $browserUrlEnabled;
 	private $mobileFloatingStyle;
 	private $buttonStyle;
+	private $openInPopup;
 
 	public function __construct(
 		$iconSetId,
@@ -38,7 +39,8 @@ final class RenderRequest {
 		$autoHideEnabled = false,
 		$browserUrlEnabled = false,
 		$mobileFloatingStyle = 'inline',
-		$buttonStyle = null
+		$buttonStyle = null,
+		$openInPopup = false
 	) {
 		RenderPlacement::assertValid( $placement );
 
@@ -87,6 +89,7 @@ final class RenderRequest {
 		$this->browserUrlEnabled = (bool) $browserUrlEnabled;
 		$this->mobileFloatingStyle = 'fixed_bottom' === (string) $mobileFloatingStyle ? 'fixed_bottom' : 'inline';
 		$this->buttonStyle = $buttonStyle instanceof ButtonStyle ? $buttonStyle : new ButtonStyle();
+		$this->openInPopup = (bool) $openInPopup;
 	}
 
 	public function iconSetId() {
@@ -158,6 +161,10 @@ final class RenderRequest {
 	 */
 	public function styleModifiers() {
 		return $this->buttonStyle->modifiers( $this->isFloating() );
+	}
+
+	public function openInPopup() {
+		return $this->openInPopup;
 	}
 
 	public function showLabels() {

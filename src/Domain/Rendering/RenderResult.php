@@ -67,6 +67,20 @@ final class RenderResult {
 		return $this->buttons;
 	}
 
+	/**
+	 * Whether a share link leaves the page. Email and the action buttons do not.
+	 */
+	public function hasExternalShareLink() {
+		foreach ( $this->buttons as $button ) {
+			$network = $button->network();
+			if ( 'mail' !== $network->id() && ! $network->isCopyAction() && ! $network->isNativeAction() ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	public function profileLinks() {
 		return $this->profileLinks;
 	}

@@ -9,7 +9,7 @@ $require = function ( $condition, $message ) use ( &$failures ) {
 };
 
 $pluginData = get_plugin_data( WP_PLUGIN_DIR . '/html-social-share-buttons/html-social-share.php' );
-$require( isset( $pluginData['Version'] ) && '3.7.0' === $pluginData['Version'], 'active version is not 3.7.0' );
+$require( isset( $pluginData['Version'] ) && '3.8.0' === $pluginData['Version'], 'active version is not 3.8.0' );
 $require( function_exists( 'zm_sh_btn' ), 'legacy PHP facade is missing' );
 $require( class_exists( 'zm_sh_iconset' ), 'legacy icon-set class is missing' );
 $require( shortcode_exists( 'zm_sh_btn' ), 'legacy shortcode is missing' );
@@ -41,6 +41,13 @@ setup_postdata( $GLOBALS['post'] );
 $filteredContent = apply_filters( 'the_content', 'Support-floor body' );
 $require( false === strpos( $filteredContent, 'zmshbt' ), 'disabled meta did not suppress automatic placement' );
 wp_reset_postdata();
+
+query_posts( array( 'p' => (int) get_option( 'hssb_support_floor_preview_id' ) ) );
+ob_start();
+\Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi::plugin()->service( 'preview' )->output();
+$previewTags = ob_get_clean();
+$require( false !== strpos( $previewTags, '<meta property="og:description" content="Preview text" />' ), 'preview tags do not describe the post' );
+wp_reset_query();
 
 $stored = get_option( 'zm_shbt_fld' );
 $require( is_array( $stored ) && array_key_exists( 'support_floor_extension', $stored ), 'legacy extension key was dropped' );

@@ -35,6 +35,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\SettingsPageController
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\SettingsPayloadBuilder;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\FrontendController;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\SocialPreviewTags;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Block\BlockRegistrar;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Elementor\ElementorRegistrar;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Shortcode\ShortcodeController;
@@ -72,6 +73,7 @@ final class PluginFactory {
 		$translations = new TranslationLoader( $paths->file(), $config->textDomain() );
 		$visibility = new ViewerVisibilityPolicy();
 		$betterLinks = new BetterLinks( $settings );
+		$contexts = new ShareContextFactory( null, $extensions );
 		$facade = $renderer instanceof RenderFacade
 			? $renderer
 			: new RenderFacade(
@@ -79,7 +81,7 @@ final class PluginFactory {
 				$iconSets,
 				$assets,
 				$extensions,
-				new ShareContextFactory( null, $extensions ),
+				$contexts,
 				null,
 				null,
 				$settings,
@@ -98,6 +100,7 @@ final class PluginFactory {
 			array(
 				FrontendFeatureRegistry::COPY_LINK    => array( $config->copyLinkScriptHandle(), $config->copyLinkScriptUrl() ),
 				FrontendFeatureRegistry::NATIVE_SHARE => array( $config->nativeShareScriptHandle(), $config->nativeShareScriptUrl() ),
+				FrontendFeatureRegistry::SHARE_POPUP  => array( $config->sharePopupScriptHandle(), $config->sharePopupScriptUrl() ),
 			)
 		);
 		$excludedContent = new ExcludedContentPolicy();
@@ -165,6 +168,7 @@ final class PluginFactory {
 				$config
 			),
 			'metabox'   => new MetaboxController( $config ),
+			'preview'   => new SocialPreviewTags( $settings, $contexts, $extensions ),
 		);
 		$services['betterLinks'] = $betterLinks;
 

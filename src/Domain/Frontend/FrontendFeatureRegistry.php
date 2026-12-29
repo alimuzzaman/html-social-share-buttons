@@ -13,6 +13,7 @@ final class FrontendFeatureRegistry {
 	const BROWSER_URL = 'browser_url';
 	const COPY_LINK = 'copy_link';
 	const NATIVE_SHARE = 'native_share';
+	const SHARE_POPUP = 'share_popup';
 
 	private function __construct() {
 	}
@@ -32,6 +33,11 @@ final class FrontendFeatureRegistry {
 			self::COPY_LINK    => array(
 				'id'                   => self::COPY_LINK,
 				'setting'              => 'icons.copy',
+				'requires_frontend_js' => true,
+			),
+			self::SHARE_POPUP  => array(
+				'id'                   => self::SHARE_POPUP,
+				'setting'              => 'open_in_popup',
 				'requires_frontend_js' => true,
 			),
 		);

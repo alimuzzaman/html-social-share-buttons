@@ -23,6 +23,8 @@ $requiredBuildFiles = array(
 	'build/browser-url.asset.php',
 	'build/native-share.js',
 	'build/native-share.asset.php',
+	'build/share-popup.js',
+	'build/share-popup.asset.php',
 	'build/copy-link.js',
 	'build/copy-link.asset.php',
 );
@@ -105,6 +107,7 @@ foreach (
 	'src/js/browser-url.js',
 	'src/js/native-share.js',
 	'src/js/copy-link.js',
+	'src/js/share-popup.js',
 	) as $entry
 ) {
 	if ( false === strpos( $package, $entry ) ) {
@@ -165,4 +168,4 @@ if ( $failures ) {
 	exit( 1 );
 }
 
-printf( "JavaScript build boundary passed: %d source modules, 7 runtime bundles.\n", $moduleCount );
+printf( "JavaScript build boundary passed: %d source modules, 9 runtime bundles.\n", $moduleCount );

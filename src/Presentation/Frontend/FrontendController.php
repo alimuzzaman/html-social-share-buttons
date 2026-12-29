@@ -333,6 +333,7 @@ final class FrontendController {
 			$this->config->browserUrlScriptHandle(),
 			$this->config->copyLinkScriptHandle(),
 			$this->config->nativeShareScriptHandle(),
+			$this->config->sharePopupScriptHandle(),
 		);
 		if ( ! in_array( (string) $handle, $handles, true ) ) {
 			return $tag;

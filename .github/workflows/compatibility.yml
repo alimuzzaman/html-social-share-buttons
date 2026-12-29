@@ -323,7 +323,8 @@ jobs:
     name: Candidate Plugin Check and browsers
     needs: distribution
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The tests take about 20 minutes. A stuck browser install can add 10 more before the third try.
+    timeout-minutes: 45
     services:
       mysql:
         image: mysql:5.7
@@ -358,7 +359,7 @@ jobs:
           path: ${{ runner.temp }}/candidate
       - run: python3 scripts/release-candidate.py verify "$RUNNER_TEMP/candidate" "$GITHUB_SHA"
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: bash scripts/ci-install-browsers.sh
       - name: Install candidate on a fresh WordPress site
         env:
           WP_ROOT: ${{ runner.temp }}/wordpress

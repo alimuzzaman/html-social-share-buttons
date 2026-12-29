@@ -14,6 +14,7 @@ final class ExtensionHookContractTest extends WP_UnitTestCase {
 		$this->assertSame( 'hssb/share_title', ExtensionHooks::SHARE_TITLE );
 		$this->assertSame( 'hssb/share_url', ExtensionHooks::SHARE_URL );
 		$this->assertSame( 'hssb/settings_schema', ExtensionHooks::SETTINGS_SCHEMA );
+		$this->assertSame( 'hssb/social_preview_tags', ExtensionHooks::SOCIAL_PREVIEW_TAGS );
 	}
 
 	public function testCanonicalShareTemplateRunsBeforeItsLegacyEquivalent(): void {

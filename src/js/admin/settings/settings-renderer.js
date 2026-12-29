@@ -52,6 +52,7 @@ export function attachSettingsRenderer(App, dependencies) {
 		var frontendFeatures = data.frontend_features || {};
 		var browserFeature = frontendFeatures.browser_url || {};
 		var copyFeature = frontendFeatures.copy_link || {};
+		var popupFeature = frontendFeatures.share_popup || {};
 		var buttonAppearances = data.button_appearances || [];
 		var availablePostTypes = data.available_post_types || [];
 		var mobileFloatingStyles = data.mobile_floating_styles || [];
@@ -412,7 +413,7 @@ export function attachSettingsRenderer(App, dependencies) {
 									return e('div', { key: inputId, className: 'zm_template_parameter' }, [
 										e('span', { key: 'name', className: 'zm_template_parameter_name' }, parameter.name || text('parameter', 'Parameter')),
 										e('div', {
-											key: 'value-' + (self.templateEditorVersions[fieldKey] || 0),
+											key: self.templateEditorKey(fieldKey, parameter.value),
 											id: inputId,
 											className: 'zm_template_parameter_editor',
 											contentEditable: true,
@@ -513,6 +514,36 @@ export function attachSettingsRenderer(App, dependencies) {
 							} : null,
 							onChange: function (value) {
 								self.update('use_browser_url', value);
+							}
+						}),
+						e(CheckboxInput, {
+							key: 'open-in-popup',
+							id: 'open_in_popup',
+							label: text('openInPopup', 'Open share links in a small window'),
+							name: 'zm_shbt_fld[open_in_popup]',
+							checked: options.open_in_popup,
+							help: text('openInPopupHelp', 'Visitors stay on your page while they share. Phones and tablets keep opening a new tab.'),
+							frontendJsFeature: popupFeature.requires_frontend_js ? {
+								label: text('frontendJsBadge', 'Adds frontend JavaScript'),
+								description: text('openInPopupBadgeHelp', 'Loads a small script on pages that show share buttons. Without JavaScript the links open in a new tab.'),
+								id: popupFeature.id,
+								setting: popupFeature.setting
+							} : null,
+							onChange: function (value) {
+								self.update('open_in_popup', value);
+							}
+						}),
+						e(CheckboxInput, {
+							key: 'social-preview-tags',
+							id: 'social_preview_tags',
+							label: text('socialPreviewTags', 'Add social preview tags'),
+							name: 'zm_shbt_fld[social_preview_tags]',
+							checked: options.social_preview_tags,
+							help: data.social_tags_provider
+								? format(text('socialPreviewTagsProvider', '%s already adds these tags. This option does nothing while that plugin is active.'), [data.social_tags_provider])
+								: text('socialPreviewTagsHelp', 'Adds Open Graph and X card tags, so a shared link shows a title, text and image.'),
+							onChange: function (value) {
+								self.update('social_preview_tags', value);
 							}
 						}),
 						e(CheckboxInput, {

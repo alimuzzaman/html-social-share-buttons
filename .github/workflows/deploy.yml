@@ -96,7 +96,7 @@ jobs:
             --output "$RUNNER_TEMP/released.zip"
           sha256sum "$RUNNER_TEMP/released.zip"
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: bash scripts/ci-install-browsers.sh
       - name: Install the public ZIP on a fresh WordPress site
         env:
           WP_ROOT: ${{ runner.temp }}/wordpress

@@ -133,6 +133,78 @@ test.describe( 'Share options', () => {
 		);
 	} );
 
+	test( 'opens share links in a small window and prints preview tags', async ( { page, browser, browserName, baseURL } ) => {
+		test.setTimeout( 90_000 );
+		await login( page );
+		await page.goto( SETTINGS_URL );
+		const popup = page.getByLabel( /^Open share links in a small window/ );
+		const tags = page.getByLabel( 'Add social preview tags', { exact: true } );
+		await expect( popup ).not.toBeChecked();
+		await expect( tags ).not.toBeChecked();
+		const fixture = await createPublishedPage( page, {
+			title: 'HSSB share window fixture',
+			content: '<!-- wp:paragraph --><p>Preview description.</p><!-- /wp:paragraph -->[zm_sh_btn icons="x,copy"]',
+		} );
+		await page.goto( `/?p=${ fixture.id }` );
+		await expect( page.locator( '[data-hssb-popup], script[src*="share-popup"], meta[property^="og:"]' ) ).toHaveCount( 0 );
+
+		await page.goto( SETTINGS_URL );
+		await popup.check();
+		await tags.check();
+		await saveSettings( page );
+		try {
+			await page.context().route( 'https://x.com/**', ( route ) => route.fulfill( { contentType: 'text/html', body: 'Share' } ) );
+			await page.goto( `/?p=${ fixture.id }` );
+			const pageUrl = page.url();
+			await expect( page.locator( 'meta[property="og:title"]' ) ).toHaveAttribute( 'content', 'HSSB share window fixture' );
+			await expect( page.locator( 'meta[property="og:description"]' ) ).toHaveAttribute( 'content', 'Preview description.' );
+
+			const link = page.locator( '[data-hssb-popup="1"] a.twitter' ).first();
+			await page.evaluate( () => {
+				const open = window.open;
+				window.hssbOpened = [];
+				window.open = ( ...args ) => {
+					window.hssbOpened.push( args );
+					return open.apply( window, args );
+				};
+			} );
+			const opened = page.context().waitForEvent( 'page' );
+			await link.click();
+			const shareWindow = await opened;
+			await shareWindow.waitForLoadState();
+			expect( shareWindow.url() ).toBe( await link.evaluate( ( element ) => element.href ) );
+			expect( await shareWindow.evaluate( () => window.opener ) ).toBeNull();
+			await shareWindow.close();
+			const calls = await page.evaluate( () => window.hssbOpened );
+			expect( calls ).toHaveLength( 1 );
+			expect( calls[ 0 ][ 2 ] ).toContain( 'width=640,height=640' );
+			expect( page.url() ).toBe( pageUrl );
+
+			// Only Chromium reports a coarse pointer for an emulated touch screen.
+			if ( 'chromium' === browserName ) {
+				const phone = await browser.newContext( { baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } } );
+				await phone.route( 'https://x.com/**', ( route ) => route.fulfill( { contentType: 'text/html', body: 'Share' } ) );
+				const phonePage = await phone.newPage();
+				await phonePage.goto( pageUrl );
+				expect( await phonePage.evaluate( () => window.matchMedia( '(pointer: coarse)' ).matches ) ).toBe( true );
+				await phonePage.evaluate( () => {
+					window.hssbOpened = 0;
+					window.open = () => { window.hssbOpened++; };
+				} );
+				const tab = phone.waitForEvent( 'page' );
+				await phonePage.locator( '[data-hssb-popup="1"] a.twitter' ).first().tap();
+				await ( await tab ).waitForLoadState();
+				expect( await phonePage.evaluate( () => window.hssbOpened ) ).toBe( 0 );
+				await phone.close();
+			}
+		} finally {
+			await page.goto( SETTINGS_URL );
+			await popup.uncheck();
+			await tags.uncheck();
+			await saveSettings( page );
+		}
+	} );
+
 	test( 'inserts a Share Quote block and shares its text', async ( { page } ) => {
 		test.setTimeout( 60_000 );
 		await login( page );

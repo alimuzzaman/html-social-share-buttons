@@ -14,6 +14,7 @@ final class ExtensionHooks {
 	const SHARE_TITLE = 'hssb/share_title';
 	const SHARE_URL = 'hssb/share_url';
 	const SETTINGS_SCHEMA = 'hssb/settings_schema';
+	const SOCIAL_PREVIEW_TAGS = 'hssb/social_preview_tags';
 
 	public function networks( NetworkRegistry $registry ) {
 		$filtered = apply_filters( self::NETWORKS, $registry );
@@ -48,6 +49,16 @@ final class ExtensionHooks {
 
 	public function shareUrl( $url ) {
 		return apply_filters( self::SHARE_URL, $url );
+	}
+
+	/**
+	 * @param array         $tags Tag name => content. An empty array prints nothing.
+	 * @param \WP_Post|null $post The shared post, or null for a home page of latest posts.
+	 */
+	public function socialPreviewTags( array $tags, $post ) {
+		$filtered = apply_filters( self::SOCIAL_PREVIEW_TAGS, $tags, $post );
+
+		return is_array( $filtered ) ? $filtered : $tags;
 	}
 
 	public function settingsSchema( SettingsSchema $schema ) {

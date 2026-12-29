@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.7.0
+Stable tag: 3.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,8 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * Independent audience controls for the post author, other logged-in users, and logged-out visitors.
 * Bootstrap Solid default for new sites alongside Tabler Outline, Flat, Long Shadow, Prajin, and retained Legacy Default.
 * A share title, text and image for each post, set in the editor.
+* Optional social preview tags (Open Graph and X card), so Facebook and LinkedIn show the right title, text and image. They stay off while an SEO plugin prints its own.
+* Optional small share window, so visitors stay on your page.
 * Button size, gray buttons with brand color on hover, and optional network names.
 * **HTML Share Quote** block: readers share a quote together with the link to your post.
 * Settings export and import for moving between sites.
@@ -84,7 +86,13 @@ Mastodon uses Mastodon's official zero-tracking browser router (`share.joinmasto
 
 = Can I change the title or image that is shared for one post? =
 
-Yes. Fill in **Share title**, **Share text** or **Share image URL** in the HTML Social Share box of the post editor. Networks such as Facebook and LinkedIn ignore these and read the page's own Open Graph tags, which an SEO plugin usually controls.
+Yes. Fill in **Share title**, **Share text** or **Share image URL** in the HTML Social Share box of the post editor. Networks such as Facebook and LinkedIn ignore the text in a share link and read the Open Graph tags of the page. Turn on **Add social preview tags** under **Settings > HTML Social Share** to print those tags from the same fields. If an SEO plugin such as Yoast SEO or Rank Math is active, it already prints them, so set the title and image there.
+
+Without a share text or an excerpt, the description is the start of the content. Blocks that may be hidden from visitors are skipped. Those are blocks of other plugins, and blocks with custom CSS, an extra CSS class or a setting that another plugin added. If a membership plugin hides the whole post, or all of it after a teaser, write a share text or an excerpt for it.
+
+= Facebook still shows the old title or image. What can I do? =
+
+Facebook and LinkedIn keep a copy of the page. Open the page in the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) or the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) to make them read it again.
 
 = Can I restrict automatic buttons to specific post types or exclude individual pages? =
 
@@ -99,6 +107,14 @@ Visit the [WordPress.org support forum](https://wordpress.org/support/plugin/htm
 Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains credited for the historical Prajin pack. Maintainer attestation (2026-08-12): the Flat, Long Shadow, and Prajin PNG packs are used with authorization from their respective rights holders. The Default PNG pack is retained under the release owner's accepted compatibility exception. Generated Bootstrap Icons v1.13.1 and Tabler Icons v3.46.0 sources and their MIT license notices are included with the plugin. Full uncompressed source code, asset provenance (`resources/iconsets/ASSET-SOURCES.md`), and build instructions (`pnpm install && pnpm run build`) are maintained at [GitHub](https://github.com/alimuzzaman/html-social-share-buttons).
 
 == Changelog ==
+
+= 3.8.0 - 2026-12-29 =
+* **FEATURE**: Added social preview tags (Open Graph and X card), off by default. Posts, pages and the home page can tell Facebook, LinkedIn and other networks which title, text and image to show. The share details of a post come first. The option does nothing while Jetpack or an SEO plugin such as Yoast SEO or Rank Math prints its own tags.
+* **FEATURE**: Added an option to open share links in a small window, off by default. Visitors stay on your page while they share. Phones and tablets keep opening a new tab.
+* **FIX**: Fixed saving the settings on WordPress 6.9 and older. A save turned off all networks, all placements and the other switches, so the share buttons left the site. If that happened to you, turn them on again after the update.
+* **FIX**: Fixed the share template fields in the settings. Text typed next to a placeholder appeared more than once, and deleting all text of a field left the settings screen empty.
+* **DEVELOPER**: Added the `hssb/social_preview_tags` filter to change or remove the preview tags.
+* **ACCESSIBILITY**: Gave the on/off switches in Settings the name of their network or placement. Screen readers announced most of them only as "Enabled" or "Disabled".
 
 = 3.7.0 - 2026-12-23 =
 * **FEATURE**: Added BetterLinks support (Free and Pro), off by default. Share buttons can use the published BetterLinks short link of a post, including Pro custom domains, and missing links can be created when a post is published or updated. Creating links needs BetterLinks 3.1.1 or newer.
@@ -117,18 +133,12 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **PERFORMANCE**: Built the block editor data only when an editor opens, decoded saved settings once per change, and dropped an unneeded database query and a filter that ran on every translated string.
 * **MAINTENANCE**: Removed unused icons, an old widget-screen stylesheet and duplicate label code. This cleanup did not change any button, icon set or setting.
 
-= 3.6.0 - 2026-12-07 =
-* **FEATURE**: Added Threads and Mastodon share buttons (off by default) with MIT-licensed icons across all six icon sets.
-* **FEATURE**: Added automatic placement post-type controls, full public CPT metabox/exclusion support, and fixed slug exclusion lookups.
-* **FEATURE**: Added CSS-only Mobile floating rail layout (`Inline row at bottom` or `Fixed sticky bottom bar` with safe-area padding), FSE block `keywords`/`example`/`supports` (`align`, `spacing` rendered via `get_block_wrapper_attributes()`)/`respect_exclusions`, renamed `Social Links` to `HTML Social Links`, and added opt-in clean uninstall (`uninstall.php`).
-* **FIX**: Boot plugin on `widgets_init:1` (with `init:1` fallback) and load bundled translations before widget construction so the classic widget registers before core `wp_widgets_init` finishes while preserving `init:0` add-on hooks.
-* **FIX**: Pre-enqueue detected active CSS in `<head>` to minimize layout shift, skip fallback CSS/inline `<style>` on non-sharing pages, add `data-cfasync="false" data-noptimize="1"` on opt-in micro-scripts, and validate share URL protocols before emitting or applying browser-URL descriptors.
-* **FIX**: Preserve `%XX` encodings in `ShareTemplateSanitizer` and `CurrentPostPermalink` (fixing UTF-8 archive/search URLs and subdirectory installs), decode HTML entities in shared post titles, stop double-decoding custom URLs, inherit global `nofollow` & templates across all integrations, and hide empty Audience-hidden widgets.
-* **IMPROVEMENT**: Fix React Settings double-escaping, modal `Close` width, Copy code button, WPBakery iconset state preservation, floating rail copy tooltip clipping, Native share visual error feedback, theme hover overrides, RTL borders, and legacy `:focus-visible` / `prefers-reduced-motion` accessibility.
-
-See `changelog.txt` for 3.5.1 and earlier release history.
+See `changelog.txt` for 3.6.0 and earlier release history.
 
 == Upgrade Notice ==
+
+= 3.8.0 =
+Fixes the settings on WordPress 6.9 and older, where a save turned off every network and placement. If that happened to you, turn them on again. Adds optional social preview tags and an optional small share window, both off until you turn them on.
 
 = 3.7.0 =
 Adds BetterLinks support, per-post share details, button size, color and names, a share-quote block, LINE, Microsoft Teams, and settings export. Fixes WPBakery access for editors.

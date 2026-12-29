@@ -30,6 +30,8 @@ final class Settings {
 	private $useBetterLinks;
 	private $createBetterLinks;
 	private $buttonStyle;
+	private $socialPreviewTags;
+	private $openInPopup;
 
 	public function __construct(
 		$title,
@@ -56,7 +58,9 @@ final class Settings {
 		$deleteDataOnUninstall = false,
 		$useBetterLinks = false,
 		$createBetterLinks = false,
-		$buttonStyle = null
+		$buttonStyle = null,
+		$socialPreviewTags = false,
+		$openInPopup = false
 	) {
 		$this->title             = (string) $title;
 		$this->iconSetId         = (string) $iconSetId;
@@ -83,6 +87,8 @@ final class Settings {
 		$this->useBetterLinks         = (bool) $useBetterLinks;
 		$this->createBetterLinks      = (bool) $createBetterLinks;
 		$this->buttonStyle            = $buttonStyle instanceof ButtonStyle ? $buttonStyle : new ButtonStyle();
+		$this->socialPreviewTags      = (bool) $socialPreviewTags;
+		$this->openInPopup            = (bool) $openInPopup;
 	}
 
 	public function title() {
@@ -189,6 +195,14 @@ final class Settings {
 
 	public function createBetterLinks() {
 		return $this->createBetterLinks;
+	}
+
+	public function socialPreviewTags() {
+		return $this->socialPreviewTags;
+	}
+
+	public function openInPopup() {
+		return $this->openInPopup;
 	}
 
 	/**

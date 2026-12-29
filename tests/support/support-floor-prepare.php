@@ -13,6 +13,15 @@ if ( ! $postId || is_wp_error( $postId ) ) {
 	throw new RuntimeException( 'Could not create the support-floor post.' );
 }
 
+$previewId = wp_insert_post(
+	array(
+		'post_title'   => 'HSSB preview fixture',
+		'post_content' => '<!-- wp:paragraph {"className":"members"} --><p>Members only [gallery]</p><!-- /wp:paragraph --><!-- wp:paragraph {"align":"center"} --><p>Preview text</p><!-- /wp:paragraph -->',
+		'post_status'  => 'publish',
+	)
+);
+update_option( 'hssb_support_floor_preview_id', $previewId );
+
 update_post_meta( $postId, '_zm_sh_disable_share', 'on' );
 update_option( 'hssb_support_floor_post_id', $postId );
 update_option(
@@ -24,6 +33,7 @@ update_option(
 		'show_after_post'        => 'square',
 		'icons'                  => array( 'facebook' => '1', 'x' => '1' ),
 		'profile_links'          => array( 'facebook' => 'https://www.facebook.com/example' ),
+		'social_preview_tags'    => true,
 		'support_floor_extension' => 'retained',
 	)
 );

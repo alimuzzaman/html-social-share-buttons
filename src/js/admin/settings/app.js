@@ -72,6 +72,8 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		delete_data_on_uninstall: 0,
 		use_betterlinks: 0,
 		create_betterlinks: 0,
+		social_preview_tags: 0,
+		open_in_popup: 0,
 		show_for_current_user: true,
 		show_for_logged_in_user: true,
 		show_for_logged_out_user: true,
@@ -135,7 +137,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		this.templateFields = {};
 		this.activeTemplateField = {};
 		this.templateSelections = {};
-		this.templateEditorVersions = {};
+		this.templateEditors = {};
 		this.templatePreviewRequests = {};
 		this.changeRevision = 0;
 	}
@@ -146,6 +148,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		$: $,
 		data: data,
 		createElement: e,
+		Component: Component,
 		sharePlaceholders: sharePlaceholders,
 		text: text,
 	});
@@ -197,6 +200,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		if (this.state.modalOpen && !prevState.modalOpen && this.modalCloseButton) {
 			this.modalCloseButton.focus();
 		}
+		this.restoreTemplateSelections();
 	};
 
 	App.prototype.componentWillUnmount = function () {
@@ -345,6 +349,8 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'use_browser_url':
 				case 'use_betterlinks':
 				case 'create_betterlinks':
+				case 'social_preview_tags':
+				case 'open_in_popup':
 				case 'nofollow':
 				case 'show_labels':
 				case 'delete_data_on_uninstall':

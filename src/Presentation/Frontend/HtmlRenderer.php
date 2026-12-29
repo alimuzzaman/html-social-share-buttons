@@ -63,6 +63,9 @@ final class HtmlRenderer {
 		if ( $request->browserUrlEnabled() && $this->hasBrowserDescriptors( $result ) ) {
 			$output .= "' data-hssb-browser-url='1";
 		}
+		if ( $request->openInPopup() && $result->hasExternalShareLink() ) {
+			$output .= "' data-hssb-popup='1";
+		}
 		$output .= "'>";
 
 		$hasCopy = false;
