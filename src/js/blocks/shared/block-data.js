@@ -10,6 +10,7 @@ export function editorData( globalName ) {
 
 	return {
 		apiVersion: Number( localized.apiVersion ) || 1,
+		networks: localized.networks || [],
 		iconsets: localized.iconsets || {},
 		legacyIconsets: localized.legacyIconsets || {},
 		iconsetAssets: localized.iconsetAssets || {},
