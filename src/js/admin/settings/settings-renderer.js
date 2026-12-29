@@ -171,9 +171,11 @@ export function attachSettingsRenderer(App, dependencies) {
 		var ownLists = Object.keys(options.placement_icons).filter(function (id) {
 			return typeof options.placement_icons[id] === 'string';
 		});
+		// The row under the product summary shows the buttons of After post unless it has its own.
+		var productList = ownLists.indexOf('product_summary') === -1 ? 'show_after_post' : 'product_summary';
 		// A network that only a placement uses has its share address below too.
 		var placementNetworks = ownLists.filter(function (id) {
-			return options.show_in[id] || (options.product_summary && (id === 'show_after_post' || id === 'product_summary'));
+			return options.show_in[id] || (options.product_summary && id === productList);
 		}).map(function (id) { return options.placement_icons[id]; }).join().split(',');
 
 		function placementButtons(id, shape, choice) {
@@ -318,6 +320,8 @@ export function attachSettingsRenderer(App, dependencies) {
 					title: text('displayPlacement', 'Display placement'),
 					description: text('displayPlacementDescription', 'Turn each placement on or off, and pick its shape and its buttons.')
 				}),
+				// Without this one, a save could not tell this page from one of an older version.
+				e('input', { key: 'buttons-of-none', type: 'hidden', name: 'zm_shbt_fld[placement_icons][]', value: '' }),
 				// A placement that is off keeps its list, so all of them are sent from here.
 				ownLists.map(function (id) {
 					return e('input', {

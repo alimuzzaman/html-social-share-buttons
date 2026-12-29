@@ -500,6 +500,25 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		$this->assertEquals( array( 'extension-placement' => array( 'opaque' ), 'show_right' => '', 'show_after_post' => 'x,copy' ), $stored['placement_icons'] );
 	}
 
+	public function testAPageFromBeforeTheListsOfPlacementsKeepsThem(): void {
+		$this->_setRole( 'administrator' );
+		$lists = array( 'show_left' => 'x,copy', 'product_summary' => '', 'extension-placement' => array( 'opaque' ) );
+		$cases = array(
+			'page of an older version'   => array( array(), $lists ),
+			'page without an own choice' => array( array( 'placement_icons' => array( '' ) ), array( 'extension-placement' => array( 'opaque' ) ) ),
+		);
+		foreach ( $cases as $name => list( $sent, $expected ) ) {
+			$this->seedStoredOption( array( 'title' => 'Before', 'placement_icons' => $lists ) );
+			$_POST = array(
+				'nonce'    => wp_create_nonce( 'zm_sh_admin' ),
+				'settings' => http_build_query( array( 'zm_shbt_fld' => array( 'title' => 'After' ) + $sent ) ),
+			);
+
+			$this->assertTrue( $this->requestJson( 'zm_sh_save_settings' )['success'], $name );
+			$this->assertEquals( array( 'title' => 'After', 'placement_icons' => $expected ), get_option( 'zm_shbt_fld' ), $name );
+		}
+	}
+
 	private function seedStoredOption( array $value ) {
 		global $wpdb;
 		update_option( 'zm_shbt_fld', array( 'title' => 'seed' ) );

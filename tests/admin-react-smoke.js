@@ -948,6 +948,11 @@ const sentList = (id) => (screenNode((props) => props.name === `zm_shbt_fld[plac
 const saysNone = (id) => buttonsOf(id).some((node) => node.type === 'p' && collectText(node).startsWith('No share button is chosen'));
 
 same([sentList('show_right'), sourceOf('show_right')], ['mail', undefined], 'A placement that is off keeps its stored list.');
+choose({ iconset: 'reversed' });
+same(sentList('show_right'), 'mail', 'Another icon set should keep the list.');
+choose({ iconset: 'bootstrap-solid', 'placement_icons.show_right': null });
+same([sentList(''), sentList('show_right')], ['', null], 'The page should always say that it knows the lists.');
+choose({ 'placement_icons.show_right': 'mail' });
 choose({ product_summary: false });
 same(sourceOf('product_summary'), undefined, 'The row under the product summary is off.');
 choose({ 'show_in.show_left': true, 'show_in.show_after_post': true, product_summary: true });
@@ -1021,6 +1026,9 @@ same([panelState('reddit'), panelState('copy')], [OFF, OFF], 'A network that not
 	same([panelState('reddit'), panelState('copy'), sentList(list)], [OFF, OFF, 'x,reddit,copy'], `${list} off:`);
 	choose({ [`placement_icons.${list}`]: null });
 });
+choose({ 'show_in.show_after_post': false, product_summary: true, 'placement_icons.show_after_post': 'x,reddit', 'placement_icons.product_summary': 'x,copy' });
+same([panelState('reddit'), panelState('copy')], [OFF, [true, true]], 'The row with its own buttons does not show those of After post.');
+choose({ 'placement_icons.show_after_post': null });
 
 choose({ 'show_in.show_left': true, product_summary: true, 'placement_icons.show_left': 'x', 'placement_icons.product_summary': 'x' });
 const [firstIcon] = settingsData.iconsets[0].icons;
