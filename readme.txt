@@ -179,6 +179,8 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **FEATURE**: Added a **Choose image** button to the settings and to the HTML Social Share box in the editor. It opens the media library.
 * **FEATURE**: Added links to the Facebook Sharing Debugger and the LinkedIn Post Inspector to the box of a published post. These tools show the link preview and read the page again.
 * **FIX**: Gave the page of a picture in the media library that picture in its Pinterest link and its preview tags. Both had no image.
+* **FIX**: Kept the featured image of a post with a password out of its Pinterest link. The preview tags named none already.
+* **FIX**: Printed no preview tags on a page that WooCommerce hides behind its "Coming soon" page. They named its title, text and image.
 
 = 4.0.0 - 2027-01-08 =
 * **FEATURE**: Added profile links for Instagram, YouTube, TikTok, GitHub and an RSS feed, with icons in all six icon sets. Type an address under **Social profile links** in the settings or in the HTML Social Links block. An empty field prints nothing.

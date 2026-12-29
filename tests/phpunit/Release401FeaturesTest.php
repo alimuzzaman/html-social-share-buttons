@@ -146,18 +146,90 @@ final class Release401FeaturesTest extends WP_UnitTestCase {
 		unregister_taxonomy( 'hssb_genre' );
 	}
 
-	public function testListsWithoutAnAddressOfTheirOwnPrintNothing(): void {
-		register_post_type( 'product', array( 'public' => true, 'has_archive' => true ) );
-		$categoryId = self::factory()->category->create();
+	/**
+	 * A site can keep a private note out of the text that its theme prints.
+	 */
+	public function testAListSaysOnlyWhatItsPageShows(): void {
+		// None of the lists has a post, and WordPress shows them all the same.
+		register_post_type( 'hssb_book', array( 'public' => true, 'has_archive' => true, 'description' => 'Books. SECRET' ) );
+		$categoryId = self::factory()->category->create( array( 'description' => 'Fish. SECRET' ) );
+		$authorId = self::factory()->user->create( array( 'description' => 'Writes. SECRET' ) );
+		$lists = array(
+			'term_description'              => array( get_term_link( $categoryId ), 'Fish.' ),
+			'get_the_author_description'    => array( get_author_posts_url( $authorId ), 'Writes.' ),
+			'get_the_post_type_description' => array( get_post_type_archive_link( 'hssb_book' ), 'Books.' ),
+		);
+		$hide = static function ( $text ) {
+			return str_replace( 'SECRET', '', $text );
+		};
+		// The template of a block theme runs before the head and can end with the post of another author.
+		add_action(
+			'wp',
+			static function () {
+				$GLOBALS['authordata'] = get_userdata( 1 );
+			}
+		);
+		foreach ( $lists as $filter => list( $url, $expected ) ) {
+			$this->assertSame( $expected . ' SECRET', $this->tagsAt( $url )['og:description'], $filter );
+			$this->assertFalse( is_404() || have_posts() );
+			foreach ( array( $filter, 'get_the_archive_description' ) as $hook ) {
+				add_filter( $hook, $hide );
+				$this->assertSame( $expected, $this->tagsAt( $url )['og:description'], "$filter, $hook" );
+				remove_filter( $hook, $hide );
+			}
+			add_filter( 'get_the_archive_description', '__return_null' );
+			$this->assertArrayNotHasKey( 'og:description', $this->tagsAt( $url ), $filter );
+			remove_filter( 'get_the_archive_description', '__return_null' );
+		}
+	}
+
+	/**
+	 * WooCommerce takes this template for a page that opens later, on every theme.
+	 */
+	public function testAPageThatOpensLaterIsNotDescribed(): void {
+		$output = array( LegacyApi::plugin()->service( 'preview' ), 'output' );
+		$this->go_to( get_permalink( $this->post() ) );
+		$this->assertSame( 5, has_action( 'wp_head', $output ) );
+		get_query_template( 'single' );
+		$this->assertSame( 5, has_action( 'wp_head', $output ) );
+		add_filter(
+			'coming-soon_template',
+			static function () {
+				return 'soon.php';
+			},
+			5
+		);
+		$this->assertSame( 'soon.php', get_query_template( 'coming-soon' ) );
+		$this->assertFalse( has_action( 'wp_head', $output ) );
+	}
+
+	/**
+	 * @dataProvider versionsOfWooCommerce
+	 */
+	public function testListsWithoutAnAddressOfTheirOwnPrintNothing( $isNewer ): void {
+		if ( $isNewer ) {
+			$this->queryLikeNewerVersions();
+		}
+		register_post_type( 'product', array( 'public' => true, 'has_archive' => true, 'taxonomies' => array( 'category', 'post_tag' ) ) );
+		$categoryId = self::factory()->category->create( array( 'name' => 'Rice' ) );
+		$tagId = self::factory()->tag->create( array( 'name' => 'Rice' ) );
 		$authorId = self::factory()->user->create();
-		$this->post( array( 'post_date' => '2026-03-05 10:00:00', 'post_category' => array( $categoryId ), 'post_author' => $authorId ) );
-		$this->post( array( 'post_type' => 'product' ) );
+		foreach ( array( 'post', 'product' ) as $type ) {
+			$postId = $this->post( array( 'post_type' => $type, 'post_date' => '2026-03-05 10:00:00', 'post_author' => $authorId ) );
+			wp_set_object_terms( $postId, $categoryId, 'category' );
+			wp_set_object_terms( $postId, $tagId, 'post_tag' );
+		}
 		$paths = array(
 			'search'                 => '/?s=Fish',
 			'search in a category'   => '/?s=Fish&cat=' . $categoryId,
 			'search among products'  => '/?s=Fish&post_type=product',
 			'year'                   => '/?m=2026',
 			'month of a category'    => '/?m=202603&cat=' . $categoryId,
+			'month of the shop'      => '/?m=202603&post_type=product',
+			'author in a category'   => '/?cat=' . $categoryId . '&author=' . $authorId,
+			'author in the shop'     => '/?post_type=product&author=' . $authorId,
+			'missing page of a list' => '/?paged=9&cat=' . $categoryId,
+			'missing page of a shop' => '/?paged=9&post_type=product',
 			'missing post'           => '/?p=999999',
 			'missing category'       => '/?cat=999999',
 			'missing author'         => '/?author=999999',
@@ -166,6 +238,11 @@ final class Release401FeaturesTest extends WP_UnitTestCase {
 		foreach ( $paths as $name => $path ) {
 			$this->assertSame( array(), $this->tagsAt( home_url( $path ) ), $name );
 			$this->assertSame( 0 === strpos( $name, 'missing' ), is_404(), $name );
+		}
+		foreach ( array( 'cat' => $categoryId, 'tag' => get_term( $tagId )->slug ) as $part => $value ) {
+			$tags = $this->tagsAt( home_url( "/?post_type=product&$part=$value" ) );
+			$this->assertTrue( have_posts() );
+			$this->assertSame( $isNewer ? array() : array( 'Rice' ), array_column( array( $tags ), 'og:title' ), $part );
 		}
 
 		// Another plugin can take away the address of the author pages.
@@ -368,6 +445,7 @@ final class Release401FeaturesTest extends WP_UnitTestCase {
 			$this->assertSame( array( self::IMAGE, 'summary_large_image' ), array( $tags['og:image'], $tags['twitter:card'] ), $name );
 			$this->assertArrayNotHasKey( 'og:image:alt', $tags, $name );
 		}
+		$this->assertSame( self::IMAGE, $this->pinterestImage( $secretId ) );
 
 		// Without a post, there is no picture either.
 		unset( $GLOBALS['post'] );

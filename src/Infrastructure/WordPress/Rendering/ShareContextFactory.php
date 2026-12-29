@@ -73,13 +73,19 @@ final class ShareContextFactory {
 
 	/**
 	 * The featured image of a post. The page of a picture in the media library shows that picture.
+	 * Themes can hide the image of a post with a password, so nothing names that one.
 	 *
 	 * @return int Attachment ID, or 0.
 	 */
 	public function imageId( $postId ) {
-		return 'attachment' === get_post_type( $postId ) && wp_attachment_is_image( $postId )
-			? (int) $postId
-			: (int) get_post_thumbnail_id( $postId );
+		$post = get_post( $postId );
+		if ( ! $post || '' !== $post->post_password ) {
+			return 0;
+		}
+
+		return 'attachment' === $post->post_type && wp_attachment_is_image( $post )
+			? (int) $post->ID
+			: (int) get_post_thumbnail_id( $post );
 	}
 
 	/**

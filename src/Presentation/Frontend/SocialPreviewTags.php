@@ -42,6 +42,17 @@ final class SocialPreviewTags {
 	public function registerHooks() {
 		// Jetpack decides at priority 1 whether it will print its own tags.
 		add_action( 'wp_head', array( $this, 'output' ), 5 );
+		// WooCommerce asks for this template when visitors get its "Coming soon" page instead.
+		add_filter( 'coming-soon_template', array( $this, 'describeNothing' ) );
+	}
+
+	/**
+	 * The tags would tell what the page behind this address says, and visitors may not read it yet.
+	 */
+	public function describeNothing( $template ) {
+		remove_action( 'wp_head', array( $this, 'output' ), 5 );
+
+		return $template;
 	}
 
 	/**
@@ -124,13 +135,17 @@ final class SocialPreviewTags {
 	}
 
 	/**
-	 * What a category, an author or another list says about itself. The results of a search, and
-	 * the posts of one day, month or year, have nothing to say and no address that fits.
+	 * What a category, an author or another list says about itself. The results of a search, the
+	 * posts of one day, month or year, and those of one author inside another list have nothing to
+	 * say and no address that fits.
 	 *
 	 * @return array `title`, `text`, `url` and `image` (attachment ID), or an empty array.
 	 */
 	private function listOfPosts() {
-		$object = is_search() || is_date() ? null : get_queried_object();
+		$object = get_queried_object();
+		if ( is_search() || is_date() || ( is_author() && ! $object instanceof \WP_User ) ) {
+			return array();
+		}
 		$title = '';
 		$url = '';
 		$imageId = 0;
@@ -150,11 +165,27 @@ final class SocialPreviewTags {
 		return is_string( $url ) && '' !== $url
 			? array(
 				'title' => $title,
-				'text'  => $object->description,
+				'text'  => $this->aboutList( $object ),
 				'url'   => $url,
 				'image' => $imageId,
 			)
 			: array();
+	}
+
+	/**
+	 * The description as a theme prints it. A filter of the site can take out words that visitors
+	 * should not read. A block theme has run its template by now, and the current author can be the
+	 * one of any post in it, so the ID names the right one.
+	 */
+	private function aboutList( $queried ) {
+		if ( $queried instanceof \WP_User ) {
+			$text = get_the_author_meta( 'description', $queried->ID );
+		} else {
+			$text = $queried instanceof \WP_Term ? term_description( $queried->term_id ) : get_the_post_type_description();
+		}
+
+		// phpcs:ignore WordPress.NamingConventions -- WordPress has this filter in get_the_archive_description().
+		return (string) apply_filters( 'get_the_archive_description', $text );
 	}
 
 	private function title( $post, $isHome ) {
@@ -197,7 +228,7 @@ final class SocialPreviewTags {
 			return array( 'og:image' => $shareImage );
 		}
 		$imageId = $listing ? $listing['image'] : 0;
-		if ( $post && '' === $post->post_password ) {
+		if ( $post ) {
 			$imageId = $this->contexts->imageId( $post->ID );
 		}
 		$source = $imageId ? wp_get_attachment_image_src( $imageId, 'large' ) : false;
