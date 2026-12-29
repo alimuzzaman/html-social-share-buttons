@@ -169,8 +169,9 @@ test.describe( 'Share options', () => {
 			await expect( inContent.locator( 'visible=true' ) ).toHaveCount( 3 );
 
 			// A visitor whom a newsletter brought passes on the tags of the button, not those of the newsletter.
+			// Its address may have an encoded name.
 			const { pathname } = new URL( fixture.link );
-			await page.goto( `${ pathname }?utm_source=newsletter&fbclid=1&view=full#part` );
+			await page.goto( `${ pathname }?utm%5Fsource=newsletter&fbclid=1&view=full#part` );
 			const shared = new URL( `${ pathname }?view=full&utm_source=facebook&utm_medium=social&utm_campaign=Share%20buttons#part`, page.url() ).href;
 			await expect( rail.locator( 'a.facebook' ) ).toHaveAttribute( 'href', new RegExp( `=${ encodeURIComponent( shared ) }(?:&|$)` ) );
 			// A shortcode shares the permalink. Its copy link has no tags.

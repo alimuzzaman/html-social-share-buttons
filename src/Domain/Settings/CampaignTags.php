@@ -15,7 +15,7 @@ final class CampaignTags {
 	 * over the tags, so one from the browser address would hide them. withCampaignTags() in
 	 * share-browser-url.js has the same rule.
 	 */
-	const OLD_TAGS = '/^(?:utm_|(?:gclid|gclsrc|dclid|gbraid|wbraid|msclkid|fbclid|li_fat_id|epik|rdt_cid|ttclid|twclid)(?:=|$))/i';
+	const OLD_TAGS = '/^(?:utm_|(?:gclid|gclsrc|dclid|gbraid|wbraid|msclkid|fbclid|li_fat_id|epik|rdt_cid|ttclid|twclid)$)/iD';
 
 	private function __construct() {}
 
@@ -35,9 +35,13 @@ final class CampaignTags {
 	/**
 	 * Copy link and Native share get no tags, because nobody knows where that address goes.
 	 *
+	 * @param string $template The template that makes the link, after all filters.
 	 * @return string|null Null means that the address has to stay as it is.
 	 */
 	public static function forNetwork( Network $network, $name, $template ) {
+		if ( '' === $name ) {
+			return null;
+		}
 		if ( $network->isCopyAction() || $network->isNativeAction() ) {
 			return '';
 		}
@@ -63,7 +67,9 @@ final class CampaignTags {
 		$address = explode( '?', $parts[0], 2 );
 		$query = array();
 		foreach ( explode( '&', isset( $address[1] ) ? $address[1] : '' ) as $argument ) {
-			if ( '' !== $argument && 1 !== preg_match( self::OLD_TAGS, $argument ) ) {
+			// A name can be encoded, as in utm%5Fsource.
+			$name = rawurldecode( explode( '=', $argument, 2 )[0] );
+			if ( '' !== $argument && 1 !== preg_match( self::OLD_TAGS, $name ) ) {
 				$query[] = $argument;
 			}
 		}

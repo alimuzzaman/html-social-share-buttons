@@ -10,7 +10,7 @@ function isSafeShareUrl(url) {
 	return /^(?:https?:|mailto:)/i.test(trimmed);
 }
 
-var oldTags = /^(?:utm_|(?:gclid|gclsrc|dclid|gbraid|wbraid|msclkid|fbclid|li_fat_id|epik|rdt_cid|ttclid|twclid)(?:=|$))/i;
+var oldTags = /^(?:utm_|(?:gclid|gclsrc|dclid|gbraid|wbraid|msclkid|fbclid|li_fat_id|epik|rdt_cid|ttclid|twclid)$)/i;
 
 // The same rule as CampaignTags::apply() in PHP. Both are tested with tests/fixtures/campaign-tags.json.
 function withCampaignTags(url, tags) {
@@ -19,7 +19,11 @@ function withCampaignTags(url, tags) {
 	var address = hash === -1 ? url : url.slice(0, hash);
 	var mark = address.indexOf('?');
 	var query = mark === -1 ? [] : address.slice(mark + 1).split('&').filter(function (argument) {
-		return argument && !oldTags.test(argument);
+		// A name can be encoded, as in utm%5Fsource.
+		var name = argument.split('=')[0].replace(/%([0-7][0-9a-f])/gi, function (match, code) {
+			return String.fromCharCode(parseInt(code, 16));
+		});
+		return argument && !oldTags.test(name);
 	});
 	if (tags) {
 		query.push(tags);
