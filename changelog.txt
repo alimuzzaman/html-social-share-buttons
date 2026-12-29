@@ -11,7 +11,7 @@ HTML Social Share Buttons historical changelog
 * **FIX**: Stopped a PHP notice on WordPress 5.3 about the network list of the blocks.
 * **FIX**: Returned no image for a password-protected post from the old `zm_sh_filters::image_url()` function. The plugin does not use it, but an old theme may.
 
-= 3.9.0 - 2027-01-05 =
+= 3.9.0 - 2026-12-29 =
 * **FEATURE**: Added a position for the floating rails: near the top, upper third (as before), middle, or near the bottom.
 * **FEATURE**: Added a choice to hide the floating rails on screens 600px and narrower. Buttons above and below the content stay.
 * **FEATURE**: Added an option to show the floating rails only on single posts and pages, off by default. It takes them off the blog page, archives, the WooCommerce shop page, search results and 404 pages.
