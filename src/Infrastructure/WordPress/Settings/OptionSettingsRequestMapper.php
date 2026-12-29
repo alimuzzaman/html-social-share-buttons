@@ -98,7 +98,8 @@ final class OptionSettingsRequestMapper {
 	/**
 	 * The mapper for a settings file. The entries of add-ons never leave the site or
 	 * get replaced, also when an add-on took the ID of a network of this plugin. An
-	 * address without a field on this site stays too, as when somebody saves.
+	 * address without a field on this site stays too, as when somebody saves. The own
+	 * buttons of a placement go as one list. A site ignores the networks it does not have.
 	 *
 	 * @param string[] $profileOnlyIds Networks without a share button on this site.
 	 */
@@ -155,6 +156,7 @@ final class OptionSettingsRequestMapper {
 			'placements'               => $placements,
 			'placement_shapes'         => $placementShapes,
 			'networks'                 => $networks,
+			'placement_networks'       => OptionSettingsCodec::placementNetworks( $input ),
 			'share_templates'          => isset( $input['share_templates'] ) && is_array( $input['share_templates'] )
 				? $input['share_templates']
 				: array(),
@@ -235,6 +237,7 @@ final class OptionSettingsRequestMapper {
 		$nested = array(
 			'show_in'                 => array( array_keys( $this->placements ), 'is_scalar' ),
 			'profile_link_placements' => array( array_keys( $this->placements ), 'is_string' ),
+			'placement_icons'         => array( array_keys( OptionSettingsCodec::PLACEMENT_ICON_KEYS ), 'is_string' ),
 			'share_templates'         => array( $this->allowedNetworkKeys, 'is_string' ),
 			'profile_links'           => array( $this->allowedProfileKeys, 'is_string' ),
 		);
@@ -284,6 +287,7 @@ final class OptionSettingsRequestMapper {
 		$placementKeys = array_keys( $this->placements );
 		$this->removeOwnedNestedKeys( $replacement, 'show_in', $placementKeys );
 		$this->removeOwnedNestedKeys( $replacement, 'profile_link_placements', $placementKeys );
+		$this->removeOwnedNestedKeys( $replacement, 'placement_icons', array_keys( OptionSettingsCodec::PLACEMENT_ICON_KEYS ) );
 		$this->removeOwnedNestedKeys( $replacement, 'icons', $this->replaceableIconKeys( $stored, $input ) );
 		$this->removeOwnedNestedKeys( $replacement, 'share_templates', $this->allowedNetworkKeys );
 		$this->removeOwnedNestedKeys( $replacement, 'profile_links', $this->allowedProfileKeys );
@@ -350,6 +354,11 @@ final class OptionSettingsRequestMapper {
 					if ( ! empty( $icons ) ) {
 						$sanitized['icons'] = $icons;
 					}
+				}
+			} elseif ( 'placement_icons' === $key ) {
+				$placementIcons = OptionSettingsCodec::placementIcons( $settings );
+				if ( ! empty( $placementIcons ) ) {
+					$sanitized['placement_icons'] = $placementIcons;
 				}
 			} elseif ( 'share_templates' === $key ) {
 				if ( is_array( $value ) ) {

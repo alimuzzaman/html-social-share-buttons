@@ -145,7 +145,8 @@ final class SettingsRequestSanitizer {
 				? esc_url_raw( trim( $input['default_share_image'] ), array( 'http', 'https' ) )
 				: '',
 			isset( $input['heading_tag'] ) ? $input['heading_tag'] : null,
-			OptionSettingsTruthiness::isStrictBoolean( isset( $input['announce_new_tab'] ) ? $input['announce_new_tab'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['announce_new_tab'] ) ? $input['announce_new_tab'] : false ),
+			isset( $input['placement_networks'] ) && is_array( $input['placement_networks'] ) ? $input['placement_networks'] : array()
 		);
 	}
 

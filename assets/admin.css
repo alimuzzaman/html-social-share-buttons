@@ -760,6 +760,9 @@
 }
 
 .zm_placement_details {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 14px;
 	padding: 16px;
 }
 
@@ -830,6 +833,31 @@
 
 [dir="rtl"] .zm_button_order .dashicons {
 	transform: scaleX(-1);
+}
+
+.zm_placement_buttons .zm_button_order {
+	margin: 14px 0 0;
+}
+
+.zm_placement_order_label {
+	margin: 0 0 8px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
+.zm_placement_networks {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+	gap: 8px 14px;
+	margin: 12px 0 0;
+}
+
+.zm_placement_network {
+	display: flex;
+	align-items: center;
+	gap: 7px;
 }
 
 .zm_native_toggle {
@@ -1034,6 +1062,12 @@
 	font-size: 13px;
 	color: var(--zmsh-ink);
 	cursor: pointer;
+}
+
+.zm_post_type_choice input[type="checkbox"],
+.zm_post_type_choice img {
+	flex: none;
+	margin: 0;
 }
 
 .zm_post_type_choice--all {

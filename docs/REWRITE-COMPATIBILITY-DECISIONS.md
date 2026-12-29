@@ -35,6 +35,12 @@ release approval or completed operational evidence. See
   historical global profile-link output. Only a persisted `none` value removes
   profile links at that one automatic placement; all-inherit values are omitted
   so a routine save does not add storage to unchanged installations.
+- `placement_icons` is a sparse map of the same kind, new in 4.0.4. Its keys are
+  the keys of the four placements and `product_summary`. A value is a text with
+  network IDs and commas, in the order of the buttons. An empty text means no
+  share button. A missing key means the networks in `icons`, and for
+  `product_summary` those of `show_after_post`. Older versions keep the field and
+  do not use it.
 - `show_for_current_user`, `show_for_logged_in_user`, and
   `show_for_logged_out_user` are additive booleans shared by automatic and
   explicit rendering paths. Missing keys decode as `true`; existing sites keep

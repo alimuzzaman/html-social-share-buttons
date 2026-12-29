@@ -10,7 +10,7 @@ $require = function ( $condition, $message ) use ( &$failures ) {
 };
 
 $pluginData = get_plugin_data( WP_PLUGIN_DIR . '/html-social-share-buttons/html-social-share.php' );
-$require( isset( $pluginData['Version'] ) && '4.0.3' === $pluginData['Version'], 'active version is not 4.0.3' );
+$require( isset( $pluginData['Version'] ) && '4.0.4' === $pluginData['Version'], 'active version is not 4.0.4' );
 $require( function_exists( 'zm_sh_btn' ), 'legacy PHP facade is missing' );
 $require( class_exists( 'zm_sh_iconset' ), 'legacy icon-set class is missing' );
 $require( shortcode_exists( 'zm_sh_btn' ), 'legacy shortcode is missing' );
@@ -64,6 +64,12 @@ the_post();
 $rail = zm_sh_btn( array( 'class' => 'left', 'icons' => array( 'pinterest' => 1 ) ) );
 $require( false !== strpos( $rail, 'media=https%3A%2F%2Fexample.org%2Ffloor.jpg' ), 'the Pinterest link does not name the first image of the post' );
 $require( false !== strpos( $rail, 'hssb-position--bottom' ), 'the floating rail does not have its stored position' );
+// Rows belong to the main query, and query_posts() made another one.
+$mainQuery               = $GLOBALS['wp_the_query'];
+$GLOBALS['wp_the_query'] = $GLOBALS['wp_query'];
+$row                     = apply_filters( 'the_content', 'Support-floor body' );
+$GLOBALS['wp_the_query'] = $mainQuery;
+$require( 1 === preg_match( '/Share on LinkedIn .+Share on X /s', $row ) && false === strpos( $row, 'Share on Facebook' ), 'the row after the post does not have the buttons of its own list' );
 
 query_posts( array( 'cat' => (int) get_option( 'default_category' ) ) );
 ob_start();

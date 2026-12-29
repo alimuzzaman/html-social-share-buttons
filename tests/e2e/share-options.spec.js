@@ -138,6 +138,75 @@ test.describe( 'Share options', () => {
 		}
 	} );
 
+	test( 'gives one placement buttons of its own', async ( { page, browser, baseURL }, testInfo ) => {
+		test.setTimeout( 90_000 );
+		await login( page );
+		await page.goto( SETTINGS_URL );
+		const original = testInfo.outputPath( 'original.json' );
+		const start = testInfo.outputPath( 'start.json' );
+		await exportSettings( page, original );
+		fs.writeFileSync( start, JSON.stringify( {
+			plugin: 'html-social-share-buttons',
+			settings: {
+				icons: { facebook: '1', x: '1', linkedin: '1' },
+				show_in: { show_left: '1', show_after_post: '1' },
+			},
+		} ) );
+		const context = await browser.newContext( { baseURL } );
+
+		try {
+			await importSettings( page, start );
+			const source = page.locator( '#placement_icons_show_left' );
+			const buttons = page.getByRole( 'group', { name: 'Left side: Share buttons', exact: true } );
+			const order = page.getByRole( 'list', { name: 'Left side: Button order', exact: true } );
+			await expect( source ).toHaveValue( 'followed' );
+			await expect( buttons ).toHaveCount( 0 );
+
+			// The list starts with the buttons of the site.
+			await source.selectOption( { label: 'Choose for this placement' } );
+			await expect( order.getByRole( 'listitem' ) ).toHaveText( [ 'Facebook', 'X (formerly Twitter)', 'LinkedIn' ] );
+			await buttons.getByLabel( 'LinkedIn', { exact: true } ).uncheck();
+			await buttons.getByLabel( 'WhatsApp', { exact: true } ).check();
+			await order.getByRole( 'button', { name: 'Move WhatsApp earlier', exact: true } ).click();
+			const chosen = [ 'Facebook', 'WhatsApp', 'X (formerly Twitter)' ];
+			await expect( order.getByRole( 'listitem' ) ).toHaveText( chosen );
+			await saveSettings( page );
+
+			// The next save, of something else, keeps the list. The list of the site has no WhatsApp.
+			await page.reload();
+			await expect( source ).toHaveValue( 'own' );
+			await page.locator( '#button_size' ).selectOption( 'large' );
+			await saveSettings( page );
+			await page.reload();
+			await expect( order.getByRole( 'listitem' ) ).toHaveText( chosen );
+			await expect( page.locator( 'input[name="zm_shbt_fld[icons][whatsapp]"]' ) ).not.toBeChecked();
+
+			const fixture = await createPublishedPage( page, { title: 'HSSB placement buttons fixture', content: 'Text.' } );
+			const visitor = await context.newPage();
+			const names = ( place ) => visitor.locator( `.zmshbt.${ place } a` )
+				.evaluateAll( ( links ) => links.map( ( link ) => link.getAttribute( 'aria-label' ) ) );
+			const site = [ 'Share on Facebook', 'Share on X', 'Share on LinkedIn' ];
+			await visitor.goto( `/?p=${ fixture.id }` );
+			expect( await names( 'left' ) ).toEqual( [ 'Share on Facebook', 'Share on WhatsApp', 'Share on X' ] );
+			expect( await names( 'in_widget' ) ).toEqual( site );
+			await expect( visitor.locator( '.zmshbt.left' ).getByRole( 'link', { name: 'Share on WhatsApp', exact: true } ) )
+				.toHaveCSS( 'background-image', /whatsapp/i );
+
+			// Without the choice the bar follows the site again.
+			await page.goto( SETTINGS_URL );
+			await source.selectOption( { label: 'Same as under Social Networks' } );
+			await saveSettings( page );
+			await page.reload();
+			await expect( source ).toHaveValue( 'followed' );
+			await visitor.reload();
+			expect( await names( 'left' ) ).toEqual( site );
+		} finally {
+			await context.close();
+			await page.goto( SETTINGS_URL );
+			await importSettings( page, original );
+		}
+	} );
+
 	test( 'links to a profile on a network without a share button', async ( { page, browser, baseURL }, testInfo ) => {
 		test.setTimeout( 60_000 );
 		await login( page );

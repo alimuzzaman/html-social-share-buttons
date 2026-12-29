@@ -20,6 +20,7 @@ export function normalizeSettingsOptions($, defaults, raw) {
 	options.share_templates = $.extend({}, options.share_templates || {});
 	options.profile_links = normalizeProfileLinks(options.profile_links);
 	options.profile_link_placements = $.extend({}, options.profile_link_placements || {});
+	options.placement_icons = $.extend({}, options.placement_icons || {});
 	options.show_in.show_left = toBoolean(options.show_in.show_left);
 	options.show_in.show_right = toBoolean(options.show_in.show_right);
 	options.show_in.show_before_post = toBoolean(options.show_in.show_before_post);
@@ -94,6 +95,14 @@ export function buildIconState(iconset, existing) {
 		nextIcons[id] = toBoolean(existing[id]);
 	});
 	return nextIcons;
+}
+
+/* A list shows only some of the networks. The others keep their place. */
+export function withNewOrder(ids, isShown, shownInOrder) {
+	var next = 0;
+	return ids.map(function (id) {
+		return isShown(id) ? shownInOrder[next++] : id;
+	});
 }
 
 export function excludeToken(item) {

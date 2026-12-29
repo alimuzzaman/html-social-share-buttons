@@ -1,5 +1,10 @@
 HTML Social Share Buttons historical changelog
 
+= 4.0.4 - 2027-01-16 =
+* **FEATURE**: Added **Share buttons** to each automatic placement. The left side, the right side, the rows before and after the post and the row under the WooCommerce product summary can each show networks of their own, in an order of their own. A placement keeps the buttons it has now until you choose.
+* **FEATURE**: A placement can also show only your profile links, without a share button.
+* **DEVELOPER**: Stored these lists in the new key `placement_icons` of the option `zm_shbt_fld`. The key is missing until someone chooses.
+
 = 4.0.3 - 2027-01-14 =
 * **FEATURE**: Added **Type of the title** to the settings. The title above the buttons can be a heading of level 2 to 6 or plain text. It was always a heading 3, and it stays one until you change it. The titles of classic widgets follow your theme.
 * **FEATURE**: Added a switch to the HTML Social Share block and to the Elementor element that shows their title above the buttons. The title field did nothing before.

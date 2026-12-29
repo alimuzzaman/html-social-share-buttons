@@ -7,18 +7,14 @@ $root = dirname( __DIR__ );
 $payloadSource = (string) file_get_contents(
 	$root . '/src/Presentation/Admin/SettingsPayloadBuilder.php'
 );
-$localizedSources = array(
-	$root . '/src/js/admin/settings/app.js',
-	$root . '/src/js/admin/settings/components.js',
-	$root . '/src/js/admin/settings/settings-renderer.js',
-	$root . '/src/js/admin/settings/template-editor-behavior.js',
-	$root . '/src/js/admin/settings/backup-behavior.js',
-	$root . '/src/js/admin/profile-links.js',
+$localizedSources = new RegexIterator(
+	new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . '/src/js/admin', FilesystemIterator::SKIP_DOTS ) ),
+	'/\.js$/'
 );
 $keys = array();
 
 foreach ( $localizedSources as $path ) {
-	$source = (string) file_get_contents( $path );
+	$source = (string) file_get_contents( (string) $path );
 	preg_match_all( "/text\\(\s*'([A-Za-z0-9]+)'/", $source, $matches );
 	foreach ( $matches[1] as $key ) {
 		$keys[ $key ] = true;

@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 4.0.3
+Stable tag: 4.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,7 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * Optional campaign name for share links, so your statistics show which button brought a visitor.
 * Button size, gray buttons with brand color on hover, optional network names, and alignment to the left, center or right. Set them once for the whole site, or choose them for one block, shortcode, widget or builder element.
 * The buttons in the order you want, for the whole site or for one block.
+* Own share buttons for each automatic placement, for example two on the side and six after the post.
 * A title above the buttons, as a heading of the level you choose or as plain text.
 * Printed pages leave out the buttons and their title.
 * **HTML Share Quote** block: readers share a quote together with the link to your post.
@@ -163,9 +164,15 @@ None of these five has a web address that shares a page, so they are not in the 
 
 = Can I change the order of the buttons? =
 
-Yes. **Button order** under **Settings > HTML Social Share** lists the buttons that are on. Use the arrows beside each one. The automatic buttons follow this list.
+Yes. **Button order** under **Settings > HTML Social Share** lists the buttons that are on. Use the arrows beside each one. The automatic buttons follow this list, except in a placement with its own choice.
 
 The HTML Social Share and HTML Share Quote blocks have the same list in their sidebar. A shortcode prints the networks in the order of its `icons` attribute. A classic widget or Elementor element takes the order of the settings the next time you choose its networks. A WPBakery element takes it the next time you save the element.
+
+= Can the floating buttons show other networks than the row after the post? =
+
+Yes. Under **Display placement** in **Settings > HTML Social Share**, open a placement and set **Share buttons** to **Choose for this placement**. Tick the networks, and use the arrows for their order. The row under the WooCommerce product summary has the same choice. Without a choice, a placement shows the buttons under **Social Networks**.
+
+Untick all networks to show only your profile links in a placement.
 
 = Can I move the floating buttons, or hide them on phones? =
 
@@ -192,6 +199,11 @@ Visit the [WordPress.org support forum](https://wordpress.org/support/plugin/htm
 Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains credited for the historical Prajin pack. Maintainer attestation (2026-08-12): the Flat, Long Shadow, and Prajin PNG packs are used with authorization from their respective rights holders. The Default PNG pack is retained under the release owner's accepted compatibility exception. Generated Bootstrap Icons v1.13.1 and Tabler Icons v3.46.0 sources and their MIT license notices are included with the plugin. Full uncompressed source code, asset provenance (`resources/iconsets/ASSET-SOURCES.md`), and build instructions (`pnpm install && pnpm run build`) are maintained at [GitHub](https://github.com/alimuzzaman/html-social-share-buttons).
 
 == Changelog ==
+
+= 4.0.4 - 2027-01-16 =
+* **FEATURE**: Added **Share buttons** to each automatic placement. The left side, the right side, the rows before and after the post and the row under the WooCommerce product summary can each show networks of their own, in an order of their own. A placement keeps the buttons it has now until you choose.
+* **FEATURE**: A placement can also show only your profile links, without a share button.
+* **DEVELOPER**: Stored these lists in the new key `placement_icons` of the option `zm_shbt_fld`. The key is missing until someone chooses.
 
 = 4.0.3 - 2027-01-14 =
 * **FEATURE**: Added **Type of the title** to the settings. The title above the buttons can be a heading of level 2 to 6 or plain text. It was always a heading 3, and it stays one until you change it. The titles of classic widgets follow your theme.
@@ -233,13 +245,12 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **FIX**: Kept the order of the buttons when you save the settings. Each save sorted them by the two columns of the settings screen, so LinkedIn moved in front of X.
 * **FIX**: Reserved the space of the preview picture in the settings. The page moved when the picture arrived, and a click on Save Changes at that moment saved nothing.
 
-= 3.9.3 - 2027-01-04 =
-* **FEATURE**: Added a campaign name for share links. With a name, each link adds the tags `utm_source`, `utm_medium` and `utm_campaign` to the address it shares, so your statistics show which button brought a visitor. Without a name, nothing changes.
-* **FEATURE**: While a campaign name is set, the shared address leaves out the `utm_` tags and the ad click IDs that a visitor arrived with.
-
-See `changelog.txt` for 3.9.2 and earlier release history.
+See `changelog.txt` for 3.9.3 and earlier release history.
 
 == Upgrade Notice ==
+
+= 4.0.4 =
+Each automatic placement can now have its own share buttons in its own order, for example two on the side and six after the post. An update alone changes nothing: every placement keeps the buttons it has until you choose.
 
 = 4.0.3 =
 Printed pages leave the buttons out. On phones, the bar at the bottom no longer covers the end of the page. Names on Soft shadow buttons are readable in a dark section. New choices: the type of the title, a title for the block, and a hint for screen readers that a link opens a new tab.
@@ -255,6 +266,3 @@ Adds profile links for Instagram, YouTube, TikTok, GitHub and your RSS feed. A l
 
 = 3.9.4 =
 Lets you put the buttons in the order you want, for the whole site or for one block. Saving the settings no longer changes the order. An update alone moves no button.
-
-= 3.9.3 =
-Adds an optional campaign name for share links, so your statistics show which button brought a visitor. Nothing changes until you type a name.

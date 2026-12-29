@@ -161,6 +161,7 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 			'a Share button'           => array( 'icons' => array( 'native' => '1', 'x' => '1' ) ),
 			'an icon set that is gone' => array( 'iconset' => 'gone' ),
 			'a network that is gone'   => array( 'icons' => array( 'gone' => '1', 'x' => '1' ) ),
+			'lists of their own'       => array( 'placement_icons' => array( 'show_right' => 'reddit', 'show_after_post' => 'native,line' ) ),
 		);
 		foreach ( $cases as $name => $settings ) {
 			// A classic theme prints the buttons after the head, a block theme can have some before it.
@@ -435,6 +436,8 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 			'a button'              => array( array( 'icons' => array( 'x' => '1' ) ) + $none, 2, 2 ),
 			'a button that is gone' => array( array( 'icons' => array( 'gone' => '1' ) ) + $none, 0, 0 ),
 			'a link that is gone'   => array( $none + array( 'profile_links' => array( 'gone' => 'https://example.org/' ) ), 0, 0 ),
+			'a list of its own'     => array( array( 'placement_icons' => array( 'show_before_post' => 'x' ) ) + $none, 1, 0 ),
+			'empty lists'           => array( array( 'icons' => array( 'x' => '1' ), 'placement_icons' => array( 'show_left' => '', 'show_right' => '', 'show_after_post' => '' ) ) + $none, 1, 0 ),
 		);
 		foreach ( $cases as $name => list( $settings, $rows, $rails ) ) {
 			$view = $this->view( $this->post(), $settings );

@@ -252,7 +252,7 @@ final class FrontendController {
 		}
 		$this->productSummaryPlace = $isHiddenByItself ? 'beside a hidden block' : $place;
 
-		return (string) $this->renderPlacement( Placement::AFTER_CONTENT, 'in_widget' );
+		return (string) $this->renderPlacement( Placement::PRODUCT_SUMMARY, 'in_widget' );
 	}
 
 	/**
@@ -579,13 +579,21 @@ final class FrontendController {
 			Placement::AFTER_CONTENT  => 'show_after_post',
 		);
 		$shapes = $settings->placementShapes();
+		/*
+		 * The keys decide, not the values. Some options from before the rewrite keep a network with
+		 * the value false, and the old automatic buttons showed it.
+		 */
+		$networks = $settings->networksFor( $placement );
+		if ( Placement::PRODUCT_SUMMARY === $placement ) {
+			$placement = Placement::AFTER_CONTENT;
+		}
 
 		return array(
 			'title'                => $settings->title(),
 			'iconset'              => $settings->iconSetId(),
 			'iconset_type'         => isset( $shapes[ $placement ] )
 				? $shapes[ $placement ] : $settings->defaultIconShape(),
-			'icons'                => $this->enabledNetworks( $settings ),
+			'icons'                => $networks,
 			'share_templates'      => $settings->shareTemplates(),
 			'nofollow'             => $settings->noFollow(),
 			'profile_links'        => $settings->profileLinks(),
@@ -607,22 +615,6 @@ final class FrontendController {
 
 	private function settings() {
 		return $this->settings->load();
-	}
-
-	private function enabledNetworks( Settings $settings ) {
-		$enabled = array();
-		foreach ( $settings->networkStates() as $networkId => $isEnabled ) {
-			/*
-			 * The stored option's network keys are the historical automatic
-			 * placement selection. Some pre-rewrite settings deliberately retain
-			 * a false value for a key, and the old automatic renderer still drew
-			 * that keyed network. Retain the key while the domain model carries
-			 * the value for settings UI and validation.
-			 */
-			$enabled[ (string) $networkId ] = $isEnabled;
-		}
-
-		return $enabled;
 	}
 
 	private function profileLinksMode( array $options ) {
@@ -734,7 +726,7 @@ final class FrontendController {
 			}
 		}
 		if ( $this->hasProductSummary( $settings ) ) {
-			$placements[] = Placement::AFTER_CONTENT;
+			$placements[] = Placement::PRODUCT_SUMMARY;
 		}
 
 		$icons = array();

@@ -220,7 +220,7 @@ final class SettingsPayloadBuilder {
 			array(
 				'value' => FloatingStyle::MOBILE_BAR,
 				'label' => __( 'Fixed sticky bottom bar', 'html-social-share-buttons' ),
-				'help'  => __( 'Pins enabled floating rails to a CSS-only sticky bar along the bottom edge on mobile screens.', 'html-social-share-buttons' ),
+				'help'  => __( 'Pins enabled floating rails to a CSS-only sticky bar along the bottom edge on mobile screens. With both rails on, it shows the left one.', 'html-social-share-buttons' ),
 			),
 			array(
 				'value' => FloatingStyle::MOBILE_HIDDEN,
@@ -309,7 +309,7 @@ final class SettingsPayloadBuilder {
 			'postDescription'             => __( 'Share text or site tagline', 'html-social-share-buttons' ),
 			'postDescriptionHelp'         => __( "The post's own share text, or the tagline from Settings > General", 'html-social-share-buttons' ),
 			'displayPlacement'            => __( 'Display placement', 'html-social-share-buttons' ),
-			'displayPlacementDescription' => __( 'Turn each placement on or off and pick its shape.', 'html-social-share-buttons' ),
+			'displayPlacementDescription' => __( 'Turn each placement on or off, and pick its shape and its buttons.', 'html-social-share-buttons' ),
 			'postTypes'                   => __( 'Automatic placement post types', 'html-social-share-buttons' ),
 			'postTypesHelp'               => __( 'Choose which public post types show automatic share buttons. Keeping "All public post types" selected also includes post types added later.', 'html-social-share-buttons' ),
 			'allPostTypes'                => __( 'All public post types (recommended — includes future post types)', 'html-social-share-buttons' ),
@@ -323,7 +323,14 @@ final class SettingsPayloadBuilder {
 			'productSummaryHelp'          => __( 'On product pages, one row of buttons stands below the price and the cart button. It takes the place of the rows in the description. It has the shape and the profile links of After post, and also shows when products are off in the list above.', 'html-social-share-buttons' ),
 			'hideOnCustomerPages'         => __( 'Hide automatic buttons on the cart, checkout and account pages', 'html-social-share-buttons' ),
 			'hideOnCustomerPagesHelp'     => __( 'Blocks, shortcodes and widgets that you put on these pages stay.', 'html-social-share-buttons' ),
-			'wooCommerceInactive'         => __( 'WooCommerce is not active, so these two options do nothing.', 'html-social-share-buttons' ),
+			'productSummaryButtons'       => __( 'Share buttons under the product summary', 'html-social-share-buttons' ),
+			'wooCommerceInactive'         => __( 'WooCommerce is not active, so these options do nothing.', 'html-social-share-buttons' ),
+			'shareButtons'                => __( 'Share buttons', 'html-social-share-buttons' ),
+			'shareButtonsOfSite'          => __( 'Same as under Social Networks', 'html-social-share-buttons' ),
+			'shareButtonsOfAfterPost'     => __( 'Same as After post', 'html-social-share-buttons' ),
+			'shareButtonsOwn'             => __( 'Choose for this placement', 'html-social-share-buttons' ),
+			'shareButtonsNone'            => __( 'No share button is chosen, so only profile links can show here.', 'html-social-share-buttons' ),
+			'networkInPlacement'          => __( 'Only a placement with its own choice shows this button.', 'html-social-share-buttons' ),
 			'leftSide'                    => __( 'Left side', 'html-social-share-buttons' ),
 			'leftSideDescription'         => __( 'A vertical rail on the left edge of the screen.', 'html-social-share-buttons' ),
 			'beforePost'                  => __( 'Before post', 'html-social-share-buttons' ),
@@ -335,7 +342,7 @@ final class SettingsPayloadBuilder {
 			'socialNetworks'              => __( 'Social Networks', 'html-social-share-buttons' ),
 			'socialNetworksDescription'   => __( 'Select the share buttons that should be available in the output.', 'html-social-share-buttons' ),
 			'buttonOrder'                 => __( 'Button order', 'html-social-share-buttons' ),
-			'buttonOrderHelp'             => __( 'The automatic buttons and the code generator follow this order. A block, shortcode, widget or Elementor element keeps the order of its own list. A WPBakery element takes this order when you save it.', 'html-social-share-buttons' ),
+			'buttonOrderHelp'             => __( 'The automatic buttons and the code generator follow this order. A placement, block, shortcode, widget or Elementor element with its own list keeps the order of that list. A WPBakery element takes this order when you save it.', 'html-social-share-buttons' ),
 			/* translators: %s is the social network name. */
 			'moveEarlier'                 => __( 'Move %s earlier', 'html-social-share-buttons' ),
 			/* translators: %s is the social network name. */

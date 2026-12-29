@@ -12,6 +12,7 @@ import {
 	splitShareTemplate,
 } from '../share-template';
 import { renderProfileLinksSection } from '../profile-links';
+import { createPlacementButtons } from './placement-buttons';
 
 export function attachSettingsRenderer(App, dependencies) {
 	var e = dependencies.createElement;
@@ -31,6 +32,32 @@ export function attachSettingsRenderer(App, dependencies) {
 	var CheckboxInput = dependencies.settingsComponents.CheckboxInput;
 	var ImageInput = dependencies.settingsComponents.ImageInput;
 	var text = dependencies.text;
+	var PlacementButtons = createPlacementButtons({
+		createElement: e,
+		SelectControl: SelectControl,
+		ButtonOrder: ButtonOrder,
+		FrontendJsBadge: dependencies.settingsComponents.FrontendJsBadge,
+		text: text
+	});
+
+	/* What the badge beside a network says when its button needs a script on the page. */
+	function scriptOf(networkId) {
+		var features = data.frontend_features || {};
+		var isNative = networkId === 'native';
+		var feature = (isNative ? features.native_share : networkId === 'copy' && features.copy_link) || {};
+		return feature.requires_frontend_js ? {
+			label: text('frontendJsBadge', 'Adds frontend JavaScript'),
+			description: isNative ? text('nativeShareBadgeHelp', 'Loads a local script only where Native share is shown. Unsupported browsers use Copy link.') : text('copyLinkBadgeHelp', 'Loads a small script on pages that show the Copy link button. Without JavaScript the button is a plain link to the page.'),
+			id: feature.id || (isNative ? 'native_share' : 'copy_link'),
+			setting: feature.setting || ('icons.' + networkId)
+		} : null;
+	}
+
+	/* The panel of a network that is off here stays open while a placement with a list of its own shows it. */
+	function networkDescription(description, enabled, inPlacement) {
+		return enabled || !inPlacement ? description : description + ' ' + text('networkInPlacement', 'Only a placement with its own choice shows this button.');
+	}
+
 	function format(template, values) {
 		var nextIndex = 0;
 		return template.replace(/%(?:(\d+)\$)?s/g, function (match, position) {
@@ -50,7 +77,6 @@ export function attachSettingsRenderer(App, dependencies) {
 		var networkPreviewType = ensureType(currentIconset, options.show_before_post || options.show_after_post || options.show_left || options.show_right);
 		var frontendFeatures = data.frontend_features || {};
 		var browserFeature = frontendFeatures.browser_url || {};
-		var copyFeature = frontendFeatures.copy_link || {};
 		var popupFeature = frontendFeatures.share_popup || {};
 		var buttonAppearances = data.button_appearances || [];
 		var availablePostTypes = data.available_post_types || [];
@@ -130,6 +156,47 @@ export function attachSettingsRenderer(App, dependencies) {
 		}).map(function (id) {
 			return { id: id, name: iconsById[id].name, icon: getIconPreview(iconsById[id], networkPreviewType) };
 		});
+		var orderNames = {
+			earlier: function (name) {
+				return format(text('moveEarlier', 'Move %s earlier'), [name]);
+			},
+			later: function (name) {
+				return format(text('moveLater', 'Move %s later'), [name]);
+			},
+			moved: function (name, position, total) {
+				return format(text('buttonMoved', '%1$s is now button %2$s of %3$s.'), [name, position, total]);
+			}
+		};
+		var siteList = orderedButtons.map(function (button) { return button.id; }).join();
+		var ownLists = Object.keys(options.placement_icons).filter(function (id) {
+			return typeof options.placement_icons[id] === 'string';
+		});
+		// A network that only a placement uses has its share address below too.
+		var placementNetworks = ownLists.filter(function (id) {
+			return options.show_in[id] || (options.product_summary && (id === 'show_after_post' || id === 'product_summary'));
+		}).map(function (id) { return options.placement_icons[id]; }).join().split(',');
+
+		function placementButtons(id, shape, choice) {
+			return e(PlacementButtons, {
+				key: 'buttons',
+				id: id,
+				label: choice.label,
+				place: choice.place,
+				// "twitter" is the old name of X. A saved list has "x" in its place.
+				networks: ((currentIconset && currentIconset.icons) || []).filter(function (icon) {
+					return icon.id !== 'twitter';
+				}).map(function (icon) {
+					return { id: icon.id, name: icon.name, icon: getIconPreview(icon, shape), script: scriptOf(icon.id) };
+				}),
+				list: options.placement_icons[id],
+				followed: choice.followed,
+				followedLabel: choice.followedLabel,
+				orderNames: orderNames,
+				onChange: function (list) {
+					self.update('placement_icons.' + id, list);
+				}
+			});
+		}
 		var placementColumns = [
 			[
 				{ id: 'show_left', label: text('leftSide', 'Left side'), description: text('leftSideDescription', 'A vertical rail on the left edge of the screen.') },
@@ -249,21 +316,37 @@ export function attachSettingsRenderer(App, dependencies) {
 				e(SectionHeader, {
 					key: 'section-header',
 					title: text('displayPlacement', 'Display placement'),
-					description: text('displayPlacementDescription', 'Turn each placement on or off and pick its shape.')
+					description: text('displayPlacementDescription', 'Turn each placement on or off, and pick its shape and its buttons.')
+				}),
+				// A placement that is off keeps its list, so all of them are sent from here.
+				ownLists.map(function (id) {
+					return e('input', {
+						key: 'buttons-of-' + id,
+						type: 'hidden',
+						name: 'zm_shbt_fld[placement_icons][' + id + ']',
+						value: options.placement_icons[id]
+					});
 				}),
 				e('div', { key: 'placement-columns', className: 'zm_network_columns zm_placement_columns' }, placementColumns.map(function (column, columnIndex) {
 					return e('div', { key: 'placement-column-' + columnIndex, className: 'zm_network_column zm_placement_column' }, column.map(function (placement) {
+						var shape = ensureType(currentIconset, options[placement.id]);
 						return e(PlacementInput, {
 							key: placement.id,
 							id: placement.id,
 							label: placement.label,
 							description: placement.description,
 							iconset: currentIconset,
-							type: ensureType(currentIconset, options[placement.id]),
+							type: shape,
 								enabled: options.show_in[placement.id],
 								// The row under the product summary uses these choices too.
 								keepOpen: placement.id === 'show_after_post' && options.product_summary,
 								profileLinkMode: options.profile_link_placements[placement.id],
+								shareButtons: placementButtons(placement.id, shape, {
+									label: text('shareButtons', 'Share buttons'),
+									place: placement.label,
+									followed: siteList,
+									followedLabel: text('shareButtonsOfSite', 'Same as under Social Networks')
+								}),
 							onEnabled: function (value) {
 								self.update('show_in.' + placement.id, value);
 							},
@@ -371,7 +454,7 @@ export function attachSettingsRenderer(App, dependencies) {
 				showWooCommerce ? e('div', { key: 'woocommerce', className: 'zm_floating_controls' }, [
 					e('div', { key: 'heading' }, [
 						e('h3', { key: 'label', className: 'zm_subsection_heading' }, 'WooCommerce'),
-						data.woocommerce_active ? null : e('p', { key: 'inactive', className: 'components-base-control__help' }, text('wooCommerceInactive', 'WooCommerce is not active, so these two options do nothing.'))
+						data.woocommerce_active ? null : e('p', { key: 'inactive', className: 'components-base-control__help' }, text('wooCommerceInactive', 'WooCommerce is not active, so these options do nothing.'))
 					]),
 					e(CheckboxInput, {
 						key: 'product_summary',
@@ -384,6 +467,11 @@ export function attachSettingsRenderer(App, dependencies) {
 							self.update('product_summary', value);
 						}
 					}),
+					options.product_summary ? placementButtons('product_summary', ensureType(currentIconset, options.show_after_post), {
+						label: text('productSummaryButtons', 'Share buttons under the product summary'),
+						followed: ownLists.indexOf('show_after_post') === -1 ? siteList : options.placement_icons.show_after_post,
+						followedLabel: text('shareButtonsOfAfterPost', 'Same as After post')
+					}) : null,
 					e(CheckboxInput, {
 						key: 'hide_on_customer_pages',
 						id: 'hide_on_customer_pages',
@@ -417,17 +505,7 @@ export function attachSettingsRenderer(App, dependencies) {
 						key: 'list',
 						items: orderedButtons,
 						label: text('buttonOrder', 'Button order'),
-						names: {
-							earlier: function (name) {
-								return format(text('moveEarlier', 'Move %s earlier'), [name]);
-							},
-							later: function (name) {
-								return format(text('moveLater', 'Move %s later'), [name]);
-							},
-							moved: function (name, position, total) {
-								return format(text('buttonMoved', '%1$s is now button %2$s of %3$s.'), [name, position, total]);
-							}
-						},
+						names: orderNames,
 						onChange: function (ids) {
 							self.update('button_order', ids);
 						}
@@ -436,8 +514,9 @@ export function attachSettingsRenderer(App, dependencies) {
 					e('div', { key: 'network-columns', className: 'zm_network_columns' }, socialNetworkColumns.map(function (column, columnIndex) {
 						return e('div', { key: 'network-column-' + columnIndex, className: 'zm_network_column' }, column.map(function (icon) {
 					var enabled = toBoolean(options.icons[icon.id]);
+					var keepOpen = placementNetworks.indexOf(icon.id) !== -1;
 					if (icon.id === 'copy' || icon.id === 'native') {
-						return self.renderCopyLinkPanel(icon, enabled, networkPreviewType, icon.id === 'native' ? (frontendFeatures.native_share || {}) : copyFeature);
+						return self.renderCopyLinkPanel(icon, enabled, keepOpen, networkPreviewType);
 					}
 					var template = hasOwn(self.state.shareTemplateOverrides, icon.id) ? self.state.shareTemplateOverrides[icon.id] : '';
 					var defaultTemplate = data.share_template_defaults && data.share_template_defaults[icon.id] ? data.share_template_defaults[icon.id] : (options.share_templates[icon.id] || '');
@@ -457,10 +536,11 @@ export function attachSettingsRenderer(App, dependencies) {
 							alt: ''
 						}) : icon.name.substring(0, 1)),
 						title: icon.name,
-						description: icon.id === 'mail' ? text('shareByEmail', 'Share the current page by email.') : format(text('shareOnNetwork', 'Share the current page on %s.'), [icon.name]),
+						description: networkDescription(icon.id === 'mail' ? text('shareByEmail', 'Share the current page by email.') : format(text('shareOnNetwork', 'Share the current page on %s.'), [icon.name]), enabled, keepOpen),
 						label: enabled ? text('enabled', 'Enabled') : text('disabled', 'Disabled'),
 						name: 'zm_shbt_fld[icons][' + icon.id + ']',
 							checked: enabled,
+							keepOpen: keepOpen,
 							onChange: function (value) {
 								self.update('icon_' + icon.id, value);
 							},
@@ -882,7 +962,7 @@ export function attachSettingsRenderer(App, dependencies) {
 		}
 	};
 
-	App.prototype.renderCopyLinkPanel = function (icon, enabled, networkPreviewType, feature) {
+	App.prototype.renderCopyLinkPanel = function (icon, enabled, keepOpen, networkPreviewType) {
 		var self = this;
 		var preview = getIconPreview(icon, networkPreviewType);
 		return e(ExpandableTogglePanel, {
@@ -896,16 +976,12 @@ export function attachSettingsRenderer(App, dependencies) {
 				alt: ''
 			}) : icon.name.substring(0, 1)),
 			title: icon.name,
-			description: icon.id === 'native' ? text('nativeShareDescription', 'Open the device sharing menu, with a Copy link fallback.') : text('copyLinkDescription', 'Copy the shared page link to the clipboard.'),
+			description: networkDescription(icon.id === 'native' ? text('nativeShareDescription', 'Open the device sharing menu, with a Copy link fallback.') : text('copyLinkDescription', 'Copy the shared page link to the clipboard.'), enabled, keepOpen),
 			label: enabled ? text('enabled', 'Enabled') : text('disabled', 'Disabled'),
 			name: 'zm_shbt_fld[icons][' + icon.id + ']',
 			checked: enabled,
-			frontendJsFeature: feature.requires_frontend_js ? {
-				label: text('frontendJsBadge', 'Adds frontend JavaScript'),
-				description: icon.id === 'native' ? text('nativeShareBadgeHelp', 'Loads a local script only where Native share is shown. Unsupported browsers use Copy link.') : text('copyLinkBadgeHelp', 'Loads a small script on pages that show the Copy link button. Without JavaScript the button is a plain link to the page.'),
-				id: feature.id || (icon.id === 'native' ? 'native_share' : 'copy_link'),
-				setting: feature.setting || ('icons.' + icon.id)
-			} : null,
+			keepOpen: keepOpen,
+			frontendJsFeature: scriptOf(icon.id),
 			onChange: function (value) {
 				self.update('icon_' + icon.id, value);
 			}
