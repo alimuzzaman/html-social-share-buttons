@@ -295,26 +295,22 @@ test( 'the page ends above the phone bar of every pack, look and size', async ( 
 		)
 	);
 	const css = [ ...Object.values( packs ), 'assets/frontend/button-appearance.css', 'assets/frontend/native-share.css' ].map( shippedCSS ).join( '\n' );
-	const phone = await browser.newPage( { hasTouch: true } );
-	for ( const target of [ phone, page ] ) {
-		// The page prints both bars, and CSS hides the right one when there is a left one.
-		await target.setContent( `<style>body{margin:0}${ css }.zmshbt,.zmshbt *{transition:none!important}</style><section><main>${ '<p><a href="#there">Link</a></p>'.repeat( 40 ) }</main><div></div><div></div></section>` );
-		await target.evaluate( () => {
-			// Share buttons with the Share button first, a line, and profile links.
-			window.fill = ( bar, classes, shares, profiles = 0 ) => {
-				bar.className = classes;
-				bar.innerHTML = '<button type="button" class="native hssb-native-button"></button>\n' +
-					'<a class="x" href="#one"></a>\n'.repeat( shares - 1 ) +
-					( profiles ? '<span class="zmshbt-profile-separator"></span>\n' : '' ) +
-					'<a class="x zmshbt-profile-link" href="#one"></a>\n'.repeat( profiles );
-			};
-		} );
-	}
+	// The page prints both bars, and CSS hides the right one when there is a left one.
+	await page.setContent( `<style>body{margin:0}${ css }.zmshbt,.zmshbt *{transition:none!important}</style><section><main>${ '<p><a href="#there">Link</a></p>'.repeat( 40 ) }</main><div></div><div></div></section>` );
+	await page.evaluate( () => {
+		// Share buttons with the Share button first, a line, and profile links.
+		window.fill = ( bar, classes, shares, profiles = 0 ) => {
+			bar.className = classes;
+			bar.innerHTML = '<button type="button" class="native hssb-native-button"></button>\n' +
+				'<a class="x" href="#one"></a>\n'.repeat( shares - 1 ) +
+				( profiles ? '<span class="zmshbt-profile-separator"></span>\n' : '' ) +
+				'<a class="x zmshbt-profile-link" href="#one"></a>\n'.repeat( profiles );
+		};
+	} );
 	// Bars that the page has too little room for, or far too much, each with its height and the room.
-	const misfits = ( target, names, spare ) => target.evaluate( ( [ classes, most ] ) => {
+	const misfits = ( names, spare ) => page.evaluate( ( [ classes, most ] ) => {
 		const [ left, right ] = document.querySelectorAll( 'main ~ div' );
 		const found = [];
-		const sevenFit = window.matchMedia( '(pointer: coarse)' ).matches ? 394 : 411;
 		const room = () => [ getComputedStyle( document.body ).paddingBottom, getComputedStyle( document.documentElement ).scrollPaddingBottom ].map( parseFloat );
 		for ( const name of classes ) {
 			// The last bar has every network that the plugin knows.
@@ -324,7 +320,7 @@ test( 'the page ends above the phone bar of every pack, look and size', async ( 
 				const { height } = left.getBoundingClientRect();
 				const alone = room();
 				// Seven buttons have a line of their own on a wider phone, unless they are wide.
-				const isOneLine = number < 8 && window.innerWidth >= sevenFit && ! /prajin|large/.test( name );
+				const isOneLine = number < 8 && window.innerWidth >= 394 && ! /prajin|large/.test( name );
 				if ( ! ( Math.min( ...alone ) >= height && Math.max( ...alone ) < height + ( isOneLine ? 20 : most * ( number > 18 ? 2 : 1 ) ) ) ) {
 					found.push( `${ name }, ${ buttons } buttons: ${ height } and ${ alone }` );
 				}
@@ -346,27 +342,33 @@ test( 'the page ends above the phone bar of every pack, look and size', async ( 
 		return found;
 	}, [ names, spare ] );
 
-	// The scrollbar of a phone takes no room. In a small window beside a mouse it can take 17 pixels.
-	for ( const [ target, scrollbar, widths ] of [
-		[ phone, 0, [ 320, 347, 360, 370, 394 ] ],
-		[ page, 17, [ 320, 337, 360, 377, 386, 410 ] ],
-		[ page, 0, [ 346, 390, 412, 600 ] ],
+	// A scrollbar can take 17 pixels of the width. The section stands for the rest.
+	for ( const [ scrollbar, widths ] of [
+		[ 17, [ 320, 337, 349, 360, 377, 393, 394, 410 ] ],
+		[ 0, [ 320, 346, 360, 375, 390, 394, 412, 600 ] ],
 	] ) {
-		await target.locator( 'section' ).evaluate( ( all, lost ) => {
+		await page.locator( 'section' ).evaluate( ( all, lost ) => {
 			all.style.cssText = lost ? `width:calc(100vw - ${ lost }px);transform:translate(0)` : '';
 		}, scrollbar );
 		for ( const width of widths ) {
-			await target.setViewportSize( { width, height: 700 } );
-			// The large squares of Prajin need more lines on the narrowest phones.
-			const names = bars.filter( ( name ) => width - scrollbar >= 360 || ! /prajin square.*large/.test( name ) );
+			await page.setViewportSize( { width, height: 700 } );
+			// Five large squares of Prajin have no room in the narrowest bars.
+			const names = bars.filter( ( name ) => width - scrollbar >= 332 || ! /prajin square.*large/.test( name ) );
 			// A line of the widest screen holds far more buttons than the page counts with.
-			expect( await misfits( target, names, width < 600 ? 100 : 160 ), `${ width } pixels, ${ scrollbar } for the scrollbar` ).toEqual( [] );
+			expect( await misfits( names, width < 600 ? 100 : 160 ), `${ width } pixels, ${ scrollbar } for the scrollbar` ).toEqual( [] );
 		}
 	}
-	await phone.close();
+
+	// Where there is room, the buttons stand as far apart as each look has them.
+	await page.setViewportSize( { width: 412, height: 700 } );
+	expect( await page.evaluate( ( names ) => names.map( ( name ) => {
+		const bar = document.querySelector( 'main + div' );
+		window.fill( bar, name, 3 );
+		const [ first, second, third ] = [ ...bar.children ].map( ( button ) => button.getBoundingClientRect() );
+		return [ second.left - first.right, third.left - second.right ].map( Math.round );
+	} ), [ bars[ 0 ], `${ bars[ 0 ] } hssb-size--large`, `${ bars[ 0 ] } hssb-appearance--framed` ] ) ).toEqual( [ [ 18, 18 ], [ 18, 18 ], [ 8, 8 ] ] );
 
 	// A link that gets the focus, and the end of the page, stand above the bar.
-	await page.setViewportSize( { width: 412, height: 700 } );
 	for ( const name of [ bars[ 0 ], `${ bars[ 0 ] } hssb-size--large` ] ) {
 		expect( await page.evaluate( async ( classes ) => {
 			const [ bar, hidden ] = document.querySelectorAll( 'main ~ div' );

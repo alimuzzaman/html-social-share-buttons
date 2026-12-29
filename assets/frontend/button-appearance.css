@@ -382,57 +382,51 @@
 		margin-bottom: 0;
 	}
 
-	/* The squares of Prajin are wider. Five large ones fit on a line when they stand closer. */
-	.zmshbt[class].hssb-mobile--fixed-bottom.prajin.square.hssb-size--large a {
-		margin-right: 0 !important;
-		margin-left: 0 !important;
+	/*
+	 * A line has to hold as many buttons as the page counts with. Where the bar is too narrow, they
+	 * stand closer. A percentage knows the width beside a scrollbar, and a media query does not.
+	 * One pixel stays free, so rounding never breaks the line.
+	 */
+	@supports selector(:has(a)) {
+		.zmshbt[class].hssb-mobile--fixed-bottom.left,
+		.zmshbt[class].hssb-mobile--fixed-bottom.right {
+			--hssb-bar-fit: 6;
+			--hssb-bar-button: 36px;
+			column-gap: clamp(0px, (100% - 1px - var(--hssb-bar-fit) * var(--hssb-bar-button)) / (var(--hssb-bar-fit) - 1), 8px);
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom:not([class*="hssb-appearance--"]) a {
+			margin-right: clamp(0px, (100% + 7px - var(--hssb-bar-fit) * (var(--hssb-bar-button) + 8px)) / (2 * var(--hssb-bar-fit)), 5px) !important;
+			margin-left: clamp(0px, (100% + 7px - var(--hssb-bar-fit) * (var(--hssb-bar-button) + 8px)) / (2 * var(--hssb-bar-fit)), 5px) !important;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom.prajin {
+			--hssb-bar-button: 41px;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom[class*="hssb-appearance--"] {
+			--hssb-bar-button: 44px;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom.hssb-size--large {
+			--hssb-bar-fit: 5;
+			--hssb-bar-button: 48px;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom.hssb-size--large.prajin.square {
+			--hssb-bar-button: 61.5px;
+		}
 	}
 }
 
-/*
- * The widths below are those of a phone, whose scrollbar takes no room. Beside a mouse it can take
- * up to 17 pixels of the line, and the width of a media query includes it. Such a window is this
- * narrow when someone zooms in.
- */
+/* Seven buttons have room on a wider phone, except the wide ones of Prajin. */
+@media (min-width: 394px) and (max-width: 600px) {
+	.zmshbt[class].hssb-mobile--fixed-bottom:not(.prajin, .hssb-size--large) {
+		--hssb-bar-fit: 7;
+	}
 
-/* Seven buttons fit on a line of a wider phone, except the wide ones of Prajin. */
-@media (min-width: 394px) and (max-width: 600px) and (pointer: coarse), (min-width: 411px) and (max-width: 600px) {
 	html:has(.hssb-mobile--fixed-bottom:not(.prajin, .hssb-size--large, .hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(7):last-child) {
 		--hssb-bar-lines: 1;
-	}
-}
-
-/* On a narrow phone the buttons stand closer, so a line holds as many. */
-@media (max-width: 369px), (max-width: 386px) and (pointer: fine) {
-	.zmshbt[class].hssb-mobile--fixed-bottom.prajin.left,
-	.zmshbt[class].hssb-mobile--fixed-bottom.prajin.right {
-		column-gap: 6px;
-	}
-
-	.zmshbt[class].hssb-mobile--fixed-bottom.prajin a {
-		margin-right: 0 !important;
-		margin-left: 0 !important;
-	}
-}
-
-@media (max-width: 346px), (max-width: 363px) and (pointer: fine) {
-	.zmshbt[class].hssb-mobile--fixed-bottom.left,
-	.zmshbt[class].hssb-mobile--fixed-bottom.right {
-		column-gap: 6px;
-	}
-
-	.zmshbt[class].hssb-mobile--fixed-bottom a {
-		margin-right: 0 !important;
-		margin-left: 0 !important;
-	}
-}
-
-@media (max-width: 336px) and (pointer: fine) {
-	.zmshbt[class].hssb-mobile--fixed-bottom.left,
-	.zmshbt[class].hssb-mobile--fixed-bottom.right {
-		column-gap: 3px;
-		padding-right: 4px;
-		padding-left: 4px;
 	}
 }
 
