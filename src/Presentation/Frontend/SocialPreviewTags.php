@@ -5,7 +5,6 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\ExtensionHooks;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\WooCommerce;
-use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\AuthorBiography;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\PostShareDetails;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ShareContextFactory;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\VisibleContent;
@@ -176,13 +175,15 @@ final class SocialPreviewTags {
 	/**
 	 * The description as a theme prints it. A filter of the site can take out words that visitors
 	 * should not read.
+	 *
+	 * An author page may show the whole biography, the part that a filter leaves, or nothing. That
+	 * depends on the theme, so the tags do not name it.
 	 */
 	private function aboutList( $queried ) {
 		if ( $queried instanceof \WP_User ) {
-			$text = AuthorBiography::onPage( $queried );
-		} else {
-			$text = $queried instanceof \WP_Term ? term_description( $queried->term_id ) : get_the_post_type_description();
+			return '';
 		}
+		$text = $queried instanceof \WP_Term ? term_description( $queried->term_id ) : get_the_post_type_description();
 
 		// phpcs:ignore WordPress.NamingConventions -- WordPress has this filter in get_the_archive_description().
 		return (string) apply_filters( 'get_the_archive_description', $text );

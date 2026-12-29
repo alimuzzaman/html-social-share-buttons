@@ -14,9 +14,9 @@ that have the preview tags on get them on those lists. Buttons and pages look th
 - Facebook, X, LinkedIn, Pinterest, Telegram, Bluesky, WhatsApp, Reddit, Threads,
   Mastodon, LINE, Microsoft Teams, and email share actions, plus optional Copy link and Native share
   buttons.
-- Optional social preview tags from the share title, text and image of a post, and from
-  the name and description of a category, tag, author or post type. They stay off while
-  an SEO plugin or Jetpack prints its own.
+- Optional social preview tags from the share title, text and image of a post, from the
+  name and description of a category, tag or post type, and from the name of an author.
+  They stay off while an SEO plugin or Jetpack prints its own.
 - A share image for each post: its own share image field, its featured image, the first
   image in its content, or the default share image of the site.
 - Links in the editor to the Facebook Sharing Debugger and the LinkedIn Post Inspector,

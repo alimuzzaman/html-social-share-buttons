@@ -104,7 +104,7 @@ If a membership plugin hides a whole post, or all of it after a teaser, give tha
 
 = What do Facebook and LinkedIn show for a category, an author page or the shop? =
 
-With **Add social preview tags** on, they get its name, its description and an image. The description is the text that you typed for the category, the tag or the author. A product category has the picture that you gave it in WooCommerce. The shop has the share title, text and image of its page. The other lists have the **Default share image URL**.
+With **Add social preview tags** on, they get its name, its description and an image. The description is the text that you typed for the category or the tag. An author page gets a name and an image, but not the biography. A product category has the picture that you gave it in WooCommerce. The shop has the share title, text and image of its page. The other lists have the **Default share image URL**.
 
 WooCommerce 11.4 and later print preview tags too. They keep the tags of this plugin and add what is missing, such as the price of a product.
 

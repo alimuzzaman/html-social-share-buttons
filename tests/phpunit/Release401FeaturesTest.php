@@ -118,7 +118,7 @@ final class Release401FeaturesTest extends WP_UnitTestCase {
 			'category'  => $this->listTags( 'Fish & chips', 'All about fish & chips. Second', get_term_link( $categoryId ) ),
 			'tag'       => $this->listTags( 'Rice', implode( ' ', array_fill( 0, 30, 'word' ) ) . '…', get_term_link( $tagId ) ),
 			'taxonomy'  => $this->listTags( 'Comedy', '', get_term_link( $genreId ) ),
-			'author'    => $this->listTags( 'Ann O\'Neill', 'Writes daily.', get_author_posts_url( $authorId ) ),
+			'author'    => $this->listTags( 'Ann O\'Neill', '', get_author_posts_url( $authorId ) ),
 			'post type' => $this->listTags( 'Books & more', 'All books.', get_post_type_archive_link( 'hssb_book' ) ),
 		);
 		$posts = array();
@@ -150,34 +150,22 @@ final class Release401FeaturesTest extends WP_UnitTestCase {
 	 * A site can keep a private note out of the text that its theme prints.
 	 */
 	public function testAListSaysOnlyWhatItsPageShows(): void {
-		// The category and the post type have no post, and WordPress shows their lists all the same.
+		// Neither list has a post, and WordPress shows them all the same.
 		register_post_type( 'hssb_book', array( 'public' => true, 'has_archive' => true, 'description' => 'Books. SECRET' ) );
 		$categoryId = self::factory()->category->create( array( 'description' => 'Fish. SECRET' ) );
-		$authorId = self::factory()->user->create( array( 'description' => 'Writes. SECRET' ) );
-		$this->post( array( 'post_author' => $authorId ) );
 		$lists = array(
 			'term_description'              => array( get_term_link( $categoryId ), 'Fish.' ),
-			'get_the_author_description'    => array( get_author_posts_url( $authorId ), 'Writes.' ),
 			'get_the_post_type_description' => array( get_post_type_archive_link( 'hssb_book' ), 'Books.' ),
 		);
-		// WordPress tells a filter for the author which ID was asked for. A theme names none.
-		$hide = static function ( $text, $id = 0, $askedId = false ) {
-			return $askedId ? $text : str_replace( 'SECRET', '', $text );
+		$hide = static function ( $text ) {
+			return str_replace( 'SECRET', '', $text );
 		};
-		// The template of a block theme runs before the head and can end with the post of another author.
-		add_action(
-			'wp',
-			static function () {
-				$GLOBALS['authordata'] = get_userdata( 1 );
-			}
-		);
 		foreach ( $lists as $filter => list( $url, $expected ) ) {
 			$this->assertSame( $expected . ' SECRET', $this->tagsAt( $url )['og:description'], $filter );
-			$this->assertSame( 'get_the_author_description' === $filter, have_posts() );
+			$this->assertFalse( have_posts() );
 			$this->assertFalse( is_404() );
-			$this->assertSame( 1, $GLOBALS['authordata']->ID );
 			foreach ( array( $filter, 'get_the_archive_description' ) as $hook ) {
-				add_filter( $hook, $hide, 10, 'get_the_author_description' === $hook ? 3 : 1 );
+				add_filter( $hook, $hide );
 				$this->assertSame( $expected, $this->tagsAt( $url )['og:description'], "$filter, $hook" );
 				remove_filter( $hook, $hide );
 			}
@@ -187,14 +175,19 @@ final class Release401FeaturesTest extends WP_UnitTestCase {
 		}
 	}
 
-	public function testTheBiographyOfAMemberWithoutAPublicPostStaysPrivate(): void {
+	/**
+	 * Themes ask for it in different ways, and a filter can hide it from one of them only. WordPress
+	 * shows visitors none of a member without a public post.
+	 */
+	public function testAnAuthorPageNamesNoBiography(): void {
 		$authorId = self::factory()->user->create( array( 'display_name' => 'Ann', 'description' => 'Writes daily.' ) );
-		$this->post( array( 'post_author' => $authorId, 'post_status' => 'private' ) );
 		$url = get_author_posts_url( $authorId );
-		$this->assertEquals( $this->listTags( 'Ann', '', $url ), $this->tagsAt( $url ) );
-		$this->assertFalse( is_404() );
-		$this->post( array( 'post_author' => $authorId ) );
-		$this->assertEquals( $this->listTags( 'Ann', 'Writes daily.', $url ), $this->tagsAt( $url ) );
+		foreach ( array( 'private', 'publish' ) as $status ) {
+			$this->post( array( 'post_author' => $authorId, 'post_status' => $status ) );
+			$this->assertEquals( $this->listTags( 'Ann', '', $url ), $this->tagsAt( $url ), $status );
+			$this->assertFalse( is_404() );
+			$this->assertSame( 'publish' === $status, have_posts() );
+		}
 	}
 
 	/**
