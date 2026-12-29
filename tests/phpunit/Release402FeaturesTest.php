@@ -325,6 +325,30 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A post with a password shows a form until the visitor has typed it.
+	 */
+	public function testALockedPostLoadsNothingForTheButtonsInIt(): void {
+		$share = $this->block( 'social-share', array( 'iconset' => 'prajin', 'iconset_type' => 'square', 'icons' => array( 'x' ) ) );
+		$contents = array(
+			'block'     => $share,
+			'pattern'   => $this->pattern( $share, array( 'post_password' => '0' ) ),
+			'shortcode' => '<!-- wp:shortcode -->[zm_sh_btn iconset="prajin" iconset_type="square" icons="x"]<!-- /wp:shortcode -->',
+		);
+		foreach ( $contents as $name => $content ) {
+			$postId = $this->post( $content, array( 'post_password' => 'word' ) );
+			$view = $this->view( $postId );
+			$this->assertStringContainsString( 'post-password-form', $view['page'], $name );
+			$this->assertSame( '', $this->styles( implode( '', $view ) ), $name );
+
+			add_filter( 'post_password_required', '__return_false' );
+			$view = $this->view( $postId );
+			$this->assertStringContainsString( 'zmshbt', $view['page'], $name );
+			$this->assertSame( 'social-share-prajin', $this->styles( $view['head'] ), $name );
+			remove_filter( 'post_password_required', '__return_false' );
+		}
+	}
+
+	/**
 	 * A shortcode around text can end in a synced pattern. The preview must not show the text, whatever the pattern is.
 	 */
 	public function testThePreviewFindsTheEndOfAShortcodeInEveryPattern(): void {

@@ -772,7 +772,8 @@ final class FrontendController {
 		if ( ! $post || ! isset( $post->post_content ) || ! is_string( $post->post_content ) || '' === $post->post_content ) {
 			return $result;
 		}
-		if ( ! $this->visibility->allows( $settings, (int) $post->ID ) ) {
+		// Without the password of a post, its page shows a form in place of the content.
+		if ( ! $this->visibility->allows( $settings, (int) $post->ID ) || post_password_required( $post ) ) {
 			return $result;
 		}
 
