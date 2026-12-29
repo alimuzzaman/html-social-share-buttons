@@ -377,7 +377,7 @@ if ( ! class_exists( 'zm_sh_filters' ) ) {
 		public function ico_link( $ico_link ) { return $ico_link; }
 		public function make_title( $url ) { $home = get_home_url(); $title = ( $home === $url || $home . '/' === $url ) ? get_bloginfo( 'name' ) : ( url_to_postid( $url ) ? get_the_title( url_to_postid( $url ) ) : get_the_title() ); return LegacyHooks::title( $title ); }
 		public function image_url( $url ) { global $post; if ( ! is_object( $post ) || empty( $post->ID ) ) { return ''; } $image = $this->is_open( $post ) ? wp_get_attachment_url( get_post_thumbnail_id( $post->ID ) ) : ''; if ( $image ) { return $image; } $linked = url_to_postid( $url ) ? get_post( url_to_postid( $url ), 'OBJECT' ) : null; if ( ! $this->is_open( $linked ) ) { return ''; } preg_match_all( '/<img.+src=[\'\"]([^\'\"]+)[\'\"].*>/i', str_replace( 'zm_sh_btn', '', do_shortcode( $linked->post_content ) ), $matches ); return isset( $matches[1][0] ) ? $matches[1][0] : ''; }
-		private function is_open( $post ) { return is_object( $post ) && empty( $post->post_password ) && 'publish' === get_post_status( $post ); }
+		private function is_open( $post ) { $status = is_object( $post ) ? get_post_status_object( (string) get_post_status( $post ) ) : null; return $status && $status->public && empty( $post->post_password ); }
 	}
 }
 
