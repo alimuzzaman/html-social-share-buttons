@@ -384,14 +384,17 @@
 
 	/*
 	 * A line has to hold as many buttons as the page counts with. Where the bar is too narrow, they
-	 * stand closer. A percentage knows the width beside a scrollbar, and a media query does not.
-	 * One pixel stays free, so rounding never breaks the line.
+	 * stand closer, and at last the ends of the bar get narrower too. A percentage knows the width
+	 * beside a scrollbar, and a media query does not. One pixel stays free, so rounding never breaks
+	 * the line. `--hssb-bar-button` is the width of one button.
 	 */
 	@supports selector(:has(a)) {
 		.zmshbt[class].hssb-mobile--fixed-bottom.left,
 		.zmshbt[class].hssb-mobile--fixed-bottom.right {
 			--hssb-bar-fit: 6;
 			--hssb-bar-button: 36px;
+			padding-right: clamp(0px, (100% - 1px - var(--hssb-bar-fit) * var(--hssb-bar-button)) / 2, 12px);
+			padding-left: clamp(0px, (100% - 1px - var(--hssb-bar-fit) * var(--hssb-bar-button)) / 2, 12px);
 			column-gap: clamp(0px, (100% - 1px - var(--hssb-bar-fit) * var(--hssb-bar-button)) / (var(--hssb-bar-fit) - 1), 8px);
 		}
 
@@ -400,12 +403,26 @@
 			margin-left: clamp(0px, (100% + 7px - var(--hssb-bar-fit) * (var(--hssb-bar-button) + 8px)) / (2 * var(--hssb-bar-fit)), 5px) !important;
 		}
 
+		.zmshbt[class].hssb-mobile--fixed-bottom.default,
+		.zmshbt[class].hssb-mobile--fixed-bottom.flat,
+		.zmshbt[class].hssb-mobile--fixed-bottom.long-shadows {
+			--hssb-bar-button: 32px;
+		}
+
 		.zmshbt[class].hssb-mobile--fixed-bottom.prajin {
 			--hssb-bar-button: 41px;
 		}
 
 		.zmshbt[class].hssb-mobile--fixed-bottom[class*="hssb-appearance--"] {
 			--hssb-bar-button: 44px;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom.hssb-size--small {
+			--hssb-bar-button: 28px;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom.hssb-size--small.prajin.square {
+			--hssb-bar-button: 36px;
 		}
 
 		.zmshbt[class].hssb-mobile--fixed-bottom.hssb-size--large {

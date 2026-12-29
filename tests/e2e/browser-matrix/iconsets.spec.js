@@ -342,10 +342,20 @@ test( 'the page ends above the phone bar of every pack, look and size', async ( 
 		return found;
 	}, [ names, spare ] );
 
-	// A scrollbar can take 17 pixels of the width. The section stands for the rest.
+	// The CSS has to know how wide each button is.
+	await page.setViewportSize( { width: 412, height: 700 } );
+	expect( await page.evaluate( ( names ) => names.filter( ( name ) => {
+		const bar = document.querySelector( 'main + div' );
+		window.fill( bar, name, 2 );
+		const known = parseFloat( getComputedStyle( bar ).getPropertyValue( '--hssb-bar-button' ) );
+		return [ ...bar.children ].some( ( button ) => ! ( known >= button.getBoundingClientRect().width && known - button.getBoundingClientRect().width < 0.5 ) );
+	} ), bars ) ).toEqual( [] );
+
+	// A scrollbar takes 17 pixels of the width, and a site can make it wider. The section stands for the rest.
 	for ( const [ scrollbar, widths ] of [
+		[ 33, [ 320 ] ],
 		[ 17, [ 320, 337, 349, 360, 377, 393, 394, 410 ] ],
-		[ 0, [ 320, 346, 360, 375, 390, 394, 412, 600 ] ],
+		[ 0, [ 280, 320, 346, 360, 375, 390, 394, 412, 600 ] ],
 	] ) {
 		await page.locator( 'section' ).evaluate( ( all, lost ) => {
 			all.style.cssText = lost ? `width:calc(100vw - ${ lost }px);transform:translate(0)` : '';
@@ -353,20 +363,25 @@ test( 'the page ends above the phone bar of every pack, look and size', async ( 
 		for ( const width of widths ) {
 			await page.setViewportSize( { width, height: 700 } );
 			// Five large squares of Prajin have no room in the narrowest bars.
-			const names = bars.filter( ( name ) => width - scrollbar >= 332 || ! /prajin square.*large/.test( name ) );
+			const names = bars.filter( ( name ) => width - scrollbar >= 309 || ! /prajin square.*large/.test( name ) );
 			// A line of the widest screen holds far more buttons than the page counts with.
 			expect( await misfits( names, width < 600 ? 100 : 160 ), `${ width } pixels, ${ scrollbar } for the scrollbar` ).toEqual( [] );
 		}
 	}
 
-	// Where there is room, the buttons stand as far apart as each look has them.
-	await page.setViewportSize( { width: 412, height: 700 } );
-	expect( await page.evaluate( ( names ) => names.map( ( name ) => {
+	// Where there is room, the buttons stand as far apart as each look has them, and so do the ends of the bar.
+	const distances = ( names ) => page.evaluate( ( all ) => all.map( ( name ) => {
 		const bar = document.querySelector( 'main + div' );
 		window.fill( bar, name, 3 );
 		const [ first, second, third ] = [ ...bar.children ].map( ( button ) => button.getBoundingClientRect() );
-		return [ second.left - first.right, third.left - second.right ].map( Math.round );
-	} ), [ bars[ 0 ], `${ bars[ 0 ] } hssb-size--large`, `${ bars[ 0 ] } hssb-appearance--framed` ] ) ).toEqual( [ [ 18, 18 ], [ 18, 18 ], [ 8, 8 ] ] );
+		const { paddingLeft, paddingRight } = getComputedStyle( bar );
+		return [ parseFloat( paddingLeft ), second.left - first.right, third.left - second.right, parseFloat( paddingRight ) ].map( Math.round ).join( ' ' );
+	} ), names );
+	const [ plain, small, large ] = [ '', ' hssb-size--small', ' hssb-size--large' ].map( ( size ) => bars[ 0 ].replace( ' hssb-mobile', `${ size } hssb-mobile` ) );
+	await page.setViewportSize( { width: 412, height: 700 } );
+	expect( await distances( [ plain, small, large, `${ plain } hssb-appearance--framed` ] ) ).toEqual( [ '12 18 18 12', '12 18 18 12', '12 18 18 12', '12 8 8 12' ] );
+	await page.setViewportSize( { width: 320, height: 700 } );
+	expect( await distances( [ plain, small ] ) ).toEqual( [ '12 18 18 12', '12 18 18 12' ] );
 
 	// A link that gets the focus, and the end of the page, stand above the bar.
 	for ( const name of [ bars[ 0 ], `${ bars[ 0 ] } hssb-size--large` ] ) {
