@@ -106,7 +106,8 @@ final class FrontendController {
 		}
 		if ( $this->settings()->productSummary() ) {
 			add_action( 'woocommerce_share', array( $this, 'printProductSummary' ) );
-			add_filter( 'render_block_context', array( $this, 'prepareProductSummary' ), 10, 2 );
+			// Last, because other filters name the product that a block shows.
+			add_filter( 'render_block_context', array( $this, 'prepareProductSummary' ), PHP_INT_MAX, 2 );
 			add_filter( 'render_block', array( $this, 'addProductSummary' ), 10, 3 );
 		}
 
@@ -243,7 +244,7 @@ final class FrontendController {
 		$isHiddenByItself = isset( $block['attrs']['metadata']['blockVisibility'] );
 		if (
 			! is_main_query() ||
-			! WooCommerce::isProduct() ||
+			! $this->hasProductSummary( $this->settings() ) ||
 			( '' !== $this->productSummaryPlace && ( $place !== $this->productSummaryPlace || $isHiddenByItself ) )
 		) {
 			return '';
@@ -681,6 +682,13 @@ final class FrontendController {
 		return $post ? (int) $post->ID : 0;
 	}
 
+	/**
+	 * A product with the checkout in its description is a customer page too.
+	 */
+	private function hasProductSummary( Settings $settings ) {
+		return $settings->productSummary() && WooCommerce::isProduct() && ! $this->hidesOnThisPage( $settings );
+	}
+
 	private function hidesOnThisPage( Settings $settings ) {
 		return $settings->hideOnCustomerPages() && WooCommerce::isCustomerPage();
 	}
@@ -704,7 +712,7 @@ final class FrontendController {
 	}
 
 	private function hasActiveAutomaticPlacement( Settings $settings ) {
-		if ( $settings->productSummary() && WooCommerce::isProduct() ) {
+		if ( $this->hasProductSummary( $settings ) ) {
 			return true;
 		}
 		$isSingular = is_singular();
