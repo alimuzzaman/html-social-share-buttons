@@ -119,6 +119,8 @@ test.describe( 'Share options', () => {
 			await expect( later ).toHaveAttribute( 'aria-disabled', 'true' );
 			await middle.check();
 			await expect( list.getByRole( 'listitem' ) ).toHaveText( chosen );
+			// The arrow is in the middle of its button, although WordPress has a taller line for icons there.
+			await expect( later.locator( '.dashicons' ) ).toHaveCSS( 'line-height', '20px' );
 			await saveSettings( page );
 
 			// The next save, of something else, keeps the order.

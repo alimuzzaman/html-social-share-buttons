@@ -39,7 +39,12 @@ export function createButtonOrder( element ) {
 						setMessage( names.moved( items[ from ].name, to + 1, ids.length ) );
 					},
 				},
-				el( 'span', { className: 'dashicons dashicons-arrow-' + icon + '-alt2', 'aria-hidden': true } )
+				el( 'span', {
+					className: 'dashicons dashicons-arrow-' + icon + '-alt2',
+					// WordPress gives an icon inside a button a taller line, which moves the arrow down.
+					style: { lineHeight: 1 },
+					'aria-hidden': true,
+				} )
 			);
 		}
 
