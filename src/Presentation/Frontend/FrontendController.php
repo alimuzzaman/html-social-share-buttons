@@ -674,6 +674,10 @@ final class FrontendController {
 						$atts = is_array( $atts ) ? $atts : array();
 						// A shortcode without an icon set prints the oldest one, not the one in the settings.
 						$this->requireStyles( $atts + array( 'iconset' => 'default' ), $settings, $result );
+						// A filter can give every shortcode a size, a color, names or an alignment.
+						if ( has_filter( 'shortcode_atts_' . $match[2] ) ) {
+							$result['appearance'] = true;
+						}
 						if ( isset( $atts['icons'] ) && is_string( $atts['icons'] ) ) {
 							$iconList = array_map( 'trim', explode( ',', strtolower( $atts['icons'] ) ) );
 							if ( in_array( 'native', $iconList, true ) ) {
@@ -722,7 +726,11 @@ final class FrontendController {
 				if ( $hasProfiles ) {
 					$this->requireStyles( $attrs, $settings, $result );
 				}
-			} elseif ( $this->config->shareQuoteBlockName() === $name && isset( $attrs['quote'] ) && '' !== $attrs['quote'] && ( ! isset( $attrs['icons'] ) || ! empty( $attrs['icons'] ) ) ) {
+			} elseif (
+				$this->config->shareQuoteBlockName() === $name &&
+				isset( $attrs['quote'] ) && is_string( $attrs['quote'] ) && '' !== trim( sanitize_textarea_field( $attrs['quote'] ) ) &&
+				( ! isset( $attrs['icons'] ) || ! empty( $attrs['icons'] ) )
+			) {
 				$this->requireStyles( $attrs, $settings, $result );
 				if ( isset( $attrs['icons'] ) && is_array( $attrs['icons'] ) && in_array( 'native', $attrs['icons'], true ) ) {
 					$result['native'] = true;
