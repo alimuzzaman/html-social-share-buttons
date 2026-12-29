@@ -1,8 +1,13 @@
 <?php
 
 use Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSet;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ShareContext;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Definition\BuiltInNetworkProvider;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Definition\ManifestIconSetProvider;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Widget\ShareWidget;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Rendering\RenderFacade;
 
 final class Release402FeaturesTest extends WP_UnitTestCase {
 	const SETTINGS = array( 'title' => 'Share it', 'iconset' => 'flat', 'iconset_type' => 'square', 'icons' => array( 'x' => '1', 'copy' => '1' ) );
@@ -89,6 +94,10 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 		return str_replace( array( '<style>', '</style>' ), '', LegacyApi::plugin()->frontend()->assets()->inlineIconStyles( $autoHide ) );
 	}
 
+	private function eachRule( $css ) {
+		return preg_split( '/(?<=})/', $css, -1, PREG_SPLIT_NO_EMPTY );
+	}
+
 	/**
 	 * The stylesheets of the buttons that the page rendered, with the names WordPress has for them.
 	 */
@@ -135,21 +144,94 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 		$this->assertStringEndsWith( ' hssb-button-appearance social-share-hssb-native-share hssb-icons', $this->styles( $view['head'] ) );
 	}
 
+	/**
+	 * The settings alone say what the rails and the rows print. So the head has their icons on every
+	 * theme, and no late style is left for WordPress to move.
+	 */
+	public function testTheHeadHasTheIconsOfTheAutomaticButtons(): void {
+		$links = array( 'profile_links' => array( 'x' => 'https://x.com/example', 'instagram' => 'https://www.instagram.com/example/' ) );
+		$cases = array(
+			'one shape'                => array( 'button_size' => 'small' ),
+			'two shapes'               => array( 'show_right' => 'circle', 'show_after_post' => 'circle' ),
+			'profile links'            => $links,
+			'profile links in a rail'  => $links + array( 'show_left' => 'circle', 'profile_link_placements' => array( 'show_right' => 'none', 'show_before_post' => 'none', 'show_after_post' => 'none' ) ),
+			'a Share button'           => array( 'icons' => array( 'native' => '1', 'x' => '1' ) ),
+			'an icon set that is gone' => array( 'iconset' => 'gone' ),
+			'a network that is gone'   => array( 'icons' => array( 'gone' => '1', 'x' => '1' ) ),
+		);
+		foreach ( $cases as $name => $settings ) {
+			// A classic theme prints the buttons after the head, a block theme can have some before it.
+			foreach ( array( '', $this->block( 'social-share', array( 'iconset' => 'prajin', 'iconset_type' => 'square', 'icons' => array( 'x' ) ) ) ) as $template ) {
+				$view = $this->view( $this->post(), $settings + self::EVERYWHERE, $template );
+
+				$this->assertSame( array( 2, 2 ), array( substr_count( $view['page'], 'zmshbt in_widget' ), preg_match_all( '/zmshbt (left|right) /', $view['rails'] ) ), $name );
+				$this->assertSameItems( array_merge( $this->neededStyles(), array( 'hssb-icons' ) ), $this->styles( $view['head'] ), $name );
+				$this->assertSameItems( $this->eachRule( $this->neededRules() ), $this->eachRule( implode( '', $this->iconRules( $view['head'] ) ) ), $name );
+				$this->assertSame( '', $this->styles( $view['late'] ), $name );
+				$this->assertStringNotContainsString( '<style', $view['page'] . $view['rails'], $name );
+			}
+		}
+	}
+
+	/**
+	 * A template without the content of the post has no rows, although the settings ask for them.
+	 */
+	public function testRowsThatThePageLeavesOutLoadNothingMore(): void {
+		update_option( 'zm_shbt_fld', array( 'show_in' => array( 'show_after_post' => '1' ), 'show_after_post' => 'square' ) + self::SETTINGS );
+		$frontend = LegacyApi::plugin()->frontend();
+		$this->go_to( get_permalink( $this->post() ) );
+		$frontend->enqueueHeadStyles();
+		$this->assertSame( 'social-share-flat hssb-icons', $this->styles( get_echo( 'wp_print_styles' ) ) );
+		$this->assertSame( array( '', '' ), array( get_echo( array( $frontend, 'footer' ) ), $this->styles( get_echo( 'print_late_styles' ) ) ) );
+	}
+
+	/**
+	 * The head asks for the icons of a group that no page has printed yet. It must get the same answer.
+	 */
+	public function testTheIconsOfAGroupAreKnownBeforeItIsPrinted(): void {
+		$root = dirname( __DIR__, 2 );
+		$networks = ( new BuiltInNetworkProvider() )->createRegistry();
+		$iconSets = ( new ManifestIconSetProvider( $root . '/resources/iconsets' ) )->createRegistry( $networks );
+		$iconSets->register( new IconSet( 'few-icons', 'Few icons', 'style.css', 'preview.png', array( 'circle' ), array( 'x' => 'x.png' ), 'iconset/few' ) );
+		$facade = new RenderFacade( $networks, $iconSets, new IconSetAssetResolver( $root, 'https://example.test/plugin' ) );
+		$links = array( 'x' => 'https://x.com/example', 'instagram' => 'https://www.instagram.com/example/', 'gone' => 'https://example.org/', 'facebook' => 'no address' );
+		$counts = array();
+		foreach ( array( 'flat', 'default', 'few-icons', 'gone' ) as $iconSet ) {
+			foreach ( array( 'square', 'circle', 'gone', '' ) as $shape ) {
+				foreach ( array( array( 'x' => '1', 'copy' => false, 'native' => false ), array( 'native' => '1', 'gone' => '1', 'twitter' => '1' ), array( 'gone' => '1' ), array( 'mail' ), array() ) as $icons ) {
+					foreach ( array( array(), array( 'profile_links' => $links ), array( 'profile_links' => $links, 'profile_links_mode' => 'none' ) ) as $profiles ) {
+						$options = $profiles + array( 'iconset' => $iconSet, 'iconset_type' => $shape, 'icons' => $icons );
+						$expected = $facade->iconsFor( $options );
+
+						$this->assertSame( $facade->render( $options )->printedIcons(), $expected, wp_json_encode( $options ) );
+						$counts[] = count( $expected );
+					}
+				}
+			}
+		}
+		$counts = array_unique( $counts );
+		sort( $counts );
+		$this->assertSame( array( 0, 1, 2, 3 ), $counts );
+	}
+
+	/**
+	 * Which icons a block or a shortcode has is known when the page prints it. On a classic theme that is after the head.
+	 */
 	public function testIconsThatComeAfterTheHeadGetTheirOwnRules(): void {
 		$rail = array( 'show_in' => array( 'show_left' => '1' ), 'show_left' => 'circle' );
 		$share = $this->block( 'social-share', array( 'iconset' => 'flat', 'iconset_type' => 'square', 'icons' => array( 'x' ) ) );
-		$view = $this->view( $this->post(), $rail, $share );
+		$view = $this->view( $this->post( $share ), $rail );
 		list( $head ) = $this->iconRules( $view['head'] );
 		list( $late ) = $this->iconRules( $view['late'] );
 
 		$this->assertSame( array( 'social-share-flat hssb-icons', 'hssb-icons-2' ), array( $this->styles( $view['head'] ), $this->styles( $view['late'] ) ) );
-		$this->assertSame( array( 1, 0 ), array( substr_count( $head, '.zmshbt.flat.square .' ), substr_count( $head, '.zmshbt.flat.circle .' ) ) );
-		$this->assertSame( array( 0, 2 ), array( substr_count( $late, '.zmshbt.flat.square .' ), substr_count( $late, '.zmshbt.flat.circle .' ) ) );
-		$this->assertSame( $this->neededRules(), str_replace( self::RAIL, '', $head ) . $late . self::RAIL );
+		$this->assertSame( array( 0, 2 ), array( substr_count( $head, '.zmshbt.flat.square .' ), substr_count( $head, '.zmshbt.flat.circle .' ) ) );
+		$this->assertSame( array( 1, 0 ), array( substr_count( $late, '.zmshbt.flat.square .' ), substr_count( $late, '.zmshbt.flat.circle .' ) ) );
+		$this->assertSame( $this->neededRules(), $late . $head );
 		$this->assertStringEndsWith( self::RAIL, $head );
 
-		// The rail has the icons that the head already knows.
-		$view = $this->view( $this->post(), array( 'show_left' => 'square', 'icons' => array( 'x' => '1' ) ) + $rail, $share );
+		// The block has the icons that the head already knows.
+		$view = $this->view( $this->post( $share ), array( 'show_left' => 'square', 'icons' => array( 'x' => '1' ) ) + $rail );
 		$this->assertStringContainsString( 'zmshbt left', $view['rails'] );
 		$this->assertSame( '', $this->styles( $view['late'] ) );
 
@@ -164,26 +246,16 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 	 * A shortcode without networks prints its heading and has no icons. The first style then holds only the rule for the rails.
 	 */
 	public function testNoIconRuleIsLostAfterAStyleWithoutIcons(): void {
+		$content = '[zm_sh_btn iconset="flat" iconset_type="square" icons="x,copy"]';
 		foreach ( array( false, true ) as $autoHide ) {
-			$view = $this->view( $this->post(), array( 'show_in' => array( 'show_left' => '1' ), 'show_left' => 'square', 'auto_hide_btn' => $autoHide ), '[zm_sh_btn iconset="prajin" icons=""]' );
+			$view = $this->view( $this->post( $content ), array( 'auto_hide_btn' => $autoHide ), '[zm_sh_btn iconset="prajin" icons=""]' );
 			$rules = array_merge( $this->iconRules( $view['head'] ), $this->iconRules( $view['late'] ) );
-			sort( $rules );
 
-			$this->assertSame( $autoHide ? array( $this->neededRules( true ) ) : array( str_replace( self::RAIL, '', $this->neededRules() ), self::RAIL ), $rules );
+			$this->assertSame( $autoHide ? array( $this->neededRules( true ) ) : array( self::RAIL, str_replace( self::RAIL, '', $this->neededRules() ) ), $rules );
 			$this->assertSame( 2, substr_count( implode( '', $rules ), 'background-image:url(' ) );
 			// A style without any rule is none.
 			$this->assertSame( ! $autoHide, wp_style_is( 'hssb-icons-2', 'registered' ) );
 		}
-	}
-
-	public function testAClassicThemeHasTheStylesheetsInTheHeadAndTheIconsAfterIt(): void {
-		$view = $this->view( $this->post(), array( 'button_size' => 'small' ) + self::EVERYWHERE );
-
-		$this->assertSame( 2, substr_count( $view['page'], 'zmshbt in_widget' ) );
-		$this->assertSame( 2, preg_match_all( '/zmshbt (left|right) /', $view['rails'] ) );
-		$this->assertSame( array( 'social-share-flat hssb-button-appearance', 'hssb-icons' ), array( $this->styles( $view['head'] ), $this->styles( $view['late'] ) ) );
-		$this->assertSame( array( $this->neededRules() ), $this->iconRules( $view['late'] ) );
-		$this->assertStringNotContainsString( '<style', $view['page'] . $view['rails'] );
 	}
 
 	/**
@@ -195,6 +267,7 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 		$group = '<!-- wp:group --><div class="wp-block-group">%s</div><!-- /wp:group -->';
 		$itself = $this->post( '', array( 'post_type' => 'wp_block' ) );
 		wp_update_post( array( 'ID' => $itself, 'post_content' => wp_slash( $share . '<!-- wp:block {"ref":' . $itself . '} /-->' ) ) );
+		$twice = $this->pattern( $share );
 		$cases = array(
 			'pattern'            => array( $this->pattern( $share ), $styles ),
 			'in a group'         => array( sprintf( $group, $this->pattern( sprintf( $group, $share ) ) ), $styles ),
@@ -206,9 +279,14 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 			'beside a block'     => array( $this->block( 'social-share', array( 'iconset' => 'tabler-outline', 'iconset_type' => 'square', 'icons' => array( 'x' ) ) ) . $this->pattern( $share ), 'social-share-tabler-outline ' . $styles ),
 			// WordPress shows none of these.
 			'draft'              => array( $this->pattern( $share, array( 'post_status' => 'draft' ) ), '' ),
+			'draft and visible'  => array( $this->pattern( $twice, array( 'post_status' => 'draft' ) ) . $twice, $styles ),
 			'in the trash'       => array( $this->pattern( $share, array( 'post_status' => 'trash' ) ), '' ),
 			'with a password'    => array( $this->pattern( $share, array( 'post_password' => 'word' ) ), '' ),
 			'no pattern'         => array( $this->pattern( $share, array( 'post_type' => 'post' ) ), '' ),
+			'in a draft'         => array( $this->pattern( $this->pattern( $share ), array( 'post_status' => 'draft' ) ), '' ),
+			'in a private one'   => array( $this->pattern( $this->pattern( $share ), array( 'post_status' => 'private' ) ), '' ),
+			'behind a password'  => array( $this->pattern( $this->pattern( $share ), array( 'post_password' => 'word' ) ), '' ),
+			'in no pattern'      => array( $this->pattern( $this->pattern( $share ), array( 'post_type' => 'page' ) ), '' ),
 			'deleted'            => array( '<!-- wp:block {"ref":987654} /-->', '' ),
 			'nothing of ours'    => array( $this->pattern( '<!-- wp:paragraph --><p>Words</p><!-- /wp:paragraph -->' ), '' ),
 		);
@@ -241,8 +319,8 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 			$view = $this->view( $page, $settings );
 
 			$this->assertSame( $hasButtons, false !== strpos( $view['page'] . $view['rails'], 'zmshbt' ), $name );
-			$this->assertSame( $hasButtons ? 'social-share-flat' : '', $this->styles( $view['head'] ), $name );
-			$this->assertSame( $hasButtons ? 'hssb-icons' : '', $this->styles( $view['late'] ), $name );
+			$this->assertSame( $hasButtons ? 'social-share-flat hssb-icons' : '', $this->styles( $view['head'] ), $name );
+			$this->assertSame( '', $this->styles( $view['late'] ), $name );
 		}
 	}
 
@@ -259,16 +337,24 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 			'links only in rows'    => array( $none + $link + array( 'profile_link_placements' => array( 'show_left' => 'none', 'show_right' => 'none' ) ), 2, 0 ),
 			'links only in rails'   => array( $none + $link + array( 'profile_link_placements' => array( 'show_before_post' => 'none', 'show_after_post' => 'none' ) ), 0, 2 ),
 			'a button'              => array( array( 'icons' => array( 'x' => '1' ) ) + $none, 2, 2 ),
+			'a button that is gone' => array( array( 'icons' => array( 'gone' => '1' ) ) + $none, 0, 0 ),
+			'a link that is gone'   => array( $none + array( 'profile_links' => array( 'gone' => 'https://example.org/' ) ), 0, 0 ),
 		);
 		foreach ( $cases as $name => list( $settings, $rows, $rails ) ) {
 			$view = $this->view( $this->post(), $settings );
 
 			$found = array( substr_count( $view['page'], 'Share it' ), substr_count( $view['page'], 'zmshbt in_widget' ), preg_match_all( '/zmshbt (left|right) /', $view['rails'] ) );
 			$this->assertSame( array( $rows, $rows, $rails ), $found, $name );
-			$this->assertSame( $rows + $rails ? 'social-share-flat hssb-button-appearance' : '', $this->styles( $view['head'] ), $name );
-			$this->assertSame( $rows + $rails ? 'hssb-icons' : '', $this->styles( $view['late'] ), $name );
+			$this->assertSame( $rows + $rails ? 'social-share-flat hssb-button-appearance hssb-icons' : '', $this->styles( $view['head'] ), $name );
+			$this->assertSame( '', $this->styles( $view['late'] ), $name );
 			$this->assertSame( array( ! $rows, ! $rails ), array( 'Words' === $view['page'], '' === $view['rails'] ), $name );
 		}
+
+		// The place of the rails on the screen needs a stylesheet only where a rail is.
+		$view = $this->view( $this->post(), array( 'button_size' => 'default' ) + $cases['links only in rows'][0] );
+		$this->assertSame( array( 'social-share-flat hssb-icons', '' ), array( $this->styles( $view['head'] ), $view['rails'] ) );
+		$view = $this->view( $this->post(), array( 'button_size' => 'default' ) + $cases['links only in rails'][0] );
+		$this->assertSame( array( 'social-share-flat hssb-button-appearance hssb-icons', 'Words' ), array( $this->styles( $view['head'] ), $view['page'] ) );
 
 		// The PHP class of older versions follows.
 		update_option( 'zm_shbt_fld', $none + self::SETTINGS );

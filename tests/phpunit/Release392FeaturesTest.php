@@ -316,7 +316,7 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 
 	public function testTheRowKeepsTheLimitsOfTheSettings(): void {
 		$on = array( 'product_summary' => true );
-		$styles = 'social-share-flat';
+		$styles = 'social-share-flat hssb-icons';
 
 		// The row alone, with its styles in the head.
 		$view = $this->view( $on );
@@ -351,8 +351,8 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 	public function testTheHeadHasTheStylesOfTheRowAlone(): void {
 		$rails = array( 'product_summary' => true, 'floating_position' => 'top' ) + self::AROUND;
 		$cases = array(
-			'rails and row'      => array( $rails, '1 0 1', 'social-share-flat hssb-button-appearance' ),
-			'products off'       => array( array( 'post_types' => array( 'post' ) ) + $rails, '1 0 0', 'social-share-flat' ),
+			'rails and row'      => array( $rails, '1 0 1', 'social-share-flat hssb-button-appearance hssb-icons' ),
+			'products off'       => array( array( 'post_types' => array( 'post' ) ) + $rails, '1 0 0', 'social-share-flat hssb-icons' ),
 			'no buttons'         => array( array( 'icons' => array() ) + $rails, '0 0 0', '' ),
 			'links not in a row' => array( array( 'icons' => array(), 'profile_links' => array( 'x' => 'https://x.com/example' ), 'profile_link_placements' => array( 'show_after_post' => 'none' ), 'post_types' => array( 'post' ) ) + $rails, '0 0 0', '' ),
 		);
@@ -410,7 +410,7 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 		foreach ( array( self::PLACES, array( self::META_BLOCK, self::DETAILS_BLOCK ), array( self::DETAILS_BLOCK ) ) as $places ) {
 			$view = $this->view( $on, $places );
 			$this->assertSame( 'row ( tea ) rail', str_replace( 'meta ', '', $this->outline( $view ) ) );
-			$this->assertSame( 'social-share-flat', $view['head'] );
+			$this->assertSame( 'social-share-flat hssb-icons', $view['head'] );
 
 			foreach ( array( $on, array( 'product_summary' => true ) ) as $settings ) {
 				$view = $this->view( array( 'hide_on_customer_pages' => true ) + $settings, $places );

@@ -1,8 +1,6 @@
 const fs = require( 'fs' );
 const { test, expect } = require( '@playwright/test' );
-const { createPublishedPage, login } = require( './helpers/wordpress' );
-
-const SETTINGS_URL = '/wp-admin/options-general.php?page=zm_shbt_opt';
+const { SETTINGS_URL, createPublishedPage, exportSettings, importSettings, login, saveSettings } = require( './helpers/wordpress' );
 
 test.describe( 'Share options', () => {
 	test( 'applies the button style and restores it from an exported file', async ( {
@@ -612,20 +610,6 @@ test.describe( 'Share options', () => {
 	} );
 } );
 
-async function exportSettings( page, path ) {
-	const download = page.waitForEvent( 'download' );
-	await page.getByRole( 'button', { name: 'Export settings' } ).click();
-	await ( await download ).saveAs( path );
-}
-
-async function importSettings( page, path ) {
-	page.once( 'dialog', ( dialog ) => dialog.accept() );
-	const reloaded = page.waitForEvent( 'load' );
-	await page.locator( '#hssb-import-file' ).setInputFiles( path );
-	await reloaded;
-	await expect( page.locator( '#button_size' ) ).toBeVisible();
-}
-
 /**
  * Store a small picture. The page must be one of the block editor, which knows the REST nonce.
  *
@@ -662,13 +646,4 @@ async function selectPicture( page, id ) {
 	await media.locator( `li.attachment[data-id="${ id }"]` ).click();
 	await media.locator( '.media-button-select' ).click();
 	await expect( media ).toHaveCount( 0 );
-}
-
-async function saveSettings( page ) {
-	const response = page.waitForResponse( ( candidate ) =>
-		candidate.url().includes( '/wp-admin/admin-ajax.php' ) &&
-		candidate.request().postData()?.includes( 'zm_sh_save_settings' )
-	);
-	await page.locator( '#submit' ).click();
-	expect( ( await response ).ok() ).toBeTruthy();
 }

@@ -1,11 +1,15 @@
 const { test, expect } = require( '@playwright/test' );
 const {
+	SETTINGS_URL,
 	assertVisibleCanonicalShareButtons,
 	builderStorage,
 	createStoredElementorFixture,
 	createPublishedPage,
+	exportSettings,
+	importSettings,
 	login,
 	saveElementorFixture,
+	saveSettings,
 } = require( './helpers/wordpress' );
 
 test.describe( 'Elementor integration', () => {
@@ -164,6 +168,49 @@ test.describe( 'Elementor integration', () => {
 		await expect( page.locator( `#social-share-${ builderStorage.elementor.settings.iconset }-css` ) ).toHaveCount( 1 );
 		for ( const iconSet of [ 'long-shadows', 'prajin', 'tabler-outline' ] ) {
 			await expect( page.locator( `#social-share-${ iconSet }-css` ) ).toHaveCount( 0 );
+		}
+	} );
+
+	test( 'loads the styles of the settings for an element that follows them, also after a change', async ( {
+		page,
+	}, testInfo ) => {
+		const original = testInfo.outputPath( 'original.json' );
+		await login( page );
+		const fixture = await createPublishedPage( page, {
+			content: '',
+			title: 'HSSB Elementor element that follows the settings',
+		} );
+		const element = JSON.parse(
+			JSON.stringify( builderStorage.elementor.document_element )
+		);
+		element.id = 'e5a6b7c';
+		element.settings.iconset = 'inherit';
+		await saveElementorFixture( page, fixture, element );
+		await page.goto( SETTINGS_URL );
+		await exportSettings( page, original );
+
+		try {
+			// Elementor stores the list of styles once, when the page is saved or seen for the first time.
+			for ( const [ iconSet, size ] of [ [ 'tabler-outline', 'large' ], [ 'prajin', 'default' ] ] ) {
+				await page.goto( SETTINGS_URL );
+				await page.locator( 'select#iconset' ).selectOption( iconSet );
+				await page.locator( '#button_size' ).selectOption( size );
+				await saveSettings( page );
+
+				await page.goto( fixture.link );
+				const buttons = page.locator( '.zmshbt.in_elementor' );
+				await expect( buttons ).toHaveClass( new RegExp( `\\b${ iconSet }\\b` ) );
+				const styles = await page
+					.locator( 'link[id^="social-share-"], link[id^="hssb-"]' )
+					.evaluateAll( ( links ) => links.map( ( link ) => [ link.id, !! link.closest( 'head' ) ] ) );
+				expect( styles ).toEqual( [
+					[ `social-share-${ iconSet }-css`, true ],
+					...( 'large' === size ? [ [ 'hssb-button-appearance-css', true ] ] : [] ),
+				] );
+			}
+		} finally {
+			await page.goto( SETTINGS_URL );
+			await importSettings( page, original );
 		}
 	} );
 } );

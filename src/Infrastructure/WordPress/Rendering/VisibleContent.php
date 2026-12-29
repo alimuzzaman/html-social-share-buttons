@@ -191,7 +191,8 @@ final class VisibleContent {
 	}
 
 	/**
-	 * The synced patterns that these blocks use, also those inside each other, each once.
+	 * The synced patterns that these blocks use, also those inside each other, each once. Of a draft
+	 * or a pattern with a password WordPress shows nothing, so what stands in it is left out too.
 	 *
 	 * @return array[] Blocks of the synced patterns by post ID.
 	 */
@@ -199,7 +200,7 @@ final class VisibleContent {
 		foreach ( $blocks as $block ) {
 			$id = 'core/block' === $block['blockName'] && isset( $block['attrs']['ref'] ) ? absint( $block['attrs']['ref'] ) : 0;
 			$pattern = $id && ! isset( $found[ $id ] ) ? get_post( $id ) : null;
-			if ( $pattern ) {
+			if ( $pattern && 'wp_block' === $pattern->post_type && 'publish' === $pattern->post_status && '' === $pattern->post_password ) {
 				$found[ $id ] = parse_blocks( $pattern->post_content );
 				$found = self::patterns( $found[ $id ], $found );
 			}

@@ -85,6 +85,15 @@ final class RenderFacade {
 	}
 
 	/**
+	 * The icons that these options print, by the rules of render() and without looking at a post.
+	 */
+	public function iconsFor( array $options ) {
+		$selection = $this->builder->select( $this->mapper->map( $options ) );
+
+		return $this->printedIcons( $selection['iconSet'], $selection['shape'], array_merge( $selection['networks'], $selection['profiles'] ) );
+	}
+
+	/**
 	 * @param ShareContext|null $context Optional explicit render context.
 	 */
 	public function render( array $options, $contextPostId = 0, $context = null ) {
@@ -208,7 +217,16 @@ final class RenderFacade {
 				$result->shape()
 			),
 			$stylesheets,
-			$this->printedIcons( $result ),
+			$this->printedIcons(
+				$iconSet,
+				$result->shape(),
+				array_map(
+					static function ( $button ) {
+						return $button->network();
+					},
+					array_merge( $result->buttons(), $result->profileLinks() )
+				)
+			),
 			! empty( $frontendFeatures ),
 			$frontendFeatures
 		);
@@ -266,22 +284,20 @@ final class RenderFacade {
 		return is_array( $templates ) ? $templates : array();
 	}
 
-	private function printedIcons( $result ) {
-		$iconSet = $result->iconSet();
+	private function printedIcons( $iconSet, $shape, array $networks ) {
 		$printed = array();
-		foreach ( array_merge( $result->buttons(), $result->profileLinks() ) as $button ) {
-			$network = $button->network();
+		foreach ( $networks as $network ) {
 			$networkId = $network->id();
-			$printed[ $iconSet->id() . '_' . $result->shape() . "\0_" . $networkId ] = array(
+			$printed[ $iconSet->id() . '_' . $shape . "\0_" . $networkId ] = array(
 				'id'             => $networkId,
 				'name'           => $network->label(),
 				'class'          => $this->renderer->cssClass( $network ),
-				'image'          => $button->iconFile(),
+				'image'          => $iconSet->iconFile( $networkId ),
 				'url'            => $network->defaultShareTemplate(),
 				'iconset_id'     => $iconSet->id(),
 				'iconset_url'    => $this->assets->setUrl( $iconSet ),
-				'iconset_type'   => $result->shape(),
-				'icon_asset_url' => $this->assets->iconUrl( $iconSet, $result->shape(), $networkId ),
+				'iconset_type'   => $shape,
+				'icon_asset_url' => $this->assets->iconUrl( $iconSet, $shape, $networkId ),
 			);
 		}
 

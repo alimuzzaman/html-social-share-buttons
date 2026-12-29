@@ -354,16 +354,12 @@ final class FrontendController {
 
 		$settings = $this->settings();
 		$detected = $this->withRenderedStyles( $this->detectPostPlacementRequirements( $settings ) );
-		$placements = $this->automaticPlacements( $settings );
+		$automatic = $this->automaticIcons( $settings );
+		$icons = array_merge( array(), ...array_values( $automatic ) );
+		$iconSetIds = $detected['iconsets'] + array_column( $icons, 'iconset_id', 'iconset_id' );
 
-		if ( empty( $placements ) && empty( $detected['iconsets'] ) ) {
+		if ( empty( $iconSetIds ) ) {
 			return;
-		}
-
-		$iconSetIds = $detected['iconsets'];
-		if ( $placements ) {
-			$defaultSetId = $this->iconSets->has( $settings->iconSetId() ) ? $settings->iconSetId() : 'default';
-			$iconSetIds[ $defaultSetId ] = $defaultSetId;
 		}
 
 		foreach ( $iconSetIds as $iconSetId ) {
@@ -382,7 +378,7 @@ final class FrontendController {
 		if (
 			$settings->needsAppearanceStylesheet() ||
 			! empty( $detected['appearance'] ) ||
-			( array_intersect( array( Placement::LEFT, Placement::RIGHT ), $placements ) && array() !== $settings->floatingModifiers() )
+			( array_intersect( array( Placement::LEFT, Placement::RIGHT ), array_keys( $automatic ) ) && array() !== $settings->floatingModifiers() )
 		) {
 			wp_enqueue_style(
 				$this->config->buttonAppearanceStyleHandle(),
@@ -392,8 +388,7 @@ final class FrontendController {
 			);
 		}
 
-		$networkStates = $settings->networkStates();
-		$needsNativeStyle = ( $placements && ! empty( $networkStates['native'] ) ) || ! empty( $detected['native'] );
+		$needsNativeStyle = ! empty( $detected['native'] ) || in_array( 'native', array_column( $icons, 'id' ), true );
 		if ( $needsNativeStyle && '' !== $this->config->nativeShareStylesheet() ) {
 			wp_enqueue_style(
 				'social-share-hssb-native-share',
@@ -402,8 +397,8 @@ final class FrontendController {
 				$this->config->version()
 			);
 		}
-		if ( $this->assets->hasCollectedAssets() ) {
-			$this->assets->enqueueIconStyles( $settings->autoHideEnabled() );
+		if ( $icons || $this->assets->hasCollectedAssets() ) {
+			$this->assets->enqueueIconStyles( $settings->autoHideEnabled(), $icons );
 		}
 	}
 
@@ -721,11 +716,11 @@ final class FrontendController {
 	}
 
 	/**
-	 * The placements that the settings alone put on this page.
+	 * The icons that the settings alone put on this page.
 	 *
-	 * @return string[]
+	 * @return array[] Icons by placement, for each placement that prints any.
 	 */
-	private function automaticPlacements( Settings $settings ) {
+	private function automaticIcons( Settings $settings ) {
 		if ( $this->excluded || ! $this->visibility->allows( $settings, $this->currentPostId() ) || $this->hidesOnThisPage( $settings ) ) {
 			return array();
 		}
@@ -742,13 +737,12 @@ final class FrontendController {
 			$placements[] = Placement::AFTER_CONTENT;
 		}
 
-		return array_filter(
-			$placements,
-			static function ( $placement ) use ( $settings ) {
-				return array() !== $settings->networkStates()
-					|| ( array() !== $settings->profileLinks() && 'none' !== $settings->profileLinkMode( $placement ) );
-			}
-		);
+		$icons = array();
+		foreach ( $placements as $placement ) {
+			$icons[ $placement ] = $this->renderer->iconsFor( $this->placementOptionsFor( $settings, $placement, $placement ) );
+		}
+
+		return array_filter( $icons );
 	}
 
 	private function withRenderedStyles( array $result ) {
@@ -798,10 +792,7 @@ final class FrontendController {
 		$contents = array();
 		if ( has_block( 'core/block', $content ) ) {
 			foreach ( array_keys( VisibleContent::patterns( parse_blocks( $content ) ) ) as $id ) {
-				$pattern = get_post( $id );
-				if ( 'wp_block' === $pattern->post_type && 'publish' === $pattern->post_status && '' === $pattern->post_password ) {
-					$contents[] = $pattern->post_content;
-				}
+				$contents[] = get_post( $id )->post_content;
 			}
 		}
 

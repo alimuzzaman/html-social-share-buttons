@@ -180,7 +180,7 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 = 4.0.2 - 2027-01-12 =
 * **FIX**: Loaded the styles of all buttons in the head on a block theme. The styles of buttons in a header, a template or a synced pattern came at the end, so the page moved while it loaded.
 * **FIX**: Loaded the styles of buttons in a synced pattern in the head on a classic theme too, when the content of a post uses the pattern.
-* **FIX**: Printed the rules that show the icons as a style of WordPress with the name `hssb-icons`. They stood in the footer, away from the other styles.
+* **FIX**: Printed the rules that show the icons as a style of WordPress with the name `hssb-icons`. The head has those of all automatic buttons. They stood in the footer, away from the other styles.
 * **FIX**: Loaded only the icon set that an Elementor element uses. Each element loaded the stylesheets of all six sets. Save an older page again, or click **Clear Files & Data** under **Elementor > Tools**, to get this.
 * **FIX**: Left out the heading and the styles of an automatic placement that has no button. The heading stood there alone.
 * **FIX**: Looked for the picture of a post only when a link uses it, such as the Pinterest link.

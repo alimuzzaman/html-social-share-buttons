@@ -161,9 +161,12 @@ final class AssetCollector {
 	 * they stand beside the stylesheets: in the head when the page was rendered before it, or moved
 	 * there from the footer by WordPress 6.9 and later. WordPress prints a style once, so icons that
 	 * are new after the head get another one.
+	 *
+	 * @param array[] $expected Icons that the page prints later, in the form of printedIcons().
 	 */
-	public function enqueueIconStyles( $autoHideEnabled ) {
-		$css = $this->iconRules( array_diff_key( $this->printedIcons, $this->styledIcons ) );
+	public function enqueueIconStyles( $autoHideEnabled, array $expected = array() ) {
+		$icons = $this->printedIcons + $expected;
+		$css = $this->iconRules( array_diff_key( $icons, $this->styledIcons ) );
 		if ( 0 === $this->iconStyleCount ) {
 			$css .= $this->floatingRules( $autoHideEnabled );
 		}
@@ -176,7 +179,7 @@ final class AssetCollector {
 		wp_register_style( $handle, false, array(), $this->version );
 		wp_enqueue_style( $handle );
 		wp_add_inline_style( $handle, $css );
-		$this->styledIcons = $this->printedIcons;
+		$this->styledIcons += $icons;
 	}
 
 	/**
