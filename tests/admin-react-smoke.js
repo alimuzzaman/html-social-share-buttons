@@ -105,6 +105,14 @@ context.window.zm_sh_react_settings = {
 				preview_url: `/${id}.png`,
 			})),
 		},
+		{
+			id: 'reversed',
+			name: 'Reversed',
+			preview_img: '/reversed.png',
+			preview_size: [244, 104],
+			types: ['square', 'circle'],
+			icons: schemaIconIds.map((id) => ({ id, name: id, preview_url: `/${id}.png` })).reverse(),
+		},
 	],
 	options: Object.assign({}, settingsSchema.default_options, {
 		button_appearance: 'minimal',
@@ -854,6 +862,13 @@ phpGeneratorAction.props.onClick({ currentTarget: { focus() {} } });
 if (!screenNode((props) => props.id === 'copy_shortcode').props.value.includes(`'${lastId}', '${firstId}' );`)) {
 	throw new Error('The code generator should follow the button order.');
 }
+const chosenOrder = sentOrder();
+['reversed', 'bootstrap-solid'].forEach((iconset) => {
+	appInstance.update('iconset', iconset);
+	if (sentOrder() !== chosenOrder) {
+		throw new Error(`The icon set ${iconset} should not change the button order. Got ${sentOrder()}.`);
+	}
+});
 
 // The picture of the icon set has its size from the start, so the page stays still while it loads.
 Object.entries({ button_appearance: 'legacy', button_size: 'default', button_color: 'brand', show_labels: false }).forEach(([name, value]) => appInstance.update(name, value));

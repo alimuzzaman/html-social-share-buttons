@@ -1,29 +1,34 @@
 import { createButtonOrder } from '../../admin/button-order';
+import { activeIconSet } from './appearance';
 import { networkLabels } from './block-data';
 
 const ButtonOrder = createButtonOrder( window.wp.element );
 
 /**
- * The panel that moves the buttons of one block.
+ * The panel that moves the buttons of one block. A network without an icon, such
+ * as one of an add-on that is off now, has no button. It keeps its place.
  *
- * @param {Object}                   localized Editor data.
- * @param {string[]}                 selected  Networks of the block, in their order.
- * @param {function(string[]): void} onChange  Receives the networks in the new order.
+ * @param {Object} localized Editor data.
+ * @param {Object} props     Properties of the block's edit function.
  * @return {Object|null} Element, or nothing when there is nothing to move.
  */
-export function orderPanel( localized, selected, onChange ) {
+export function orderPanel( localized, props ) {
 	const el = window.wp.element.createElement;
 	const { __, sprintf } = window.wp.i18n;
 	const title = __( 'Button order', 'html-social-share-buttons' );
 	const labels = networkLabels( localized );
+	const selected = props.attributes.icons || [];
+	const { icons, shape } = activeIconSet( localized, props.attributes );
+	const hasButton = ( id ) => icons[ id ] && icons[ id ][ shape ];
+	const shown = selected.filter( hasButton );
 
-	return selected.length < 2
+	return shown.length < 2
 		? null
 		: el(
 				window.wp.components.PanelBody,
 				{ key: 'order', title, initialOpen: false },
 				el( ButtonOrder, {
-					items: selected.map( ( id ) => ( { id, name: labels[ id ] || id } ) ),
+					items: shown.map( ( id ) => ( { id, name: labels[ id ] || id } ) ),
 					label: title,
 					names: {
 						earlier: ( name ) =>
@@ -48,7 +53,12 @@ export function orderPanel( localized, selected, onChange ) {
 							),
 					},
 					vertical: true,
-					onChange,
+					onChange( order ) {
+						const next = order.slice();
+						props.setAttributes( {
+							icons: selected.map( ( id ) => ( hasButton( id ) ? next.shift() : id ) ),
+						} );
+					},
 				} )
 		  );
 }

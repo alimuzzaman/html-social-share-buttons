@@ -215,7 +215,7 @@ import { networks } from '../shared/networks';
 							} ),
 						]
 					),
-					orderPanel( localized, selected, ( icons ) => props.setAttributes( { icons } ) ),
+					orderPanel( localized, props ),
 					stylePanel( localized, props )
 				),
 				el(
