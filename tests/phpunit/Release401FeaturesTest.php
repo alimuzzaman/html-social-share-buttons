@@ -150,17 +150,19 @@ final class Release401FeaturesTest extends WP_UnitTestCase {
 	 * A site can keep a private note out of the text that its theme prints.
 	 */
 	public function testAListSaysOnlyWhatItsPageShows(): void {
-		// None of the lists has a post, and WordPress shows them all the same.
+		// The category and the post type have no post, and WordPress shows their lists all the same.
 		register_post_type( 'hssb_book', array( 'public' => true, 'has_archive' => true, 'description' => 'Books. SECRET' ) );
 		$categoryId = self::factory()->category->create( array( 'description' => 'Fish. SECRET' ) );
 		$authorId = self::factory()->user->create( array( 'description' => 'Writes. SECRET' ) );
+		$this->post( array( 'post_author' => $authorId ) );
 		$lists = array(
 			'term_description'              => array( get_term_link( $categoryId ), 'Fish.' ),
 			'get_the_author_description'    => array( get_author_posts_url( $authorId ), 'Writes.' ),
 			'get_the_post_type_description' => array( get_post_type_archive_link( 'hssb_book' ), 'Books.' ),
 		);
-		$hide = static function ( $text ) {
-			return str_replace( 'SECRET', '', $text );
+		// WordPress tells a filter for the author which ID was asked for. A theme names none.
+		$hide = static function ( $text, $id = 0, $askedId = false ) {
+			return $askedId ? $text : str_replace( 'SECRET', '', $text );
 		};
 		// The template of a block theme runs before the head and can end with the post of another author.
 		add_action(
@@ -171,9 +173,11 @@ final class Release401FeaturesTest extends WP_UnitTestCase {
 		);
 		foreach ( $lists as $filter => list( $url, $expected ) ) {
 			$this->assertSame( $expected . ' SECRET', $this->tagsAt( $url )['og:description'], $filter );
-			$this->assertFalse( is_404() || have_posts() );
+			$this->assertSame( 'get_the_author_description' === $filter, have_posts() );
+			$this->assertFalse( is_404() );
+			$this->assertSame( 1, $GLOBALS['authordata']->ID );
 			foreach ( array( $filter, 'get_the_archive_description' ) as $hook ) {
-				add_filter( $hook, $hide );
+				add_filter( $hook, $hide, 10, 'get_the_author_description' === $hook ? 3 : 1 );
 				$this->assertSame( $expected, $this->tagsAt( $url )['og:description'], "$filter, $hook" );
 				remove_filter( $hook, $hide );
 			}
@@ -181,6 +185,16 @@ final class Release401FeaturesTest extends WP_UnitTestCase {
 			$this->assertArrayNotHasKey( 'og:description', $this->tagsAt( $url ), $filter );
 			remove_filter( 'get_the_archive_description', '__return_null' );
 		}
+	}
+
+	public function testTheBiographyOfAMemberWithoutAPublicPostStaysPrivate(): void {
+		$authorId = self::factory()->user->create( array( 'display_name' => 'Ann', 'description' => 'Writes daily.' ) );
+		$this->post( array( 'post_author' => $authorId, 'post_status' => 'private' ) );
+		$url = get_author_posts_url( $authorId );
+		$this->assertEquals( $this->listTags( 'Ann', '', $url ), $this->tagsAt( $url ) );
+		$this->assertFalse( is_404() );
+		$this->post( array( 'post_author' => $authorId ) );
+		$this->assertEquals( $this->listTags( 'Ann', 'Writes daily.', $url ), $this->tagsAt( $url ) );
 	}
 
 	/**
