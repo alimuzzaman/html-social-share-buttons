@@ -5,7 +5,7 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 3.13.0 has a list that puts the buttons in the order you want, for the whole
+Version 3.9.4 has a list that puts the buttons in the order you want, for the whole
 site or for one block. Saving the settings no longer changes the order. Existing sites
 keep their current output.
 

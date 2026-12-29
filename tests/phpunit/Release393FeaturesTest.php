@@ -11,7 +11,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Widget\ShareWidg
 // The classes in it that stand in for Elementor.
 require_once __DIR__ . '/ElementorStorageContractTest.php';
 
-final class Release3120FeaturesTest extends WP_UnitTestCase {
+final class Release393FeaturesTest extends WP_UnitTestCase {
 	const NAME = 'Müsli & 50 % off';
 	const ENCODED_NAME = 'M%C3%BCsli%20%26%2050%20%25%20off';
 	const SITE = array(

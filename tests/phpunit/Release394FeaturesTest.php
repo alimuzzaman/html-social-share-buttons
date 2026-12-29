@@ -16,7 +16,7 @@ require_once __DIR__ . '/WpBakeryIntegrationContractTest.php';
 /**
  * @group ajax
  */
-final class Release3130FeaturesTest extends WP_Ajax_UnitTestCase {
+final class Release394FeaturesTest extends WP_Ajax_UnitTestCase {
 	const SITE = array(
 		'title'           => 'Share',
 		'iconset'         => 'flat',
