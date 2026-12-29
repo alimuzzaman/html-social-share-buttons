@@ -150,7 +150,7 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 
 == Changelog ==
 
-= 3.12.0 - 2027-01-26 =
+= 3.12.0 - 2027-01-04 =
 * **FEATURE**: Added a campaign name for share links. With a name, each link adds the tags `utm_source`, `utm_medium` and `utm_campaign` to the address it shares, so your statistics show which button brought a visitor. Without a name, nothing changes.
 * **FEATURE**: While a campaign name is set, the shared address leaves out the `utm_` tags and the ad click IDs that a visitor arrived with.
 
