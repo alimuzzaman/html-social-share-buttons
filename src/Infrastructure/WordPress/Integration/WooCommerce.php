@@ -22,7 +22,14 @@ final class WooCommerce {
 	 * another plugin has its own. Its address holds the key that opens the order.
 	 */
 	public static function isCustomerPage() {
-		foreach ( array( 'is_cart', 'is_checkout', 'is_order_received_page', 'is_account_page' ) as $isPage ) {
+		if ( function_exists( 'is_order_received_page' ) && is_order_received_page() ) {
+			return true;
+		}
+		// With a cart in the footer, or the cart page among the results, WooCommerce calls a list of posts the cart too.
+		if ( is_archive() || is_search() ) {
+			return false;
+		}
+		foreach ( array( 'is_cart', 'is_checkout', 'is_account_page' ) as $isPage ) {
 			if ( function_exists( $isPage ) && $isPage() ) {
 				return true;
 			}
