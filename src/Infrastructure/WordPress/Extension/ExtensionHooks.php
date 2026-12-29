@@ -53,7 +53,7 @@ final class ExtensionHooks {
 
 	/**
 	 * @param array         $tags Tag name => content. An empty array prints nothing.
-	 * @param \WP_Post|null $post The shared post, or null for a home page of latest posts.
+	 * @param \WP_Post|null $post The shared post, or null for a list of posts without a page of its own.
 	 */
 	public function socialPreviewTags( array $tags, $post ) {
 		$filtered = apply_filters( self::SOCIAL_PREVIEW_TAGS, $tags, $post );

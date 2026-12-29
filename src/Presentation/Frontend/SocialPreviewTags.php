@@ -4,6 +4,7 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend;
 
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\ExtensionHooks;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\WooCommerce;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\PostShareDetails;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ShareContextFactory;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\VisibleContent;
@@ -76,27 +77,40 @@ final class SocialPreviewTags {
 	}
 
 	private function tags() {
-		$object = is_singular() || is_home() ? get_queried_object() : null;
-		$post = $object instanceof \WP_Post && $this->isPublic( $object ) ? $object : null;
+		$post = $this->post();
 		$isHome = is_front_page();
-		if ( ! $post && ! ( $isHome && is_home() ) ) {
+		$listing = $post ? array() : $this->listOfPosts();
+		if ( ! $post && ! $listing && ! ( $isHome && is_home() ) ) {
 			return array();
 		}
 
-		$image = $post ? $this->image( $post ) : array();
+		$image = $this->image( $post, $listing );
 		$tags = array_merge(
 			array(
-				'og:type'        => $isHome || is_home() || is_page() ? 'website' : 'article',
+				'og:type'        => $isHome || is_page() || ! is_singular() ? 'website' : 'article',
 				'og:site_name'   => $this->text( get_bloginfo( 'name' ) ),
-				'og:title'       => $this->title( $post, $isHome ),
-				'og:description' => $this->description( $post, $isHome ),
-				'og:url'         => $this->url( $post ),
+				'og:title'       => $listing ? $this->text( $listing['title'] ) : $this->title( $post, $isHome ),
+				'og:description' => $listing ? $this->firstWords( $listing['text'] ) : $this->description( $post, $isHome ),
+				'og:url'         => $listing ? $listing['url'] : $this->url( $post ),
 			),
 			$image,
 			array( 'twitter:card' => $image ? 'summary_large_image' : 'summary' )
 		);
 
 		return $this->extensions->socialPreviewTags( $tags, $post );
+	}
+
+	/**
+	 * The post that the page shows, or the page chosen for the latest posts or for the shop.
+	 */
+	private function post() {
+		$post = is_singular() || is_home() ? get_queried_object() : null;
+		$shopId = WooCommerce::shopPageId();
+		if ( $shopId ) {
+			$post = get_post( $shopId );
+		}
+
+		return $post instanceof \WP_Post && $this->isPublic( $post ) ? $post : null;
 	}
 
 	/**
@@ -107,6 +121,40 @@ final class SocialPreviewTags {
 		$status = 0 < $post->ID ? get_post_status_object( (string) get_post_status( $post ) ) : null;
 
 		return $status && $status->public;
+	}
+
+	/**
+	 * What a category, an author or another list says about itself. The results of a search, and
+	 * the posts of one day, month or year, have nothing to say and no address that fits.
+	 *
+	 * @return array `title`, `text`, `url` and `image` (attachment ID), or an empty array.
+	 */
+	private function listOfPosts() {
+		$object = is_search() || is_date() ? null : get_queried_object();
+		$title = '';
+		$url = '';
+		$imageId = 0;
+		if ( $object instanceof \WP_Term && ( is_category() || is_tag() || is_tax() ) ) {
+			$title = single_term_title( '', false );
+			$url = get_term_link( $object );
+			// WooCommerce keeps the picture of a category or a brand here.
+			$imageId = (int) get_term_meta( $object->term_id, 'thumbnail_id', true );
+		} elseif ( $object instanceof \WP_Post_Type && is_post_type_archive() ) {
+			$title = post_type_archive_title( '', false );
+			$url = get_post_type_archive_link( $object->name );
+		} elseif ( $object instanceof \WP_User && is_author() ) {
+			$title = $object->display_name;
+			$url = get_author_posts_url( $object->ID );
+		}
+
+		return is_string( $url ) && '' !== $url
+			? array(
+				'title' => $title,
+				'text'  => $object->description,
+				'url'   => $url,
+				'image' => $imageId,
+			)
+			: array();
 	}
 
 	private function title( $post, $isHome ) {
@@ -128,42 +176,51 @@ final class SocialPreviewTags {
 			return $tagline;
 		}
 		$excerpt = $this->text( strip_shortcodes( $post->post_excerpt ) );
-		// The page chosen for the latest posts does not show its own content.
-		if ( '' !== $excerpt || is_home() ) {
+		// The page chosen for the latest posts or for the shop does not always show its own content.
+		if ( '' !== $excerpt || ! is_singular() ) {
 			return $excerpt;
 		}
 
-		// The content can stop inside a script or a style. Without an end, its code would count as text.
-		return wp_trim_words( $this->text( strip_shortcodes( VisibleContent::html( $post ) ) . '</script></style>' ), 30, '…' );
+		return $this->firstWords( VisibleContent::html( $post ) );
 	}
 
-	private function image( $post ) {
-		$shareImage = PostShareDetails::get( $post->ID, PostShareDetails::IMAGE );
+	/**
+	 * The text can stop inside a script or a style. Without an end, its code would count as text.
+	 */
+	private function firstWords( $html ) {
+		return wp_trim_words( $this->text( strip_shortcodes( $html ) . '</script></style>' ), 30, '…' );
+	}
+
+	private function image( $post, array $listing ) {
+		$shareImage = $post ? PostShareDetails::get( $post->ID, PostShareDetails::IMAGE ) : '';
 		if ( '' !== $shareImage ) {
 			return array( 'og:image' => $shareImage );
 		}
-		$imageId = '' !== $post->post_password ? 0 : (int) get_post_thumbnail_id( $post );
+		$imageId = $listing ? $listing['image'] : 0;
+		if ( $post && '' === $post->post_password ) {
+			$imageId = $this->contexts->imageId( $post->ID );
+		}
 		$source = $imageId ? wp_get_attachment_image_src( $imageId, 'large' ) : false;
-		if ( ! is_array( $source ) || empty( $source[0] ) ) {
-			// The page chosen for the latest posts does not show its own content.
-			$contentImage = is_home() ? array() : $this->contexts->contentImage( $post->ID );
-			if ( ! $contentImage ) {
-				return array();
+		if ( is_array( $source ) && ! empty( $source[0] ) ) {
+			$image = array( 'og:image' => $source[0] );
+			if ( ! empty( $source[1] ) && ! empty( $source[2] ) ) {
+				$image['og:image:width'] = (int) $source[1];
+				$image['og:image:height'] = (int) $source[2];
 			}
+			$image['og:image:alt'] = $this->text( get_post_meta( $imageId, '_wp_attachment_image_alt', true ) );
 
+			return $image;
+		}
+		// The page chosen for the latest posts or for the shop does not always show its own content.
+		$contentImage = $post && is_singular() ? $this->contexts->contentImage( $post->ID ) : array();
+		if ( $contentImage ) {
 			return array(
 				'og:image'     => $contentImage['url'],
 				'og:image:alt' => $this->text( $contentImage['alt'] ),
 			);
 		}
-		$image = array( 'og:image' => $source[0] );
-		if ( ! empty( $source[1] ) && ! empty( $source[2] ) ) {
-			$image['og:image:width'] = (int) $source[1];
-			$image['og:image:height'] = (int) $source[2];
-		}
-		$image['og:image:alt'] = $this->text( get_post_meta( $imageId, '_wp_attachment_image_alt', true ) );
 
-		return $image;
+		return array_filter( array( 'og:image' => $this->contexts->defaultImage() ) );
 	}
 
 	private function url( $post ) {

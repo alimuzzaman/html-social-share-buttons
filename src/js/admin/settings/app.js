@@ -39,7 +39,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		{ syntax: '%%title%%', label: text('postTitle', 'Post title'), description: text('postTitleDescription', 'The title of the shared post') },
 		{ syntax: '%%permalink%%', label: text('permalink', 'Permalink'), description: text('permalinkDescription', 'The canonical post URL') },
 		{ syntax: '%%description%%', label: text('postDescription', 'Share text or site tagline'), description: text('postDescriptionHelp', 'The post\'s own share text, or the tagline from Settings > General') },
-		{ syntax: '%%imageurl%%', label: text('imageUrl', 'Image URL'), description: text('imageUrlDescription', 'The share image, featured image or first content image of the post') }
+		{ syntax: '%%imageurl%%', label: text('imageUrl', 'Image URL'), description: text('imageUrlDescription', 'The share image, featured image or first content image of the post, or the default share image') }
 	];
 	var defaults = {
 		title: text('defaultTitle', 'Share this with your friends'),
@@ -70,6 +70,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		nofollow: 0,
 		use_browser_url: 0,
 		campaign_name: '',
+		default_share_image: '',
 		post_types: [],
 		mobile_floating_style: 'inline',
 		floating_position: 'upper',
@@ -109,6 +110,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 	var settingsComponents = createSettingsComponents({
 		createElement: e,
 		SelectControl: SelectControl,
+		TextControl: wp.components.TextControl,
 		ToggleControl: ToggleControl,
 		text: text,
 		toBoolean: toBoolean,
@@ -332,6 +334,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'mobile_floating_style':
 				case 'floating_position':
 				case 'campaign_name':
+				case 'default_share_image':
 					nextOptions[path] = value;
 					break;
 				case 'post_types':

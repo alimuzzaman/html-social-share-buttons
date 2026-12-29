@@ -80,6 +80,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 			'nofollow'                 => true,
 			'open_in_popup'            => true,
 			'social_preview_tags'      => true,
+			'default_share_image'      => 'https://example.org/größe%20a.jpg?v=1&w=2',
 			'show_for_logged_out_user' => false,
 			'addon_secret'             => 'not exported',
 		);
@@ -106,7 +107,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 
 	public function testAFileFromAnOlderVersionSetsNewerChoicesToTheirDefaults(): void {
 		$this->_setRole( 'administrator' );
-		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_alignment' => 'right', 'product_summary' => true, 'hide_on_customer_pages' => true, 'campaign_name' => 'New' ) );
+		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_alignment' => 'right', 'product_summary' => true, 'hide_on_customer_pages' => true, 'campaign_name' => 'New', 'default_share_image' => 'https://example.org/new.jpg' ) );
 		$_POST = wp_slash(
 			array(
 				'nonce' => wp_create_nonce( 'zm_sh_admin' ),
@@ -123,6 +124,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		$this->assertArrayNotHasKey( 'product_summary', $stored );
 		$this->assertArrayNotHasKey( 'hide_on_customer_pages', $stored );
 		$this->assertArrayNotHasKey( 'campaign_name', $stored );
+		$this->assertArrayNotHasKey( 'default_share_image', $stored );
 	}
 
 	public function testImportRejectsOtherFilesAndKeepsSettings(): void {

@@ -36,6 +36,7 @@ update_option(
 		'icons'                  => array( 'facebook' => '1', 'x' => '1' ),
 		'profile_links'          => array( 'facebook' => 'https://www.facebook.com/example' ),
 		'social_preview_tags'    => true,
+		'default_share_image'    => 'https://example.org/default.jpg',
 		'floating_position'      => 'bottom',
 		'support_floor_extension' => 'retained',
 	)

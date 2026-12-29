@@ -62,6 +62,9 @@ final class SettingsAssetEnqueuer {
 			)
 		);
 
+		if ( current_user_can( 'upload_files' ) ) {
+			wp_enqueue_media();
+		}
 		$asset = $this->assetMetadata( 'admin-react' );
 		$dependencies = array_values(
 			array_unique( array_merge( array( 'jquery', 'wp-components', 'wp-element' ), $asset['dependencies'] ) )

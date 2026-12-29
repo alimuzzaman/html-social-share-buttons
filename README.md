@@ -5,18 +5,22 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 4.0.0 adds profile links for Instagram, YouTube, TikTok, GitHub and an RSS feed.
-The number follows 3.9.4 and marks no break. Existing sites keep their current output.
+Version 4.0.1 adds a default share image, a button that takes images from the media library,
+and social preview tags for categories, tags, author pages and the WooCommerce shop. Sites
+that have the preview tags on get them on those lists. Buttons and pages look the same as before.
 
 ## Features
 
 - Facebook, X, LinkedIn, Pinterest, Telegram, Bluesky, WhatsApp, Reddit, Threads,
   Mastodon, LINE, Microsoft Teams, and email share actions, plus optional Copy link and Native share
   buttons.
-- Optional social preview tags from the share title, text and image of a post. They
-  stay off while an SEO plugin or Jetpack prints its own.
-- A share image for each post: its own share image field, its featured image, or
-  the first image in its content.
+- Optional social preview tags from the share title, text and image of a post, and from
+  the name and description of a category, tag, author or post type. They stay off while
+  an SEO plugin or Jetpack prints its own.
+- A share image for each post: its own share image field, its featured image, the first
+  image in its content, or the default share image of the site.
+- Links in the editor to the Facebook Sharing Debugger and the LinkedIn Post Inspector,
+  which show the preview of a published post.
 - Optional small share window for desktop visitors, with a normal new tab on touch
   devices and without JavaScript.
 - Optional campaign name. Share links then add `utm_source`, `utm_medium` and

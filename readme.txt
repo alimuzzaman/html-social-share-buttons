@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 4.0.0
+Stable tag: 4.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,8 +34,8 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * Bootstrap Solid default for new sites alongside Tabler Outline, Flat, Long Shadow, Prajin, and retained Legacy Default.
 * Four heights for the floating rails, and options to hide them on small screens or show them only on single posts and pages.
 * On WooCommerce product pages, an optional row under the product summary. Automatic buttons can stay off the cart, checkout and account pages.
-* A share title, text and image for each post, set in the editor.
-* Optional social preview tags (Open Graph and X card), so Facebook and LinkedIn show the right title, text and image. They stay off while an SEO plugin prints its own.
+* A share title, text and image for each post, set in the editor, and a default share image for pages without one.
+* Optional social preview tags (Open Graph and X card), so Facebook and LinkedIn show the right title, text and image. Posts, pages, categories, tags, author pages and the WooCommerce shop have them. They stay off while an SEO plugin prints its own.
 * Optional small share window, so visitors stay on your page.
 * Optional campaign name for share links, so your statistics show which button brought a visitor.
 * Button size, gray buttons with brand color on hover, optional network names, and alignment to the left, center or right. Set them once for the whole site, or choose them for one block, shortcode, widget or builder element.
@@ -92,19 +92,27 @@ Mastodon uses Mastodon's official zero-tracking browser router (`share.joinmasto
 
 = Can I change the title or image that is shared for one post? =
 
-Yes. Fill in **Share title**, **Share text** or **Share image URL** in the HTML Social Share box of the post editor. Networks such as Facebook and LinkedIn ignore the text in a share link and read the Open Graph tags of the page. Turn on **Add social preview tags** under **Settings > HTML Social Share** to print those tags from the same fields. If an SEO plugin such as Yoast SEO or Rank Math is active, it already prints them, so set the title and image there.
+Yes. Fill in **Share title**, **Share text** or **Share image URL** in the HTML Social Share box of the post editor. **Choose image** opens your media library. Networks such as Facebook and LinkedIn ignore the text in a share link and read the Open Graph tags of the page. Turn on **Add social preview tags** under **Settings > HTML Social Share** to print those tags from the same fields. If an SEO plugin such as Yoast SEO or Rank Math is active, it already prints them, so set the title and image there.
 
 Without a share text or an excerpt, the description is the start of the content. Blocks that may be hidden from visitors are skipped. Those are blocks of other plugins, and blocks with custom CSS, an extra CSS class or a setting that another plugin added. If a membership plugin hides the whole post, or all of it after a teaser, write a share text or an excerpt for it.
 
 = Which image do Pinterest and link previews use? =
 
-The **Share image URL** of the post. If it is empty, they use the featured image, and then the first image in the content. Images with a width or height set under 100 pixels are skipped, and so are shortcodes and blocks that may be hidden from visitors. Those are blocks of other plugins, and blocks with custom CSS, an extra CSS class or a setting that another plugin added.
+The **Share image URL** of the post. If it is empty, they use the featured image, then the first image in the content, and then the **Default share image URL** from **Settings > HTML Social Share**. Images in the content with a width or height set under 100 pixels are skipped, and so are shortcodes and blocks that may be hidden from visitors. Those are blocks of other plugins, and blocks with custom CSS, an extra CSS class or a setting that another plugin added.
 
 If a membership plugin hides a whole post, or all of it after a teaser, give that post a share image or a featured image. The share buttons cannot see that the content is private and may name an image from it.
 
+= What do Facebook and LinkedIn show for a category, an author page or the shop? =
+
+With **Add social preview tags** on, they get its name, its description and an image. The description is the text that you typed for the category, the tag or the author. A product category has the picture that you gave it in WooCommerce. The shop has the share title, text and image of its page. The other lists have the **Default share image URL**.
+
+WooCommerce 11.4 and later print preview tags too. They keep the tags of this plugin and add what is missing, such as the price of a product.
+
+Search results and the lists of one day, month or year get no tags.
+
 = Facebook still shows the old title or image. What can I do? =
 
-Facebook and LinkedIn keep a copy of the page. Open the page in the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) or the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) to make them read it again.
+Facebook and LinkedIn keep a copy of the page. The HTML Social Share box in the editor of a published post has links to the Facebook Sharing Debugger and the LinkedIn Post Inspector. These tools show the copy and read the page again. A click opens them with the address of your post, and they ask you to log in. For any other page, type its address in the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) or the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/).
 
 = Can I see in my statistics which button brought a visitor? =
 
@@ -165,6 +173,13 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 
 == Changelog ==
 
+= 4.0.1 - 2027-01-10 =
+* **FEATURE**: Added **Default share image URL** to the settings. The Pinterest button and the social preview tags use it for a page without a share image, a featured image and an image in its content.
+* **FEATURE**: Added social preview tags to the lists of a category, tag, author or post type, and to the WooCommerce shop. A site with **Add social preview tags** on gets them with this update.
+* **FEATURE**: Added a **Choose image** button to the settings and to the HTML Social Share box in the editor. It opens the media library.
+* **FEATURE**: Added links to the Facebook Sharing Debugger and the LinkedIn Post Inspector to the box of a published post. These tools show the link preview and read the page again.
+* **FIX**: Gave the page of a picture in the media library that picture in its Pinterest link and its preview tags. Both had no image.
+
 = 4.0.0 - 2027-01-08 =
 * **FEATURE**: Added profile links for Instagram, YouTube, TikTok, GitHub and an RSS feed, with icons in all six icon sets. Type an address under **Social profile links** in the settings or in the HTML Social Links block. An empty field prints nothing.
 * **FEATURE**: Added a note under an address field when the chosen icon set has no icon for that network. The page leaves such a link out, and the settings did not say so.
@@ -201,15 +216,12 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **FIX**: Found the right image of a post for Pinterest links and social preview tags when its description holds a `>` sign, or when two of its attributes have no space between them. They named another image or none.
 * **FIX**: Returned no image for a password-protected post from the old `zm_sh_filters::image_url()` function. The plugin does not use it, but an old theme may.
 
-= 3.9.0 - 2026-12-29 =
-* **FEATURE**: Added a position for the floating rails: near the top, upper third (as before), middle, or near the bottom.
-* **FEATURE**: Added a choice to hide the floating rails on screens 600px and narrower. Buttons above and below the content stay.
-* **FEATURE**: Added an option to show the floating rails only on single posts and pages, off by default. It takes them off the blog page, archives, the WooCommerce shop page, search results and 404 pages.
-* **FIX**: Pinterest links have an image again when a post has no share image and no featured image. They name the first image in its content, as they did before 3.0.0. Social preview tags use the same image. Small images, shortcodes, blocks of other plugins and blocks that may be hidden from visitors are skipped.
-
-See `changelog.txt` for 3.8.0 and earlier release history.
+See `changelog.txt` for 3.9.0 and earlier release history.
 
 == Upgrade Notice ==
+
+= 4.0.1 =
+Adds a default share image, a button that takes images from the media library, and social preview tags for categories, tags, author pages and the WooCommerce shop. If you have the preview tags on, those lists get them with this update. The buttons look the same as before.
 
 = 4.0.0 =
 Adds profile links for Instagram, YouTube, TikTok, GitHub and your RSS feed. A link shows only after you type its address. The first number changed, but this is a small update: nothing was removed, and an update alone changes nothing on your site.
@@ -225,6 +237,3 @@ Adds a row of buttons under the product summary of WooCommerce, and a choice to 
 
 = 3.9.1 =
 Gives each block, shortcode, widget and builder element its own size, color, network names and alignment, and adds an alignment for the whole site. Shows the buttons in the block editor again with the appearances Minimal, Framed and Soft shadow.
-
-= 3.9.0 =
-Lets you move the floating buttons, hide them on phones, or show them only on single posts and pages. Pinterest links use the first image in the content when a post has no share image or featured image.

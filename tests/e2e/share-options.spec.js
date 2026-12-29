@@ -456,6 +456,73 @@ test.describe( 'Share options', () => {
 		}
 	} );
 
+	test( 'takes share images from the media library and describes a category', async ( { page, browser, baseURL } ) => {
+		test.setTimeout( 90_000 );
+		await login( page );
+		const fixture = await createPublishedPage( page, {
+			title: 'HSSB share image fixture',
+			content: '<!-- wp:paragraph --><p>Fixture</p><!-- /wp:paragraph -->[zm_sh_btn icons="pinterest"]',
+		} );
+		const sitePicture = await uploadPicture( page, 'hssb-site.png' );
+		const ownPicture = await uploadPicture( page, 'hssb-own.png' );
+		const context = await browser.newContext( { baseURL } );
+		const visitor = await context.newPage();
+		const pinterest = visitor.locator( '.zmshbt a.pinterest' ).first();
+
+		await page.goto( SETTINGS_URL );
+		const field = page.getByLabel( 'Default share image URL', { exact: true } );
+		const tags = page.getByLabel( 'Add social preview tags', { exact: true } );
+		await expect( field ).toHaveValue( '' );
+		await page.getByRole( 'button', { name: 'Choose image', exact: true } ).click();
+		await selectPicture( page, sitePicture.id );
+		await expect( field ).toHaveValue( sitePicture.url );
+		// The picture follows a finished address, and an address without a picture shows none.
+		const picture = page.locator( '.zm_image_input img' );
+		await expect( picture ).toHaveAttribute( 'src', sitePicture.url );
+		await expect( picture ).toBeVisible();
+		const missing = page.waitForResponse( ( response ) => response.url().endsWith( '/hssb-missing.png' ) );
+		await field.fill( new URL( '/hssb-missing.png', sitePicture.url ).href );
+		await expect( picture ).toHaveCount( 0 );
+		await field.blur();
+		await missing;
+		await expect( picture ).toHaveCount( 0 );
+		await field.fill( sitePicture.url );
+		await field.blur();
+		await expect( picture ).toBeVisible();
+		await tags.check();
+		await saveSettings( page );
+		try {
+			await visitor.goto( '/?cat=1' );
+			await expect( visitor.locator( 'meta[property="og:title"]' ) ).toHaveAttribute( 'content', 'Uncategorized' );
+			await expect( visitor.locator( 'meta[property="og:image"]' ) ).toHaveAttribute( 'content', sitePicture.url );
+			await visitor.goto( `/?p=${ fixture.id }` );
+			await expect( pinterest ).toHaveAttribute( 'href', new RegExp( `media=${ encodeURIComponent( sitePicture.url ) }` ) );
+
+			await page.goto( `/wp-admin/post.php?post=${ fixture.id }&action=edit` );
+			const own = page.locator( '#_hssb_share_image' );
+			await own.waitFor( { state: 'attached' } );
+			// The box can be outside the window, so its button is not clicked with the mouse.
+			await page.locator( '#_hssb_share_image + button' ).dispatchEvent( 'click' );
+			await selectPicture( page, ownPicture.id );
+			await expect( own ).toHaveValue( ownPicture.url );
+			const saved = page.waitForResponse( ( response ) =>
+				response.request().method() === 'POST' &&
+				response.url().includes( 'meta-box-loader=1' )
+			);
+			await page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).savePost() );
+			await saved;
+			await visitor.goto( `/?p=${ fixture.id }` );
+			await expect( pinterest ).toHaveAttribute( 'href', new RegExp( `media=${ encodeURIComponent( ownPicture.url ) }` ) );
+			await expect( visitor.locator( 'meta[property="og:image"]' ) ).toHaveAttribute( 'content', ownPicture.url );
+		} finally {
+			await context.close();
+			await page.goto( SETTINGS_URL );
+			await field.fill( '' );
+			await tags.uncheck();
+			await saveSettings( page );
+		}
+	} );
+
 	test( 'inserts a Share Quote block and shares its text', async ( { page } ) => {
 		test.setTimeout( 60_000 );
 		await login( page );
@@ -521,6 +588,44 @@ async function importSettings( page, path ) {
 	await page.locator( '#hssb-import-file' ).setInputFiles( path );
 	await reloaded;
 	await expect( page.locator( '#button_size' ) ).toBeVisible();
+}
+
+/**
+ * Store a small picture. The page must be one of the block editor, which knows the REST nonce.
+ *
+ * @param {import('@playwright/test').Page} page Browser page.
+ * @param {string}                          name File name.
+ * @return {Promise<{id: number, url: string}>} The attachment and the address of its file.
+ */
+async function uploadPicture( page, name ) {
+	return page.evaluate( async ( filename ) => {
+		const canvas = document.createElement( 'canvas' );
+		canvas.width = 60;
+		canvas.height = 40;
+		canvas.getContext( '2d' ).fillRect( 0, 0, 60, 20 );
+		const file = await new Promise( ( resolve ) => canvas.toBlob( resolve, 'image/png' ) );
+		const response = await fetch( `${ window.location.origin }/wp-json/wp/v2/media`, {
+			method: 'POST',
+			headers: {
+				'Content-Disposition': `attachment; filename="${ filename }"`,
+				'Content-Type': 'image/png',
+				'X-WP-Nonce': window.wpApiSettings.nonce,
+			},
+			body: file,
+		} );
+		const body = await response.json();
+
+		return { id: body.id, url: body.source_url };
+	}, name );
+}
+
+async function selectPicture( page, id ) {
+	// WordPress opens the tab that the user saw last.
+	const media = page.locator( '.media-modal:visible' );
+	await media.getByRole( 'tab', { name: 'Media Library' } ).click();
+	await media.locator( `li.attachment[data-id="${ id }"]` ).click();
+	await media.locator( '.media-button-select' ).click();
+	await expect( media ).toHaveCount( 0 );
 }
 
 async function saveSettings( page ) {

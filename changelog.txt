@@ -1,5 +1,12 @@
 HTML Social Share Buttons historical changelog
 
+= 4.0.1 - 2027-01-10 =
+* **FEATURE**: Added **Default share image URL** to the settings. The Pinterest button and the social preview tags use it for a page without a share image, a featured image and an image in its content.
+* **FEATURE**: Added social preview tags to the lists of a category, tag, author or post type, and to the WooCommerce shop. A site with **Add social preview tags** on gets them with this update.
+* **FEATURE**: Added a **Choose image** button to the settings and to the HTML Social Share box in the editor. It opens the media library.
+* **FEATURE**: Added links to the Facebook Sharing Debugger and the LinkedIn Post Inspector to the box of a published post. These tools show the link preview and read the page again.
+* **FIX**: Gave the page of a picture in the media library that picture in its Pinterest link and its preview tags. Both had no image.
+
 = 4.0.0 - 2027-01-08 =
 * **FEATURE**: Added profile links for Instagram, YouTube, TikTok, GitHub and an RSS feed, with icons in all six icon sets. Type an address under **Social profile links** in the settings or in the HTML Social Links block. An empty field prints nothing.
 * **FEATURE**: Added a note under an address field when the chosen icon set has no icon for that network. The page leaves such a link out, and the settings did not say so.

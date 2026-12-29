@@ -373,6 +373,7 @@ if (appInstance.state.options.button_appearance !== 'framed') {
 	[ 'button_size', 'large' ], [ 'button_color', 'mono' ], [ 'button_alignment', 'center' ], [ 'show_labels', true ],
 	[ 'mobile_floating_style', 'hidden' ], [ 'floating_position', 'bottom' ], [ 'floating_singular_only', true ],
 	[ 'product_summary', true ], [ 'hide_on_customer_pages', true ], [ 'campaign_name', 'Share buttons' ],
+	[ 'default_share_image', 'https://example.org/share.jpg' ],
 ].forEach(([key, value]) => {
 	nodes.find((node) => node.props && node.props.name === `zm_shbt_fld[${key}]`).props.onChange(value);
 	if (appInstance.state.options[key] !== value) {
@@ -387,6 +388,33 @@ if (!collectNodes(appInstance.render()).some((node) => node.props && node.props.
 }
 if (!styledPreview || !collectText(styledPreview).includes('facebook')) {
 	throw new Error('The live preview should show the size, color and label choices.');
+}
+
+// The media window belongs to users who may upload files. The others type the address.
+const imageField = () => collectNodes(appInstance.render()).find((node) => node.props && node.props.className === 'zm_image_input');
+const chooseButton = () => collectNodes(imageField()).find((node) => node.type === 'button');
+if (chooseButton() || collectNodes(imageField()).find((node) => node.props && node.props.name === 'zm_shbt_fld[default_share_image]').props.type !== 'url') {
+	throw new Error('Without the media window the default image is an address field.');
+}
+const mediaFrames = [];
+context.window.wp.media = (options) => {
+	const frame = { options, on(name, callback) { this[name] = callback; }, open() { mediaFrames.push(this); } };
+	return frame;
+};
+chooseButton().props.onClick();
+mediaFrames[0].state = () => ({ get: () => ({ first: () => ({ toJSON: () => ({ url: 'https://example.org/chosen.jpg', width: 1200 }) }) }) });
+mediaFrames[0].select();
+delete context.window.wp.media;
+if (mediaFrames.length !== 1 || mediaFrames[0].options.library.type !== 'image' || appInstance.state.options.default_share_image !== 'https://example.org/chosen.jpg') {
+	throw new Error('A picture of the media library should fill the address field.');
+}
+const shownPicture = collectNodes(imageField()).find((node) => node.type === 'img');
+if (!shownPicture || shownPicture.props.src !== 'https://example.org/chosen.jpg' || shownPicture.props.alt !== '') {
+	throw new Error('The settings should show the picture behind the address.');
+}
+appInstance.state.options.default_share_image = '';
+if (collectNodes(imageField()).some((node) => node.type === 'img')) {
+	throw new Error('Without an address there is no picture.');
 }
 
 // The choices for WooCommerce show in a shop, or while the stored settings hold one of them.

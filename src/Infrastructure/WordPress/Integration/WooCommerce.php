@@ -18,6 +18,18 @@ final class WooCommerce {
 	}
 
 	/**
+	 * The page behind the list of all products, on that list. A search or a category of products has none.
+	 * Newer versions of WooCommerce make this page the queried object, older ones leave the post type there.
+	 *
+	 * @return int Post ID, or 0.
+	 */
+	public static function shopPageId() {
+		return function_exists( 'wc_get_page_id' ) && is_post_type_archive( 'product' ) && ! is_search() && ! get_queried_object() instanceof \WP_Term
+			? max( 0, (int) wc_get_page_id( 'shop' ) )
+			: 0;
+	}
+
+	/**
 	 * The cart, checkout and account pages. The page after an order is a checkout page, unless
 	 * another plugin has its own. Its address holds the key that opens the order.
 	 */

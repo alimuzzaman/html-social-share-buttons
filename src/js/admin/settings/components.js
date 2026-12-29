@@ -1,6 +1,9 @@
+import { canChooseImage, chooseImage } from '../choose-image';
+
 export function createSettingsComponents(runtime) {
 	var e = runtime.createElement;
 	var SelectControl = runtime.SelectControl;
+	var TextControl = runtime.TextControl;
 	var ToggleControl = runtime.ToggleControl;
 	var text = runtime.text;
 	var toBoolean = runtime.toBoolean;
@@ -226,6 +229,44 @@ export function createSettingsComponents(runtime) {
 		}), props.help ? e('p', { key: 'help', id: helpId, className: 'components-base-control__help' }, props.help) : null]);
 	}
 
+	function ImageInput(props) {
+		// The picture follows a finished address. While somebody types one, it would load each half of it.
+		var state = useState(props.value);
+		var shown = state[0];
+		var show = state[1];
+		return e('div', { className: 'zm_image_input' }, [
+			e(TextControl, {
+				key: 'address',
+				id: props.id,
+				type: 'url',
+				label: props.label,
+				name: props.name,
+				value: props.value,
+				help: props.help,
+				onChange: props.onChange,
+				onBlur: function () { show(props.value); },
+				__nextHasNoMarginBottom: true
+			}),
+			canChooseImage() ? e('button', {
+				key: 'choose',
+				type: 'button',
+				className: 'button button-default',
+				onClick: function () {
+					chooseImage(function (url) {
+						props.onChange(url);
+						show(url);
+					});
+				}
+			}, text('chooseImage', 'Choose image')) : null,
+			shown && shown === props.value ? e('img', {
+				key: 'picture',
+				src: shown,
+				alt: '',
+				onError: function () { show(''); }
+			}) : null
+		]);
+	}
+
 	return {
 		ToggleInput: ToggleInput,
 		ExpandableTogglePanel: ExpandableTogglePanel,
@@ -233,6 +274,7 @@ export function createSettingsComponents(runtime) {
 		SectionHeader: SectionHeader,
 		PlacementInput: PlacementInput,
 		CheckboxInput: CheckboxInput,
+		ImageInput: ImageInput,
 		FrontendJsBadge: FrontendJsBadge,
 	};
 }

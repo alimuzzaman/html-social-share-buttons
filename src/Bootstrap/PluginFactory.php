@@ -73,7 +73,7 @@ final class PluginFactory {
 		$translations = new TranslationLoader( $paths->file(), $config->textDomain() );
 		$visibility = new ViewerVisibilityPolicy();
 		$betterLinks = new BetterLinks( $settings );
-		$contexts = new ShareContextFactory( null, $extensions );
+		$contexts = new ShareContextFactory( null, $extensions, $settings );
 		$facade = $renderer instanceof RenderFacade
 			? $renderer
 			: new RenderFacade(

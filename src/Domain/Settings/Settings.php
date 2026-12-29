@@ -37,6 +37,7 @@ final class Settings {
 	private $productSummary;
 	private $hideOnCustomerPages;
 	private $campaignName;
+	private $defaultShareImage;
 
 	public function __construct(
 		$title,
@@ -70,7 +71,8 @@ final class Settings {
 		$floatingSingularOnly = false,
 		$productSummary = false,
 		$hideOnCustomerPages = false,
-		$campaignName = ''
+		$campaignName = '',
+		$defaultShareImage = ''
 	) {
 		$this->title             = (string) $title;
 		$this->iconSetId         = (string) $iconSetId;
@@ -104,6 +106,7 @@ final class Settings {
 		$this->productSummary         = (bool) $productSummary;
 		$this->hideOnCustomerPages    = (bool) $hideOnCustomerPages;
 		$this->campaignName           = CampaignTags::name( $campaignName );
+		$this->defaultShareImage      = is_string( $defaultShareImage ) ? $defaultShareImage : '';
 	}
 
 	public function title() {
@@ -268,6 +271,13 @@ final class Settings {
 	 */
 	public function campaignName() {
 		return $this->campaignName;
+	}
+
+	/**
+	 * The address of the picture for a page that has none of its own. Empty means no picture.
+	 */
+	public function defaultShareImage() {
+		return $this->defaultShareImage;
 	}
 
 	public function floatingModifiers() {
