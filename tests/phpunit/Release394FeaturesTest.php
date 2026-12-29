@@ -219,6 +219,7 @@ final class Release394FeaturesTest extends WP_Ajax_UnitTestCase {
 		$this->assertSame( array( 'facebook', 'x', 'mail' ), $submit( array( 'icons' => array( 'facebook', 'twitter', 'mail' ) ) + $old ) );
 		$this->assertSame( array( 'mail', 'x', 'facebook', 'linkedin' ), $submit( $old, array( 'linkedin' => true ) ) );
 		$this->assertSame( array( 'mail', 'facebook' ), $submit( $old, array( 'x' => false ) ) );
+		$this->assertSame( array( 'mail', 'facebook', 'linkedin' ), $submit( $old, array( 'x' => false, 'linkedin' => true ) ) );
 		// A new widget, and one that followed the settings so far.
 		$this->assertSame( self::CHOSEN, $submit( array() ) );
 		$this->assertSame( self::CHOSEN, $submit( array_diff_key( $old, array( 'icons' => 1 ) ) ) );

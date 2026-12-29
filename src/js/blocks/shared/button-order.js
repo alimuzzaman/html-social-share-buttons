@@ -1,23 +1,21 @@
 import { createButtonOrder } from '../../admin/button-order';
-import { networks } from './networks';
+import { networkLabels } from './block-data';
 
 const ButtonOrder = createButtonOrder( window.wp.element );
 
 /**
  * The panel that moves the buttons of one block.
  *
- * @param {string[]}                 selected Networks of the block, in their order.
- * @param {function(string[]): void} onChange Receives the networks in the new order.
+ * @param {Object}                   localized Editor data.
+ * @param {string[]}                 selected  Networks of the block, in their order.
+ * @param {function(string[]): void} onChange  Receives the networks in the new order.
  * @return {Object|null} Element, or nothing when there is nothing to move.
  */
-export function orderPanel( selected, onChange ) {
+export function orderPanel( localized, selected, onChange ) {
 	const el = window.wp.element.createElement;
 	const { __, sprintf } = window.wp.i18n;
 	const title = __( 'Button order', 'html-social-share-buttons' );
-	const labels = {};
-	networks( __ ).forEach( ( { id, label } ) => {
-		labels[ id ] = label;
-	} );
+	const labels = networkLabels( localized );
 
 	return selected.length < 2
 		? null

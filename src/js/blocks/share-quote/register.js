@@ -99,7 +99,7 @@ import { networks } from '../shared/networks';
 							} )
 						)
 					),
-					orderPanel( selected, ( icons ) => props.setAttributes( { icons } ) ),
+					orderPanel( localized, selected, ( icons ) => props.setAttributes( { icons } ) ),
 					stylePanel( localized, props )
 				),
 				el(

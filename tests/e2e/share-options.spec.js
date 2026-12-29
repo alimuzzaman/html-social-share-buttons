@@ -151,10 +151,10 @@ test.describe( 'Share options', () => {
 		await page.goto( SETTINGS_URL, { waitUntil: 'domcontentloaded' } );
 		const picture = page.locator( '.button-style-img img' );
 		await expect( picture ).toHaveAttribute( 'src', /preview/ );
-		// Everything else has to be there before the first look.
-		await page.waitForFunction( () => document.fonts.status === 'loaded' && [ ...document.images ].every(
-			( image ) => image.complete || image.closest( '.button-style-img' )
-		) );
+		// Everything else in the form has to be there before the first look.
+		await page.waitForFunction( () => document.fonts.status === 'loaded' && [
+			...document.querySelectorAll( '#wpbody-content img' ),
+		].every( ( image ) => image.complete || image.closest( '.button-style-img' ) ) );
 		const width = () => picture.evaluate( ( image ) => image.naturalWidth );
 		expect( await width() ).toBe( 0 );
 		const before = await page.locator( '#submit' ).boundingBox();
@@ -384,9 +384,10 @@ test.describe( 'Share options', () => {
 	test( 'inserts a Share Quote block and shares its text', async ( { page } ) => {
 		test.setTimeout( 60_000 );
 		await login( page );
+		// WordPress covers the editor of an empty page with a choice of patterns.
 		const fixture = await createPublishedPage( page, {
 			title: 'HSSB quote fixture',
-			content: '',
+			content: '<!-- wp:paragraph --><p>Fixture</p><!-- /wp:paragraph -->',
 		} );
 		await page.goto( `/wp-admin/post.php?post=${ fixture.id }&action=edit` );
 		await page.waitForFunction( () =>

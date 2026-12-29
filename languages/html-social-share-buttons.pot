@@ -339,7 +339,7 @@ msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:260
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:244
-#: src/js/blocks/shared/appearance.js:163
+#: src/js/blocks/shared/appearance.js:161
 msgid "Appearance"
 msgstr ""
 
@@ -563,7 +563,7 @@ msgid "Select the share buttons that should be available in the output."
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:315
-#: src/js/blocks/shared/button-order.js:16
+#: src/js/blocks/shared/button-order.js:17
 msgid "Button order"
 msgstr ""
 
@@ -573,21 +573,21 @@ msgstr ""
 
 #. translators: %s is the social network name.
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:318
-#: src/js/blocks/shared/button-order.js:34
+#: src/js/blocks/shared/button-order.js:32
 #, php-format,js-format
 msgid "Move %s earlier"
 msgstr ""
 
 #. translators: %s is the social network name.
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:320
-#: src/js/blocks/shared/button-order.js:40
+#: src/js/blocks/shared/button-order.js:38
 #, php-format,js-format
 msgid "Move %s later"
 msgstr ""
 
 #. translators: 1: social network name, 2: position, 3: number of buttons.
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:322
-#: src/js/blocks/shared/button-order.js:46
+#: src/js/blocks/shared/button-order.js:44
 #, php-format,js-format
 msgid "%1$s is now button %2$s of %3$s."
 msgstr ""
@@ -926,7 +926,7 @@ msgid "Visit our %s profile"
 msgstr ""
 
 #: src/Presentation/Frontend/HtmlRenderer.php:137
-#: src/js/blocks/shared/appearance.js:119
+#: src/js/blocks/shared/appearance.js:117
 msgid "Share…"
 msgstr ""
 
@@ -1242,12 +1242,12 @@ msgstr ""
 msgid "Quote source"
 msgstr ""
 
-#: src/js/blocks/shared/appearance.js:135
+#: src/js/blocks/shared/appearance.js:133
 msgid "Contact email"
 msgstr ""
 
 #. translators: %s is the social network name.
-#: src/js/blocks/shared/appearance.js:138
+#: src/js/blocks/shared/appearance.js:136
 #, js-format
 msgid "%s profile"
 msgstr ""

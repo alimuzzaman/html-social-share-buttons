@@ -15,8 +15,8 @@ const editorData = {
 	profileLinks: { facebook: 'https://example.com/' },
 };
 
-// Runs a built block script and returns the name and the text of each button in the preview.
-function preview( script, attributes ) {
+// Runs a built block script and returns the name and the text of each button in the preview, or of another element.
+function preview( script, attributes, type = 'a' ) {
 	let edit;
 	const window = {
 		hssbShareBlock: editorData,
@@ -26,8 +26,8 @@ function preview( script, attributes ) {
 			blocks: { registerBlockType: ( name, settings ) => ( { edit } = settings ) },
 			element: {
 				Fragment: 'fragment',
-				createElement: ( type, props, ...children ) =>
-					typeof type === 'function' ? type( props ) : { type, props, children },
+				createElement: ( element, props, ...children ) =>
+					typeof element === 'function' ? element( props ) : { type: element, props, children },
 				useState: ( value ) => [ value ],
 			},
 			blockEditor: { InspectorControls: 'aside', PlainText: 'textarea', useBlockProps: ( props ) => props },
@@ -41,7 +41,7 @@ function preview( script, attributes ) {
 	( function visit( node ) {
 		if ( Array.isArray( node ) ) {
 			node.forEach( visit );
-		} else if ( node?.type === 'a' ) {
+		} else if ( node?.type === type ) {
 			const [ label ] = node.children;
 			buttons.push( [ node.props[ 'aria-label' ], label ? label.children[ 0 ] : '' ] );
 		} else if ( node?.type ) {
@@ -57,4 +57,13 @@ const profiles = [ [ 'Facebook profile', '' ] ];
 assert.deepEqual( preview( 'social-share', selected ), [ ...shares, ...profiles ] );
 assert.deepEqual( preview( 'share-quote', selected ), shares );
 assert.deepEqual( preview( 'social-links', { profile_links_mode: 'inherit' } ), profiles );
+// The list in the sidebar that moves the buttons.
+for ( const script of [ 'social-share', 'share-quote' ] ) {
+	assert.deepEqual( preview( script, selected, 'button' ).map( ( [ name ] ) => name ), [
+		'Move Facebook earlier',
+		'Move Facebook later',
+		'Move Pixelfed earlier',
+		'Move Pixelfed later',
+	] );
+}
 console.log( 'Block preview smoke passed: names of the plugin and of an add-on in all three blocks.' );

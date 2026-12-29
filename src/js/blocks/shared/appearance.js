@@ -1,3 +1,5 @@
+import { networkLabels } from './block-data';
+
 /**
  * The choices of one block over the plugin settings. Any other word keeps the
  * setting, as in ButtonStyle::with().
@@ -69,11 +71,7 @@ export function buttonRow( localized, attributes, shares, profiles = [] ) {
 	const { __, sprintf } = window.wp.i18n;
 	const { id: iconSetId, icons, shape } = activeIconSet( localized, attributes );
 	const style = styleOf( localized, attributes );
-	const labels = {};
-	// Networks of add-ons are in this list too.
-	localized.networks.forEach( ( { id, label } ) => {
-		labels[ id ] = label;
-	} );
+	const labels = networkLabels( localized );
 	const button = ( id, props, name ) =>
 		icons[ id ] && icons[ id ][ shape ]
 			? el(
