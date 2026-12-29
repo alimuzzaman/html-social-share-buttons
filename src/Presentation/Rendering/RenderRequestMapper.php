@@ -190,8 +190,15 @@ final class RenderRequestMapper {
 		return '' === $className ? RenderPlacement::FLOATING_LEFT : RenderPlacement::PHP_API;
 	}
 
+	/**
+	 * Empty for a name that no network can have. A typed list or an old add-on may hold one.
+	 */
 	private function networkId( $networkId ) {
 		$networkId = $this->key( $networkId, '' );
+		if ( ! preg_match( '/^[a-z][a-z0-9-]*$/', $networkId ) ) {
+			return '';
+		}
+
 		return 'twitter' === $networkId ? 'x' : $networkId;
 	}
 

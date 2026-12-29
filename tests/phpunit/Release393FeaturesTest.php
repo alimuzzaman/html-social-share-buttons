@@ -1,10 +1,15 @@
 <?php
 
+use Alimuzzaman\HtmlSocialShareButtons\Application\Rendering\BuildShareButtons;
+use Alimuzzaman\HtmlSocialShareButtons\Application\Rendering\ResolveShareUrl;
 use Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderPlacement;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderRequest;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ShareContext;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\CampaignTags;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\ExtensionHooks;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\HookedShareUrlResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Widget\ShareWidget;
 
@@ -301,6 +306,75 @@ final class Release393FeaturesTest extends WP_UnitTestCase {
 		$this->assertSame( array( home_url( '/?s=oats' ) ), $shared['copy'] );
 		$this->assertSame( array( home_url( '/?s=oats' ) ), $shared['native'] );
 		$this->assertSame( array( home_url( '/?s=oats&utm_source=facebook&fbclid=1?ref=share' ) ), $shared['x'] );
+	}
+
+	/**
+	 * A filter for one network runs last, so its template decides about the tags.
+	 */
+	public function testAFilterCanGoOnWithTheAddress(): void {
+		$share = 'https://example.org/share?url=%%permalink%%';
+		$calls = array();
+		add_filter(
+			ExtensionHooks::SHARE_TEMPLATE,
+			static function ( $template, $id ) use ( $share, &$calls ) {
+				$calls[] = $id;
+				// A template that is no text counts as none.
+				$templates = array( 'x' => $share . '?ref=share', 'line' => $share . 'amp/', 'facebook' => $share, 'reddit' => array() );
+
+				return isset( $templates[ $id ] ) ? $templates[ $id ] : $template;
+			},
+			10,
+			2
+		);
+		add_filter(
+			'zm_sh_share_template',
+			static function ( $template, $id ) use ( $share ) {
+				return 'telegram' === $id ? $share . '%26ref%3Dshare' : $template;
+			},
+			10,
+			2
+		);
+		$tagged = array_fill_keys( array_diff( $this->networks(), array( 'copy', 'native' ) ), true );
+		$tagged = array_merge( $tagged, array_fill_keys( array( 'x', 'line', 'telegram' ), false ) );
+		foreach ( array( false, true ) as $browserUrl ) {
+			$this->configure( array( 'campaign_name' => self::NAME, 'use_browser_url' => $browserUrl, 'share_templates' => array( 'facebook' => $share . '?ref=own' ) ) );
+			$this->go_to( home_url( '/?s=oats' ) );
+			$calls = array();
+			$buttons = $this->buttons( $this->rails() );
+			$links = array();
+			$scripts = array();
+			foreach ( array_keys( $tagged ) as $id ) {
+				$links[ $id ] = false !== strpos( $buttons[ $id ][0]->getAttribute( 'href' ), rawurlencode( $this->tags( $id ) ) );
+				$scripts[ $id ] = array_key_exists( 'tags', (array) json_decode( $buttons[ $id ][0]->getAttribute( 'data-hssb-browser-descriptor' ), true ) );
+			}
+			$this->assertSame( $tagged, $links );
+			$this->assertSame( $browserUrl ? array_merge( $tagged, array( 'reddit' => false ) ) : array_fill_keys( array_keys( $tagged ), false ), $scripts );
+			// Each of the two rails asks once for each network.
+			$this->assertSame( array_fill_keys( array_keys( $tagged ), 2 ), array_count_values( $calls ) );
+		}
+	}
+
+	public function testEveryResolverGivesLinkAndScriptTheSameTags(): void {
+		$plugin = LegacyApi::plugin();
+		$template = 'https://example.org/share?url=%%permalink%%';
+		$request = new RenderRequest( 'flat', 'square', RenderPlacement::FLOATING_LEFT, '', array( 'x', 'line', 'copy' ), array( 'x' => $template, 'line' => $template . 'amp/' ), '', false, array(), false, 'legacy', false, true, 'inline', null, false, 'upper', self::NAME );
+		foreach ( array( new ResolveShareUrl(), new HookedShareUrlResolver( new ResolveShareUrl(), new ExtensionHooks() ) ) as $resolver ) {
+			$buttons = ( new BuildShareButtons( $plugin->networks(), $plugin->iconSets(), $resolver ) )
+				->build( $request, new ShareContext( 'https://example.org/oats/?id=1&fbclid=2', 'Oats' ) )->buttons();
+			$found = array();
+			foreach ( $buttons as $button ) {
+				$found[] = array( $button->url(), array_diff_key( $button->browserUrlDescriptor(), array( 'permalink_slot' => 1, 'encoding' => 1 ) ) );
+			}
+			$this->assertSame(
+				array(
+					array( str_replace( '%%permalink%%', rawurlencode( 'https://example.org/oats/?id=1&' . $this->tags( 'x' ) ), $template ), array( 'template' => $template, 'tags' => $this->tags( 'x' ) ) ),
+					array( str_replace( '%%permalink%%', rawurlencode( 'https://example.org/oats/?id=1&fbclid=2' ), $template ) . 'amp/', array( 'template' => $template . 'amp/' ) ),
+					array( 'https://example.org/oats/?id=1', array( 'template' => '%%permalink%%', 'tags' => '' ) ),
+				),
+				$found,
+				get_class( $resolver )
+			);
+		}
 	}
 
 	public function testTheRuleForAnAddress(): void {

@@ -227,6 +227,11 @@ final class Release390FeaturesTest extends WP_UnitTestCase {
 			'relative address' => array( '<img src="/uploads/e.jpg">', home_url( '/uploads/e.jpg' ) ),
 			'no scheme'        => array( '<img src="//cdn.example.org/f.jpg">', 'http://cdn.example.org/f.jpg' ),
 			'query arguments'  => array( '<img src="https://example.org/g.jpg?a=1&amp;b=2">', 'https://example.org/g.jpg?a=1&b=2' ),
+			'sign in the words' => array( '<img alt="From A > B" title = \'1 > 0\' src="https://example.org/i.jpg"><img src="https://example.org/j.jpg">', 'https://example.org/i.jpg' ),
+			'words with a lone quotation mark' => array( '<img alt=5" src="https://example.org/i.jpg"><img alt="Never closed src=no.jpg><p>Text</p>', 'https://example.org/i.jpg' ),
+			'no space between' => array( '<img src="https://example.org/pixel.gif" width="1"height="1"><img alt="A &lt; B"src="https://example.org/k.jpg"class="wide">', 'https://example.org/k.jpg' ),
+			'address left empty' => array( '<img src alt="A"><img src="" alt="B"><img hidden src="https://example.org/n.jpg">', 'https://example.org/n.jpg' ),
+			'attribute given twice' => array( '<img src="https://example.org/l.jpg" src="https://example.org/m.jpg" Width="640" width="1">', 'https://example.org/l.jpg' ),
 			'after unusable'   => array(
 				'<!-- <img src="https://example.org/old.jpg"> --><img src="data:image/gif;base64,R0lGOD" data-src="lazy.jpg"><img src="https://example.org/pixel.gif" width="1" height="1">'
 				. '<img src="https://example.org/icon.png" style="height:24px;width:24px"><img src="https://example.org/smile.png" height=\'16\'><img src="https://example.org/half.png" style="width: 99.5px"><img alt="no source">'

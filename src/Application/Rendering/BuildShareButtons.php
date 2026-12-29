@@ -35,7 +35,6 @@ final class BuildShareButtons {
 			? $request->shape()
 			: $iconSet->shapes()[0];
 		$overrides = $request->templateOverrides();
-		$campaign = $request->campaignName();
 		$buttons = array();
 		$profileLinks = array();
 
@@ -46,21 +45,14 @@ final class BuildShareButtons {
 
 			$network = $this->networks->get( $networkId );
 			$templateOverride = isset( $overrides[ $networkId ] ) ? $overrides[ $networkId ] : '';
-			$permalink = $request->permalinkOverride();
-			$tags = '' === $campaign ? null : CampaignTags::forNetwork( $network, $campaign, $templateOverride );
-			if ( null !== $tags ) {
-				$permalink = CampaignTags::apply( $permalink, $tags );
-			}
 			$resolved = $this->resolveButton(
 				$network,
 				$context,
 				$templateOverride,
-				$permalink,
-				$request->browserUrlEnabled()
+				$request->permalinkOverride(),
+				$request->browserUrlEnabled(),
+				$request->campaignName()
 			);
-			if ( null !== $tags && $resolved['descriptor'] ) {
-				$resolved['descriptor']['tags'] = $tags;
-			}
 			$buttons[] = new ResolvedButton(
 				$network,
 				$resolved['url'],
@@ -104,39 +96,41 @@ final class BuildShareButtons {
 		);
 	}
 
-	private function browserUrlDescriptor( $network, ShareContext $context, $templateOverride ) {
-		if ( $network->isCopyAction() || $network->isNativeAction() ) {
-			return ResolveShareUrl::copyDescriptor();
-		}
+	private function browserUrlDescriptor( $network, ShareContext $context, $templateOverride, $campaignName ) {
 		if ( method_exists( $this->urlResolver, 'browserUrlDescriptor' ) ) {
-			return $this->urlResolver->browserUrlDescriptor( $network, $context, $templateOverride );
+			return $this->urlResolver->browserUrlDescriptor( $network, $context, $templateOverride, $campaignName );
 		}
 
 		$template = is_string( $templateOverride ) && '' !== trim( $templateOverride )
 			? $templateOverride
 			: $network->defaultShareTemplate();
-
-		return array(
-			'permalink_slot' => '%%permalink%%',
-			'template'       => str_replace(
-				array( '%%title%%', '%%description%%', '%%imageurl%%' ),
-				array(
-					rawurlencode( $context->title() ),
-					rawurlencode( $context->description() ),
-					rawurlencode( $context->imageUrl() ),
+		$descriptor = $network->isCopyAction() || $network->isNativeAction()
+			? ResolveShareUrl::copyDescriptor()
+			: array(
+				'permalink_slot' => '%%permalink%%',
+				'template'       => str_replace(
+					array( '%%title%%', '%%description%%', '%%imageurl%%' ),
+					array(
+						rawurlencode( $context->title() ),
+						rawurlencode( $context->description() ),
+						rawurlencode( $context->imageUrl() ),
+					),
+					$template
 				),
-				$template
-			),
-		);
+			);
+		$tags = CampaignTags::forNetwork( $network, $campaignName, $template );
+
+		return null === $tags ? $descriptor : $descriptor + array( 'tags' => $tags );
 	}
 
-	private function resolveButton( $network, ShareContext $context, $templateOverride, $permalinkOverride, $browserUrlEnabled ) {
+	private function resolveButton( $network, ShareContext $context, $templateOverride, $permalinkOverride, $browserUrlEnabled, $campaignName ) {
 		if ( $browserUrlEnabled && method_exists( $this->urlResolver, 'resolveWithBrowserDescriptor' ) ) {
 			$resolved = $this->urlResolver->resolveWithBrowserDescriptor(
 				$network,
 				$context,
 				$templateOverride,
-				$permalinkOverride
+				$permalinkOverride,
+				$campaignName
 			);
 			if ( is_array( $resolved ) && isset( $resolved['url'] ) ) {
 				return array(
@@ -150,12 +144,13 @@ final class BuildShareButtons {
 			$network,
 			$context,
 			$templateOverride,
-			$permalinkOverride
+			$permalinkOverride,
+			$campaignName
 		);
 
 		return array(
 			'url'        => $url,
-			'descriptor' => $browserUrlEnabled ? $this->browserUrlDescriptor( $network, $context, $templateOverride ) : array(),
+			'descriptor' => $browserUrlEnabled ? $this->browserUrlDescriptor( $network, $context, $templateOverride, $campaignName ) : array(),
 		);
 	}
 }
