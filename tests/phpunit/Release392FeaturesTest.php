@@ -7,23 +7,23 @@ use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionS
 if ( ! function_exists( 'is_product' ) ) {
 	// These stand in for the functions of WooCommerce.
 	function is_product() {
-		return 'product' === Release3110FeaturesTest::$page;
+		return 'product' === Release392FeaturesTest::$page;
 	}
 	function is_cart() {
-		return 'cart' === Release3110FeaturesTest::$page;
+		return 'cart' === Release392FeaturesTest::$page;
 	}
 	function is_checkout() {
-		return 'checkout' === Release3110FeaturesTest::$page;
+		return 'checkout' === Release392FeaturesTest::$page;
 	}
 	function is_order_received_page() {
-		return 'thanks' === Release3110FeaturesTest::$page;
+		return 'thanks' === Release392FeaturesTest::$page;
 	}
 	function is_account_page() {
-		return 'account' === Release3110FeaturesTest::$page;
+		return 'account' === Release392FeaturesTest::$page;
 	}
 }
 
-final class Release3110FeaturesTest extends WP_UnitTestCase {
+final class Release392FeaturesTest extends WP_UnitTestCase {
 	const SHARE = 'woocommerce_share';
 	const CONTENT = 'the_content';
 	const PLACES = array( self::SHARE, self::CONTENT );
