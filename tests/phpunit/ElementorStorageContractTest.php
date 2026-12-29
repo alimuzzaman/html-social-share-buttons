@@ -12,6 +12,22 @@ namespace Elementor {
 		const SELECT = 'select';
 		const SELECT2 = 'select2';
 		const SWITCHER = 'switcher';
+		const TEXTAREA = 'textarea';
+		const REPEATER = 'repeater';
+		const RAW_HTML = 'raw_html';
+		const HIDDEN = 'hidden';
+	}
+
+	class Repeater {
+		private $contractControls = array();
+
+		public function add_control( $id, array $definition ) {
+			$this->contractControls[ $id ] = array( 'name' => $id ) + $definition;
+		}
+
+		public function get_controls() {
+			return $this->contractControls;
+		}
 	}
 
 	class Widget_Base {
@@ -83,17 +99,18 @@ namespace {
 			);
 			$this->contract = $storage['elementor'];
 			$manager = new class() {
-				public $widget;
+				public $widgets = array();
 
 				public function register( $widget ) {
-					$this->widget = $widget;
+					$this->widgets[ $widget->get_name() ] = $widget;
 				}
 			};
 
 			\Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi::plugin()
 				->elementor()
 				->registerWidget( $manager );
-			$this->widget = $manager->widget;
+			$this->assertSame( array( 'zm_social_share', 'hssb_share_quote', 'hssb_profile_links' ), array_keys( $manager->widgets ) );
+			$this->widget = $manager->widgets[ $this->contract['widget_name'] ];
 		}
 
 		protected function tearDown(): void {

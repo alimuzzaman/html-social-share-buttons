@@ -10,7 +10,7 @@ $require = function ( $condition, $message ) use ( &$failures ) {
 };
 
 $pluginData = get_plugin_data( WP_PLUGIN_DIR . '/html-social-share-buttons/html-social-share.php' );
-$require( isset( $pluginData['Version'] ) && '4.0.4' === $pluginData['Version'], 'active version is not 4.0.4' );
+$require( isset( $pluginData['Version'] ) && '4.0.5' === $pluginData['Version'], 'active version is not 4.0.5' );
 $require( function_exists( 'zm_sh_btn' ), 'legacy PHP facade is missing' );
 $require( class_exists( 'zm_sh_iconset' ), 'legacy icon-set class is missing' );
 $require( shortcode_exists( 'zm_sh_btn' ), 'legacy shortcode is missing' );
@@ -41,6 +41,10 @@ $require( false !== strpos( $ownLinks, 'https://www.youtube.com/@example' ), 'So
 $require( $blocks->is_registered( 'html-social-share/share-quote' ), 'Share Quote block is not registered' );
 $quoteBlock = do_blocks( '<!-- wp:html-social-share/share-quote {"quote":"Floor quote","icons":["x"]} /-->' );
 $require( false !== strpos( $quoteBlock, 'Floor quote' ) && false !== strpos( $quoteBlock, 'zmshbt' ), 'stored Share Quote block did not render' );
+$quote = do_shortcode( '[hssb_share_quote citation="Ada" icons="x"]Floor &lt;3 quote[/hssb_share_quote]' );
+$require( 1 === preg_match( '#^<figure class="hssb-quote"><blockquote class="wp-block-quote"><p>Floor &lt;3 quote</p><cite>Ada</cite></blockquote><div .+%E2%80%9CFloor%20%3C3%20quote%E2%80%9D#s', $quote ), 'the shortcode for a quote did not render' );
+$ownLinks = do_shortcode( '[hssb_profile_links title="Floor" links="github,facebook" github="https://github.com/example"]' );
+$require( 1 === preg_match( "#^<h2 class='hssb-heading'>Floor</h2>.+https://github.com/example.+https://www.facebook.com/example#s", $ownLinks ), 'the shortcode for profile links did not render them in its order' );
 
 $postId = (int) get_option( 'hssb_support_floor_post_id' );
 $GLOBALS['post'] = get_post( $postId );

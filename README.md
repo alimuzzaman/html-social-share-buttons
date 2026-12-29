@@ -5,9 +5,9 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 4.0.4 lets each automatic placement have its own share buttons in its own order. So
-the bar on the side can show two networks and the row after the post six. A placement
-without a choice shows the buttons of the site, as before.
+Version 4.0.5 brings share quotes and rows of profile links to the classic editor, Elementor
+and WPBakery. Until now they were blocks only. A share quote also has the look and the width
+that a block theme gives to quotes.
 
 ## Features
 
@@ -33,8 +33,11 @@ without a choice shows the buttons of the site, as before.
 - Audience controls independently show or hide every share-button surface for
   the content author, other logged-in users, and logged-out visitors. Existing
   installations default all three audiences to visible.
-- Automatic placement, dynamic Social Share and Social Links blocks, classic
-  widget, Elementor, WPBakery, shortcodes, and a direct PHP facade.
+- Automatic placement, dynamic Social Share, Social Links and Share Quote blocks,
+  classic widget, Elementor, WPBakery, shortcodes, and a direct PHP facade.
+- Share quotes. The buttons share the text of the quote and the link to the page. A share
+  quote and a row of profile links are a block, an Elementor and a WPBakery element, and a
+  shortcode.
 - A global Button appearance selector with Legacy (current), Minimal, Framed,
   and Soft shadow modes. Modern modes use one shared CSS layer across every
   rendering integration; Legacy keeps the established pack-specific output.
@@ -97,6 +100,21 @@ One shortcode, block or `zm_sh_btn()` call can differ from the settings of the s
 | `alignment` | `left`, `center`, `right` |
 
 A missing or unknown value follows the settings. So does `inherit`.
+
+A share quote and a row of profile links have shortcodes of their own:
+
+```text
+[hssb_share_quote citation="Ada" icons="x,bluesky,whatsapp"]A sentence that readers like to share.[/hssb_share_quote]
+[hssb_profile_links title="Follow us" links="instagram,youtube" youtube="https://www.youtube.com/@example"]
+```
+
+- `icons` has the networks of the quote. Without it they are X, Bluesky, Threads and WhatsApp. An
+  empty `icons=""` leaves the buttons out.
+- `links` names the profile links and gives their order. An attribute with the name of a network
+  has an address for this row only. Other addresses come from the settings. With addresses and
+  without `links`, only those links show. Without both, all links from the settings show.
+- Both accept `iconset`, `iconset_type`, `size`, `color` and `alignment`, and the quote also
+  `labels`. Without `iconset` they follow the settings.
 
 Share actions use the current page by default. Profile links are separate
 destinations. Public output uses server-rendered HTML and CSS without frontend

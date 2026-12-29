@@ -14,10 +14,10 @@ $registrar = implode(
 	'',
 	file( __DIR__ . '/../src/Presentation/Integration/Elementor/ElementorRegistrar.php' )
 );
-$widget = implode(
-	'',
-	file( __DIR__ . '/../src/Presentation/Integration/Elementor/ElementorShareWidget.php' )
-);
+$widget = '';
+foreach ( array( 'ElementorElement', 'ElementorShareWidget', 'ElementorShareQuote', 'ElementorProfileLinks' ) as $class ) {
+	$widget .= implode( '', file( __DIR__ . '/../src/Presentation/Integration/Elementor/' . $class . '.php' ) );
+}
 
 $checks = array(
 	'add_action( $this->config->elementorHook()' => 'Elementor registration hook',
@@ -29,6 +29,8 @@ $checks = array(
 	"'default' => 'inherit'"                 => 'global icon set default',
 	'Clearing all networks hides this widget'  => 'empty selection behavior',
 	"class ElementorShareWidget"             => 'Elementor widget class',
+	'new ElementorShareQuote()'               => 'Elementor share quote',
+	'new ElementorProfileLinks()'             => 'Elementor profile links',
 );
 
 foreach ( $checks as $needle => $label ) {

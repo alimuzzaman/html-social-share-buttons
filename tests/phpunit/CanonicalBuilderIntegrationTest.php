@@ -165,7 +165,13 @@ final class CanonicalBuilderIntegrationTest extends WP_UnitTestCase {
 		foreach (
 			array(
 				$root . '/Widget/ShareWidget.php',
+				$root . '/ButtonRow.php',
+				$root . '/ShareQuote.php',
+				$root . '/ProfileLinks.php',
+				$root . '/Elementor/ElementorElement.php',
 				$root . '/Elementor/ElementorShareWidget.php',
+				$root . '/Elementor/ElementorShareQuote.php',
+				$root . '/Elementor/ElementorProfileLinks.php',
 				$root . '/WpBakery/WpBakeryRegistrar.php',
 			) as $file
 		) {

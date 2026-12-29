@@ -69,10 +69,10 @@ final class Release393FeaturesTest extends WP_UnitTestCase {
 		$widget->widget( array(), array( 'iconset' => 'flat', 'iconset_type' => 'square', 'icons' => array_fill_keys( $ids, '1' ) ) );
 		$sidebar = (string) ob_get_clean();
 		$elementor = new class() {
-			public $element;
+			public $elements = array();
 
 			public function register( $element ) {
-				$this->element = $element;
+				$this->elements[ $element->get_name() ] = $element;
 			}
 		};
 		$plugin->elementor()->registerWidget( $elementor );
@@ -83,9 +83,11 @@ final class Release393FeaturesTest extends WP_UnitTestCase {
 			'share block' => do_blocks( '<!-- wp:html-social-share/social-share ' . wp_json_encode( array( 'icons' => $ids ) ) . ' /-->' ),
 			'quote block' => do_blocks( '<!-- wp:html-social-share/share-quote ' . wp_json_encode( array( 'icons' => $ids, 'quote' => 'Ship small' ) ) . ' /-->' ),
 			'shortcode'   => do_shortcode( "[zm_sh_btn iconset=\"flat\" icons=\"{$list}\"]" ),
+			'quote shortcode' => do_shortcode( "[hssb_share_quote icons=\"{$list}\"]Ship small[/hssb_share_quote]" ),
 			'placeholder' => do_shortcode( "[zm_sh_btn iconset=\"flat\" icons=\"{$list}\" url=\"%%permalink%%\"]" ),
 			'WPBakery'    => $plugin->wpBakery()->render( array( 'iconset' => 'flat', 'icons' => $list ) ),
-			'Elementor'   => $elementor->element->contractRender( array( 'iconset' => 'flat', 'icons' => $ids ) ),
+			'Elementor'   => $elementor->elements['zm_social_share']->contractRender( array( 'iconset' => 'flat', 'icons' => $ids ) ),
+			'Elementor quote' => $elementor->elements['hssb_share_quote']->contractRender( array( 'quote' => 'Ship small', 'icons' => $ids ) ),
 			'widget'      => $sidebar,
 			'PHP'         => zm_sh_btn( array( 'class' => 'in_php_function', 'iconset' => 'flat', 'iconset_type' => 'square', 'icons' => $ids ) ),
 		);

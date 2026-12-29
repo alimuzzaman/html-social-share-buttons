@@ -732,6 +732,52 @@ test.describe( 'Share options', () => {
 			/Ship%20small%20%26%20often/
 		);
 	} );
+
+	test( 'prints a quote and profile links from shortcodes', async ( { page, browser, baseURL } ) => {
+		await login( page );
+		const fixture = await createPublishedPage( page, {
+			title: 'HSSB shortcodes fixture',
+			content: `<!-- wp:shortcode -->
+[hssb_share_quote citation="Ada" icons="whatsapp,x" size="large"]Tea &amp; cake
+help.[/hssb_share_quote]
+[hssb_profile_links title="Find me" github="https://github.com/me" mail="me@example.org"]
+<!-- /wp:shortcode -->`,
+		} );
+		const model = await createPublishedPage( page, {
+			title: 'HSSB quote of WordPress',
+			content: '<!-- wp:quote --><blockquote class="wp-block-quote"><p>Tea &amp; cake<br>help.</p><cite>Ada</cite></blockquote><!-- /wp:quote -->',
+		} );
+		const context = await browser.newContext( { baseURL } );
+		try {
+			const visitor = await context.newPage();
+			const look = () => visitor.locator( 'blockquote.wp-block-quote' ).evaluate( ( quote ) => [ quote, quote.querySelector( 'p' ), quote.querySelector( 'cite' ) ].map( ( part ) => {
+				const style = window.getComputedStyle( part );
+				const { left, right } = part.getBoundingClientRect();
+				return [ left, right ].map( Math.round ).concat( [ 'borderInlineStartWidth', 'paddingInlineStart', 'paddingBlockStart', 'fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'letterSpacing', 'lineHeight', 'color', 'textAlign' ].map( ( name ) => `${ name }: ${ style[ name ] }` ) );
+			} ) );
+			await visitor.goto( `/?p=${ model.id }` );
+			const expected = await look();
+			await visitor.goto( `/?p=${ fixture.id }` );
+			// The theme gives both quotes the same look and the same width.
+			expect( await look() ).toEqual( expected );
+
+			const quote = visitor.locator( '.hssb-quote' );
+			await expect( quote.locator( 'blockquote p' ) ).toHaveText( 'Tea & cake help.' );
+			await expect( quote.locator( 'cite' ) ).toHaveText( 'Ada' );
+			expect( await quote.locator( 'a' ).evaluateAll( ( links ) => links.map( ( link ) => new URL( link.href ).searchParams.get( 'text' ).split( ' http' )[ 0 ] ) ) ).toEqual( Array( 2 ).fill( '“Tea & cake help.” — Ada' ) );
+			await expect( quote.locator( 'a' ).first() ).toHaveClass( /\bwhatsapp\b/ );
+			expect( Math.round( ( await quote.locator( 'a' ).first().boundingBox() ).height ) ).toBe( 48 );
+
+			await expect( visitor.getByRole( 'heading', { name: 'Find me', exact: true } ) ).toBeVisible();
+			const links = visitor.locator( '.zmshbt', { has: visitor.locator( 'a.github' ) } ).getByRole( 'link' );
+			await expect( links ).toHaveCount( 2 );
+			await expect( links.first() ).toHaveAttribute( 'href', 'https://github.com/me' );
+			await expect( links.last() ).toHaveAttribute( 'href', 'mailto:me@example.org' );
+			await expect( links.first() ).toBeVisible();
+		} finally {
+			await context.close();
+		}
+	} );
 } );
 
 /**

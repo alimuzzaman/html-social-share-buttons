@@ -14,6 +14,8 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\ProfileLinks;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\ShareQuote;
 
 /**
  * Registers dynamic editor blocks from their metadata and delegates only
@@ -29,6 +31,8 @@ final class BlockRegistrar {
 	private $assetCollector;
 	private $config;
 	private $excludedContent;
+	private $shareQuote;
+	private $profileLinks;
 
 	public function __construct(
 		$pluginRoot,
@@ -50,6 +54,8 @@ final class BlockRegistrar {
 		$this->assetCollector = $assetCollector;
 		$this->config = $config;
 		$this->excludedContent = $excludedContent instanceof ExcludedContentPolicy ? $excludedContent : new ExcludedContentPolicy();
+		$this->shareQuote = new ShareQuote( $renderer, $settings, $iconSets, $assetCollector );
+		$this->profileLinks = new ProfileLinks( $renderer, $settings, $iconSets, $assetCollector );
 	}
 
 	public function registerHooks() {
@@ -134,92 +140,26 @@ final class BlockRegistrar {
 
 	public function renderSocialLinksBlock( $attributes, $content = '', $block = null ) {
 		$attributes = is_array( $attributes ) ? $attributes : array();
-		$settings = $this->settings->load();
 		$mode = $this->key(
 			isset( $attributes['profile_links_mode'] ) ? $attributes['profile_links_mode'] : 'inherit',
 			'inherit'
 		);
-		$profileLinks = array();
+		$links = array();
 		if ( 'inherit' === $mode ) {
-			$profileLinks = $settings->profileLinks();
-		} elseif ( 'custom' === $mode ) {
-			$profileLinks = $this->profileLinks(
-				isset( $attributes['profile_links'] ) && is_array( $attributes['profile_links'] )
-					? $attributes['profile_links']
-					: array()
-			);
+			$links = $this->settings->load()->profileLinks();
+		} elseif ( 'custom' === $mode && isset( $attributes['profile_links'] ) && is_array( $attributes['profile_links'] ) ) {
+			$links = $attributes['profile_links'];
 		}
+		$html = $this->profileLinks->render( $links, $attributes, 'in_block', $this->contextPostId( $block ) );
 
-		if ( empty( $profileLinks ) ) {
-			return '';
-		}
-
-		$options = array(
-			'title'         => $this->text(
-				isset( $attributes['title'] ) ? $attributes['title'] : '',
-				''
-			),
-			'iconset'       => $this->resolvedIconSet(
-				isset( $attributes['iconset'] ) ? $attributes['iconset'] : 'inherit'
-			),
-			'iconset_type'  => $this->key(
-				isset( $attributes['iconset_type'] ) ? $attributes['iconset_type'] : 'square',
-				'square'
-			),
-			'icons'         => array(),
-			'class'         => 'in_block',
-			'profile_links' => $profileLinks,
-			'profiles_only' => true,
-			'show_heading'  => true,
-		) + ButtonStyle::choicesIn( $attributes );
-
-		return $this->renderOutcome( $options, $this->contextPostId( $block ) );
+		return '' === $html ? '' : $this->wrapBlock( $html );
 	}
 
-	/**
-	 * The quote stays visible when its buttons are hidden for the visitor.
-	 */
 	public function renderShareQuoteBlock( $attributes, $content = '', $block = null ) {
 		$attributes = is_array( $attributes ) ? $attributes : array();
-		$quote = isset( $attributes['quote'] ) && is_string( $attributes['quote'] )
-			? trim( sanitize_textarea_field( $attributes['quote'] ) )
-			: '';
-		if ( '' === $quote ) {
-			return '';
-		}
-		$citation = $this->text( isset( $attributes['citation'] ) ? $attributes['citation'] : '', '' );
-		$icons = isset( $attributes['icons'] ) && is_array( $attributes['icons'] )
-			? $attributes['icons']
-			: array( 'x', 'bluesky', 'threads', 'whatsapp' );
+		$html = $this->shareQuote->contents( $attributes, 'in_block', $this->contextPostId( $block ) );
 
-		$html = '<blockquote class="wp-block-quote"><p>' . nl2br( esc_html( $quote ) ) . '</p>';
-		if ( '' !== $citation ) {
-			$html .= '<cite>' . esc_html( $citation ) . '</cite>';
-		}
-		$html .= '</blockquote>';
-		if ( ! empty( $icons ) ) {
-			$outcome = $this->renderer->render(
-				array(
-					'title'              => '',
-					'shared_text'        => '“' . $quote . '”' . ( '' !== $citation ? ' — ' . $citation : '' ),
-					'iconset'            => $this->resolvedIconSet(
-						isset( $attributes['iconset'] ) ? $attributes['iconset'] : 'inherit'
-					),
-					'iconset_type'       => $this->key(
-						isset( $attributes['iconset_type'] ) ? $attributes['iconset_type'] : 'square',
-						'square'
-					),
-					'icons'              => $this->icons( $icons ),
-					'class'              => 'in_block',
-					'profile_links_mode' => 'none',
-				) + ButtonStyle::choicesIn( $attributes ),
-				$this->contextPostId( $block )
-			);
-			$this->assetCollector->collect( $outcome );
-			$html .= $outcome->html();
-		}
-
-		return $this->wrapBlock( $html, 'figure', array( 'class' => 'hssb-quote' ) );
+		return '' === $html ? '' : $this->wrapBlock( $html, 'figure', array( 'class' => ShareQuote::CSS_CLASS ) );
 	}
 
 	public function builderIconSetAssets() {
@@ -376,6 +316,7 @@ final class BlockRegistrar {
 			$iconSetHandles,
 			$this->config->version()
 		);
+		wp_add_inline_style( $editorHandle, ShareQuote::layoutRule() );
 	}
 
 	private function registerEditorScript( $handle, $entry ) {
@@ -481,36 +422,6 @@ final class BlockRegistrar {
 			$networkId = 'twitter' === $networkId ? 'x' : $networkId;
 			if ( '' !== $networkId ) {
 				$normalized[ $networkId ] = 'on';
-			}
-		}
-
-		return $normalized;
-	}
-
-	private function profileLinks( array $profileLinks ) {
-		$normalized = array();
-		foreach ( $profileLinks as $networkId => $url ) {
-			$networkId = $this->key( $networkId, '' );
-			$networkId = 'twitter' === $networkId ? 'x' : $networkId;
-			if ( '' === $networkId || ! is_scalar( $url ) ) {
-				continue;
-			}
-			$url = trim( (string) $url );
-			if ( 'mail' === $networkId ) {
-				if ( 0 !== stripos( $url, 'mailto:' ) ) {
-					continue;
-				}
-				$address = substr( $url, 7 );
-				if ( false === strpos( $address, '?' ) && false === strpos( $address, '#' ) && function_exists( 'is_email' ) && is_email( rawurldecode( $address ) ) ) {
-					$normalized[ $networkId ] = 'mailto:' . rawurldecode( $address );
-				}
-				continue;
-			}
-			if ( function_exists( 'esc_url_raw' ) ) {
-				$url = esc_url_raw( $url, array( 'https' ) );
-			}
-			if ( 0 === strpos( strtolower( $url ), 'https://' ) ) {
-				$normalized[ $networkId ] = $url;
 			}
 		}
 

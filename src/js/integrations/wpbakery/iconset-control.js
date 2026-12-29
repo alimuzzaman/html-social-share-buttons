@@ -7,10 +7,15 @@
 	$(document).ready(function () {
 		$(document).on('change', '.iconset', function () {
 			var trigger = this;
-			var iconsetId = $(trigger).val();
 			var panel = trigger && typeof trigger.closest === 'function'
 				? trigger.closest('.vc_edit-form-tab, .vc_ui-panel-window, form')
 				: null;
+			// Only the share buttons element has this field and offers every network of an icon set. The
+			// list of a share quote is shorter, and the list of the profile links element holds links.
+			if (panel && !panel.querySelector('[name="profile_links_mode"]')) {
+				return;
+			}
+			var iconsetId = $(trigger).val();
 			var requestId = ++latestRequestId;
 			if (panel) {
 				panel._hssbIconsetRequestId = requestId;

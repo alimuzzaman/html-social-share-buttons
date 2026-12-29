@@ -204,6 +204,7 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 			'shortcode'   => do_shortcode( '[zm_sh_btn icons="youtube,facebook"]' ),
 			'share block' => $plugin->block()->renderShareBlock( array( 'icons' => $icons ) ),
 			'quote block' => $plugin->block()->renderShareQuoteBlock( array( 'quote' => 'Ship small', 'icons' => $icons ) ),
+			'quote shortcode' => do_shortcode( '[hssb_share_quote icons="youtube,facebook"]Ship small[/hssb_share_quote]' ),
 			'WPBakery'    => $plugin->wpBakery()->render( array( 'icons' => 'youtube,facebook' ) ),
 			'widget'      => get_echo( array( $plugin->widgets(), 'render' ), array( array(), $widget ) ),
 			'function'    => zm_sh_btn( array( 'icons' => array( 'youtube' => '1', 'facebook' => '1' ) ) ),
@@ -235,6 +236,7 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 
 		$this->assertSame( $this->expectedProfiles( array_keys( self::LINKS ) ), $this->links( $block->renderSocialLinksBlock( $own ) )['profile'] );
 		$this->assertSame( $this->expectedProfiles( array( 'github' ) ), $this->links( $block->renderSocialLinksBlock( array( 'title' => 'Follow us' ) ) )['profile'] );
+		$this->assertSame( $this->expectedProfiles( array( 'github' ) ), $this->links( do_shortcode( '[hssb_profile_links]' ) )['profile'] );
 	}
 
 	public function testTheOtherPlacesShowTheLinkToo(): void {

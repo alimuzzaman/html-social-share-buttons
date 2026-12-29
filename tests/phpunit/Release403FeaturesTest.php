@@ -43,6 +43,7 @@ final class Release403FeaturesTest extends WP_UnitTestCase {
 			'above the content' => $frontend->renderPlacement( Placement::BEFORE_CONTENT, 'in_widget' ),
 			'below the content' => $frontend->renderPlacement( Placement::AFTER_CONTENT, 'in_widget' ),
 			'shortcode'         => do_shortcode( '[zm_sh_btn title="Fish & chips" icons="x" iconset="flat"]' ),
+			'links shortcode'   => do_shortcode( '[hssb_profile_links title="Fish & chips" x="https://x.com/example" iconset="flat"]' ),
 			'WPBakery'          => LegacyApi::plugin()->wpBakery()->render( self::PLACE + array( 'icons' => 'x' ) ),
 			'links block'       => $this->block( 'social-links', self::PLACE + $links ),
 			'share block'       => $this->block( 'social-share', self::PLACE + array( 'show_title' => true, 'icons' => array( 'x' ) ) ),

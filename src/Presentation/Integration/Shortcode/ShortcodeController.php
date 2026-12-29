@@ -7,12 +7,15 @@ use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\ProfileLinks;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\ShareQuote;
 
 /**
- * Canonical implementation of the historical shortcode surface.
+ * The shortcodes: the historical one for share buttons, the share quote and the profile links.
  *
  * The legacy global callback is intentionally a small bridge to this class.
  */
@@ -22,19 +25,26 @@ final class ShortcodeController {
 	private $iconSets;
 	private $assets;
 	private $config;
+	private $networks;
+	private $shareQuote;
+	private $profileLinks;
 
 	public function __construct(
 		RenderFacade $renderer,
 		SettingsRepository $settings,
 		IconSetRegistry $iconSets,
 		AssetCollector $assets,
-		PluginConfig $config
+		PluginConfig $config,
+		NetworkRegistry $networks
 	) {
 		$this->renderer = $renderer;
 		$this->settings = $settings;
 		$this->iconSets = $iconSets;
 		$this->assets = $assets;
 		$this->config = $config;
+		$this->networks = $networks;
+		$this->shareQuote = new ShareQuote( $renderer, $settings, $iconSets, $assets );
+		$this->profileLinks = new ProfileLinks( $renderer, $settings, $iconSets, $assets );
 	}
 
 	public function registerHooks() {
@@ -42,6 +52,8 @@ final class ShortcodeController {
 			foreach ( $this->config->shortcodeAliases() as $shortcode ) {
 				add_shortcode( $shortcode, array( $this, 'render' ) );
 			}
+			add_shortcode( $this->config->shareQuoteShortcode(), array( $this, 'renderShareQuote' ) );
+			add_shortcode( $this->config->profileLinksShortcode(), array( $this, 'renderProfileLinks' ) );
 		}
 	}
 
@@ -96,6 +108,51 @@ final class ShortcodeController {
 	}
 
 	/**
+	 * A quote with buttons that share its text, which stands between the tags.
+	 */
+	public function renderShareQuote( $attributes = array(), $content = null ) {
+		$attributes = shortcode_atts(
+			array(
+				'citation' => '',
+				'icons'    => ShareQuote::DEFAULT_NETWORKS,
+			) + $this->rowDefaults(),
+			is_array( $attributes ) ? $attributes : array(),
+			$this->config->shareQuoteShortcode()
+		);
+		$attributes['icons'] = $this->icons( $attributes['icons'] );
+		$attributes['quote'] = $this->textWithLines( do_shortcode( (string) $content ) );
+
+		return $this->shareQuote->render( $attributes, 'in_shortcode' );
+	}
+
+	/**
+	 * `links` names the links and gives their order. The address of a link stands in an attribute with
+	 * the name of its network, or else in the plugin settings. Without `links` only the links with an
+	 * address of their own show, and without such an address all links in the settings.
+	 */
+	public function renderProfileLinks( $attributes = array() ) {
+		$written = is_array( $attributes ) ? $attributes : array();
+		$networks = array_fill_keys( array_keys( $this->networks->forProfileLinks() ), '' ) + array( 'twitter' => '' );
+		$attributes = shortcode_atts(
+			array(
+				'title' => '',
+				'links' => '',
+			) + array_diff_key( $this->rowDefaults(), array( 'labels' => '' ) ) + $networks,
+			$written,
+			$this->config->profileLinksShortcode()
+		);
+
+		$addresses = array();
+		foreach ( array_filter( array_intersect_key( array_replace( $written, $attributes ), $networks ) ) as $name => $address ) {
+			$addresses[ 'twitter' === $name ? 'x' : $name ] = $address;
+		}
+		$named = array_fill_keys( array_keys( $this->icons( $attributes['links'] ) ), '' );
+		$chosen = $named ? array_replace( $named, array_intersect_key( $addresses, $named ) ) : $addresses;
+
+		return $this->profileLinks->renderChosen( $chosen, $attributes, 'in_shortcode' );
+	}
+
+	/**
 	 * Public builder helper retained for existing Elementor/WPBakery bridges.
 	 */
 	public function resolveBuilderIconSet( $iconSet = 'inherit' ) {
@@ -123,6 +180,20 @@ final class ShortcodeController {
 		}
 
 		return $options;
+	}
+
+	private function rowDefaults() {
+		return array(
+			'iconset'      => 'inherit',
+			'iconset_type' => 'square',
+		) + array_fill_keys( array_keys( ButtonStyle::CHOICES ), 'inherit' );
+	}
+
+	/**
+	 * WordPress turns the lines and paragraphs between the tags into HTML before a shortcode sees them.
+	 */
+	private function textWithLines( $html ) {
+		return preg_replace( array( '#<br\b[^>]*>\s*#i', '#</p>\s*#i' ), array( "\n", "\n\n" ), $html );
 	}
 
 	private function icons( $icons ) {

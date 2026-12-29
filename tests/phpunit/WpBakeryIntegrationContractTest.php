@@ -2,7 +2,7 @@
 
 if ( ! function_exists( 'vc_map' ) ) {
 	function vc_map( array $definition ) {
-		$GLOBALS['hssb_wpbakery_definition'] = $definition;
+		$GLOBALS['hssb_wpbakery_definitions'][ $definition['base'] ] = $definition;
 	}
 }
 
@@ -11,7 +11,7 @@ final class WpBakeryIntegrationContractTest extends WP_UnitTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		unset( $GLOBALS['hssb_wpbakery_definition'] );
+		unset( $GLOBALS['hssb_wpbakery_definitions'] );
 		$this->surface = json_decode(
 			(string) file_get_contents( dirname( __DIR__ ) . '/fixtures/wordpress-surface-baseline.json' ),
 			true
@@ -23,9 +23,9 @@ final class WpBakeryIntegrationContractTest extends WP_UnitTestCase {
 			->wpBakery()
 			->registerElement();
 
-		$this->assertArrayHasKey( 'hssb_wpbakery_definition', $GLOBALS );
-		$definition = $GLOBALS['hssb_wpbakery_definition'];
-		$this->assertSame( $this->surface['wpbakery']['base'], $definition['base'] );
+		$this->assertArrayHasKey( 'hssb_wpbakery_definitions', $GLOBALS );
+		$this->assertSame( array( 'zm_sh_btn', 'hssb_share_quote', 'hssb_profile_links' ), array_keys( $GLOBALS['hssb_wpbakery_definitions'] ) );
+		$definition = $GLOBALS['hssb_wpbakery_definitions'][ $this->surface['wpbakery']['base'] ];
 		$this->assertArrayNotHasKey(
 			'admin_enqueue_js',
 			$definition,

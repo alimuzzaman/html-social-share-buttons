@@ -129,7 +129,8 @@ final class PluginFactory {
 				$settings,
 				$iconSets,
 				$assetCollector,
-				$config
+				$config,
+				$networks
 			),
 			'block'     => new BlockRegistrar(
 				$paths->directory(),

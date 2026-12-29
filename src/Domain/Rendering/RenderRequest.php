@@ -29,6 +29,7 @@ final class RenderRequest {
 	private $campaignName;
 	private $headingTag;
 	private $announceNewTab;
+	private $profileLinksInOrder;
 
 	public function __construct(
 		$iconSetId,
@@ -50,7 +51,8 @@ final class RenderRequest {
 		$floatingPosition = FloatingStyle::POSITION_DEFAULT,
 		$campaignName = '',
 		$headingTag = HeadingTag::DEFAULT_TAG,
-		$announceNewTab = false
+		$announceNewTab = false,
+		$profileLinksInOrder = false
 	) {
 		RenderPlacement::assertValid( $placement );
 
@@ -104,6 +106,7 @@ final class RenderRequest {
 		$this->campaignName = (string) $campaignName;
 		$this->headingTag = HeadingTag::normalize( $headingTag );
 		$this->announceNewTab = (bool) $announceNewTab;
+		$this->profileLinksInOrder = (bool) $profileLinksInOrder;
 	}
 
 	public function iconSetId() {
@@ -140,6 +143,14 @@ final class RenderRequest {
 
 	public function profileLinks() {
 		return $this->profileLinks;
+	}
+
+	/**
+	 * Whether the profile links stand in the order of profileLinks(). Without it the order of the
+	 * networks counts, whatever the caller wrote first.
+	 */
+	public function profileLinksInOrder() {
+		return $this->profileLinksInOrder;
 	}
 
 	/**

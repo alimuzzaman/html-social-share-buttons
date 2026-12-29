@@ -60,6 +60,7 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 			'links block' => do_blocks( $this->block( 'social-links', $options + array( 'profile_links_mode' => 'custom', 'profile_links' => array( 'x' => 'https://x.com/example' ) ) ) ),
 			'quote block' => do_blocks( $this->block( 'share-quote', $options + array( 'quote' => 'Ship small', 'icons' => array( 'x' ) ) ) ),
 			'shortcode'   => do_shortcode( "[zm_sh_btn{$words} icons=\"x\"]" ),
+			'quote shortcode' => do_shortcode( "[hssb_share_quote{$words} icons=\"x\"]Ship small[/hssb_share_quote]" ),
 			'WPBakery'    => LegacyApi::plugin()->wpBakery()->render( $options + array( 'icons' => 'x' ) ),
 			'widget'      => $sidebar,
 			'PHP'         => zm_sh_btn( $options + array( 'class' => 'in_php_function', 'icons' => array( 'x' ) ) ),
@@ -244,12 +245,20 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 			'quote of one digit'      => $this->block( 'share-quote', $x + array( 'quote' => '0', 'size' => 'small' ) ),
 			'quote without a text'    => $this->block( 'share-quote', $x + array( 'size' => 'small' ) ),
 			'quote without a word'    => $this->block( 'share-quote', $x + array( 'quote' => " \n ", 'size' => 'small' ) ),
-			'quote without buttons'   => $this->block( 'share-quote', array( 'quote' => 'Ship small', 'icons' => array(), 'size' => 'small' ) ),
+			'only a quote'            => $this->block( 'share-quote', array( 'quote' => 'Ship small', 'icons' => array(), 'size' => 'small' ) ),
 			'shortcode'               => '[zm_sh_btn]',
 			'shortcode with a choice' => '[zm_sh_btn alignment=right]',
 			'shortcode that inherits' => '[zm_sh_btn iconset="inherit" size="inherit"]',
 			'shortcode with a set'    => '[zm_sh_btn iconset="long-shadows" labels="YES"]',
 			'shortcode with a typo'   => '[zm_sh_btn iconset="flat" size="huge"]',
+			'shortcode with a text'   => '[zm_sh_btn]Ship small[/zm_sh_btn]',
+			'quote shortcode'         => '[hssb_share_quote icons="x"]Ship small[/hssb_share_quote]',
+			'quote with choices'      => '[hssb_share_quote iconset="prajin" alignment="center"]Ship small[/hssb_share_quote]',
+			'quote without words'     => '[hssb_share_quote size="small"] [/hssb_share_quote]',
+			'quote without an end'    => '[hssb_share_quote size="small"]Ship small',
+			'shortcode of only that'  => '[hssb_share_quote icons="" size="small"]Ship small[/hssb_share_quote]',
+			'links shortcode'         => '[hssb_profile_links]',
+			'links with choices'      => '[hssb_profile_links links="x" iconset="flat" size="large"]',
 		);
 		update_option( 'zm_shbt_fld', array( 'iconset' => 'tabler-outline', 'icons' => array( 'x' => '1' ), 'show_in' => array(), 'profile_links' => array( 'x' => 'https://x.com/example' ) ) );
 		foreach ( $contents as $name => $content ) {
@@ -261,7 +270,7 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 			the_post();
 			$html = apply_filters( 'the_content', get_the_content() );
 			preg_match_all( "/class='zmshbt in_\w+ ([\w-]+) /", $html, $sets );
-			$printed = array();
+			$printed = false === strpos( $html, 'hssb-quote' ) ? array() : array( 'hssb-quote' );
 			foreach ( $sets[1] as $set ) {
 				$printed[] = 'social-share-' . $set;
 			}
@@ -274,11 +283,12 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 	}
 
 	public function testTheHeadKnowsThatAFilterCanChangeAShortcode(): void {
-		foreach ( array( 'zm_sh_btn', 'html-social-share-buttons' ) as $tag ) {
+		update_option( 'zm_shbt_fld', array( 'profile_links' => array( 'x' => 'https://x.com/example' ) ) );
+		foreach ( array( 'zm_sh_btn', 'html-social-share-buttons', 'hssb_share_quote', 'hssb_profile_links' ) as $tag ) {
 			$large = static function ( $attributes ) {
 				return array( 'size' => 'large' ) + $attributes;
 			};
-			$this->go_to( get_permalink( self::factory()->post->create( array( 'post_content' => "[{$tag}]" ) ) ) );
+			$this->go_to( get_permalink( self::factory()->post->create( array( 'post_content' => "[{$tag}]Words[/{$tag}]" ) ) ) );
 			foreach ( array( false, true ) as $filtered ) {
 				if ( $filtered ) {
 					add_filter( 'shortcode_atts_' . $tag, $large );
@@ -286,7 +296,7 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 				hssb_test_start_page_view();
 				LegacyApi::plugin()->frontend()->enqueueHeadStyles();
 				$this->assertSame( $filtered, in_array( 'hssb-button-appearance', wp_styles()->queue, true ), $tag );
-				$this->assertSame( $filtered, false !== strpos( do_shortcode( "[{$tag}]" ), 'hssb-size--large' ), $tag );
+				$this->assertSame( $filtered, false !== strpos( do_shortcode( "[{$tag}]Words[/{$tag}]" ), 'hssb-size--large' ), $tag );
 			}
 			remove_filter( 'shortcode_atts_' . $tag, $large );
 		}

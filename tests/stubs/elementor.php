@@ -30,4 +30,20 @@ class Controls_Manager {
 	const SELECT = 'select';
 	const SELECT2 = 'select2';
 	const SWITCHER = 'switcher';
+	const TEXTAREA = 'textarea';
+	const REPEATER = 'repeater';
+	const RAW_HTML = 'raw_html';
+	const HIDDEN = 'hidden';
+}
+
+class Repeater {
+	public function add_control( $id, array $arguments ) {
+	}
+
+	/**
+	 * @return array
+	 */
+	public function get_controls() {
+		return array();
+	}
 }

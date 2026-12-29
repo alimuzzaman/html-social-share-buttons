@@ -10,10 +10,12 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Bootstrap;
  * legacy bootstrap for plugin state.
  */
 final class PluginConfig {
-	const VERSION = '4.0.4';
+	const VERSION = '4.0.5';
 	const OPTION_NAME = 'zm_shbt_fld';
 	const SHORTCODE = 'zm_sh_btn';
 	const SHORTCODE_ALIAS = 'html-social-share-buttons';
+	const SHARE_QUOTE_SHORTCODE = 'hssb_share_quote';
+	const PROFILE_LINKS_SHORTCODE = 'hssb_profile_links';
 	const SHARE_BLOCK = 'html-social-share/social-share';
 	const SOCIAL_LINKS_BLOCK = 'html-social-share/social-links';
 	const SHARE_QUOTE_BLOCK = 'html-social-share/share-quote';
@@ -49,6 +51,8 @@ final class PluginConfig {
 	const ADMIN_WPBAKERY_OBJECT = 'zm_sh';
 	const WIDGET_ID_BASE = 'html_share_button_widget';
 	const ELEMENTOR_WIDGET_NAME = 'zm_social_share';
+	const ELEMENTOR_SHARE_QUOTE_NAME = 'hssb_share_quote';
+	const ELEMENTOR_PROFILE_LINKS_NAME = 'hssb_profile_links';
 	const WPBAKERY_BASE = 'zm_sh_btn';
 	const WPBAKERY_CLASS = 'zm_sh_btn';
 	const WIDGET_HOOK = 'widgets_init';
@@ -86,6 +90,14 @@ final class PluginConfig {
 	 */
 	public function shortcodeAliases() {
 		return array( self::SHORTCODE, self::SHORTCODE_ALIAS );
+	}
+
+	public function shareQuoteShortcode() {
+		return self::SHARE_QUOTE_SHORTCODE;
+	}
+
+	public function profileLinksShortcode() {
+		return self::PROFILE_LINKS_SHORTCODE;
 	}
 
 	public function shareBlockName() {
@@ -278,6 +290,14 @@ final class PluginConfig {
 
 	public function elementorWidgetName() {
 		return self::ELEMENTOR_WIDGET_NAME;
+	}
+
+	public function elementorShareQuoteName() {
+		return self::ELEMENTOR_SHARE_QUOTE_NAME;
+	}
+
+	public function elementorProfileLinksName() {
+		return self::ELEMENTOR_PROFILE_LINKS_NAME;
 	}
 
 	public function wpBakeryBase() {

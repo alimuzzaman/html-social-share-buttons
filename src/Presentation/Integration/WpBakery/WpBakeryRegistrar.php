@@ -11,10 +11,12 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\ShareQuote;
 
 /**
  * Registers the existing WPBakery element and normalizes its historic
- * established shortcode attributes without depending on a callback.
+ * established shortcode attributes without depending on a callback. The two
+ * newer elements write the shortcodes for a share quote and for profile links.
  */
 final class WpBakeryRegistrar {
 	private $renderer;
@@ -101,15 +103,6 @@ final class WpBakeryRegistrar {
 				'description' => __( 'Choose whether this element displays globally configured profile links.', 'html-social-share-buttons' ),
 			),
 		);
-		foreach ( BuilderLabels::styleFields() as $name => $field ) {
-			$params[] = array(
-				'type'       => 'dropdown',
-				'heading'    => $field['label'],
-				'param_name' => $name,
-				'value'      => array_flip( $field['options'] ),
-				'std'        => 'inherit',
-			);
-		}
 		vc_map(
 			array(
 				'name'        => __( 'Html Social Share', 'html-social-share-buttons' ),
@@ -118,9 +111,149 @@ final class WpBakeryRegistrar {
 				'class'       => $this->config->wpBakeryClass(),
 				'controls'    => 'full',
 				'category'    => __( 'Content', 'html-social-share-buttons' ),
-				'params'      => $params,
+				'params'      => array_merge( $params, $this->styleParams( BuilderLabels::styleFields() ) ),
 			)
 		);
+		vc_map( $this->shareQuoteElement() );
+		vc_map( $this->profileLinksElement() );
+	}
+
+	/**
+	 * WPBakery leaves a default value out of a saved element. So a default is that of the shortcode, or
+	 * the field has `save_always`.
+	 */
+	private function shareQuoteElement() {
+		$networks = array();
+		foreach ( $this->networks->inOrder( array_keys( $this->settings->load()->networkStates() ) ) as $network ) {
+			if ( ! in_array( $network->id(), ShareQuote::NETWORKS_WITHOUT_TEXT, true ) ) {
+				$networks[ BuilderLabels::wpBakeryNetwork( $network->id(), $network->label() ) ] = $network->id();
+			}
+		}
+
+		return array(
+			'name'        => __( 'HTML Share Quote', 'html-social-share-buttons' ),
+			'description' => __( 'A quote that readers can share', 'html-social-share-buttons' ),
+			'base'        => $this->config->shareQuoteShortcode(),
+			'controls'    => 'full',
+			'category'    => __( 'Content', 'html-social-share-buttons' ),
+			'params'      => array_merge(
+				array(
+					// WPBakery puts the text of this type between the tags of the shortcode.
+					array(
+						'type'        => 'textarea_html',
+						'holder'      => 'div',
+						'heading'     => __( 'Quote', 'html-social-share-buttons' ),
+						'param_name'  => 'content',
+						'value'       => '<p>' . __( 'Write the quote…', 'html-social-share-buttons' ) . '</p>',
+						'description' => __( 'The quote shows without formatting such as bold text.', 'html-social-share-buttons' ),
+					),
+					array(
+						'type'       => 'textfield',
+						'heading'    => __( 'Quote source', 'html-social-share-buttons' ),
+						'param_name' => 'citation',
+					),
+					array(
+						'type'        => 'checkbox',
+						'heading'     => __( 'Networks', 'html-social-share-buttons' ),
+						'param_name'  => 'icons',
+						'value'       => $networks,
+						'std'         => implode( ',', ShareQuote::DEFAULT_NETWORKS ),
+						'save_always' => true,
+						'description' => __( 'Without a network the quote shows no buttons. Native share adds frontend JavaScript.', 'html-social-share-buttons' ),
+					),
+				),
+				$this->iconSetParams(),
+				$this->styleParams( BuilderLabels::styleFields() )
+			),
+		);
+	}
+
+	private function profileLinksElement() {
+		$networks = array();
+		$addresses = array();
+		foreach ( $this->networks->forProfileLinks() as $networkId => $network ) {
+			$label = BuilderLabels::network( $networkId, $network->label() );
+			$networks[ $label ] = $networkId;
+			$addresses[] = array(
+				'type'       => 'textfield',
+				'heading'    => $label,
+				'param_name' => $networkId,
+				'group'      => __( 'Addresses', 'html-social-share-buttons' ),
+			);
+		}
+
+		return array(
+			'name'        => __( 'HTML Social Links', 'html-social-share-buttons' ),
+			'description' => __( 'Links to your social profiles', 'html-social-share-buttons' ),
+			'base'        => $this->config->profileLinksShortcode(),
+			'controls'    => 'full',
+			'category'    => __( 'Content', 'html-social-share-buttons' ),
+			'params'      => array_merge(
+				array(
+					array(
+						'type'        => 'textfield',
+						'holder'      => 'div',
+						'heading'     => __( 'Title', 'html-social-share-buttons' ),
+						'param_name'  => 'title',
+						'value'       => __( 'Follow us', 'html-social-share-buttons' ),
+						'save_always' => true,
+					),
+					array(
+						'type'        => 'checkbox',
+						'heading'     => __( 'Links', 'html-social-share-buttons' ),
+						'param_name'  => 'links',
+						'value'       => $networks,
+						'description' => __( 'If you tick none, the links with an address under Addresses show. Without such an address, all profile links in the plugin settings show.', 'html-social-share-buttons' ),
+					),
+				),
+				$this->iconSetParams(),
+				$this->styleParams( array_diff_key( BuilderLabels::styleFields(), array( 'labels' => '' ) ) ),
+				$addresses
+			),
+		);
+	}
+
+	private function iconSetParams() {
+		$iconSets = array( __( 'Inherit from plugin settings', 'html-social-share-buttons' ) => 'inherit' );
+		$shapes = array();
+		foreach ( IconSetSelectionPolicy::choices( $this->iconSets, $this->settings->load()->iconSetId() ) as $iconSet ) {
+			$iconSets[ BuilderLabels::iconSet( $iconSet->id(), $iconSet->label() ) ] = $iconSet->id();
+			foreach ( $iconSet->shapes() as $shape ) {
+				$shapes[ BuilderLabels::shape( $shape, ucfirst( $shape ) ) ] = $shape;
+			}
+		}
+
+		return array(
+			array(
+				'type'       => 'dropdown',
+				'heading'    => __( 'Icon set', 'html-social-share-buttons' ),
+				'param_name' => 'iconset',
+				'value'      => $iconSets,
+				'std'        => 'inherit',
+			),
+			array(
+				'type'       => 'dropdown',
+				'heading'    => __( 'Button shape', 'html-social-share-buttons' ),
+				'param_name' => 'iconset_type',
+				'value'      => $shapes,
+				'std'        => 'square',
+			),
+		);
+	}
+
+	private function styleParams( array $fields ) {
+		$params = array();
+		foreach ( $fields as $name => $field ) {
+			$params[] = array(
+				'type'       => 'dropdown',
+				'heading'    => $field['label'],
+				'param_name' => $name,
+				'value'      => array_flip( $field['options'] ),
+				'std'        => 'inherit',
+			);
+		}
+
+		return $params;
 	}
 
 	/** Historical bridge entry point. */

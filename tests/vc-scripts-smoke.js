@@ -65,6 +65,14 @@ const documentStub = {
 	},
 };
 const selectedIconset = {};
+// The form of an element without a field for profile links, such as the share quote.
+const formOfAnotherElement = {
+	querySelector( selector ) {
+		assert.equal( selector, '[name="profile_links_mode"]' );
+		return null;
+	},
+};
+const iconsetOfAnotherElement = { closest: () => formOfAnotherElement };
 function jQuery( subject ) {
 	if ( subject === documentStub ) {
 		return {
@@ -77,7 +85,7 @@ function jQuery( subject ) {
 			},
 		};
 	}
-	if ( subject === selectedIconset ) {
+	if ( subject === selectedIconset || subject === iconsetOfAnotherElement ) {
 		return {
 			val() {
 				return 'flat';
@@ -147,6 +155,10 @@ assert.equal( container.children[ 0 ].children[ 1 ].textContent, 'Telegram' );
 
 responseHandler( 'Unauthorized' );
 assert.equal( container.children.length, 1, 'A refused request must keep the current choices.' );
+
+request = undefined;
+wpBakeryDetailsHandler.call( iconsetOfAnotherElement );
+assert.equal( request, undefined, 'Only the share buttons element gets another list of networks.' );
 
 const legacyVisibilityHandler =
 	changeHandlers[ 'select.wpb_vc_param_value.iconset, select.iconset' ];

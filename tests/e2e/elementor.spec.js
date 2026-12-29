@@ -213,4 +213,61 @@ test.describe( 'Elementor integration', () => {
 			await importSettings( page, original );
 		}
 	} );
+
+	test( 'adds a share quote and profile links in the editor', async ( { page, browser, baseURL } ) => {
+		await login( page );
+		const fixture = await createPublishedPage( page, {
+			content: '',
+			title: 'HSSB Elementor quote and links',
+		} );
+		await page.goto( `/wp-admin/post.php?post=${ fixture.id }&action=elementor` );
+		await page.locator( '#elementor-loading' ).waitFor( {
+			state: 'hidden',
+			timeout: 15_000,
+		} ).catch( () => {} );
+		const preview = page.frameLocator( '#elementor-preview-iframe' );
+		const add = async ( title ) => {
+			const search = page.locator( '.elementor-panel-search-input, input[placeholder*="Search" i]' ).first();
+			if ( ! ( await search.isVisible() ) ) {
+				await page.getByRole( 'button', { name: 'Add Element' } ).click();
+			}
+			await search.fill( title );
+			await page.locator( '#elementor-panel .elementor-element', { hasText: title } ).first().click();
+		};
+
+		await add( 'HTML Share Quote' );
+		await page.locator( '.elementor-control-quote textarea' ).fill( 'Tea & cake' );
+		await page.locator( '.elementor-control-citation input' ).fill( 'Ada' );
+		await expect( preview.locator( '.hssb-quote cite' ) ).toHaveText( 'Ada' );
+		await expect( preview.locator( '.hssb-quote blockquote p' ) ).toHaveText( 'Tea & cake' );
+
+		await add( 'HTML Social Links' );
+		await page.locator( '.elementor-control-links .elementor-repeater-add' ).click();
+		const link = page.locator( '.elementor-control-links .elementor-repeater-row-controls' ).last();
+		await link.locator( '.elementor-control-network select' ).selectOption( 'github' );
+		await link.locator( '.elementor-control-address input' ).fill( 'https://github.com/me' );
+		const profile = '.elementor-widget-hssb_profile_links a.github';
+		await expect( preview.locator( profile ) ).toHaveAttribute( 'href', 'https://github.com/me' );
+		await expect( page.locator( '.elementor-control-links .elementor-repeater-row-item-title' ) ).toHaveText( 'GitHub' );
+		await page.evaluate( () => window.$e.run( 'document/save/publish' ) );
+
+		const context = await browser.newContext( { baseURL } );
+		try {
+			const visitor = await context.newPage();
+			await visitor.goto( fixture.link );
+			const quote = visitor.locator( '.hssb-quote' );
+			await expect( quote.locator( 'blockquote' ) ).toContainText( 'Tea & cake' );
+			const edges = ( { x, y, width } ) => [ x, y, width ].map( Math.round );
+			expect( edges( await quote.locator( 'blockquote' ).boundingBox() ) ).toEqual( edges( await visitor.locator( '.elementor-widget-hssb_share_quote' ).boundingBox() ) );
+			await expect( quote.locator( 'a' ) ).toHaveCount( 4 );
+			await expect( quote.locator( 'a.twitter' ) ).toHaveAttribute( 'href', /Tea%20%26%20cake/ );
+			await expect( visitor.getByRole( 'heading', { name: 'Follow us', exact: true } ) ).toBeVisible();
+			await expect( visitor.locator( profile ) ).toHaveAttribute( 'href', 'https://github.com/me' );
+			const styles = visitor.locator( 'link[id^="social-share-"]' );
+			await expect( styles ).toHaveCount( 1 );
+			expect( await styles.evaluate( ( style ) => !! style.closest( 'head' ) ) ).toBe( true );
+		} finally {
+			await context.close();
+		}
+	} );
 } );

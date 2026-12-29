@@ -54,7 +54,8 @@ final class RenderRequestMapper {
 			$options['floating_position'],
 			$options['campaign_name'],
 			$options['heading_tag'],
-			! empty( $options['announce_new_tab'] )
+			! empty( $options['announce_new_tab'] ),
+			! empty( $options['profile_links_in_order'] )
 		);
 	}
 

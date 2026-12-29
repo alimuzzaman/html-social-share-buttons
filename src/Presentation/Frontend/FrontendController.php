@@ -19,6 +19,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionS
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Translation\TranslationLoader;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\ViewerVisibilityPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\VisibleContent;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\ShareQuote;
 
 /**
  * The canonical owner of automatic frontend placement and frontend assets.
@@ -358,6 +359,9 @@ final class FrontendController {
 		$icons = array_merge( array(), ...array_values( $automatic ) );
 		$iconSetIds = $detected['iconsets'] + array_column( $icons, 'iconset_id', 'iconset_id' );
 
+		if ( $detected['quote'] ) {
+			ShareQuote::enqueueLayoutRule();
+		}
 		if ( empty( $iconSetIds ) ) {
 			return;
 		}
@@ -752,29 +756,31 @@ final class FrontendController {
 	}
 
 	private function detectPostPlacementRequirements( Settings $settings ) {
-		$result = array(
+		$nothing = array(
 			'iconsets'   => array(),
 			'native'     => false,
 			'appearance' => false,
+			'quote'      => false,
 		);
 		if ( null === $this->config || null === $this->iconSets ) {
-			return $result;
+			return $nothing;
 		}
 		$post = $this->currentPost();
 		if ( ! $post || ! isset( $post->post_content ) || ! is_string( $post->post_content ) || '' === $post->post_content ) {
-			return $result;
+			return $nothing;
 		}
 		// Without the password of a post, its own page shows a form in place of the content. A shop shows the text of its page.
-		$isLocked = is_singular() && post_password_required( $post );
-		if ( $isLocked || ! $this->visibility->allows( $settings, (int) $post->ID ) ) {
-			return $result;
+		if ( is_singular() && post_password_required( $post ) ) {
+			return $nothing;
 		}
 
+		$result = $nothing;
 		foreach ( array_merge( array( $post->post_content ), $this->patternContents( $post->post_content ) ) as $content ) {
 			$this->requireStylesOfContent( $content, $settings, $result );
 		}
 
-		return $result;
+		// A quote stays where its buttons are hidden.
+		return $this->visibility->allows( $settings, (int) $post->ID ) ? $result : array( 'quote' => $result['quote'] ) + $nothing;
 	}
 
 	/**
@@ -804,8 +810,9 @@ final class FrontendController {
 		}
 
 		if ( function_exists( 'has_shortcode' ) && function_exists( 'get_shortcode_regex' ) && function_exists( 'shortcode_parse_atts' ) ) {
+			$aliases = $this->config->shortcodeAliases();
 			$matchedTags = array();
-			foreach ( $this->config->shortcodeAliases() as $shortcode ) {
+			foreach ( array_merge( $aliases, array( $this->config->shareQuoteShortcode(), $this->config->profileLinksShortcode() ) ) as $shortcode ) {
 				if ( has_shortcode( $content, $shortcode ) ) {
 					$matchedTags[] = $shortcode;
 				}
@@ -816,8 +823,15 @@ final class FrontendController {
 					foreach ( $matches as $match ) {
 						$atts = shortcode_parse_atts( isset( $match[3] ) ? $match[3] : '' );
 						$atts = is_array( $atts ) ? $atts : array();
-						// A shortcode without an icon set prints the oldest one, not the one in the settings.
-						$this->requireStyles( $atts + array( 'iconset' => 'default' ), $settings, $result );
+						$text = isset( $match[5] ) ? trim( $match[5] ) : '';
+						if ( '' !== $text && $this->config->shareQuoteShortcode() === $match[2] ) {
+							$result['quote'] = true;
+						}
+						if ( ! $this->canPrintButtons( $match[2], $atts, $text, $settings ) ) {
+							continue;
+						}
+						// The oldest shortcode without an icon set prints the oldest set, not the one in the settings.
+						$this->requireStyles( $atts + array( 'iconset' => in_array( $match[2], $aliases, true ) ? 'default' : 'inherit' ), $settings, $result );
 						// A filter can give every shortcode a size, a color, names or an alignment.
 						if ( has_filter( 'shortcode_atts_' . $match[2] ) ) {
 							$result['appearance'] = true;
@@ -832,6 +846,19 @@ final class FrontendController {
 				}
 			}
 		}
+	}
+
+	/**
+	 * A quote without text or icons and profile links without an address need no styles.
+	 */
+	private function canPrintButtons( $shortcode, array $attributes, $text, Settings $settings ) {
+		if ( $this->config->shareQuoteShortcode() === $shortcode ) {
+			return '' !== $text && ( ! isset( $attributes['icons'] ) || '' !== trim( $attributes['icons'] ) );
+		}
+
+		return $this->config->profileLinksShortcode() !== $shortcode
+			|| ! empty( $settings->profileLinks() )
+			|| ! empty( preg_grep( '#^\s*https:|@#i', $attributes ) );
 	}
 
 	/**
@@ -870,10 +897,12 @@ final class FrontendController {
 				}
 			} elseif (
 				$this->config->shareQuoteBlockName() === $name &&
-				isset( $attrs['quote'] ) && is_string( $attrs['quote'] ) && '' !== trim( sanitize_textarea_field( $attrs['quote'] ) ) &&
-				( ! isset( $attrs['icons'] ) || ! empty( $attrs['icons'] ) )
+				isset( $attrs['quote'] ) && is_string( $attrs['quote'] ) && '' !== trim( sanitize_textarea_field( $attrs['quote'] ) )
 			) {
-				$this->requireStyles( $attrs, $settings, $result );
+				$result['quote'] = true;
+				if ( ! isset( $attrs['icons'] ) || ! empty( $attrs['icons'] ) ) {
+					$this->requireStyles( $attrs, $settings, $result );
+				}
 				if ( isset( $attrs['icons'] ) && is_array( $attrs['icons'] ) && in_array( 'native', $attrs['icons'], true ) ) {
 					$result['native'] = true;
 				}

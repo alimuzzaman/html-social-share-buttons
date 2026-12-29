@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: HTML Social Share Buttons 4.0.4\n"
+"Project-Id-Version: HTML Social Share Buttons 4.0.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/html-social-share-buttons\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -61,7 +61,7 @@ msgstr ""
 #: src/Presentation/Admin/FormPresenter.php:136
 #: src/Presentation/Admin/SettingsAssetEnqueuer.php:103
 #: src/Presentation/Integration/BuilderLabels.php:57
-#: src/Presentation/Integration/Elementor/ElementorRegistrar.php:67
+#: src/Presentation/Integration/Elementor/ElementorRegistrar.php:77
 msgid "Default (legacy)"
 msgstr ""
 
@@ -299,7 +299,8 @@ msgid "Disabled"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:270
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:251
+#: src/Presentation/Integration/Elementor/ElementorElement.php:214
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:236
 #: src/js/blocks/share-quote/register.js:67
 #: src/js/blocks/social-links/register.js:132
 #: src/js/blocks/social-share/register.js:121
@@ -307,17 +308,18 @@ msgid "Button shape"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:271
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:277
+#: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:38
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:88
 #: src/Presentation/Integration/Widget/ShareWidget.php:157
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:94
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:96
 #: src/js/blocks/social-links/register.js:158
 msgid "Profile links"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:272
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:280
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:91
 #: src/Presentation/Integration/Widget/ShareWidget.php:159
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:97
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:99
 #: src/js/blocks/social-share/register.js:158
 msgid "Show configured profile links"
 msgstr ""
@@ -359,7 +361,7 @@ msgid "Search pages, posts, or add a custom value"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:282
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:292
+#: src/Presentation/Integration/Elementor/ElementorElement.php:226
 #: src/js/blocks/shared/appearance.js:205
 msgid "Appearance"
 msgstr ""
@@ -369,7 +371,8 @@ msgid "Choose the icon set and how the buttons are presented on your site. A blo
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:284
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:241
+#: src/Presentation/Integration/Elementor/ElementorElement.php:204
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:229
 #: src/js/blocks/share-quote/register.js:57
 #: src/js/blocks/social-links/register.js:118
 #: src/js/blocks/social-share/register.js:102
@@ -548,7 +551,7 @@ msgid "WooCommerce is not active, so these options do nothing."
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:328
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:213
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:37
 #: src/js/blocks/share-quote/register.js:53
 #: src/js/blocks/social-share/register.js:69
 msgid "Share buttons"
@@ -1050,10 +1053,11 @@ msgstr ""
 msgid "Could not copy the link"
 msgstr ""
 
-#: src/Presentation/Integration/Block/BlockRegistrar.php:414
+#: src/Presentation/Integration/Block/BlockRegistrar.php:355
 #: src/Presentation/Integration/BuilderLabels.php:121
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:350
-#: src/Presentation/Integration/Shortcode/ShortcodeController.php:118
+#: src/Presentation/Integration/Elementor/ElementorElement.php:249
+#: src/Presentation/Integration/Shortcode/ShortcodeController.php:175
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:217
 #: src/js/blocks/social-links/register.js:28
 #: src/js/blocks/social-links/register.js:165
 #: src/js/blocks/social-share/register.js:23
@@ -1244,38 +1248,107 @@ msgstr ""
 msgid "Hide"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:141
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:115
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:116
-msgid "Html Social Share"
+#: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:20
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:186
+msgid "HTML Social Links"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:221
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:58
+#: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:46
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:45
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:60
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:196
 #: src/js/blocks/social-links/register.js:107
 #: src/js/blocks/social-share/register.js:78
 msgid "Title"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:223
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:60
+#: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:48
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:198
+msgid "Follow us"
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:58
+msgid "Network"
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:67
+msgid "Address"
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:70
+msgid "Leave it empty to use the address in the plugin settings."
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:78
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:203
+msgid "Links"
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:91
+msgid "Without a link here, all profile links in the plugin settings show."
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:17
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:134
+msgid "HTML Share Quote"
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:35
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:43
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:145
+#: src/js/blocks/share-quote/register.js:114
+msgid "Quote"
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:45
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:147
+#: src/js/blocks/share-quote/register.js:113
+msgid "Write the quote…"
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:52
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:152
+#: src/js/blocks/share-quote/register.js:121
+msgid "Quote source"
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:54
+#: src/js/blocks/share-quote/register.js:120
+msgid "Add a source (optional)"
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:65
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:72
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:157
+msgid "Networks"
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:68
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:162
+msgid "Without a network the quote shows no buttons. Native share adds frontend JavaScript."
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:20
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:108
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:109
+msgid "Html Social Share"
+msgstr ""
+
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:47
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:62
 msgid "Share this page"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:231
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:55
 #: src/js/blocks/social-share/register.js:89
 msgid "Show the title above the buttons"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:261
-msgid "Networks"
-msgstr ""
-
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:264
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:75
 msgid "Keep at least one network selected. Clearing all networks hides this widget on the frontend. Copy link and Native share add frontend JavaScript."
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:281
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:92
 #: src/Presentation/Integration/Widget/ShareWidget.php:160
 msgid "Hide profile links in this widget"
 msgstr ""
@@ -1308,65 +1381,71 @@ msgstr ""
 msgid "Copy link and Native share add frontend JavaScript."
 msgstr ""
 
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:61
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:63
 msgid "Add social share button"
 msgstr ""
 
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:67
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:69
 msgid "Iconset"
 msgstr ""
 
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:70
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:72
 msgid "Select iconset to use"
 msgstr ""
 
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:76
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:78
 msgid "Iconset type"
 msgstr ""
 
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:79
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:81
 msgid "Select iconset type"
 msgstr ""
 
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:85
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:87
 msgid "Icons"
 msgstr ""
 
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:88
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:90
 msgid "Select icons. Copy link and Native share add frontend JavaScript."
 msgstr ""
 
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:98
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:100
 msgid "Hide profile links in this element"
 msgstr ""
 
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:101
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:103
 msgid "Choose whether this element displays globally configured profile links."
 msgstr ""
 
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:120
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:113
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:138
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:190
 msgid "Content"
+msgstr ""
+
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:135
+msgid "A quote that readers can share"
+msgstr ""
+
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:148
+msgid "The quote shows without formatting such as bold text."
+msgstr ""
+
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:181
+msgid "Addresses"
+msgstr ""
+
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:187
+msgid "Links to your social profiles"
+msgstr ""
+
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:206
+msgid "If you tick none, the links with an address under Addresses show. Without such an address, all profile links in the plugin settings show."
 msgstr ""
 
 #: src/js/blocks/share-quote/register.js:85
 #: src/js/blocks/social-share/register.js:201
 msgid "Adds frontend JavaScript on pages that show this button."
-msgstr ""
-
-#: src/js/blocks/share-quote/register.js:113
-msgid "Write the quote…"
-msgstr ""
-
-#: src/js/blocks/share-quote/register.js:114
-msgid "Quote"
-msgstr ""
-
-#: src/js/blocks/share-quote/register.js:120
-msgid "Add a source (optional)"
-msgstr ""
-
-#: src/js/blocks/share-quote/register.js:121
-msgid "Quote source"
 msgstr ""
 
 #: src/js/blocks/shared/appearance.js:116

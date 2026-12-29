@@ -41,6 +41,10 @@ release approval or completed operational evidence. See
   share button. A missing key means the networks in `icons`, and for
   `product_summary` those of `show_after_post`. Older versions keep the field and
   do not use it.
+- `hssb_share_quote` and `hssb_profile_links` are public names since 4.0.5. Each
+  is a shortcode, the name of an Elementor element and the base of a WPBakery
+  element, so pages store them. The class `hssb-quote` on the figure of a share
+  quote is public too. Older versions do not know the two names.
 - `show_for_current_user`, `show_for_logged_in_user`, and
   `show_for_logged_out_user` are additive booleans shared by automatic and
   explicit rendering paths. Missing keys decode as `true`; existing sites keep

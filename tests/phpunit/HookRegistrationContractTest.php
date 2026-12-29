@@ -32,6 +32,12 @@ final class HookRegistrationContractTest extends WP_UnitTestCase {
 			10
 		);
 		$this->assertCallback(
+			'elementor/preview/init',
+			\Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Elementor\ElementorRegistrar::class,
+			'enqueuePreviewStyles',
+			10
+		);
+		$this->assertCallback(
 			'vc_before_init',
 			\Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\WpBakery\WpBakeryRegistrar::class,
 			'registerElement',
@@ -101,6 +107,10 @@ final class HookRegistrationContractTest extends WP_UnitTestCase {
 				$shortcode_tags[ $shortcode ][0]
 			);
 			$this->assertSame( 'render', $shortcode_tags[ $shortcode ][1] );
+		}
+
+		foreach ( array( 'hssb_share_quote' => 'renderShareQuote', 'hssb_profile_links' => 'renderProfileLinks' ) as $shortcode => $method ) {
+			$this->assertSame( array( $shortcode_tags['zm_sh_btn'][0], $method ), $shortcode_tags[ $shortcode ] );
 		}
 
 		$this->assertTrue( function_exists( 'zm_sh_shortcode_cb' ) );
