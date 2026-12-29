@@ -849,14 +849,17 @@ final class FrontendController {
 	}
 
 	/**
-	 * A quote without text or icons and profile links without an address need no styles.
+	 * A quote without text or icons and profile links without an address need no styles. A filter can add
+	 * icons and addresses.
 	 */
 	private function canPrintButtons( $shortcode, array $attributes, $text, Settings $settings ) {
+		$isFiltered = has_filter( 'shortcode_atts_' . $shortcode );
 		if ( $this->config->shareQuoteShortcode() === $shortcode ) {
-			return '' !== $text && ( ! isset( $attributes['icons'] ) || '' !== trim( $attributes['icons'] ) );
+			return '' !== $text && ( $isFiltered || ! isset( $attributes['icons'] ) || '' !== trim( $attributes['icons'] ) );
 		}
 
-		return $this->config->profileLinksShortcode() !== $shortcode
+		return $isFiltered
+			|| $this->config->profileLinksShortcode() !== $shortcode
 			|| ! empty( $settings->profileLinks() )
 			|| ! empty( preg_grep( '#^\s*https:|@#i', $attributes ) );
 	}

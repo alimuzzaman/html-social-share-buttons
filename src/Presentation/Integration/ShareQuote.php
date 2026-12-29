@@ -2,6 +2,8 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration;
 
+use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
+
 /**
  * A quote with buttons that share its text together with the link to the page.
  */
@@ -26,27 +28,24 @@ final class ShareQuote extends ButtonRow {
 	 * its buttons are hidden for the visitor.
 	 */
 	public function contents( array $attributes, $className, $contextPostId = 0 ) {
-		$quote = $this->plain( sanitize_textarea_field( isset( $attributes['quote'] ) ? $attributes['quote'] : '' ) );
+		$quote = sanitize_textarea_field( isset( $attributes['quote'] ) ? $attributes['quote'] : '' );
+		$citation = $this->line( $attributes, 'citation' );
+		// WordPress runs the shortcodes in a page after its blocks. An author who writes the brackets as
+		// codes wants to show a shortcode, not to run it.
+		$runsShortcodes = false !== strpos( $quote . $citation, '[' );
+		$quote = $this->plain( $quote );
+		$citation = $this->plain( $citation );
 		// A visual editor leaves a non-breaking space where somebody deleted the text.
 		if ( '' === trim( str_replace( "\u{A0}", ' ', $quote ) ) ) {
 			return '';
 		}
-		$citation = $this->plain( $this->line( $attributes, 'citation' ) );
 		$icons = isset( $attributes['icons'] ) && is_array( $attributes['icons'] )
 			? $attributes['icons']
 			: self::DEFAULT_NETWORKS;
 
-		self::enqueueStyles();
-		$html = '<blockquote class="wp-block-quote"><p>' . nl2br( esc_html( $quote ) ) . '</p>';
-		if ( '' !== $citation ) {
-			$html .= '<cite>' . esc_html( $citation ) . '</cite>';
-		}
-		$html .= '</blockquote>';
-
 		// Each line break is a space in a link, so an empty line would leave two of them.
 		$text = preg_replace( '/\s*\n\s*/', "\n", $quote );
-
-		return $html . $this->row(
+		$html = self::quoteBlock( $quote, $citation ) . $this->row(
 			array(
 				'title'              => '',
 				'shared_text'        => '“' . $text . '”' . ( '' !== $citation ? ' — ' . $citation : '' ),
@@ -57,20 +56,33 @@ final class ShareQuote extends ButtonRow {
 			$className,
 			$contextPostId
 		);
+
+		return $runsShortcodes ? $html : str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), $html );
 	}
 
 	/**
-	 * WordPress loads the look that a theme gives to quotes only for its own quote block. A share quote
-	 * asks for the same stylesheets.
+	 * WordPress prints its own quote block here. So the quote has the look that the theme gives to quotes,
+	 * and the page loads every stylesheet that WordPress, the theme or a plugin adds for them.
+	 *
+	 * This is no place for `do_blocks()`. It turns off `wpautop` for the content that WordPress works on,
+	 * and between the shortcodes of a page that is too late: the next post would lose its paragraphs.
+	 */
+	private static function quoteBlock( $quote, $citation ) {
+		$block = '<!-- wp:quote --><blockquote class="wp-block-quote">'
+			. '<!-- wp:paragraph --><p>' . nl2br( esc_html( $quote ) ) . '</p><!-- /wp:paragraph -->'
+			. ( '' !== $citation ? '<cite>' . esc_html( $citation ) . '</cite>' : '' )
+			. '</blockquote><!-- /wp:quote -->';
+		$html = render_block( parse_blocks( $block )[0] );
+		self::enqueueLayoutRule();
+
+		return $html;
+	}
+
+	/**
+	 * For a page that gets its quotes later. It has their look when WordPress prints one before the head.
 	 */
 	public static function enqueueStyles() {
-		$block = class_exists( 'WP_Block_Type_Registry' )
-			? \WP_Block_Type_Registry::get_instance()->get_registered( 'core/quote' )
-			: null;
-		foreach ( $block && ! empty( $block->style_handles ) ? $block->style_handles : array() as $handle ) {
-			wp_enqueue_style( $handle );
-		}
-		self::enqueueLayoutRule();
+		self::quoteBlock( '', '' );
 	}
 
 	/**
@@ -78,7 +90,7 @@ final class ShareQuote extends ButtonRow {
 	 * WordPress puts them, before the styles of the theme.
 	 */
 	public static function enqueueLayoutRule() {
-		if ( wp_register_style( self::CSS_CLASS, false ) ) {
+		if ( wp_register_style( self::CSS_CLASS, false, array(), PluginConfig::VERSION ) ) {
 			wp_add_inline_style( self::CSS_CLASS, self::layoutRule() );
 		}
 		wp_enqueue_style( self::CSS_CLASS );

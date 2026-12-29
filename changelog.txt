@@ -8,6 +8,7 @@ HTML Social Share Buttons historical changelog
 * **FIX**: Shared the characters `<`, `&` and quotation marks in a quote as they are. The shared text had codes such as `&lt;` in their place.
 * **FIX**: Shared one space for an empty line in a quote. There were two.
 * **FIX**: Left out the title of an HTML Social Links block when its icon set has no icon for any of the links.
+* **FIX**: Showed quotation marks and square brackets in the title of the WPBakery element Html Social Share. The page had backticks in their place.
 
 = 4.0.4 - 2027-01-16 =
 * **FEATURE**: Added **Share buttons** to each automatic placement. The left side, the right side, the rows before and after the post and the row under the WooCommerce product summary can each show networks of their own, in an order of their own. A placement keeps the buttons it has now until you choose.

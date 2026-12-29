@@ -47,7 +47,7 @@ final class ProfileLinks extends ButtonRow {
 			if ( '' === $address ) {
 				$links[ $networkId ] = isset( $siteLinks[ $networkId ] ) ? $siteLinks[ $networkId ] : '';
 			} elseif ( 'mail' === $networkId && is_email( $address ) ) {
-				$links[ $networkId ] = 'mailto:' . $address;
+				$links[ $networkId ] = 'mailto:' . rawurlencode( $address );
 			}
 		}
 

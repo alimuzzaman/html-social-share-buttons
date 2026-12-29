@@ -347,7 +347,7 @@ msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:270
 #: src/Presentation/Integration/Elementor/ElementorElement.php:214
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:236
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:237
 #: src/js/blocks/share-quote/register.js:67
 #: src/js/blocks/social-links/register.js:132
 #: src/js/blocks/social-share/register.js:121
@@ -433,7 +433,7 @@ msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:284
 #: src/Presentation/Integration/Elementor/ElementorElement.php:204
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:229
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:230
 #: src/js/blocks/share-quote/register.js:57
 #: src/js/blocks/social-links/register.js:118
 #: src/js/blocks/social-share/register.js:102
@@ -1254,8 +1254,8 @@ msgstr "Impossible de copier le lien"
 #: src/Presentation/Integration/Block/BlockRegistrar.php:355
 #: src/Presentation/Integration/BuilderLabels.php:121
 #: src/Presentation/Integration/Elementor/ElementorElement.php:249
-#: src/Presentation/Integration/Shortcode/ShortcodeController.php:175
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:217
+#: src/Presentation/Integration/Shortcode/ShortcodeController.php:174
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:218
 #: src/js/blocks/social-links/register.js:28
 #: src/js/blocks/social-links/register.js:165
 #: src/js/blocks/social-share/register.js:23
@@ -1447,21 +1447,21 @@ msgid "Hide"
 msgstr "Masquer"
 
 #: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:20
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:186
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:208
 msgid "HTML Social Links"
 msgstr "Liens sociaux HTML"
 
 #: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:46
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:45
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:60
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:196
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:181
 #: src/js/blocks/social-links/register.js:107
 #: src/js/blocks/social-share/register.js:78
 msgid "Title"
 msgstr "Titre"
 
 #: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:48
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:198
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:183
 msgid "Follow us"
 msgstr "Suivez-nous"
 
@@ -1478,11 +1478,11 @@ msgid "Leave it empty to use the address in the plugin settings."
 msgstr "Laissez ce champ vide pour utiliser l’adresse des réglages de l’extension."
 
 #: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:78
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:203
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:188
 msgid "Links"
 msgstr "Liens"
 
-#: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:91
+#: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:92
 msgid "Without a link here, all profile links in the plugin settings show."
 msgstr "Sans lien ici, tous les liens de profil des réglages de l’extension s’affichent."
 
@@ -1623,7 +1623,7 @@ msgstr ""
 
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:113
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:138
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:190
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:212
 msgid "Content"
 msgstr "Contenu"
 
@@ -1635,19 +1635,19 @@ msgstr "Une citation que les lecteurs peuvent partager"
 msgid "The quote shows without formatting such as bold text."
 msgstr "La citation s’affiche sans mise en forme, par exemple sans texte en gras."
 
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:181
-msgid "Addresses"
-msgstr "Adresses"
-
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:187
-msgid "Links to your social profiles"
-msgstr "Liens vers vos profils sociaux"
-
-#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:206
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:191
 msgid ""
 "If you tick none, the links with an address under Addresses show. Without "
 "such an address, all profile links in the plugin settings show."
 msgstr "Si vous n’en cochez aucun, les liens qui ont une adresse sous « Adresses » s’affichent. Sans une telle adresse, tous les liens de profil des réglages de l’extension s’affichent."
+
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:203
+msgid "Addresses"
+msgstr "Adresses"
+
+#: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:209
+msgid "Links to your social profiles"
+msgstr "Liens vers vos profils sociaux"
 
 #: src/js/blocks/share-quote/register.js:85
 #: src/js/blocks/social-share/register.js:201

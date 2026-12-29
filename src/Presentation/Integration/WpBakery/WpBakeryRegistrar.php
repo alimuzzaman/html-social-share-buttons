@@ -169,12 +169,34 @@ final class WpBakeryRegistrar {
 	}
 
 	private function profileLinksElement() {
-		$networks = array();
-		$addresses = array();
+		$labels = array();
 		foreach ( $this->networks->forProfileLinks() as $networkId => $network ) {
-			$label = BuilderLabels::network( $networkId, $network->label() );
-			$networks[ $label ] = $networkId;
-			$addresses[] = array(
+			$labels[ $networkId ] = BuilderLabels::network( $networkId, $network->label() );
+		}
+		$params = array_merge(
+			array(
+				array(
+					'type'        => 'textfield',
+					'holder'      => 'div',
+					'heading'     => __( 'Title', 'html-social-share-buttons' ),
+					'param_name'  => 'title',
+					'value'       => __( 'Follow us', 'html-social-share-buttons' ),
+					'save_always' => true,
+				),
+				array(
+					'type'        => 'checkbox',
+					'heading'     => __( 'Links', 'html-social-share-buttons' ),
+					'param_name'  => 'links',
+					'value'       => array_flip( $labels ),
+					'description' => __( 'If you tick none, the links with an address under Addresses show. Without such an address, all profile links in the plugin settings show.', 'html-social-share-buttons' ),
+				),
+			),
+			$this->iconSetParams(),
+			$this->styleParams( array_diff_key( BuilderLabels::styleFields(), array( 'labels' => '' ) ) )
+		);
+		// The network of an add-on can have the name of another field. Its address is that in the settings.
+		foreach ( array_diff_key( $labels, array_flip( array_column( $params, 'param_name' ) ) ) as $networkId => $label ) {
+			$params[] = array(
 				'type'       => 'textfield',
 				'heading'    => $label,
 				'param_name' => $networkId,
@@ -188,28 +210,7 @@ final class WpBakeryRegistrar {
 			'base'        => $this->config->profileLinksShortcode(),
 			'controls'    => 'full',
 			'category'    => __( 'Content', 'html-social-share-buttons' ),
-			'params'      => array_merge(
-				array(
-					array(
-						'type'        => 'textfield',
-						'holder'      => 'div',
-						'heading'     => __( 'Title', 'html-social-share-buttons' ),
-						'param_name'  => 'title',
-						'value'       => __( 'Follow us', 'html-social-share-buttons' ),
-						'save_always' => true,
-					),
-					array(
-						'type'        => 'checkbox',
-						'heading'     => __( 'Links', 'html-social-share-buttons' ),
-						'param_name'  => 'links',
-						'value'       => $networks,
-						'description' => __( 'If you tick none, the links with an address under Addresses show. Without such an address, all profile links in the plugin settings show.', 'html-social-share-buttons' ),
-					),
-				),
-				$this->iconSetParams(),
-				$this->styleParams( array_diff_key( BuilderLabels::styleFields(), array( 'labels' => '' ) ) ),
-				$addresses
-			),
+			'params'      => $params,
 		);
 	}
 

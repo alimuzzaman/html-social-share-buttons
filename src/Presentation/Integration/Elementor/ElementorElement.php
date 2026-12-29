@@ -277,6 +277,18 @@ abstract class ElementorElement extends \Elementor\Widget_Base {
 	}
 
 	/**
+	 * What a saved element prints with. An icon set that left with its add-on gives way to the one in the
+	 * plugin settings, as in the list of styles.
+	 */
+	protected function settingsOfRow() {
+		$settings = $this->get_settings_for_display();
+		$settings = is_array( $settings ) ? $settings : array();
+		$iconSet = $this->ownIconSet( isset( $settings['iconset'] ) ? $settings['iconset'] : 'inherit' );
+
+		return array( 'iconset' => '' === $iconSet ? 'inherit' : $iconSet ) + $settings;
+	}
+
+	/**
 	 * The icon set that an element names itself, or nothing when it follows the plugin settings.
 	 */
 	protected function ownIconSet( $iconSet ) {

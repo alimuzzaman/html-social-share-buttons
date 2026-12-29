@@ -235,7 +235,14 @@ final class RenderRequest {
 				throw new InvalidArgumentException( 'Email profile links require a valid address.' );
 			}
 
-			return 'mailto:' . $address;
+			// These three have a meaning in a link, so a mailbox with one of them needs its code.
+			$codes = array(
+				'%' => '%25',
+				'?' => '%3F',
+				'#' => '%23',
+			);
+
+			return 'mailto:' . strtr( $address, $codes );
 		}
 
 		if (

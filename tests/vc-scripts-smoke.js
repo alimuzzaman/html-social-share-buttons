@@ -73,6 +73,33 @@ const formOfAnotherElement = {
 	},
 };
 const iconsetOfAnotherElement = { closest: () => formOfAnotherElement };
+// The form of the share buttons element, which has that field and a list of networks of its own.
+const ownList = {
+	children: [],
+	set textContent( value ) {
+		this.children = [];
+	},
+	appendChild( child ) {
+		this.children.push( child );
+	},
+	querySelectorAll( selector ) {
+		assert.equal( selector, 'input[type="checkbox"]' );
+		return [
+			{ value: 'x', checked: true },
+			{ value: 'facebook', checked: false },
+		];
+	},
+};
+const formOfShareButtons = {
+	querySelector( selector ) {
+		return {
+			'[name="profile_links_mode"]': {},
+			'[data-vc-shortcode-param-name="icons"] .edit_form_line':
+				ownList,
+		}[ selector ];
+	},
+};
+const iconsetOfShareButtons = { closest: () => formOfShareButtons };
 function jQuery( subject ) {
 	if ( subject === documentStub ) {
 		return {
@@ -85,7 +112,13 @@ function jQuery( subject ) {
 			},
 		};
 	}
-	if ( subject === selectedIconset || subject === iconsetOfAnotherElement ) {
+	if (
+		[
+			selectedIconset,
+			iconsetOfAnotherElement,
+			iconsetOfShareButtons,
+		].includes( subject )
+	) {
 		return {
 			val() {
 				return 'flat';
@@ -159,6 +192,23 @@ assert.equal( container.children.length, 1, 'A refused request must keep the cur
 request = undefined;
 wpBakeryDetailsHandler.call( iconsetOfAnotherElement );
 assert.equal( request, undefined, 'Only the share buttons element gets another list of networks.' );
+
+wpBakeryDetailsHandler.call( iconsetOfShareButtons );
+assert.equal( request.data.iconset, 'flat' );
+responseHandler( { x: 'X', facebook: 'Facebook' } );
+assert.deepEqual(
+	ownList.children.map( ( label ) => [
+		label.children[ 0 ].value,
+		label.children[ 0 ].checked === true,
+		label.children[ 1 ].textContent,
+	] ),
+	[
+		[ 'x', true, 'X' ],
+		[ 'facebook', false, 'Facebook' ],
+	],
+	'The share buttons element gets the networks of the new icon set and keeps its choice.'
+);
+assert.equal( container.children.length, 1, 'The list of another form stays.' );
 
 const legacyVisibilityHandler =
 	changeHandlers[ 'select.wpb_vc_param_value.iconset, select.iconset' ];

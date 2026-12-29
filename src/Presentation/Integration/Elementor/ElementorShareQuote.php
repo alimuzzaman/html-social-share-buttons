@@ -75,24 +75,26 @@ final class ElementorShareQuote extends ElementorElement {
 			)
 		);
 
-		// Elementor can add space around an element, but not take away the margins that a browser gives to a quote.
-		$this->add_control(
-			'quote_margins',
-			array(
-				'type'      => \Elementor\Controls_Manager::HIDDEN,
-				'default'   => 'none',
-				'selectors' => array( '{{WRAPPER}} blockquote' => 'margin-top: 0; margin-left: 0; margin-right: 0;' ),
-			)
-		);
+		// A browser moves a quote in on both sides, and Elementor has no field that takes this away. In a
+		// classic theme it can be all that marks a quote, so there it stays.
+		if ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) {
+			$this->add_control(
+				'quote_margins',
+				array(
+					'type'      => \Elementor\Controls_Manager::HIDDEN,
+					'default'   => 'none',
+					'selectors' => array( '{{WRAPPER}} blockquote' => 'margin-top: 0; margin-left: 0; margin-right: 0;' ),
+				)
+			);
+		}
 
 		$this->end_controls_section();
 		$this->addStyleControls( BuilderLabels::styleFields() );
 	}
 
 	protected function render() {
-		$settings = $this->get_settings_for_display();
 		$quote = new ShareQuote( $this->renderer, $this->settings, $this->iconSets, $this->assets );
 
-		$this->printElement( $quote->render( is_array( $settings ) ? $settings : array(), $this->config->elementorWrapperClass() ) );
+		$this->printElement( $quote->render( $this->settingsOfRow(), $this->config->elementorWrapperClass() ) );
 	}
 }

@@ -78,7 +78,8 @@ final class ElementorProfileLinks extends ElementorElement {
 				'label'         => esc_html__( 'Links', 'html-social-share-buttons' ),
 				'type'          => \Elementor\Controls_Manager::REPEATER,
 				'fields'        => $link->get_controls(),
-				'title_field'   => '<# var names = ' . wp_json_encode( $networks ) . '; #>{{ names[ network ] || network }}',
+				// The name of a network can hold the characters that end this template.
+				'title_field'   => '<# var names = ' . wp_json_encode( $networks, JSON_HEX_TAG ) . '; #>{{ names[ network ] || network }}',
 				'default'       => array(),
 				'prevent_empty' => false,
 			)
@@ -99,8 +100,7 @@ final class ElementorProfileLinks extends ElementorElement {
 	}
 
 	protected function render() {
-		$settings = $this->get_settings_for_display();
-		$settings = is_array( $settings ) ? $settings : array();
+		$settings = $this->settingsOfRow();
 		$chosen = array();
 		foreach ( isset( $settings['links'] ) && is_array( $settings['links'] ) ? $settings['links'] : array() as $link ) {
 			$networkId = $this->scalar( isset( $link['network'] ) ? $link['network'] : null, self::DEFAULT_NETWORK );

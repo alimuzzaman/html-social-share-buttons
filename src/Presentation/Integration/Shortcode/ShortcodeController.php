@@ -66,7 +66,7 @@ final class ShortcodeController {
 	 * request directly to the canonical renderer.
 	 */
 	public function render( $attributes = array(), $content = null, $tag = '' ) {
-		$attributes = is_array( $attributes ) ? $attributes : array();
+		$attributes = $this->written( $attributes );
 		$defaults = array(
 			'title'              => '',
 			'iconset'            => 'default',
@@ -116,7 +116,7 @@ final class ShortcodeController {
 				'citation' => '',
 				'icons'    => ShareQuote::DEFAULT_NETWORKS,
 			) + $this->rowDefaults(),
-			is_array( $attributes ) ? $attributes : array(),
+			$this->written( $attributes ),
 			$this->config->shareQuoteShortcode()
 		);
 		$attributes['icons'] = $this->icons( $attributes['icons'] );
@@ -131,16 +131,15 @@ final class ShortcodeController {
 	 * address of their own show, and without such an address all links in the settings.
 	 */
 	public function renderProfileLinks( $attributes = array() ) {
-		$written = is_array( $attributes ) ? $attributes : array();
+		$written = $this->written( $attributes );
+		$choices = array(
+			'title' => '',
+			'links' => '',
+		) + array_diff_key( $this->rowDefaults(), array( 'labels' => '' ) );
 		$networks = array_fill_keys( array_keys( $this->networks->forProfileLinks() ), '' ) + array( 'twitter' => '' );
-		$attributes = shortcode_atts(
-			array(
-				'title' => '',
-				'links' => '',
-			) + array_diff_key( $this->rowDefaults(), array( 'labels' => '' ) ) + $networks,
-			$written,
-			$this->config->profileLinksShortcode()
-		);
+		// An add-on can name a network like a choice. Such a link has the address in the settings.
+		$networks = array_diff_key( $networks, $choices );
+		$attributes = shortcode_atts( $choices + $networks, $written, $this->config->profileLinksShortcode() );
 
 		$addresses = array();
 		foreach ( array_filter( array_intersect_key( array_replace( $written, $attributes ), $networks ) ) as $name => $address ) {
@@ -180,6 +179,21 @@ final class ShortcodeController {
 		}
 
 		return $options;
+	}
+
+	/**
+	 * WPBakery stores quotation marks and square brackets in an attribute as marks of its own. It turns
+	 * them back only for its own shortcodes.
+	 */
+	private function written( $attributes ) {
+		$attributes = is_array( $attributes ) ? $attributes : array();
+		foreach ( $attributes as $name => $value ) {
+			if ( is_string( $value ) ) {
+				$attributes[ $name ] = str_replace( array( '`{`', '`}`', '``' ), array( '[', ']', '"' ), $value );
+			}
+		}
+
+		return $attributes;
 	}
 
 	private function rowDefaults() {

@@ -4,6 +4,8 @@ use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginFactory;
 use Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSet;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\Network;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\ShareQuote;
 
 final class Release405FeaturesTest extends WP_UnitTestCase {
@@ -66,6 +68,16 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 		return WP_Block_Type_Registry::get_instance()->get_registered( 'core/quote' );
 	}
 
+	/**
+	 * What WordPress prints for a Quote block with this text.
+	 */
+	private static function printedByWordPress( $text, $citation = '' ) {
+		return do_blocks(
+			'<!-- wp:quote --><blockquote class="wp-block-quote"><!-- wp:paragraph --><p>' . $text . '</p><!-- /wp:paragraph -->'
+			. ( '' !== $citation ? "<cite>{$citation}</cite>" : '' ) . '</blockquote><!-- /wp:quote -->'
+		);
+	}
+
 	private function settings( array $settings = array() ) {
 		update_option( 'zm_shbt_fld', $settings + array( 'iconset' => 'flat', 'show_in' => array(), 'profile_links' => self::LINKS ) );
 	}
@@ -82,7 +94,7 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 		return do_blocks( '<!-- wp:html-social-share/' . $name . ' ' . wp_json_encode( $attributes ) . ' /-->' );
 	}
 
-	private function elements() {
+	private function elements( $plugin = null ) {
 		$manager = new class() {
 			public $elements = array();
 
@@ -90,7 +102,7 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 				$this->elements[ $element->get_name() ] = $element;
 			}
 		};
-		LegacyApi::plugin()->elementor()->registerWidget( $manager );
+		( $plugin ? $plugin : LegacyApi::plugin() )->elementor()->registerWidget( $manager );
 
 		return $manager->elements;
 	}
@@ -120,7 +132,8 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The text that each share link takes along, without the address of the post.
+	 * The text that each share link takes along, without the address of the post. The button for the
+	 * share menu of a phone has no such link.
 	 */
 	private function sharedTexts( $html ) {
 		return array_map(
@@ -129,12 +142,12 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 
 				return trim( str_replace( get_permalink(), '', $query['text'] ) );
 			},
-			$this->addresses( $html )
+			array_diff_key( $this->addresses( $html ), array( 'native' => '' ) )
 		);
 	}
 
 	private function visibleText( $html ) {
-		$this->assertSame( 1, preg_match( '#<blockquote class="wp-block-quote"><p>(.*?)</p>#s', $html, $found ), $html );
+		$this->assertSame( 1, preg_match( '#<blockquote class="wp-block-quote[^"]*"><p[^>]*>(.*?)</p>#s', $html, $found ), $html );
 
 		return $found[1];
 	}
@@ -147,9 +160,8 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 	}
 
 	public function testAShortcodePrintsTheQuoteOfTheBlock(): void {
-		$start = '<figure class="hssb-quote"><blockquote class="wp-block-quote"><p>Tea helps.</p><cite>Ada</cite></blockquote>';
 		$html = $this->quote( 'Tea helps.', 'citation="Ada"' );
-		$this->assertStringStartsWith( $start . "<div class='zmshbt in_shortcode flat square'>", $html );
+		$this->assertStringStartsWith( '<figure class="hssb-quote">' . self::printedByWordPress( 'Tea helps.', 'Ada' ) . "<div class='zmshbt in_shortcode flat square'>", $html );
 		$this->assertStringEndsWith( '</div></figure>', $html );
 		$this->assertSame( array_fill_keys( array( 'x', 'bluesky', 'threads', 'whatsapp' ), '“Tea helps.” — Ada' ), $this->sharedTexts( $html ) );
 		$this->assertStringNotContainsString( 'Name of the post', $html );
@@ -158,6 +170,9 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 		$this->assertSame( $html, str_replace( array( ' wp-block-html-social-share-share-quote', 'in_block' ), array( '', 'in_shortcode' ), $block ) );
 		$element = $this->elements()['hssb_share_quote']->contractRender( array( 'quote' => 'Tea helps.', 'citation' => 'Ada' ) );
 		$this->assertSame( wp_kses_post( str_replace( 'in_shortcode', 'in_elementor', $html ) ), $element );
+		// PHP code can print the block with nothing but its text.
+		$block = LegacyApi::plugin()->block()->renderShareQuoteBlock( array( 'quote' => 'Tea helps.', 'citation' => 'Ada' ) );
+		$this->assertStringContainsString( str_replace( 'in_shortcode', 'in_block', substr( $html, strlen( '<figure class="hssb-quote">' ) ) ), $block );
 	}
 
 	/**
@@ -187,12 +202,91 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 
 		// The attributes of a block hold the characters themselves.
 		foreach ( array( $this->quote( 'I &lt;3 "tea" &amp; cake', 'citation="Tom &amp; Jerry"' ), $this->block( 'share-quote', array( 'quote' => 'I <3 "tea" & cake', 'citation' => 'Tom & Jerry' ) ) ) as $html ) {
-			$this->assertStringContainsString( '<p>I &lt;3 &quot;tea&quot; &amp; cake</p><cite>Tom &amp; Jerry</cite>', $html );
+			$this->assertStringContainsString( self::printedByWordPress( 'I &lt;3 &quot;tea&quot; &amp; cake', 'Tom &amp; Jerry' ), $html );
 			$this->assertSame( '“I <3 "tea" & cake” — Tom & Jerry', $this->sharedTexts( $html )['x'] );
 		}
 		$this->assertStringContainsString( '</p><cite>Ada, by letter</cite></blockquote>', $this->quote( 'Tea helps.', 'citation=" <em>Ada</em>, by letter "' ) );
 		// The share menu of a phone keeps the lines.
 		$this->assertStringContainsString( "data-hssb-native-title='“One\nTwo”'", $this->quote( "One\n \nTwo", 'icons="native"' ) );
+	}
+
+	/**
+	 * WordPress runs the shortcodes in a page after its blocks, also inside the attributes of a tag.
+	 */
+	public function testBracketsAsCodesShowAShortcode(): void {
+		add_shortcode( 'hssb_test_word', static function () { return 'always'; } );
+		$codes = '&#91;hssb_test_word&#93;';
+		$page = static function ( $content ) { return apply_filters( 'the_content', $content ); };
+		$block = static function ( array $attributes ) use ( $page ) {
+			return $page( '<!-- wp:html-social-share/share-quote ' . wp_json_encode( $attributes + array( 'icons' => array( 'x', 'native' ) ) ) . ' /-->' );
+		};
+		$cases = array(
+			array( $block( array( 'quote' => "Write {$codes}.", 'citation' => $codes ) ), 'Write [hssb_test_word].', '“Write [hssb_test_word].” — [hssb_test_word]' ),
+			array( $page( '[hssb_share_quote icons="x,native"]Write ' . $codes . '.[/hssb_share_quote]' ), 'Write [hssb_test_word].', '“Write [hssb_test_word].”' ),
+			// An author who types the brackets runs the shortcode, as in every version.
+			array( $block( array( 'quote' => 'Tea [hssb_test_word] helps.' ) ), 'Tea always helps.', '“Tea always helps.”' ),
+			array( $block( array( 'quote' => 'Tea helps.', 'citation' => '[hssb_test_word]' ) ), 'Tea helps.', '“Tea helps.” — always' ),
+		);
+		remove_shortcode( 'hssb_test_word' );
+		foreach ( $cases as list( $html, $visible, $shared ) ) {
+			$this->assertSame( $visible, html_entity_decode( $this->visibleText( $html ) ) );
+			$this->assertSame( 1, preg_match( '/data-hssb-native-title=([\'"])(.*?)\1/', $html, $title ), $html );
+			$this->assertSame( $shared, html_entity_decode( $title[2] ) );
+			// A link has codes of its own for the brackets. WordPress finds no shortcode in it.
+			$this->assertSame( str_replace( 'always', '[hssb_test_word]', $shared ), $this->sharedTexts( $html )['x'] );
+		}
+	}
+
+	/**
+	 * WPBakery stores these characters in an attribute as marks of its own.
+	 */
+	public function testAShortcodeReadsWhatWpbakeryWrites(): void {
+		$stored = '`{```Ada```}`, ``Countess`` of L. `{`1815`}`';
+		$title = '["Ada"], "Countess" of L. [1815]';
+		$html = $this->quote( 'Tea helps.', "citation=\"{$stored}\"" );
+		$this->assertStringContainsString( self::printedByWordPress( 'Tea helps.', esc_html( $title ) ), $html );
+		$this->assertSame( '“Tea helps.” — ' . $title, $this->sharedTexts( $html )['x'] );
+		foreach ( array( "[hssb_profile_links title=\"{$stored}\"]", "[zm_sh_btn title=\"{$stored}\"]", "[html-social-share-buttons title=\"{$stored}\"]" ) as $shortcode ) {
+			$this->assertStringContainsString( "class='hssb-heading'>" . esc_html( $title ) . '</h3>', do_shortcode( $shortcode ), $shortcode );
+		}
+		// PHP code calls the oldest shortcode with other things than text.
+		$shortcodes = LegacyApi::plugin()->shortcode();
+		$this->assertSame( $shortcodes->render(), $shortcodes->render( array( 'iconset' => null, 'title' => array( 'Links' ), 'url' => new stdClass(), 'icons' => array( 'facebook' => 'on', 'x' => 'on', 'linkedin' => 'on', 'pinterest' => 'on', 'mail' => 'on' ) ) ) );
+		// Older versions of WordPress send an empty text when a shortcode has no attributes.
+		$this->assertSame( $shortcodes->render(), $shortcodes->render( '' ) );
+		$this->assertSame( $shortcodes->renderShareQuote( array(), 'Tea helps.' ), $shortcodes->renderShareQuote( '', 'Tea helps.' ) );
+		$this->assertSame( $shortcodes->renderProfileLinks(), $shortcodes->renderProfileLinks( '' ) );
+	}
+
+	/**
+	 * The paragraphs of a post without blocks come before its shortcodes.
+	 */
+	public function testAQuoteLeavesTheParagraphsOfAPageAlone(): void {
+		$text = "One\n\nTwo";
+		$expected = "<p>One</p>\n<p>Two</p>\n";
+		$this->assertSame( $expected, apply_filters( 'the_content', $text ) );
+		$this->assertStringContainsString( 'hssb-quote', apply_filters( 'the_content', '[hssb_share_quote]Tea helps.[/hssb_share_quote]' ) );
+		$this->assertSame( $expected, apply_filters( 'the_content', $text ) );
+	}
+
+	/**
+	 * A Text widget prints after the head of a page. Its styles come with it.
+	 */
+	public function testATextWidgetRunsBothShortcodes(): void {
+		$print = static function ( $text ) {
+			ob_start();
+			the_widget( 'WP_Widget_Text', array( 'text' => $text, 'filter' => true, 'visual' => true ) );
+
+			return ob_get_clean();
+		};
+		$html = $print( '[hssb_share_quote iconset="prajin"]Tea helps.[/hssb_share_quote]' );
+		$this->assertStringContainsString( self::printedByWordPress( 'Tea helps.' ), $html );
+		$this->assertSame( ShareQuote::DEFAULT_NETWORKS, array_keys( $this->sharedTexts( $html ) ) );
+		$this->assertSame( array( 'prajin' ), $this->collected() );
+		$html = $print( "Our links:\n\n[hssb_profile_links title=\"Follow us\"]" );
+		$this->assertStringContainsString( '<p>Our links:</p>', $html );
+		$this->assertStringContainsString( $this->profileLinks( 'title="Follow us"' ), $html );
+		$this->assertSame( array( 'prajin', 'flat' ), $this->collected() );
 	}
 
 	public function testAQuoteWithoutWordsPrintsNothing(): void {
@@ -217,7 +311,7 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 	}
 
 	public function testAQuoteCanStandWithoutButtons(): void {
-		$plain = '<figure class="hssb-quote"><blockquote class="wp-block-quote"><p>Tea helps.</p></blockquote></figure>';
+		$plain = '<figure class="hssb-quote">' . self::printedByWordPress( 'Tea helps.' ) . '</figure>';
 		$element = $this->elements()['hssb_share_quote'];
 		foreach ( array( '', ' , ', 'gone', 'youtube' ) as $icons ) {
 			$this->assertSame( $plain, $this->quote( 'Tea helps.', "icons=\"{$icons}\"" ), $icons );
@@ -275,6 +369,9 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 			'https://example.org/" onmouseover="bad()',
 			'mailto:"onmouseover=bad()"@example.org',
 			"mailto:'onmouseover=bad()'@example.org",
+			// WPBakery writes a quotation mark and square brackets in this way.
+			'`` onmouseover=``bad()',
+			'`{`hssb_share_quote`}`<script>bad()</script>`{`/hssb_share_quote`}`',
 		);
 		foreach ( $names as $shortcode => $attributes ) {
 			foreach ( $hostile as $text ) {
@@ -303,27 +400,40 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 			'shortcode' => function ( $text ) { return $this->quote( $text ); },
 			'Elementor' => static function ( $text ) use ( $element ) { return $element->contractRender( array( 'quote' => $text ) ); },
 		);
-		foreach ( $places as $place => $print ) {
+		$loads = static function ( callable $print ) {
 			wp_styles()->queue = array();
-			$this->assertSame( '', $print( ' ' ), $place );
-			$this->assertSame( array(), wp_styles()->queue, $place );
-			$this->assertSame( 'Tea helps.', $this->visibleText( $print( 'Tea helps.' ) ), $place );
-			$this->assertSame( array_merge( self::LOOK_OF_QUOTES, array( 'hssb-quote' ) ), wp_styles()->queue, $place );
-		}
-		// Elementor adds the elements to the page inside its editor when the head is already there.
-		wp_styles()->queue = array();
-		do_action( 'elementor/preview/init' );
-		$this->assertSame( array_merge( self::LOOK_OF_QUOTES, array( 'hssb-quote' ) ), wp_styles()->queue );
+			$print( 'Tea helps.' );
+
+			return wp_styles()->queue;
+		};
+		$check = function ( array $expected ) use ( $places, $loads ) {
+			$look = $loads( static function ( $text ) { self::printedByWordPress( $text ); } );
+			$this->assertSame( $expected, array_values( array_diff( $look, array( 'wp-block-paragraph' ) ) ) );
+			$look[] = 'hssb-quote';
+			foreach ( $places as $place => $print ) {
+				$this->assertSame( $look, $loads( $print ), $place );
+				$this->assertSame( 'Tea helps.', $this->visibleText( $print( 'Tea helps.' ) ), $place );
+				$this->assertSame( array(), $loads( function () use ( $print, $place ) { $this->assertSame( '', $print( ' ' ), $place ); } ), $place );
+			}
+			// Elementor adds the elements to the page inside its editor when the head is already there.
+			$this->assertSame( $look, $loads( static function () { do_action( 'elementor/preview/init' ); } ) );
+		};
+		$check( self::LOOK_OF_QUOTES );
+
+		// A theme or a plugin can add a stylesheet that loads only with a quote.
+		add_filter( 'should_load_separate_core_block_assets', '__return_true' );
+		add_filter( 'should_load_block_assets_on_demand', '__return_true' );
+		wp_enqueue_block_style( 'core/quote', array( 'handle' => 'hssb-test-quotes', 'src' => 'https://example.org/quotes.css' ) );
+		$check( array_merge( self::LOOK_OF_QUOTES, array( 'hssb-test-quotes' ) ) );
 
 		// WordPress 5.3 does not know its quote block in PHP, and an add-on can take it away.
 		$block = self::quoteOfWordPress();
 		unregister_block_type( 'core/quote' );
-		wp_styles()->queue = array();
-		$html = $this->quote( 'Tea helps.' );
-		do_action( 'elementor/preview/init' );
-		WP_Block_Type_Registry::get_instance()->register( $block );
-		$this->assertSame( 'Tea helps.', $this->visibleText( $html ) );
-		$this->assertSame( array( 'hssb-quote' ), wp_styles()->queue );
+		try {
+			$check( array( 'hssb-test-quotes' ) );
+		} finally {
+			WP_Block_Type_Registry::get_instance()->register( $block );
+		}
 	}
 
 	/**
@@ -433,6 +543,13 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 			'mail="me@example.org"'                         => array( 'mail' => 'mailto:me@example.org' ),
 			'mail="mailto:me@example.org"'                  => array( 'mail' => 'mailto:me@example.org' ),
 			'mail="mailto:me%2Btea@example.org"'            => array( 'mail' => 'mailto:me+tea@example.org' ),
+			// A mailbox may have a character that has a meaning in a link.
+			'mail="mailto:team%23ops@example.org"'          => array( 'mail' => 'mailto:team%23ops@example.org' ),
+			'mail="team#ops@example.org"'                   => array( 'mail' => 'mailto:team%23ops@example.org' ),
+			'mail="me+tea@example.org"'                     => array( 'mail' => 'mailto:me+tea@example.org' ),
+			'mail="me%0Acc=you@example.org"'                => array( 'mail' => 'mailto:me%250Acc=you@example.org' ),
+			'mail="mailto:me%250Acc=you@example.org"'       => array( 'mail' => 'mailto:me%250Acc=you@example.org' ),
+			'mail="me?cc=you@example.org"'                  => array( 'mail' => 'mailto:me%3Fcc=you@example.org' ),
 			'x=" https://x.com/a b "'                       => array( 'x' => 'https://x.com/a%20b' ),
 			// Newer versions of WordPress complete an address, and this one looks like that of a mailbox.
 			'x="www.x.com/@first.last"'                     => preg_grep( '#^https:#', array( 'x' => esc_url_raw( 'www.x.com/@first.last', array( 'https' ) ) ) ),
@@ -449,6 +566,7 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 			'mail="me@example.org?cc=you@example.org"'      => array(),
 			'mail="mailto:me@example.org?cc=you@example.org"' => array(),
 			'mail="mailto:me?cc=you@example.org"'           => array(),
+			'mail="mailto:me%0Acc=you@example.org"'         => array(),
 			// Nothing here names a link.
 			'links="" x="" gone="https://example.org/"'     => $site,
 			'links=","'                                     => $site,
@@ -463,6 +581,54 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 		add_filter( 'shortcode_atts_hssb_profile_links', static function ( $attributes ) { return array( 'github' => 'https://github.com/me' ) + $attributes; } );
 		$this->assertSame( array( 'github' => $own['github'] ), $this->addresses( $this->profileLinks() ) );
 		$this->assertSame( $own, $this->addresses( $this->profileLinks( 'x="https://x.com/me"' ) ) );
+	}
+
+	/**
+	 * An add-on can bring a network with any ID.
+	 */
+	public function testANetworkCanHaveTheNameOfAChoice(): void {
+		add_filter(
+			'hssb/networks',
+			static function ( NetworkRegistry $networks ) {
+				$networks->register( new Network( 'size', 'Size #> 10', 'size', 'https://size.example/?u=%%permalink%%', array( '%%permalink%%' ), false ) );
+
+				return $networks;
+			}
+		);
+		add_filter(
+			'hssb/icon_sets',
+			static function ( IconSetRegistry $iconSets ) {
+				$iconSets->register( new IconSet( 'sizes', 'Sizes', 'style.css', 'preview.png', array( 'square' ), array( 'size' => 'size.png', 'x' => 'x.png' ) ) );
+
+				return $iconSets;
+			}
+		);
+		$links = array( 'x' => self::LINKS['x'], 'size' => 'https://size.example/me' );
+		$this->settings( array( 'iconset' => 'sizes', 'profile_links' => $links ) );
+		$plugin = ( new PluginFactory() )->create( dirname( __DIR__, 2 ), LegacyApi::plugin()->settings() );
+		$print = $plugin->shortcode();
+
+		$html = $print->renderProfileLinks( array( 'size' => 'large' ) );
+		$this->assertStringContainsString( 'hssb-size--large', $html );
+		$this->assertSame( $links, $this->addresses( $html ) );
+		$html = $print->renderProfileLinks( array( 'links' => 'size,x', 'x' => 'https://x.com/me', 'size' => 'small' ) );
+		$this->assertStringContainsString( 'hssb-size--small', $html );
+		$this->assertSame( array( 'size' => $links['size'], 'x' => 'https://x.com/me' ), $this->addresses( $html ) );
+
+		$plugin->wpBakery()->registerElement();
+		$fields = $GLOBALS['hssb_wpbakery_definitions']['hssb_profile_links']['params'];
+		$names = array_column( $fields, 'param_name' );
+		$this->assertSame( array_unique( $names ), $names );
+		$this->assertSame( 'dropdown', array_column( $fields, 'type', 'param_name' )['size'] );
+		$this->assertContains( 'size', array_column( $fields, 'value', 'param_name' )['links'] );
+
+		// The template of Elementor for the list of links ends at the first of these.
+		$elements = $this->elements( $plugin );
+		$title = $elements['hssb_profile_links']->contractControls()['content_section']['controls']['links']['title_field'];
+		$this->assertSame( 1, substr_count( $title, '#>' ), $title );
+		$this->assertSame( 1, preg_match( '/var names = (.*); #>/', $title, $names ) );
+		$this->assertSame( 'Size #> 10', json_decode( $names[1], true )['size'] );
+		LegacyApi::plugin()->elementor()->registerWidget( new class() { public function register() {} } );
 	}
 
 	/**
@@ -526,6 +692,21 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 			$this->assertSame( $expected, array_values( preg_grep( '/^(social-share-|hssb-button)/', wp_styles()->queue ) ), $content );
 			$this->assertSame( array() === $expected, '' === do_shortcode( $content ), $content );
 		}
+
+		// A filter can give a shortcode what it does not name itself.
+		add_filter( 'shortcode_atts_hssb_profile_links', static function ( $attributes ) { return array( 'x' => 'https://x.com/me' ) + $attributes; } );
+		add_filter( 'shortcode_atts_hssb_share_quote', static function ( $attributes ) { return array( 'icons' => 'x' ) + $attributes; } );
+		foreach ( array( '[hssb_profile_links]', '[hssb_share_quote icons=""]Tea helps.[/hssb_share_quote]' ) as $content ) {
+			$this->go_to( get_permalink( self::factory()->post->create( array( 'post_content' => $content ) ) ) );
+			hssb_test_start_page_view();
+			LegacyApi::plugin()->frontend()->enqueueHeadStyles();
+			$this->assertContains( 'social-share-flat', wp_styles()->queue, $content );
+			$this->assertSame( array( 'x' ), array_keys( $this->addresses( do_shortcode( $content ) ) ), $content );
+		}
+		$this->go_to( get_permalink( self::factory()->post->create( array( 'post_content' => '[hssb_share_quote] [/hssb_share_quote]' ) ) ) );
+		hssb_test_start_page_view();
+		LegacyApi::plugin()->frontend()->enqueueHeadStyles();
+		$this->assertSame( array(), wp_styles()->queue );
 	}
 
 	/**
@@ -546,7 +727,7 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 
 		$this->assertSame( '', $plugin->block()->renderSocialLinksBlock( $small + $ownLink ) );
 		$this->assertSame( '', $plugin->shortcode()->renderProfileLinks( $small + array( 'links' => 'x,mail' ) ) );
-		$quote = '<blockquote class="wp-block-quote"><p>Tea helps.</p></blockquote></figure>';
+		$quote = self::printedByWordPress( 'Tea helps.' ) . '</figure>';
 		$this->assertStringEndsWith( $quote, $plugin->block()->renderShareQuoteBlock( $small + array( 'quote' => 'Tea helps.' ) ) );
 		$this->assertStringEndsWith( $quote, $plugin->shortcode()->renderShareQuote( $small, 'Tea helps.' ) );
 		$this->assertSame( array(), $plugin->frontend()->assets()->stylesheets() );
@@ -555,16 +736,32 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 		$this->assertSame( array( 'small' ), array_keys( $plugin->frontend()->assets()->stylesheets() ) );
 	}
 
+	/**
+	 * In a classic theme the margins of the browser can be all that marks a quote.
+	 */
+	public function testAQuoteInElementorFillsItsElementInABlockTheme(): void {
+		foreach ( array( 'default' => false, 'block-theme' => true ) as $theme => $fills ) {
+			switch_theme( $theme );
+			$this->assertSame( $fills, wp_is_block_theme() );
+			$fields = $this->elements()['hssb_share_quote']->contractControls()['content_section']['controls'];
+			$this->assertSame( $fills, isset( $fields['quote_margins'] ), $theme );
+		}
+		switch_theme( 'default' );
+		$this->assertSame(
+			array( 'type' => 'hidden', 'default' => 'none', 'selectors' => array( '{{WRAPPER}} blockquote' => 'margin-top: 0; margin-left: 0; margin-right: 0;' ) ),
+			$fields['quote_margins']
+		);
+	}
+
 	public function testElementorOffersAQuote(): void {
 		$element = $this->elements()['hssb_share_quote'];
 		$this->assertSame( array( 'HTML Share Quote', 'eicon-blockquote', array( 'general' ) ), array( $element->get_title(), $element->get_icon(), $element->get_categories() ) );
 		$sections = $element->contractControls();
 		$fields = $sections['content_section']['controls'];
-		$this->assertSame( array( 'quote', 'citation', 'iconset', 'iconset_type', 'icons', 'quote_margins' ), array_keys( $fields ) );
+		$this->assertSame( array( 'quote', 'citation', 'iconset', 'iconset_type', 'icons' ), array_keys( $fields ) );
 		$this->assertSame( array( 'size', 'color', 'labels', 'alignment' ), array_keys( $sections['style_section']['controls'] ) );
-		$this->assertSame( array( 'textarea', 'text', 'select', 'select', 'select2', 'hidden' ), array_column( $fields, 'type' ) );
-		$this->assertSame( array( 'Write the quote…', '', 'inherit', 'square', ShareQuote::DEFAULT_NETWORKS, 'none' ), array_column( $fields, 'default' ) );
-		$this->assertSame( array( '{{WRAPPER}} blockquote' => 'margin-top: 0; margin-left: 0; margin-right: 0;' ), $fields['quote_margins']['selectors'] );
+		$this->assertSame( array( 'textarea', 'text', 'select', 'select', 'select2' ), array_column( $fields, 'type' ) );
+		$this->assertSame( array( 'Write the quote…', '', 'inherit', 'square', ShareQuote::DEFAULT_NETWORKS ), array_column( $fields, 'default' ) );
 		$this->assertSame( array( 'inherit', 'bootstrap-solid' ), array_slice( array_keys( $fields['iconset']['options'] ), 0, 2 ) );
 		// These share no text.
 		$this->assertSame( array( 'copy', 'facebook', 'linkedin' ), self::sorted( array_diff( LegacyApi::plugin()->networks()->ids(), array_keys( $fields['icons']['options'] ) ) ) );
@@ -636,6 +833,9 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 			array( 'hssb_share_quote', array(), $site ),
 			array( 'hssb_share_quote', array( 'quote' => '0' ) + $own, $ownStyles ),
 			array( 'hssb_share_quote', array( 'icons' => array( 'x', 'native' ) ), array_merge( $site, array( 'social-share-hssb-native-share' ) ) ),
+			// The icon set of an add-on can leave. The element then follows the settings.
+			array( 'hssb_share_quote', array( 'iconset' => 'gone' ), $site ),
+			array( 'hssb_profile_links', array( 'iconset' => 'gone' ), $site ),
 			array( 'hssb_share_quote', array( 'quote' => ' ' ), array() ),
 			array( 'hssb_share_quote', array( 'icons' => array() ), array() ),
 			array( 'hssb_share_quote', array( 'icons' => array( 'gone' ) ), array() ),
@@ -650,6 +850,13 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 				$class = get_class( $elements[ $name ] );
 				$element = new $class( array( 'id' => 'abc1234', 'elType' => 'widget', 'widgetType' => $name, 'settings' => $settings ), array() );
 				$this->assertSame( $styles, $element->get_style_depends(), $name . wp_json_encode( $settings ) );
+				if ( isset( $settings['iconset'] ) && $links ) {
+					hssb_test_start_page_view();
+					$html = $element->contractRender( $settings + array( 'quote' => 'Tea helps.' ) );
+					$iconSet = 'gone' === $settings['iconset'] ? 'flat' : 'prajin';
+					$this->assertMatchesRegularExpression( "/class=['\"]zmshbt in_elementor {$iconSet} square/", $html, $name );
+					$this->assertSame( $iconSet, $this->collected()[0], $name );
+				}
 			}
 		}
 	}
