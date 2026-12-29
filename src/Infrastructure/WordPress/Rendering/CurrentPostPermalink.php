@@ -60,6 +60,13 @@ final class CurrentPostPermalink {
 	 * query values, and avoid duplicating subdirectory home paths.
 	 */
 	public static function resolveRequestUrl() {
+		if ( WooCommerce::isCustomerPage() ) {
+			// The address of the request can hold the key that opens an order, in its query string or its path.
+			$page = get_queried_object();
+
+			return $page instanceof \WP_Post ? esc_url_raw( get_permalink( $page ) ) : home_url( '/' );
+		}
+
 		$uri = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] )
 			? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) )
 			: '/';
@@ -68,10 +75,6 @@ final class CurrentPostPermalink {
 		}
 		$uri = (string) preg_replace( '/[\x00-\x1F\x7F]+/', '', $uri );
 		$uri = trim( $uri );
-		if ( WooCommerce::isCustomerPage() ) {
-			// The query string of such a page can hold the key that opens an order.
-			$uri = explode( '?', $uri, 2 )[0];
-		}
 		if ( '' === $uri ) {
 			$uri = '/';
 		}

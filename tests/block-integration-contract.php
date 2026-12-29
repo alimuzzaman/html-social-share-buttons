@@ -75,7 +75,7 @@ foreach ( array( 'Profile links after share buttons', 'selectedProfiles', 'butto
 }
 
 // The preview has the classes of the public page, so the same stylesheets draw it.
-foreach ( array( 'zmshbt in_block', 'zmshbt-profile-separator', 'zmshbt-profile-link', 'hssb-appearance--', 'hssb-size--', 'hssb-color--', 'hssb-labels', 'hssb-label', 'hssb-align--' ) as $needle ) {
+foreach ( array( 'zmshbt in_block', 'zmshbt-profile-separator', 'zmshbt-profile-link', 'hssb-appearance--', 'hssb-size--', 'hssb-color--', 'hssb-labels', 'hssb-label', 'hssb-align--', 'localized.networks' ) as $needle ) {
 	if ( false === strpos( $previewScript, $needle ) ) {
 		echo 'Block integration contract failed: shared preview (' . $needle . ").\n";
 		exit( 1 );

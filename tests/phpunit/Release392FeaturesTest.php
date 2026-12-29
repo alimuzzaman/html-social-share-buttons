@@ -7,13 +7,13 @@ use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionS
 if ( ! function_exists( 'is_product' ) ) {
 	// These stand in for the functions of WooCommerce.
 	function is_product() {
-		return 'product' === Release392FeaturesTest::$page;
+		return in_array( Release392FeaturesTest::$page, array( 'product', 'product with a checkout' ), true );
 	}
 	function is_cart() {
 		return 'cart' === Release392FeaturesTest::$page;
 	}
 	function is_checkout() {
-		return 'checkout' === Release392FeaturesTest::$page;
+		return in_array( Release392FeaturesTest::$page, array( 'checkout', 'product with a checkout' ), true );
 	}
 	function is_order_received_page() {
 		return 'thanks' === Release392FeaturesTest::$page;
@@ -153,7 +153,8 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 		}
 		$view['footer'] = get_echo( array( $frontend, 'footer' ) );
 		foreach ( array( self::CONTENT => 'filterContent', self::SHARE => 'printProductSummary', 'render_block_context' => 'prepareProductSummary', 'render_block' => 'addProductSummary' ) as $hook => $method ) {
-			remove_filter( $hook, array( $frontend, $method ) );
+			$filter = array( $frontend, $method );
+			remove_filter( $hook, $filter, (int) has_filter( $hook, $filter ) );
 		}
 
 		return $view;
@@ -223,10 +224,8 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 
 	public function testTheRowStaysWithTheProductOfThePage(): void {
 		$on = array( 'product_summary' => true ) + self::AROUND;
-		$other = sprintf(
-			'<!-- wp:woocommerce/single-product {"productId":%d} -->%%s<!-- /wp:woocommerce/single-product -->',
-			self::factory()->post->create( array( 'post_type' => 'product', 'post_title' => 'Red mug' ) )
-		);
+		$otherId = self::factory()->post->create( array( 'post_type' => 'product', 'post_title' => 'Red mug' ) );
+		$other = sprintf( '<!-- wp:woocommerce/single-product {"productId":%d} -->%%s<!-- /wp:woocommerce/single-product -->', $otherId );
 		$otherMeta = sprintf( $other, self::META_BLOCK );
 		$cases = array(
 			'in the header'                => array( array( $otherMeta, self::META_BLOCK, self::DETAILS_BLOCK ), 'meta meta row ( tea ) rail' ),
@@ -253,6 +252,15 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 		$this->assertSame( 'meta row ( tea ) rail', $this->outline( $this->view( $on, array( self::META_BLOCK, self::DETAILS_BLOCK ) ) ) );
 		$this->assertSame( 'row ( tea ) rail', $this->outline( $this->view( $on, array( self::DETAILS_BLOCK ) ) ) );
 		remove_filter( 'render_block_context', $withoutPost, 5 );
+
+		// Another filter can name the product of a block after the filters of this plugin were added.
+		$later = static function ( $context, $block ) use ( $otherId ) {
+			return ( 'woocommerce/product-details' === $block['blockName'] ? array( 'postId' => $otherId ) : array() ) + $context;
+		};
+		add_filter( 'render_block_context', $later, 11, 2 );
+		$this->assertSame( '( row tea row ) meta row rail', $this->outline( $this->view( $on, array( self::DETAILS_BLOCK, self::META_BLOCK ) ) ) );
+		$this->assertSame( 'meta row ( tea ) rail', $this->outline( $this->view( $on, array( self::META_BLOCK, self::DETAILS_BLOCK ) ) ) );
+		remove_filter( 'render_block_context', $later, 11 );
 
 		// A plugin can print a block without telling WordPress first. Then the description keeps its rows.
 		add_action( 'by_hand', static function () { echo ( new WP_Block( parse_blocks( self::DETAILS_BLOCK )[0] ) )->render(); } );
@@ -376,6 +384,25 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 		}
 	}
 
+	/**
+	 * A shop can put the checkout into the description of a product.
+	 */
+	public function testAProductWithACheckoutIsACustomerPageToo(): void {
+		self::$page = 'product with a checkout';
+		$on = array( 'product_summary' => true ) + self::AROUND;
+		foreach ( array( self::PLACES, array( self::META_BLOCK, self::DETAILS_BLOCK ), array( self::DETAILS_BLOCK ) ) as $places ) {
+			$view = $this->view( $on, $places );
+			$this->assertSame( 'row ( tea ) rail', str_replace( 'meta ', '', $this->outline( $view ) ) );
+			$this->assertSame( 'social-share-flat', $view['head'] );
+
+			foreach ( array( $on, array( 'product_summary' => true ) ) as $settings ) {
+				$view = $this->view( array( 'hide_on_customer_pages' => true ) + $settings, $places );
+				$this->assertSame( '( tea )', str_replace( 'meta ', '', $this->outline( $view ) ) );
+				$this->assertSame( '', $view['head'] );
+			}
+		}
+	}
+
 	public function testTheAddressOfAnOrderIsNotShared(): void {
 		$settings = array( 'use_browser_url' => true, 'icons' => array_fill_keys( LegacyApi::plugin()->networks()->ids(), '1' ) ) + self::AROUND;
 		$address = add_query_arg( 'key', self::ORDER_KEY, get_permalink( $this->postId ) );
@@ -389,10 +416,12 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 		foreach ( array( 'product', '' ) as $page ) {
 			self::$page = $page;
 			$this->assertSame( array( true, true ), $marks() );
+			$this->assertStringEndsWith( self::ORDER_KEY, zm_sh_curentPageURL() );
 		}
 		foreach ( self::CUSTOMER_PAGES as $page ) {
 			self::$page = $page;
 			$this->assertSame( array( false, false ), $marks(), $page );
+			$this->assertSame( get_permalink( $this->postId ), zm_sh_curentPageURL(), $page );
 		}
 	}
 
@@ -402,7 +431,8 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 	public function testCustomerPagesNeedNoPageInWordPress(): void {
 		$settings = array( 'icons' => array_fill_keys( LegacyApi::plugin()->networks()->ids(), '1' ) ) + self::AROUND;
 		$hide = array( 'hide_on_customer_pages' => true ) + $settings;
-		$address = home_url( '/?key=' . self::ORDER_KEY );
+		// Such an address can hold the key of the order in its path too.
+		$address = home_url( '/thanks/' . self::ORDER_KEY . '/?key=' . self::ORDER_KEY );
 		self::factory()->post->create();
 		self::$page = '';
 		$view = $this->view( $hide, array(), $address );
