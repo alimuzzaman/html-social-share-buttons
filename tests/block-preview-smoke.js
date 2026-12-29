@@ -12,11 +12,18 @@ const editorData = {
 	networks: [ { id: 'facebook', label: 'Facebook' }, { id: 'pixelfed', label: 'Pixelfed' } ],
 	iconsetAssets: { default: { types: [ 'square' ], icons } },
 	buttonStyle: { labels: 'show' },
+	styleFields: {
+		size: { options: { inherit: '', default: '', large: '' } },
+		color: { options: { inherit: '', brand: '', mono: '' } },
+		labels: { options: { inherit: '', hide: '', show: '' } },
+		alignment: { options: { inherit: '', default: '', center: '' } },
+	},
 	profileLinks: { facebook: 'https://example.com/' },
 };
 
-// Runs a built block script and returns the name and the text of each button in the preview, or of another element.
-function preview( script, attributes, type = 'a' ) {
+// Runs a built block script and returns the name and the text of each button in the
+// preview, the classes of their row and of the title, and the arrows of the sidebar.
+function preview( script, attributes ) {
 	let edit;
 	const window = {
 		hssbShareBlock: editorData,
@@ -26,8 +33,8 @@ function preview( script, attributes, type = 'a' ) {
 			blocks: { registerBlockType: ( name, settings ) => ( { edit } = settings ) },
 			element: {
 				Fragment: 'fragment',
-				createElement: ( element, props, ...children ) =>
-					typeof element === 'function' ? element( props ) : { type: element, props, children },
+				createElement: ( type, props, ...children ) =>
+					typeof type === 'function' ? type( props ) : { type, props, children },
 				useState: ( value ) => [ value ],
 			},
 			blockEditor: { InspectorControls: 'aside', PlainText: 'textarea', useBlockProps: ( props ) => props },
@@ -38,32 +45,52 @@ function preview( script, attributes, type = 'a' ) {
 	vm.runInNewContext( fs.readFileSync( path.join( __dirname, '../build', `${ script }.js` ), 'utf8' ), { window } );
 
 	const buttons = [];
+	const classes = [];
+	const arrows = [];
 	( function visit( node ) {
 		if ( Array.isArray( node ) ) {
 			node.forEach( visit );
-		} else if ( node?.type === type ) {
+		} else if ( node?.type === 'a' ) {
 			const [ label ] = node.children;
 			buttons.push( [ node.props[ 'aria-label' ], label ? label.children[ 0 ] : '' ] );
+		} else if ( node?.type === 'button' ) {
+			arrows.push( node.props[ 'aria-label' ] );
 		} else if ( node?.type ) {
+			if ( node.type === 'h3' || node.props?.key === 'buttons' ) {
+				classes.push( node.props.className );
+			}
 			visit( node.children );
 		}
 	} )( edit( { attributes: { iconset: 'default', ...attributes }, setAttributes() {} } ) );
-	return buttons;
+	return { buttons, classes, arrows };
 }
 
 const shares = [ [ 'Facebook', 'Facebook' ], [ 'Pixelfed', 'Pixelfed' ] ];
 const selected = { icons: [ 'facebook', 'pixelfed' ] };
 const profiles = [ [ 'Facebook profile', '' ] ];
-assert.deepEqual( preview( 'social-share', selected ), [ ...shares, ...profiles ] );
-assert.deepEqual( preview( 'share-quote', selected ), shares );
-assert.deepEqual( preview( 'social-links', { profile_links_mode: 'inherit' } ), profiles );
+const links = { title: 'Follow us', profile_links_mode: 'inherit' };
+assert.deepEqual( preview( 'social-share', selected ).buttons, [ ...shares, ...profiles ] );
+assert.deepEqual( preview( 'share-quote', selected ).buttons, shares );
+assert.deepEqual( preview( 'social-links', links ).buttons, profiles );
+
+// Each block has the classes that HtmlRenderer prints for the same choices.
+const plain = 'zmshbt in_block default square hssb-labels';
+const choices = { size: 'large', color: 'mono', labels: 'hide', alignment: 'center' };
+const chosen = 'zmshbt in_block default square hssb-size--large hssb-color--mono hssb-align--center';
+for ( const [ script, attributes ] of [ [ 'social-share', selected ], [ 'share-quote', selected ] ] ) {
+	assert.deepEqual( preview( script, attributes ).classes, [ plain ] );
+	assert.deepEqual( preview( script, { ...attributes, ...choices } ).classes, [ chosen ] );
+}
+assert.deepEqual( preview( 'social-links', links ).classes, [ undefined, plain ] );
+assert.deepEqual( preview( 'social-links', { ...links, ...choices } ).classes, [ 'hssb-align--center', chosen ] );
+
 // The list in the sidebar that moves the buttons.
 for ( const script of [ 'social-share', 'share-quote' ] ) {
-	assert.deepEqual( preview( script, selected, 'button' ).map( ( [ name ] ) => name ), [
+	assert.deepEqual( preview( script, selected ).arrows, [
 		'Move Facebook earlier',
 		'Move Facebook later',
 		'Move Pixelfed earlier',
 		'Move Pixelfed later',
 	] );
 }
-console.log( 'Block preview smoke passed: names of the plugin and of an add-on in all three blocks.' );
+console.log( 'Block preview smoke passed: names of the plugin and of an add-on, and the style choices, in all three blocks.' );

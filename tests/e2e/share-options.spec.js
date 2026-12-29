@@ -215,6 +215,7 @@ test.describe( 'Share options', () => {
 			await phones.selectOption( 'hidden' );
 			await singleOnly.check();
 			await page.locator( 'input[name="zm_shbt_fld[use_browser_url]"]' ).check();
+			await page.locator( 'input[name="zm_shbt_fld[icons][copy]"]' ).check();
 			await campaign.fill( 'Share buttons' );
 			await saveSettings( page );
 			await page.reload();
@@ -246,7 +247,9 @@ test.describe( 'Share options', () => {
 			await page.goto( `${ pathname }?utm%5Fsource=newsletter&fbclid=1&view=full#part` );
 			const shared = new URL( `${ pathname }?view=full&utm_source=facebook&utm_medium=social&utm_campaign=Share%20buttons#part`, page.url() ).href;
 			await expect( rail.locator( 'a.facebook' ) ).toHaveAttribute( 'href', new RegExp( `=${ encodeURIComponent( shared ) }(?:&|$)` ) );
-			// A shortcode shares the permalink. Its copy link has no tags.
+			// The copy link has no tags at all.
+			await expect( rail.locator( 'a.copy' ) ).toHaveAttribute( 'href', new URL( `${ pathname }?view=full#part`, page.url() ).href );
+			// A shortcode shares the permalink.
 			const own = page.locator( '.zmshbt.in_shortcode' );
 			await expect( own.locator( 'a.facebook' ) ).toHaveAttribute( 'href', new RegExp( `=${ encodeURIComponent( `${ fixture.link }?utm_source=facebook&` ) }` ) );
 			await expect( own.locator( 'a.copy' ) ).toHaveAttribute( 'href', fixture.link );

@@ -456,6 +456,54 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 		}
 	}
 
+	/**
+	 * WooCommerce also calls a page the cart when it has a cart in the footer, or finds the cart page.
+	 */
+	public function testAListOfPostsIsNoCustomerPage(): void {
+		$category = self::factory()->category->create( array( 'slug' => 'mugs' ) );
+		self::factory()->post->create( array( 'post_category' => array( $category ) ) );
+		$settings = array( 'icons' => array_fill_keys( LegacyApi::plugin()->networks()->ids(), '1' ) ) + self::AROUND;
+		foreach ( array( get_category_link( $category ), home_url( '/?s=mug' ) ) as $address ) {
+			foreach ( self::CUSTOMER_PAGES as $page ) {
+				self::$page = $page;
+				// A plugin can have its own page after an order anywhere, and its address holds the key.
+				$isList = 'thanks' !== $page;
+				foreach ( array( false, true ) as $browserUrl ) {
+					$view = $this->view( array( 'use_browser_url' => $browserUrl ) + $settings, array(), $address );
+					$this->assertTrue( is_archive() || is_search() );
+					$this->assertSame( '1', $this->groups( $view ), $address );
+					$this->assertStringContainsString( 'facebook.com/sharer/sharer.php?u=' . rawurlencode( $isList ? $address : home_url( '/' ) ), $view['footer'], $page );
+					$this->assertSame( $isList && $browserUrl, false !== strpos( $view['footer'], 'data-hssb-browser-url' ), $page );
+				}
+				$this->assertSame( $isList ? $address : home_url( '/' ), zm_sh_curentPageURL(), $page );
+				$view = $this->view( array( 'hide_on_customer_pages' => true ) + $settings, array(), $address );
+				$this->assertSame( $isList ? '1' : '', trim( $this->groups( $view ), '0' ), $page );
+			}
+		}
+	}
+
+	/**
+	 * @group multisite
+	 */
+	public function testAnotherSiteOfTheNetworkDecidesForItself(): void {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'This contract requires phpunit.multisite.xml.dist.' );
+		}
+		$other = self::factory()->blog->create();
+		add_action(
+			'at_the_other_site',
+			static function () use ( $other ) {
+				switch_to_blog( $other );
+				do_action( self::SHARE );
+				echo do_blocks( self::META_BLOCK . self::DETAILS_BLOCK );
+				restore_current_blog();
+			}
+		);
+		$view = $this->view( array( 'product_summary' => true ), array( 'at_the_other_site', self::SHARE ) );
+		$this->assertStringContainsString( '[meta]', $view['at_the_other_site'] );
+		$this->assertSame( '0 1 0', $this->groups( $view ) );
+	}
+
 	public function testBothChoicesAreOffUntilTheyAreStoredAsOn(): void {
 		$codec = new OptionSettingsCodec();
 		foreach ( array( 'product_summary' => 'productSummary', 'hide_on_customer_pages' => 'hideOnCustomerPages' ) as $key => $getter ) {
@@ -479,7 +527,10 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 	public function testTheOldImageHelperSkipsPostsThatVisitorsCannotOpen(): void {
 		$current = self::factory()->post->create_and_get();
 		$thumbnail = self::factory()->attachment->create_object( 'cup.jpg', 0, array( 'post_mime_type' => 'image/jpeg' ) );
-		foreach ( array( 'publish' => true, 'draft' => false, 'pending' => false, 'private' => false, 'future' => false, 'password' => false ) as $status => $isOpen ) {
+		// A plugin can add statuses of its own.
+		register_post_status( 'sold', array( 'public' => true ) );
+		register_post_status( 'in_review', array( 'protected' => true ) );
+		foreach ( array( 'publish' => true, 'sold' => true, 'in_review' => false, 'draft' => false, 'pending' => false, 'private' => false, 'future' => false, 'password' => false ) as $status => $isOpen ) {
 			$fields = array( 'post_status' => $status, 'post_content' => '<img src="https://example.org/mug.jpg" alt="">' );
 			if ( 'future' === $status ) {
 				$fields['post_date'] = gmdate( 'Y-m-d H:i:s', time() + YEAR_IN_SECONDS );
@@ -499,5 +550,6 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 			$GLOBALS['post'] = $post;
 			$this->assertSame( $isOpen ? wp_get_attachment_url( $thumbnail ) : '', ( new zm_sh_filters() )->image_url( $url ), $status );
 		}
+		unset( $GLOBALS['wp_post_statuses']['sold'], $GLOBALS['wp_post_statuses']['in_review'] );
 	}
 }
