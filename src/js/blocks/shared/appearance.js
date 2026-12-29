@@ -1,5 +1,3 @@
-import { networks } from './networks';
-
 /**
  * The choices of one block over the plugin settings. Any other word keeps the
  * setting, as in ButtonStyle::with().
@@ -72,7 +70,8 @@ export function buttonRow( localized, attributes, shares, profiles = [] ) {
 	const { id: iconSetId, icons, shape } = activeIconSet( localized, attributes );
 	const style = styleOf( localized, attributes );
 	const labels = {};
-	networks( __ ).forEach( ( { id, label } ) => {
+	// Networks of add-ons are in this list too.
+	localized.networks.forEach( ( { id, label } ) => {
 		labels[ id ] = label;
 	} );
 	const button = ( id, props, name ) =>
@@ -114,7 +113,7 @@ export function buttonRow( localized, attributes, shares, profiles = [] ) {
 		shares.map( ( id ) =>
 			button(
 				id,
-				{ 'aria-label': labels[ id ] || id },
+				{ 'aria-label': labels[ id ] },
 				// The browser script gives Native share this name.
 				style.labels === 'show' &&
 					( id === 'native' ? __( 'Share…', 'html-social-share-buttons' ) : labels[ id ] )

@@ -811,7 +811,7 @@ final class FrontendController {
 				if ( $hasProfiles ) {
 					$this->requireStyles( $attrs, $settings, $result );
 				}
-			} elseif ( $this->config->shareQuoteBlockName() === $name && ! empty( $attrs['quote'] ) && ( ! isset( $attrs['icons'] ) || ! empty( $attrs['icons'] ) ) ) {
+			} elseif ( $this->config->shareQuoteBlockName() === $name && isset( $attrs['quote'] ) && '' !== $attrs['quote'] && ( ! isset( $attrs['icons'] ) || ! empty( $attrs['icons'] ) ) ) {
 				$this->requireStyles( $attrs, $settings, $result );
 				if ( isset( $attrs['icons'] ) && is_array( $attrs['icons'] ) && in_array( 'native', $attrs['icons'], true ) ) {
 					$result['native'] = true;

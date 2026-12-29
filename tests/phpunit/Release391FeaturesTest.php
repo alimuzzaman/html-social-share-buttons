@@ -2,6 +2,7 @@
 
 use Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Placement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Widget\ShareWidget;
@@ -207,6 +208,28 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 	/**
 	 * The page head loads the styles before the buttons show, so nothing moves when the footer arrives.
 	 */
+	/**
+	 * A typed list and the settings of an old add-on can hold such names.
+	 */
+	public function testANameThatNoNetworkCanHaveIsLeftOut(): void {
+		$names = array( 'my_network', '123', '-', 'é' );
+		$this->assertSame( do_shortcode( '[zm_sh_btn icons="x"]' ), do_shortcode( '[zm_sh_btn icons="my_network,x,123,-,é"]' ) );
+		$this->assertSame(
+			do_blocks( $this->block( 'social-share', array( 'icons' => array( 'x' ) ) ) ),
+			do_blocks( $this->block( 'social-share', array( 'icons' => array_merge( $names, array( 'x' ) ) ) ) )
+		);
+
+		$options = array( 'show_in' => array( 'show_left' => '1' ), 'icons' => array( 'x' => '1' ), 'share_templates' => array( 'x' => 'https://example.org/?u=%%permalink%%' ), 'profile_links' => array( 'x' => 'https://x.com/example' ) );
+		update_option( 'zm_shbt_fld', $options );
+		$plain = LegacyApi::plugin()->frontend()->renderPlacement( Placement::LEFT, 'left' );
+		$this->assertStringContainsString( 'https://example.org/?u=', $plain );
+		foreach ( array( 'icons', 'share_templates', 'profile_links' ) as $name ) {
+			$options[ $name ] += array_fill_keys( $names, 'https://example.org/' );
+		}
+		update_option( 'zm_shbt_fld', $options );
+		$this->assertSame( $plain, LegacyApi::plugin()->frontend()->renderPlacement( Placement::LEFT, 'left' ) );
+	}
+
 	public function testTheHeadLoadsWhatTheContentPrints(): void {
 		$x = array( 'icons' => array( 'x' ) );
 		$contents = array(
@@ -217,6 +240,7 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 			'block in a group'        => '<!-- wp:group --><div class="wp-block-group">' . $this->block( 'social-share', $x + array( 'color' => 'mono' ) ) . '</div><!-- /wp:group -->',
 			'links block'             => $this->block( 'social-links', array( 'alignment' => 'right' ) ),
 			'quote block'             => $this->block( 'share-quote', $x + array( 'quote' => 'Ship small', 'size' => 'small' ) ),
+			'quote of one digit'      => $this->block( 'share-quote', $x + array( 'quote' => '0', 'size' => 'small' ) ),
 			'quote without a text'    => $this->block( 'share-quote', $x + array( 'size' => 'small' ) ),
 			'quote without buttons'   => $this->block( 'share-quote', array( 'quote' => 'Ship small', 'icons' => array(), 'size' => 'small' ) ),
 			'shortcode'               => '[zm_sh_btn]',
