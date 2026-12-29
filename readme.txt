@@ -141,6 +141,8 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **FIX**: Loaded the styles of the HTML Share Quote block, and of a shortcode without an icon set, in the head of the page. They came at the end, so the buttons could jump while the page loaded.
 * **FIX**: Put profile links in line with the share buttons when the network names show. They stood up to 33 pixels higher.
 * **FIX**: Stopped a PHP notice on WordPress 5.3 about the network list of the blocks.
+* **FIX**: Skipped names that no network can have, such as `my_network` or `123`, in shortcodes, blocks and old settings. One such name stopped the whole page with a fatal error.
+* **FIX**: Found the right image of a post for Pinterest links and social preview tags when its description holds a `>` sign, or when two of its attributes have no space between them. They named another image or none.
 * **FIX**: Returned no image for a password-protected post from the old `zm_sh_filters::image_url()` function. The plugin does not use it, but an old theme may.
 
 = 3.9.0 - 2026-12-29 =

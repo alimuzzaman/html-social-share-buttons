@@ -12,6 +12,11 @@ final class ContentImage {
 	 */
 	const PICTURE_BLOCKS = array( 'core/cover', 'core/gallery', 'core/image' );
 
+	/**
+	 * Between the quotation marks of an attribute, a `>` does not end the tag.
+	 */
+	const TAG = '/<img\b(?:[^=>]++|=\s*+(?:"[^"]*+"|\'[^\']*+\')|=)*+>/i';
+
 	private $found = array();
 
 	/**
@@ -55,10 +60,10 @@ final class ContentImage {
 
 	private function inHtml( $html, $pageUrl ) {
 		// The content may have been cut inside a comment or a script.
-		preg_match_all( '/<img\b[^>]*>/i', (string) preg_replace( '/<!--.*?(?:-->|\z)|<script\b.*?(?:<\/script\b[^>]*>|\z)/is', '', $html ), $tags );
+		preg_match_all( self::TAG, (string) preg_replace( '/<!--.*?(?:-->|\z)|<script\b.*?(?:<\/script\b[^>]*>|\z)/is', '', $html ), $tags );
 		foreach ( $tags[0] as $tag ) {
-			$attributes = shortcode_parse_atts( rtrim( substr( $tag, 4, -1 ), '/ ' ) );
-			if ( ! is_array( $attributes ) || empty( $attributes['src'] ) || $this->isSmall( $attributes ) ) {
+			$attributes = $this->attributes( rtrim( substr( $tag, 4, -1 ), '/ ' ) );
+			if ( empty( $attributes['src'] ) || $this->isSmall( $attributes ) ) {
 				continue;
 			}
 			$url = html_entity_decode( $attributes['src'], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
@@ -76,6 +81,19 @@ final class ContentImage {
 		}
 
 		return array();
+	}
+
+	/**
+	 * Like browsers, this needs no space between two attributes and takes the first of two with one name.
+	 */
+	private function attributes( $tag ) {
+		preg_match_all( '/([^\s=\/"\'>]++)(?:\s*+=\s*+(?:"([^"]*+)"|\'([^\']*+)\'|([^\s"\'>][^\s>]*+)))?+/', $tag, $found, PREG_SET_ORDER );
+		$attributes = array();
+		foreach ( $found as $attribute ) {
+			$attributes += array( strtolower( $attribute[1] ) => isset( $attribute[2] ) ? end( $attribute ) : '' );
+		}
+
+		return $attributes;
 	}
 
 	/**

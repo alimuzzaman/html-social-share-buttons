@@ -13,10 +13,12 @@ if ( ! $postId || is_wp_error( $postId ) ) {
 	throw new RuntimeException( 'Could not create the support-floor post.' );
 }
 
+// Store the description of the image as an administrator would.
+kses_remove_filters();
 $previewId = wp_insert_post(
 	array(
 		'post_title'   => 'HSSB preview fixture',
-		'post_content' => '<!-- wp:paragraph {"className":"members"} --><p>Members only [gallery]</p><!-- /wp:paragraph --><!-- wp:paragraph {"align":"center"} --><p>Preview text</p><!-- /wp:paragraph --><!-- wp:image {"align":"wide"} --><figure><img src="assets/v1../skipped.jpg" alt=""/><img src="https://example.org/floor.jpg" alt=""/></figure><!-- /wp:image -->',
+		'post_content' => '<!-- wp:paragraph {"className":"members"} --><p>Members only [gallery]</p><!-- /wp:paragraph --><!-- wp:paragraph {"align":"center"} --><p>Preview text</p><!-- /wp:paragraph --><!-- wp:image {"align":"wide"} --><figure><img src="assets/v1../skipped.jpg" alt=""/><img alt="From A > B" src="https://example.org/floor.jpg"/></figure><!-- /wp:image -->',
 		'post_status'  => 'publish',
 	)
 );

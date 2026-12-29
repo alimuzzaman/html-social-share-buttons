@@ -339,7 +339,7 @@ msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:255
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:244
-#: src/js/blocks/shared/appearance.js:164
+#: src/js/blocks/shared/appearance.js:163
 msgid "Appearance"
 msgstr ""
 
@@ -868,7 +868,7 @@ msgid "Visit our %s profile"
 msgstr ""
 
 #: src/Presentation/Frontend/HtmlRenderer.php:137
-#: src/js/blocks/shared/appearance.js:120
+#: src/js/blocks/shared/appearance.js:119
 msgid "Share…"
 msgstr ""
 
@@ -1184,12 +1184,12 @@ msgstr ""
 msgid "Quote source"
 msgstr ""
 
-#: src/js/blocks/shared/appearance.js:136
+#: src/js/blocks/shared/appearance.js:135
 msgid "Contact email"
 msgstr ""
 
 #. translators: %s is the social network name.
-#: src/js/blocks/shared/appearance.js:139
+#: src/js/blocks/shared/appearance.js:138
 #, js-format
 msgid "%s profile"
 msgstr ""

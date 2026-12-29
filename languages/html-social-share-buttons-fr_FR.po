@@ -377,7 +377,7 @@ msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:255
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:244
-#: src/js/blocks/shared/appearance.js:164
+#: src/js/blocks/shared/appearance.js:163
 msgid "Appearance"
 msgstr "Apparence"
 
@@ -422,7 +422,9 @@ msgstr "Alignement des boutons"
 msgid ""
 "Moves the buttons and the heading above them. Floating rails and the titles "
 "of classic widgets stay where they are."
-msgstr "Déplace les boutons et le titre au-dessus. Les barres flottantes et les titres des widgets classiques restent à leur place."
+msgstr ""
+"Déplace les boutons et le titre au-dessus. Les barres flottantes et les "
+"titres des widgets classiques restent à leur place."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:263
 msgid "Show network names"
@@ -984,7 +986,7 @@ msgid "Visit our %s profile"
 msgstr ""
 
 #: src/Presentation/Frontend/HtmlRenderer.php:137
-#: src/js/blocks/shared/appearance.js:120
+#: src/js/blocks/shared/appearance.js:119
 msgid "Share…"
 msgstr "Partager…"
 
@@ -1305,12 +1307,12 @@ msgstr "Ajoutez une source (facultatif)"
 msgid "Quote source"
 msgstr "Source de la citation"
 
-#: src/js/blocks/shared/appearance.js:136
+#: src/js/blocks/shared/appearance.js:135
 msgid "Contact email"
 msgstr "Adresse e-mail de contact"
 
 #. translators: %s is the social network name.
-#: src/js/blocks/shared/appearance.js:139
+#: src/js/blocks/shared/appearance.js:138
 msgid "%s profile"
 msgstr "Profil %s"
 
