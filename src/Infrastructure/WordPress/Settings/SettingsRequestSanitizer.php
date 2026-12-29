@@ -143,7 +143,9 @@ final class SettingsRequestSanitizer {
 			isset( $input['campaign_name'] ) ? $input['campaign_name'] : '',
 			isset( $input['default_share_image'] ) && is_string( $input['default_share_image'] )
 				? esc_url_raw( trim( $input['default_share_image'] ), array( 'http', 'https' ) )
-				: ''
+				: '',
+			isset( $input['heading_tag'] ) ? $input['heading_tag'] : null,
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['announce_new_tab'] ) ? $input['announce_new_tab'] : false )
 		);
 	}
 

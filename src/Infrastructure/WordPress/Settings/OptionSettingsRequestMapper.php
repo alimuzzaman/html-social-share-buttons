@@ -4,6 +4,7 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings;
 
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\FloatingStyle;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\HeadingTag;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Placement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
 
@@ -45,6 +46,7 @@ final class OptionSettingsRequestMapper {
 	);
 	private $scalarFields = array(
 		'title',
+		'heading_tag',
 		'iconset',
 		'button_appearance',
 		'button_size',
@@ -73,6 +75,7 @@ final class OptionSettingsRequestMapper {
 		'create_betterlinks',
 		'social_preview_tags',
 		'open_in_popup',
+		'announce_new_tab',
 		'show_for_current_user',
 		'show_for_logged_in_user',
 		'show_for_logged_out_user',
@@ -141,6 +144,7 @@ final class OptionSettingsRequestMapper {
 
 		return array(
 			'title'                    => isset( $input['title'] ) ? $input['title'] : '',
+			'heading_tag'              => isset( $input['heading_tag'] ) ? $input['heading_tag'] : '',
 			'icon_set'                 => isset( $input['iconset'] ) ? $input['iconset'] : '',
 			'button_appearance'        => isset( $input['button_appearance'] ) ? $input['button_appearance'] : '',
 			'button_size'              => isset( $input['button_size'] ) ? $input['button_size'] : '',
@@ -199,6 +203,7 @@ final class OptionSettingsRequestMapper {
 			'open_in_popup'            => isset( $input['open_in_popup'] )
 			? OptionSettingsTruthiness::isStrictBoolean( $input['open_in_popup'] )
 			: false,
+			'announce_new_tab'         => isset( $input['announce_new_tab'] ) ? $input['announce_new_tab'] : false,
 			'show_for_current_user'    => $this->audienceInput( $input, 'show_for_current_user' ),
 			'show_for_logged_in_user'  => $this->audienceInput( $input, 'show_for_logged_in_user' ),
 			'show_for_logged_out_user' => $this->audienceInput( $input, 'show_for_logged_out_user' ),
@@ -310,6 +315,7 @@ final class OptionSettingsRequestMapper {
 			'create_betterlinks'       => $settings->createBetterLinks(),
 			'social_preview_tags'      => $settings->socialPreviewTags(),
 			'open_in_popup'            => $settings->openInPopup(),
+			'announce_new_tab'         => $settings->announceNewTab(),
 			'show_labels'              => $settings->buttonStyle()->showLabels(),
 		);
 		$audienceFields = array(
@@ -376,6 +382,10 @@ final class OptionSettingsRequestMapper {
 				$sanitized[ $key ] = $this->audienceInput( $input, $key );
 			} elseif ( 'title' === $key ) {
 				$sanitized['title'] = $settings->title();
+			} elseif ( 'heading_tag' === $key ) {
+				if ( HeadingTag::DEFAULT_TAG !== $settings->headingTag() ) {
+					$sanitized['heading_tag'] = $settings->headingTag();
+				}
 			} elseif ( 'excludes' === $key ) {
 				$sanitized['excludes'] = $settings->excludedContent();
 			} elseif ( 'iconset' === $key ) {

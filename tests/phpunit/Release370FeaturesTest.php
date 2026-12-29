@@ -66,8 +66,8 @@ final class Release370FeaturesTest extends WP_UnitTestCase {
 	}
 
 	public function testEmptyTitlePrintsNoHeading(): void {
-		$this->assertStringNotContainsString( '<h3>', $this->render( array( 'title' => ' ' ) )->html() );
-		$this->assertStringContainsString( '<h3>Share</h3>', $this->render( array( 'title' => 'Share' ) )->html() );
+		$this->assertStringNotContainsString( 'hssb-heading', $this->render( array( 'title' => ' ' ) )->html() );
+		$this->assertStringContainsString( "<h3 class='hssb-heading'>Share</h3>", $this->render( array( 'title' => 'Share' ) )->html() );
 	}
 
 	public function testPostShareDetailsReplaceTitleTextAndImage(): void {
@@ -145,7 +145,7 @@ final class Release370FeaturesTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'text=' . rawurlencode( '“Fast & simple” — Alim' ), $html );
 		$this->assertStringContainsString( rawurlencode( get_permalink( $postId ) ), $html );
 		$this->assertStringNotContainsString( 'Post%20title', $html );
-		$this->assertStringNotContainsString( '<h3>', $html );
+		$this->assertStringNotContainsString( 'hssb-heading', $html );
 	}
 
 	public function testShareQuoteReplacesTheDescriptionAndReachesNativeShare(): void {

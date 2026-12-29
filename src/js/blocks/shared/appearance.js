@@ -68,9 +68,31 @@ export function hasProfileIcon( localized, attributes, networkId ) {
  * @param {Object} attributes Block attributes.
  * @return {string|undefined} Class name, or nothing when the theme decides.
  */
-export function alignmentClass( localized, attributes ) {
+function alignmentClass( localized, attributes ) {
 	const { alignment } = styleOf( localized, attributes );
 	return alignment === 'default' ? undefined : 'hssb-align--' + alignment;
+}
+
+/**
+ * The title above the buttons, with the element and classes of HtmlRenderer.
+ *
+ * @param {Object} localized  Editor data.
+ * @param {Object} attributes Block attributes.
+ * @return {Object|null} Element, or nothing without a title.
+ */
+export function heading( localized, attributes ) {
+	return attributes.title.trim()
+		? window.wp.element.createElement(
+				localized.headingTag,
+				{
+					key: 'title',
+					className: [ 'hssb-heading', alignmentClass( localized, attributes ) ]
+						.filter( Boolean )
+						.join( ' ' ),
+				},
+				attributes.title
+		  )
+		: null;
 }
 
 /**

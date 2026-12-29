@@ -85,6 +85,8 @@
     "zm_shbt_fld[create_betterlinks]",
     "zm_shbt_fld[social_preview_tags]",
     "zm_shbt_fld[open_in_popup]",
+    "zm_shbt_fld[announce_new_tab]",
+    "zm_shbt_fld[heading_tag]",
     "zm_shbt_fld[mobile_floating_style]",
     "zm_shbt_fld[floating_position]",
     "zm_shbt_fld[floating_singular_only]",

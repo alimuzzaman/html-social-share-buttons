@@ -113,7 +113,7 @@ final class CanonicalShortcodeBlockIntegrationTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertStringContainsString( '<h3>Share this page</h3>', $html );
+		$this->assertStringContainsString( "<h3 class='hssb-heading'>Share this page</h3>", $html );
 		$this->assertStringContainsString( "class='zmshbt in_shortcode default square'", $html );
 		$this->assertStringContainsString( "class='facebook zmshbt-profile-link'", $html );
 		$this->assertStringContainsString( 'https://facebook.com/example', $html );
@@ -194,7 +194,7 @@ final class CanonicalShortcodeBlockIntegrationTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertStringContainsString( '<h3>Follow us</h3>', $html );
+		$this->assertStringContainsString( "<h3 class='hssb-heading'>Follow us</h3>", $html );
 		$this->assertStringContainsString( 'zmshbt-profile-link', $html );
 		$this->assertStringContainsString( 'https://facebook.com/example', $html );
 		$this->assertStringNotContainsString( 'sharer.php', $html );

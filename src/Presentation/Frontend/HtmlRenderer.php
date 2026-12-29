@@ -26,9 +26,9 @@ final class HtmlRenderer {
 	) {
 		$output = '';
 		if ( '' !== trim( $request->heading() ) && ( $request->showHeading() || $this->showsHeading( $request->placement() ) ) ) {
-			$alignment = $request->alignmentModifier();
-			$output = ( '' === $alignment ? '<h3>' : "<h3 class='" . esc_attr( $alignment ) . "'>" ) .
-				esc_html( $request->heading() ) . '</h3>';
+			$tag = $request->headingTag();
+			$output = '<' . $tag . " class='" . esc_attr( trim( 'hssb-heading ' . $request->alignmentModifier() ) ) . "'>" .
+				esc_html( $request->heading() ) . '</' . $tag . '>';
 		}
 
 		$appearanceClass = ButtonAppearance::modifier( $request->buttonAppearance() );
@@ -69,12 +69,19 @@ final class HtmlRenderer {
 				$output .= $this->copyLink( $button, $result, $visibleLabel );
 				continue;
 			}
-			$label = sprintf(
-				/* translators: %s is the social network name. */
-				__( 'Share on %s', 'html-social-share-buttons' ),
-				$button->network()->label()
-			);
-			$target = 'mail' !== $button->network()->id() ? "' target='_blank' href='" : "' href='";
+			$isMail = 'mail' === $button->network()->id();
+			$label = $isMail
+				? __( 'Share by email', 'html-social-share-buttons' )
+				: $this->newTabName(
+					sprintf(
+						/* translators: %s is the social network name. */
+						__( 'Share on %s', 'html-social-share-buttons' ),
+						$button->network()->label()
+					),
+					$request,
+					$request->openInPopup()
+				);
+			$target = $isMail ? "' href='" : "' target='_blank' href='";
 			$output .= "<a class='" .
 				esc_attr( $this->cssClass( $button->network() ) ) .
 				$target .
@@ -102,10 +109,29 @@ final class HtmlRenderer {
 					esc_attr( implode( ' ', $result->relTokens() ) ) . "'";
 			}
 			$output .= " href='" . esc_url( $profileLink->url() ) . "' aria-label='" .
-				esc_attr( $this->profileLabel( $network ) ) . "'></a>\n";
+				esc_attr(
+					'mail' === $networkId
+						? $this->profileLabel( $network )
+						: $this->newTabName( $this->profileLabel( $network ), $request )
+				) . "'></a>\n";
 		}
 
 		return $output . '</div>';
+	}
+
+	/**
+	 * The name of a link that leaves the page. Whoever does not see the page can hear that first.
+	 */
+	private function newTabName( $name, RenderRequest $request, $opensWindow = false ) {
+		if ( ! $request->announceNewTab() ) {
+			return $name;
+		}
+		/* translators: %s is the name of a link, such as Share on Facebook. */
+		$inWindow = __( '%s (opens in a new window)', 'html-social-share-buttons' );
+		/* translators: %s is the name of a link, such as Share on Facebook. */
+		$inTab = __( '%s (opens in a new tab)', 'html-social-share-buttons' );
+
+		return sprintf( $opensWindow ? $inWindow : $inTab, $name );
 	}
 
 	private function profileLabel( Network $network ) {

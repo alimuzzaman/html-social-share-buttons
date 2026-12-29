@@ -160,6 +160,7 @@ export function attachSettingsRenderer(App, dependencies) {
 					},
 					__nextHasNoMarginBottom: true
 				}),
+				styleSelect('heading_tag', text('headingTag', 'Type of the title'), data.heading_tags, text('headingTagHelp', 'Choose the level that fits the headings of your posts. Plain text keeps the title out of an automatic table of contents. The titles of classic widgets follow your theme.')),
 				e('div', { key: 'exclude-field', className: 'zm_exclude_control' }, [
 					e(FormTokenField, {
 						key: 'tokens',
@@ -631,6 +632,17 @@ export function attachSettingsRenderer(App, dependencies) {
 							} : null,
 							onChange: function (value) {
 								self.update('open_in_popup', value);
+							}
+						}),
+						e(CheckboxInput, {
+							key: 'announce-new-tab',
+							id: 'announce_new_tab',
+							label: text('announceNewTab', 'Tell screen readers that a link opens in a new tab'),
+							name: 'zm_shbt_fld[announce_new_tab]',
+							checked: options.announce_new_tab,
+							help: text('announceNewTabHelp', 'Adds "(opens in a new tab)" to the name of these share and profile links. Nothing changes for visitors who see the page.'),
+							onChange: function (value) {
+								self.update('announce_new_tab', value);
 							}
 						}),
 						e(CheckboxInput, {

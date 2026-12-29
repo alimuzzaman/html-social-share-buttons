@@ -47,7 +47,7 @@ final class CanonicalRenderFacadeTest extends WP_UnitTestCase {
 		);
 
 		$this->assertStringContainsString(
-			"<h3>Canonical title</h3><div class='zmshbt in_shortcode flat circle'>",
+			"<h3 class='hssb-heading'>Canonical title</h3><div class='zmshbt in_shortcode flat circle'>",
 			$outcome->html()
 		);
 		$this->assertStringContainsString( "<a class='twitter'", $outcome->html() );
@@ -82,7 +82,7 @@ final class CanonicalRenderFacadeTest extends WP_UnitTestCase {
 			new ShareContext( 'https://example.test/', 'Example' )
 		);
 
-		$this->assertStringContainsString( '<h3>Follow us</h3>', $outcome->html() );
+		$this->assertStringContainsString( "<h3 class='hssb-heading'>Follow us</h3>", $outcome->html() );
 		$this->assertStringContainsString( "data-zmshbt-kind='profile'", $outcome->html() );
 		$this->assertStringNotContainsString( "target='_blank' href='https://www.facebook.com/sharer", $outcome->html() );
 		$this->assertCount( 1, $outcome->printedIcons() );

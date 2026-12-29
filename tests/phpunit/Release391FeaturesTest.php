@@ -76,18 +76,17 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 		$cases = array(
 			'untouched'         => array( array(), array(), '', '' ),
 			'inherit'           => array( array(), $inherit, '', '' ),
-			'chosen'            => array( array(), $chosen, ' hssb-size--large hssb-color--mono hssb-labels hssb-align--center', 'hssb-align--center' ),
-			'settings'          => array( $site, array(), $siteClasses, 'hssb-align--right' ),
-			'inherit settings'  => array( $site, $inherit, $siteClasses, 'hssb-align--right' ),
-			'opposite settings' => array( $site, $plain, ' hssb-align--left', 'hssb-align--left' ),
+			'chosen'            => array( array(), $chosen, ' hssb-size--large hssb-color--mono hssb-labels hssb-align--center', ' hssb-align--center' ),
+			'settings'          => array( $site, array(), $siteClasses, ' hssb-align--right' ),
+			'inherit settings'  => array( $site, $inherit, $siteClasses, ' hssb-align--right' ),
+			'opposite settings' => array( $site, $plain, ' hssb-align--left', ' hssb-align--left' ),
 		);
 		foreach ( $cases as $case => list( $settings, $choices, $classes, $headingClass ) ) {
 			update_option( 'zm_shbt_fld', $settings );
 			foreach ( $this->places( $choices ) as $place => $html ) {
 				$this->assertMatchesRegularExpression( "/ flat square{$classes}['\"]>/", $html, "{$case}, {$place}" );
 				if ( in_array( $place, array( 'links block', 'shortcode', 'WPBakery' ), true ) ) {
-					$heading = '' === $headingClass ? '<h3>Share</h3>' : "<h3 class='{$headingClass}'>Share</h3>";
-					$this->assertStringContainsString( $heading, $html, "{$case}, {$place}" );
+					$this->assertStringContainsString( "<h3 class='hssb-heading{$headingClass}'>Share</h3>", $html, "{$case}, {$place}" );
 				}
 			}
 		}
@@ -145,11 +144,11 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 			$pages[ $name ] = array( apply_filters( 'the_content', 'Body' ), (string) ob_get_clean() );
 		}
 
-		$this->assertStringNotContainsString( 'hssb-', $pages['theme'][0] );
+		$this->assertStringNotContainsString( 'hssb-align', $pages['theme'][0] );
 		$this->assertSame( 2, substr_count( $pages['center'][0], "flat square hssb-align--center'>" ) );
 		$this->assertSame(
-			substr_count( $pages['theme'][0], '<h3>' ),
-			substr_count( $pages['center'][0], "<h3 class='hssb-align--center'>" )
+			array( 2, 2 ),
+			array( substr_count( $pages['theme'][0], "<h3 class='hssb-heading'>" ), substr_count( $pages['center'][0], "<h3 class='hssb-heading hssb-align--center'>" ) )
 		);
 		foreach ( $pages as list( , $footer ) ) {
 			$this->assertMatchesRegularExpression( '/class=[\'"]zmshbt left flat square[\'"]/', $footer );

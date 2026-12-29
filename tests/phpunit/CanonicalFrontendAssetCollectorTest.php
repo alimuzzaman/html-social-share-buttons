@@ -48,7 +48,7 @@ final class CanonicalFrontendAssetCollectorTest extends WP_UnitTestCase {
 			count( array_keys( wp_styles()->queue, 'social-share-flat', true ) )
 		);
 		$this->assertSame(
-			'4.0.2',
+			'4.0.3',
 			wp_styles()->registered['social-share-default']->ver
 		);
 
@@ -199,7 +199,7 @@ final class CanonicalFrontendAssetCollectorTest extends WP_UnitTestCase {
 
 		$html = $controller->renderPlacement( Placement::AFTER_CONTENT, 'in_widget' );
 
-		$this->assertStringContainsString( '<h3>Canonical placement</h3>', $html );
+		$this->assertStringContainsString( "<h3 class='hssb-heading'>Canonical placement</h3>", $html );
 		$this->assertStringContainsString( "class='facebook'", $html );
 		$this->assertStringContainsString( "class='twitter'", $html );
 		$this->assertStringContainsString( "class='mail'", $html );
@@ -264,9 +264,9 @@ final class CanonicalFrontendAssetCollectorTest extends WP_UnitTestCase {
 			)
 		);
 
-		$before = strpos( $output, '<h3>Stored placement</h3>' );
+		$before = strpos( $output, "<h3 class='hssb-heading'>Stored placement</h3>" );
 		$content = strpos( $output, '<p>Original content.</p>' );
-		$after = strrpos( $output, '<h3>Stored placement</h3>' );
+		$after = strrpos( $output, "<h3 class='hssb-heading'>Stored placement</h3>" );
 		$this->assertNotFalse( $before );
 		$this->assertNotFalse( $content );
 		$this->assertNotFalse( $after );

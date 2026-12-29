@@ -37,6 +37,8 @@ update_option(
 		'profile_links'          => array( 'facebook' => 'https://www.facebook.com/example' ),
 		'social_preview_tags'    => true,
 		'default_share_image'    => 'https://example.org/default.jpg',
+		'heading_tag'            => 'h2',
+		'announce_new_tab'       => true,
 		'floating_position'      => 'bottom',
 		'support_floor_extension' => 'retained',
 	)

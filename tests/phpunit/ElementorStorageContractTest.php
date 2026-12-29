@@ -11,6 +11,7 @@ namespace Elementor {
 		const TEXT = 'text';
 		const SELECT = 'select';
 		const SELECT2 = 'select2';
+		const SWITCHER = 'switcher';
 	}
 
 	class Widget_Base {
@@ -127,8 +128,9 @@ namespace {
 			$controls = $this->widget->contractControls();
 			$fields = $controls['content_section']['controls'];
 
-		$this->assertSame( array( 'title', 'iconset', 'iconset_type', 'icons', 'profile_links_mode' ), array_keys( $fields ) );
+		$this->assertSame( array( 'title', 'show_title', 'iconset', 'iconset_type', 'icons', 'profile_links_mode' ), array_keys( $fields ) );
 			$this->assertSame( \Elementor\Controls_Manager::TEXT, $fields['title']['type'] );
+			$this->assertSame( array( \Elementor\Controls_Manager::SWITCHER, 'yes', '' ), array( $fields['show_title']['type'], $fields['show_title']['return_value'], $fields['show_title']['default'] ) );
 			$this->assertSame( \Elementor\Controls_Manager::SELECT, $fields['iconset']['type'] );
 			$this->assertSame( 'inherit', $fields['iconset']['default'] );
 			$this->assertArrayHasKey( 'bootstrap-solid', $fields['iconset']['options'] );
@@ -166,10 +168,26 @@ namespace {
 		public function testStoredElementorSettingsRenderThroughTheCanonicalWidget(): void {
 			$output = $this->widget->contractRender( $this->contract['settings'] );
 
-			$this->assertStringNotContainsString( '<h3>', $output );
+			$this->assertStringNotContainsString( 'hssb-heading', $output );
 			$this->assertMatchesRegularExpression( '/class=[\'"]zmshbt in_elementor flat circle[\'"]/', $output );
 			$this->assertMatchesRegularExpression( '/class=[\'"]facebook[\'"]/', $output );
 			$this->assertMatchesRegularExpression( '/class=[\'"]twitter[\'"]/', $output );
+		}
+
+		/**
+		 * The switch is new. Elementor stores nothing for it until somebody turns it on.
+		 */
+		public function testAnElementShowsItsTitleOnlyWhenTheSwitchIsOn(): void {
+			$settings = array( 'title' => 'Fish & chips', 'icons' => array( 'x' ), 'iconset' => 'flat' );
+			$plain = $this->widget->contractRender( $settings );
+			$this->assertMatchesRegularExpression( '/^<div class=[\'"]zmshbt in_elementor flat /', $plain );
+			foreach ( array( '', 'no', true, '1', null, array( 'yes' ) ) as $word ) {
+				$this->assertSame( $plain, $this->widget->contractRender( $settings + array( 'show_title' => $word ) ), wp_json_encode( $word ) );
+			}
+			// WordPress 7.2 writes the quotes of an attribute anew.
+			$titled = str_replace( "'hssb-heading'", '"hssb-heading"', $this->widget->contractRender( $settings + array( 'show_title' => 'yes' ) ) );
+			$this->assertSame( '<h3 class="hssb-heading">Fish &amp; chips</h3>' . $plain, $titled );
+			$this->assertSame( $plain, $this->widget->contractRender( array( 'title' => '', 'show_title' => 'yes' ) + $settings ) );
 		}
 
 		public function testElementorStyleRehydrationUsesTheConfiguredCanonicalDependencies(): void {

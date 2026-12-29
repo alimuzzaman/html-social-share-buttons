@@ -264,6 +264,7 @@ final class BlockRegistrar {
 				isset( $attributes['title'] ) ? $attributes['title'] : 'Share this page',
 				'Share this page'
 			),
+			'show_title'         => ! empty( $attributes['show_title'] ),
 			'iconset'            => $this->resolvedIconSet(
 				isset( $attributes['iconset'] ) ? $attributes['iconset'] : 'inherit'
 			),
@@ -429,6 +430,7 @@ final class BlockRegistrar {
 			'legacyIconsets'   => $legacyIconSets,
 			'iconsetAssets'    => $this->builderIconSetAssets(),
 			'inheritedIconset' => $this->resolvedIconSet( 'inherit' ),
+			'headingTag'       => $settings->headingTag(),
 			'buttonAppearance' => $settings->buttonAppearance(),
 			'buttonStyle'      => array(
 				'size'      => $buttonStyle->size(),

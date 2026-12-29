@@ -35,7 +35,7 @@ final class BuilderStorageContractTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( "class='zmshbt in_block bootstrap-solid circle'", $output );
 		$this->assertStringContainsString( "class='facebook'", $output );
 		$this->assertStringContainsString( "class='twitter'", $output );
-		$this->assertStringNotContainsString( '<h3>', $output );
+		$this->assertStringNotContainsString( 'hssb-heading', $output );
 	}
 
 	public function testWpbakeryShortcodeStorageAndRenderingRemainStable(): void {
@@ -47,7 +47,7 @@ final class BuilderStorageContractTest extends WP_UnitTestCase {
 		$this->assertSame( $contract['attributes'], $attributes );
 
 		$output = do_shortcode( $contract['shortcode'] );
-		$this->assertStringStartsWith( '<h3>Stored title</h3>', $output );
+		$this->assertStringStartsWith( "<h3 class='hssb-heading'>Stored title</h3>", $output );
 		$this->assertStringContainsString( "class='zmshbt in_shortcode flat circle'", $output );
 		$this->assertStringContainsString( "class='twitter'", $output );
 	}

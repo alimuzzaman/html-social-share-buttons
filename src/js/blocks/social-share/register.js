@@ -1,5 +1,5 @@
 import metadata from '../../../../block.json';
-import { activeIconSet, buttonRow, stylePanel } from '../shared/appearance';
+import { activeIconSet, buttonRow, heading, stylePanel } from '../shared/appearance';
 import { editorData } from '../shared/block-data';
 import { orderPanel } from '../shared/button-order';
 import { networks } from '../shared/networks';
@@ -82,6 +82,19 @@ import { networks } from '../shared/networks';
 								value: props.attributes.title,
 								onChange( value ) {
 									props.setAttributes( { title: value } );
+								},
+							} ),
+							el( CheckboxControl, {
+								key: 'show-title',
+								label: __(
+									'Show the title above the buttons',
+									'html-social-share-buttons'
+								),
+								checked: !! props.attributes.show_title,
+								onChange( checked ) {
+									props.setAttributes( {
+										show_title: !! checked,
+									} );
 								},
 							} ),
 							el( SelectControl, {
@@ -221,21 +234,24 @@ import { networks } from '../shared/networks';
 				el(
 					'div',
 					blockProps,
-					selected.length || selectedProfiles.length
-						? buttonRow(
-								localized,
-								props.attributes,
-								selected,
-								selectedProfiles.map( ( network ) => network.id )
-						  )
-						: el(
-								'span',
-								{ className: 'hssb-block-preview__empty' },
-								__(
-									'Select share networks',
-									'html-social-share-buttons'
-								)
-						  )
+					[
+						props.attributes.show_title && heading( localized, props.attributes ),
+						selected.length || selectedProfiles.length
+							? buttonRow(
+									localized,
+									props.attributes,
+									selected,
+									selectedProfiles.map( ( network ) => network.id )
+							  )
+							: el(
+									'span',
+									{ key: 'empty', className: 'hssb-block-preview__empty' },
+									__(
+										'Select share networks',
+										'html-social-share-buttons'
+									)
+							  ),
+					]
 				),
 			] );
 		},

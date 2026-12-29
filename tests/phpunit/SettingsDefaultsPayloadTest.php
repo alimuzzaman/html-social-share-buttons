@@ -47,6 +47,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			'shop' => array( 'product_summary' => true, 'hide_on_customer_pages' => true ),
 			'campaign' => array( 'campaign_name' => 'Share buttons' ),
 			'image' => array( 'default_share_image' => 'https://example.org/share.jpg' ),
+			'spoken' => array( 'heading_tag' => 'h2', 'announce_new_tab' => true ),
 			'full' => $codec->encode( SettingsDefaults::create(), array( 'g_analytics' => true, 'use_port' => true ) ),
 		);
 		foreach ( $cases as $name => $raw ) {
@@ -57,6 +58,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			$before = $store->load();
 			$built = $payload->build();
 			$this->assertArrayNotHasKey( 'assets_img', $built );
+			$this->assertSame( array( 'h2' => 'Heading 2', 'h3' => 'Heading 3', 'h4' => 'Heading 4', 'h5' => 'Heading 5', 'h6' => 'Heading 6', 'p' => 'Plain text' ), array_column( $built['heading_tags'], 'label', 'value' ) );
 			$this->assertFalse( $built['woocommerce_active'], $name );
 			$visible = $built['options'];
 			$this->assertSame( $before->title(), $visible['title'], $name );
@@ -75,6 +77,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			$this->assertSame( array( 'shop' === $name, 'shop' === $name ), array( $visible['product_summary'], $visible['hide_on_customer_pages'] ), $name );
 			$this->assertSame( 'campaign' === $name ? 'Share buttons' : '', $visible['campaign_name'], $name );
 			$this->assertSame( 'image' === $name ? 'https://example.org/share.jpg' : '', $visible['default_share_image'], $name );
+			$this->assertSame( 'spoken' === $name ? array( 'h2', true ) : array( 'h3', false ), array( $visible['heading_tag'], $visible['announce_new_tab'] ), $name );
 			$decoded = $codec->decode( $visible );
 			$this->assertSame( $before->placements(), $decoded->placements(), $name );
 			$this->assertSame( $before->placementShapes(), $decoded->placementShapes(), $name );

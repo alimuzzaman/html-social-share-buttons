@@ -256,6 +256,21 @@
 		margin: 0 !important;
 	}
 }
+@media (max-width: 600px){.zmshbt[class].hssb-mobile--fixed-bottom.prajin.square.hssb-size--large button.hssb-native-button{
+		margin-right: 0 !important;
+		margin-left: 0 !important;
+	}
+}
+@media (max-width: 369px){.zmshbt[class].hssb-mobile--fixed-bottom.prajin button.hssb-native-button{
+		margin-right: 0 !important;
+		margin-left: 0 !important;
+	}
+}
+@media (max-width: 346px){.zmshbt[class].hssb-mobile--fixed-bottom button.hssb-native-button{
+		margin-right: 0 !important;
+		margin-left: 0 !important;
+	}
+}
 .zmshbt[class].hssb-size--small button.hssb-native-button,.zmshbt[class].hssb-size--large button.hssb-native-button{
 	width: var(--hssb-size);
 	height: var(--hssb-size);
@@ -300,6 +315,10 @@
 .zmshbt[class].hssb-labels.hssb-appearance--framed button.hssb-native-button:not(.zmshbt-profile-link),.zmshbt[class].hssb-labels.hssb-appearance--soft-shadow button.hssb-native-button:not(.zmshbt-profile-link){
 	background-position: 4px center;
 	background-size: auto calc(100% - 8px);
+}
+.zmshbt[class].hssb-labels.hssb-appearance--soft-shadow button.hssb-native-button:not(.zmshbt-profile-link){
+	color: #1d2327;
+	color: var(--hssb-surface-text);
 }
 .zmshbt[class].hssb-labels.circle button.hssb-native-button:not(.zmshbt-profile-link){
 	border-radius: 999px;

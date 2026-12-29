@@ -5,9 +5,10 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 4.0.2 loads the styles of the buttons in the head on block themes, so the page no
-longer moves while it loads. A page made with Elementor loads only the icon set it uses. An
-automatic placement without any button prints nothing. The buttons look the same as before.
+Version 4.0.3 leaves the buttons out of printed pages, keeps the end of the page free above
+the bar on phones, and makes names on Soft shadow buttons readable in a dark section. New
+choices set the type of the title, show a title above one block, and tell screen readers
+that a link opens in a new tab.
 
 ## Features
 
@@ -41,6 +42,11 @@ automatic placement without any button prints nothing. The buttons look the same
 - Button size, brand or gray color, network names, and alignment. They are set for
   the whole site, and one block, shortcode, widget or builder element can differ.
 - A list for the order of the buttons, in the settings and in the sidebar of the blocks.
+- A title above the buttons, as a heading of level 2 to 6 or as plain text. It has the class
+  `hssb-heading`.
+- Names for screen readers on every link, with an optional hint that it opens in a new tab.
+  Keyboard focus rings, and no motion for visitors who ask for less.
+- Printed pages leave out the buttons and their title. The text of a share quote stays.
 - Styles in the head of the page. On a block theme that covers every button, also in a
   header or a synced pattern. On a classic theme it covers the automatic buttons, and the
   blocks, synced patterns and shortcodes in the content of a post.
@@ -50,7 +56,7 @@ automatic placement without any button prints nothing. The buttons look the same
   square and circle buttons.
 - Responsive floating rails that enter document flow as centered, wrapping
   rows at viewport widths of 600px and below. They can also become a bar at the
-  bottom of the screen, or disappear.
+  bottom of the screen, with room for it at the end of the page, or disappear.
 - Four heights for the floating rails on wider screens, and an option to show them
   only on single posts and pages.
 - An optional row under the product summary of WooCommerce, and an option to keep

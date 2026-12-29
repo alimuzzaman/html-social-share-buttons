@@ -557,6 +557,61 @@ test.describe( 'Share options', () => {
 		}
 	} );
 
+	test( 'chooses the title, names a new tab and leaves the buttons out on paper', async ( { page, browser, baseURL }, testInfo ) => {
+		test.setTimeout( 90_000 );
+		await login( page );
+		await page.goto( SETTINGS_URL );
+		const original = testInfo.outputPath( 'original.json' );
+		await exportSettings( page, original );
+		const title = page.getByLabel( 'Type of the title', { exact: true } );
+		const newTab = page.getByLabel( 'Tell screen readers that a link opens in a new tab', { exact: true } );
+		await expect( title ).toHaveValue( 'h3' );
+		await expect( newTab ).not.toBeChecked();
+
+		const context = await browser.newContext( { baseURL } );
+		try {
+			await title.selectOption( { label: 'Heading 2' } );
+			await newTab.check();
+			for ( const field of [ 'show_in][show_left', 'show_in][show_after_post', 'icons][copy' ] ) {
+				await page.locator( `input[name="zm_shbt_fld[${ field }]"]` ).check();
+			}
+			await saveSettings( page );
+			await page.reload();
+			await expect( title ).toHaveValue( 'h2' );
+			await expect( newTab ).toBeChecked();
+
+			const fixture = await createPublishedPage( page, {
+				title: 'HSSB paper fixture',
+				content: `<!-- wp:paragraph --><p>Printed words</p><!-- /wp:paragraph -->
+<!-- wp:html-social-share/social-share {"title":"Share this recipe","show_title":true,"icons":["facebook","mail"]} /-->
+<!-- wp:html-social-share/share-quote {"quote":"Printed quote","icons":["x"]} /-->`,
+			} );
+			const visitor = await context.newPage();
+			await visitor.goto( `/?p=${ fixture.id }` );
+			const heading = visitor.getByRole( 'heading', { name: 'Share this recipe', level: 2, exact: true } );
+			const block = visitor.locator( '.zmshbt.in_block' ).first();
+			const buttons = visitor.locator( '.zmshbt, .hssb-heading' );
+			await expect( heading ).toBeVisible();
+			await expect( block.getByRole( 'link', { name: 'Share on Facebook (opens in a new tab)', exact: true } ) ).toBeVisible();
+			await expect( block.getByRole( 'link', { name: 'Share by email', exact: true } ) ).toBeVisible();
+			// The block, the quote, the row below the page and the bar on the left.
+			await expect( visitor.locator( '.zmshbt' ) ).toHaveCount( 4 );
+
+			await visitor.emulateMedia( { media: 'print' } );
+			await expect( visitor.getByText( 'Printed words', { exact: true } ) ).toBeVisible();
+			await expect( visitor.locator( '.hssb-quote blockquote' ) ).toContainText( 'Printed quote' );
+			await expect( visitor.locator( '.hssb-quote blockquote' ) ).toBeVisible();
+			expect( await buttons.count() ).toBeGreaterThan( 4 );
+			await expect( buttons.locator( 'visible=true' ) ).toHaveCount( 0 );
+		} finally {
+			await context.close();
+			await page.goto( SETTINGS_URL );
+			await importSettings( page, original );
+		}
+		await expect( title ).toHaveValue( 'h3' );
+		await expect( newTab ).not.toBeChecked();
+	} );
+
 	test( 'inserts a Share Quote block and shares its text', async ( { page } ) => {
 		test.setTimeout( 60_000 );
 		await login( page );

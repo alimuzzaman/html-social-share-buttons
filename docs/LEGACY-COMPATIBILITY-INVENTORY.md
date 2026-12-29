@@ -98,6 +98,7 @@ Public methods, properties, and magic properties are frozen in
 | Block name | `html-social-share/social-share` |
 | Elementor widget name | `zm_social_share` |
 | WPBakery base | `zm_sh_btn` |
+| Title of a block and of an Elementor element | `title`; since 4.0.3 it shows with `show_title` (`true` in a block, `yes` in Elementor). Older content has a `title` that never showed, so it stays hidden without the switch. |
 | Canonical text domain | `html-social-share-buttons` |
 | Legacy text domain | `zm-sh` |
 
@@ -172,6 +173,8 @@ Frontend DOM/API identifiers that must remain covered include:
 - placement classes `left`, `right`, `in_widget`, `in_shortcode`,
   `in_block`, and `in_elementor`;
 - network classes including historical `twitter` for X;
+- title class `hssb-heading`, new in 4.0.3, beside the historical element `h3`, which a
+  setting can change;
 - settings form ID `zm-social-share-settings`;
 - React root `zmsh-react-settings-root`;
 - code dialog ID `zm-sh-thick-box`.
