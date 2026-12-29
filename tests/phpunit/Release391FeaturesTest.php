@@ -206,14 +206,15 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The page head loads the styles before the buttons show, so nothing moves when the footer arrives.
-	 */
-	/**
 	 * A typed list and the settings of an old add-on can hold such names.
 	 */
 	public function testANameThatNoNetworkCanHaveIsLeftOut(): void {
 		$names = array( 'my_network', '123', '-', 'é' );
-		$this->assertSame( do_shortcode( '[zm_sh_btn icons="x"]' ), do_shortcode( '[zm_sh_btn icons="my_network,x,123,-,é"]' ) );
+		$plain = do_shortcode( '[zm_sh_btn icons="x"]' );
+		$this->assertStringContainsString( "aria-label='Share on X'", $plain );
+		$this->assertSame( $plain, do_shortcode( '[zm_sh_btn icons="my_network,x,123,-,é"]' ) );
+		// The row keeps the class of a lost icon set and shows the default icons.
+		$this->assertSame( str_replace( ' default ', ' my_set ', $plain ), do_shortcode( '[zm_sh_btn icons="x" iconset="my_set" iconset_type="1_a"]' ) );
 		$this->assertSame(
 			do_blocks( $this->block( 'social-share', array( 'icons' => array( 'x' ) ) ) ),
 			do_blocks( $this->block( 'social-share', array( 'icons' => array_merge( $names, array( 'x' ) ) ) ) )
@@ -230,6 +231,9 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 		$this->assertSame( $plain, LegacyApi::plugin()->frontend()->renderPlacement( Placement::LEFT, 'left' ) );
 	}
 
+	/**
+	 * The page head loads the styles before the buttons show, so nothing moves when the footer arrives.
+	 */
 	public function testTheHeadLoadsWhatTheContentPrints(): void {
 		$x = array( 'icons' => array( 'x' ) );
 		$contents = array(
@@ -242,6 +246,7 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 			'quote block'             => $this->block( 'share-quote', $x + array( 'quote' => 'Ship small', 'size' => 'small' ) ),
 			'quote of one digit'      => $this->block( 'share-quote', $x + array( 'quote' => '0', 'size' => 'small' ) ),
 			'quote without a text'    => $this->block( 'share-quote', $x + array( 'size' => 'small' ) ),
+			'quote without a word'    => $this->block( 'share-quote', $x + array( 'quote' => " \n ", 'size' => 'small' ) ),
 			'quote without buttons'   => $this->block( 'share-quote', array( 'quote' => 'Ship small', 'icons' => array(), 'size' => 'small' ) ),
 			'shortcode'               => '[zm_sh_btn]',
 			'shortcode with a choice' => '[zm_sh_btn alignment=right]',
@@ -251,7 +256,7 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 		);
 		update_option( 'zm_shbt_fld', array( 'iconset' => 'tabler-outline', 'icons' => array( 'x' => '1' ), 'show_in' => array(), 'profile_links' => array( 'x' => 'https://x.com/example' ) ) );
 		foreach ( $contents as $name => $content ) {
-			$this->go_to( get_permalink( self::factory()->post->create( array( 'post_content' => $content ) ) ) );
+			$this->go_to( get_permalink( self::factory()->post->create( array( 'post_content' => wp_slash( $content ) ) ) ) );
 			wp_styles()->queue = array();
 			LegacyApi::plugin()->frontend()->enqueueHeadStyles();
 			$head = wp_styles()->queue;
@@ -268,6 +273,25 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 			}
 			$this->assertSame( $printed, $head, $name );
 			$this->assertSame( false === strpos( $name, 'quote without' ), array() !== $printed, $name );
+		}
+	}
+
+	public function testTheHeadKnowsThatAFilterCanChangeAShortcode(): void {
+		foreach ( array( 'zm_sh_btn', 'html-social-share-buttons' ) as $tag ) {
+			$large = static function ( $attributes ) {
+				return array( 'size' => 'large' ) + $attributes;
+			};
+			$this->go_to( get_permalink( self::factory()->post->create( array( 'post_content' => "[{$tag}]" ) ) ) );
+			foreach ( array( false, true ) as $filtered ) {
+				if ( $filtered ) {
+					add_filter( 'shortcode_atts_' . $tag, $large );
+				}
+				wp_styles()->queue = array();
+				LegacyApi::plugin()->frontend()->enqueueHeadStyles();
+				$this->assertSame( $filtered, in_array( 'hssb-button-appearance', wp_styles()->queue, true ), $tag );
+				$this->assertSame( $filtered, false !== strpos( do_shortcode( "[{$tag}]" ), 'hssb-size--large' ), $tag );
+			}
+			remove_filter( 'shortcode_atts_' . $tag, $large );
 		}
 	}
 
