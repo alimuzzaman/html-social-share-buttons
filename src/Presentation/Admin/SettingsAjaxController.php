@@ -220,8 +220,9 @@ final class SettingsAjaxController {
 	 */
 	private function withKnownLists( array $input ) {
 		$stored = $this->settings->readStored( array() );
+		$hasLists = is_array( $stored ) && isset( $stored['placement_icons'] );
 
-		return $input + ( isset( $stored['placement_icons'] ) ? array( 'placement_icons' => $stored['placement_icons'] ) : array() );
+		return $input + ( $hasLists ? array( 'placement_icons' => $stored['placement_icons'] ) : array() );
 	}
 
 	/**

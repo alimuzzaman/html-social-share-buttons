@@ -519,7 +519,21 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		}
 	}
 
-	private function seedStoredOption( array $value ) {
+	public function testASaveReplacesAStoredValueThatIsNoArray(): void {
+		$this->_setRole( 'administrator' );
+		foreach ( array( 'text', (object) array( 'placement_icons' => array( 'show_left' => 'x' ) ) ) as $stored ) {
+			$this->seedStoredOption( $stored );
+			$_POST = array(
+				'nonce'    => wp_create_nonce( 'zm_sh_admin' ),
+				'settings' => http_build_query( array( 'zm_shbt_fld' => array( 'title' => 'After' ) ) ),
+			);
+
+			$this->assertTrue( $this->requestJson( 'zm_sh_save_settings' )['success'], gettype( $stored ) );
+			$this->assertSame( array( 'title' => 'After' ), get_option( 'zm_shbt_fld' ), gettype( $stored ) );
+		}
+	}
+
+	private function seedStoredOption( $value ) {
 		global $wpdb;
 		update_option( 'zm_shbt_fld', array( 'title' => 'seed' ) );
 		$wpdb->update(
