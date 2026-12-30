@@ -12,6 +12,11 @@ final class ShareQuote extends ButtonRow {
 	const DEFAULT_NETWORKS = array( 'x', 'bluesky', 'threads', 'whatsapp' );
 	/* These share the address of a page and no text with it. */
 	const NETWORKS_WITHOUT_TEXT = array( 'facebook', 'linkedin', 'copy' );
+	/* A page shows these codes as brackets, and WordPress finds no shortcode in them. */
+	const BRACKET_CODES = array(
+		'[' => '&#091;',
+		']' => '&#093;',
+	);
 
 	/**
 	 * @param array $attributes `quote`, `citation`, `icons` and the choices of the row. An empty list of
@@ -28,15 +33,15 @@ final class ShareQuote extends ButtonRow {
 	 * its buttons are hidden for the visitor.
 	 */
 	public function contents( array $attributes, $className, $contextPostId = 0 ) {
-		$quote = sanitize_textarea_field( isset( $attributes['quote'] ) ? $attributes['quote'] : '' );
-		$citation = $this->line( $attributes, 'citation' );
-		// WordPress runs the shortcodes in a page after its blocks. An author who writes the brackets as
-		// codes wants to show a shortcode, not to run it.
-		$runsShortcodes = false !== strpos( $quote . $citation, '[' );
-		$quote = $this->plain( $quote );
-		$citation = $this->plain( $citation );
+		$quote = $this->plain( sanitize_textarea_field( isset( $attributes['quote'] ) ? $attributes['quote'] : '' ) );
+		$citation = $this->plain( $this->line( $attributes, 'citation' ) );
 		// A visual editor leaves a non-breaking space where somebody deleted the text.
 		if ( '' === trim( str_replace( "\u{A0}", ' ', $quote ) ) ) {
+			return '';
+		}
+		$html = self::quoteBlock( $quote, $citation );
+		// A site can hide a quote with a filter of WordPress. The buttons would still tell its text.
+		if ( '' === trim( $html ) ) {
 			return '';
 		}
 		$icons = isset( $attributes['icons'] ) && is_array( $attributes['icons'] )
@@ -44,11 +49,12 @@ final class ShareQuote extends ButtonRow {
 			: self::DEFAULT_NETWORKS;
 
 		// Each line break is a space in a link, so an empty line would leave two of them.
-		$text = preg_replace( '/\s*\n\s*/', "\n", $quote );
-		$html = self::quoteBlock( $quote, $citation ) . $this->row(
+		$text = '“' . preg_replace( '/\s*\n\s*/', "\n", $quote ) . '”' . ( '' !== $citation ? ' — ' . $citation : '' );
+		$sharedText = strtr( $text, array_flip( self::BRACKET_CODES ) );
+		$buttons = $this->row(
 			array(
 				'title'              => '',
-				'shared_text'        => '“' . $text . '”' . ( '' !== $citation ? ' — ' . $citation : '' ),
+				'shared_text'        => $sharedText,
 				'icons'              => $icons,
 				'profile_links_mode' => 'none',
 			),
@@ -57,7 +63,7 @@ final class ShareQuote extends ButtonRow {
 			$contextPostId
 		);
 
-		return $runsShortcodes ? $html : str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), $html );
+		return $html . ( $text === $sharedText ? $buttons : strtr( $buttons, self::BRACKET_CODES ) );
 	}
 
 	/**
@@ -114,8 +120,17 @@ final class ShareQuote extends ButtonRow {
 	/**
 	 * WordPress writes some characters of a sanitized text as entities. Neither the page nor the shared
 	 * text may show them.
+	 *
+	 * Brackets stay codes when the author wrote them so. WordPress runs the shortcodes in a page after its
+	 * blocks, and this author wants to show a shortcode, not to run it.
 	 */
 	private function plain( $text ) {
-		return html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return preg_replace_callback(
+			'/&[#\w]+;/',
+			static function ( array $code ) {
+				return strtr( html_entity_decode( $code[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' ), self::BRACKET_CODES );
+			},
+			$text
+		);
 	}
 }

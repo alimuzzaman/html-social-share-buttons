@@ -15,6 +15,8 @@ final class ElementorRegistrar {
 	/* Styles without a file. WordPress prints the stylesheets they need instead. */
 	const SITE_ICON_SET_STYLE   = 'hssb-site-icon-set';
 	const SITE_APPEARANCE_STYLE = 'hssb-site-appearance';
+	/* One line of CSS for a quote in its element, or nothing. The theme of the moment decides. */
+	const QUOTE_STYLE = 'hssb-quote-element';
 
 	private $renderer;
 	private $settings;
@@ -143,5 +145,24 @@ final class ElementorRegistrar {
 			$settings->needsAppearanceStylesheet() ? array( $this->config->buttonAppearanceStyleHandle() ) : array(),
 			$this->config->version()
 		);
+		$this->registerQuoteStyle();
+	}
+
+	/**
+	 * A browser moves a quote in on both sides, and Elementor has no field that takes this away. In a
+	 * classic theme it can be all that marks a quote, so there it stays.
+	 *
+	 * This is no style of a control. Elementor keeps those in a file, and its older versions keep the file
+	 * when the theme changes.
+	 */
+	private function registerQuoteStyle() {
+		$isNew = wp_register_style( self::QUOTE_STYLE, false, array(), $this->config->version() );
+		if ( $isNew && function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) {
+			wp_add_inline_style(
+				self::QUOTE_STYLE,
+				'.elementor-widget-' . $this->config->elementorShareQuoteName() . ' .' . ShareQuote::CSS_CLASS
+					. '>blockquote{margin-top:0;margin-left:0;margin-right:0}'
+			);
+		}
 	}
 }

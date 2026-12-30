@@ -66,7 +66,11 @@ final class ShortcodeController {
 	 * request directly to the canonical renderer.
 	 */
 	public function render( $attributes = array(), $content = null, $tag = '' ) {
-		$attributes = $this->written( $attributes );
+		$attributes = is_array( $attributes ) ? $attributes : array();
+		// WPBakery saves its element under this name, and never under the longer one.
+		if ( $this->config->shortcode() === $tag ) {
+			$attributes = $this->written( $attributes );
+		}
 		$defaults = array(
 			'title'              => '',
 			'iconset'            => 'default',

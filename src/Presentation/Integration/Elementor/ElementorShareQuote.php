@@ -22,10 +22,18 @@ final class ElementorShareQuote extends ElementorElement {
 	}
 
 	protected function stylesOfElement( array $settings ) {
+		if ( isset( $settings['quote'] ) && '' === trim( $this->scalar( $settings['quote'], '' ) ) ) {
+			return array();
+		}
 		$icons = $this->chosenNetworks( $settings, ShareQuote::DEFAULT_NETWORKS );
-		$isEmpty = isset( $settings['quote'] ) && '' === trim( $this->scalar( $settings['quote'], '' ) );
+		$handles = empty( $icons ) ? array() : $this->stylesOfRow( $settings, isset( $icons['native'] ) );
+		$handles[] = ElementorRegistrar::QUOTE_STYLE;
 
-		return $isEmpty || empty( $icons ) ? array() : $this->stylesOfRow( $settings, isset( $icons['native'] ) );
+		return $handles;
+	}
+
+	protected function stylesOfEveryChoice() {
+		return array_merge( parent::stylesOfEveryChoice(), array( ElementorRegistrar::QUOTE_STYLE ) );
 	}
 
 	protected function register_controls() {
@@ -74,19 +82,6 @@ final class ElementorShareQuote extends ElementorElement {
 				'label_block' => true,
 			)
 		);
-
-		// A browser moves a quote in on both sides, and Elementor has no field that takes this away. In a
-		// classic theme it can be all that marks a quote, so there it stays.
-		if ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) {
-			$this->add_control(
-				'quote_margins',
-				array(
-					'type'      => \Elementor\Controls_Manager::HIDDEN,
-					'default'   => 'none',
-					'selectors' => array( '{{WRAPPER}} blockquote' => 'margin-top: 0; margin-left: 0; margin-right: 0;' ),
-				)
-			);
-		}
 
 		$this->end_controls_section();
 		$this->addStyleControls( BuilderLabels::styleFields() );

@@ -33,7 +33,6 @@ class Controls_Manager {
 	const TEXTAREA = 'textarea';
 	const REPEATER = 'repeater';
 	const RAW_HTML = 'raw_html';
-	const HIDDEN = 'hidden';
 }
 
 class Repeater {
