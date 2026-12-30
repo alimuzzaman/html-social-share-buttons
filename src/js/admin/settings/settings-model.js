@@ -55,7 +55,7 @@ export function normalizeSettingsOptions($, defaults, raw) {
 	options.excludes = options.excludes || '';
 	options.button_appearance = normalizeButtonAppearance(options.button_appearance);
 	options.button_size = ['small', 'large'].indexOf(options.button_size) === -1 ? 'default' : options.button_size;
-	options.button_color = options.button_color === 'mono' ? 'mono' : 'brand';
+	options.button_color = ['mono', 'own', 'white'].indexOf(options.button_color) === -1 ? 'brand' : options.button_color;
 	options.button_alignment = ['left', 'center', 'right'].indexOf(options.button_alignment) === -1 ? 'default' : options.button_alignment;
 	return options;
 }

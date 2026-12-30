@@ -81,6 +81,8 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 			'settings'          => array( $site, array(), $siteClasses, ' hssb-align--right' ),
 			'inherit settings'  => array( $site, $inherit, $siteClasses, ' hssb-align--right' ),
 			'opposite settings' => array( $site, $plain, ' hssb-align--left', ' hssb-align--left' ),
+			'white'             => array( $site, array( 'color' => 'white' ), str_replace( 'mono', 'white', $siteClasses ), ' hssb-align--right' ),
+			'own color'         => array( array(), array( 'color' => 'own' ), ' hssb-color--own', '' ),
 		);
 		foreach ( $cases as $case => list( $settings, $choices, $classes, $headingClass ) ) {
 			update_option( 'zm_shbt_fld', $settings );
@@ -240,6 +242,7 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 			'block with its own set'  => $this->block( 'social-share', $x + array( 'iconset' => 'prajin', 'alignment' => 'center' ) ),
 			'block with a lost set'   => $this->block( 'social-share', $x + array( 'iconset' => 'gone', 'labels' => 'show' ) ),
 			'block in a group'        => '<!-- wp:group --><div class="wp-block-group">' . $this->block( 'social-share', $x + array( 'color' => 'mono' ) ) . '</div><!-- /wp:group -->',
+			'white share block'       => $this->block( 'social-share', $x + array( 'color' => 'white' ) ),
 			'links block'             => $this->block( 'social-links', array( 'alignment' => 'right' ) ),
 			'quote block'             => $this->block( 'share-quote', $x + array( 'quote' => 'Ship small', 'size' => 'small' ) ),
 			'quote of one digit'      => $this->block( 'share-quote', $x + array( 'quote' => '0', 'size' => 'small' ) ),
@@ -249,6 +252,7 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 			'shortcode'               => '[zm_sh_btn]',
 			'shortcode with a choice' => '[zm_sh_btn alignment=right]',
 			'shortcode that inherits' => '[zm_sh_btn iconset="inherit" size="inherit"]',
+			'shortcode with a color'  => '[zm_sh_btn iconset="inherit" color="own"]',
 			'shortcode with a set'    => '[zm_sh_btn iconset="long-shadows" labels="YES"]',
 			'shortcode with a typo'   => '[zm_sh_btn iconset="flat" size="huge"]',
 			'shortcode with a text'   => '[zm_sh_btn]Ship small[/zm_sh_btn]',
@@ -348,7 +352,7 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 		$handle = $plugin->config()->shareQuoteBlockEditorHandle();
 		$plugin->block()->localizeEditorScripts();
 		$data = json_decode( preg_replace( '/^var hssbShareQuoteBlock = (.*);$/s', '$1', trim( wp_scripts()->get_data( $handle, 'data' ) ) ), true );
-		$this->assertSame( array( 'size' => 'large', 'color' => 'brand', 'labels' => 'show', 'alignment' => 'center' ), $data['buttonStyle'] );
+		$this->assertSame( array( 'size' => 'large', 'color' => 'brand', 'ownColor' => ButtonStyle::DEFAULT_OWN_COLOR, 'labels' => 'show', 'alignment' => 'center' ), $data['buttonStyle'] );
 		$this->assertSame( $names, array_keys( $data['styleFields'] ) );
 		foreach ( $data['styleFields'] as $name => $field ) {
 			$words = array_keys( $field['options'] );

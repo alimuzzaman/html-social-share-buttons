@@ -10,7 +10,7 @@ $require = function ( $condition, $message ) use ( &$failures ) {
 };
 
 $pluginData = get_plugin_data( WP_PLUGIN_DIR . '/html-social-share-buttons/html-social-share.php' );
-$require( isset( $pluginData['Version'] ) && '4.1.0' === $pluginData['Version'], 'active version is not 4.1.0' );
+$require( isset( $pluginData['Version'] ) && '4.1.1' === $pluginData['Version'], 'active version is not 4.1.1' );
 $require( function_exists( 'zm_sh_btn' ), 'legacy PHP facade is missing' );
 $require( class_exists( 'zm_sh_iconset' ), 'legacy icon-set class is missing' );
 $require( shortcode_exists( 'zm_sh_btn' ), 'legacy shortcode is missing' );
@@ -30,6 +30,11 @@ $newer = wp_kses_post( do_shortcode( '[zm_sh_btn icons="hackernews,print,sms"]' 
 foreach ( array( 'href=.https://news\.ycombinator\.com/submitlink\?u=', 'data-hssb-print=.1.', 'href=.sms:\?&(?:\#0?38;|amp;)?body=' ) as $part ) {
 	$require( 1 === preg_match( "#$part#", $newer ), "the filtered buttons have no match for $part" );
 }
+
+$colored = do_shortcode( '[zm_sh_btn iconset="flat" iconset_type="square" icons="facebook" color="own"]' );
+$require( false !== strpos( $colored, 'flat square hssb-color--own' ), 'the shortcode does not have its color' );
+$iconRules = \Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi::plugin()->frontend()->assets()->inlineIconStyles( true );
+$require( 1 === preg_match( '#\.zmshbt\.hssb-color--own\.flat\.square \.facebook \{background-image:url\("data:image/svg\+xml,[^"]+%230a7d5a#', $iconRules ), 'the icon does not have the stored color' );
 
 $blocks = WP_Block_Type_Registry::get_instance();
 $require( $blocks->is_registered( 'html-social-share/social-share' ), 'Social Share block is not registered' );

@@ -12,6 +12,7 @@ import {
 	splitShareTemplate,
 } from '../share-template';
 import { renderProfileLinksSection } from '../profile-links';
+import { IconLink, iconColors } from '../../icon-colors';
 import { createPlacementButtons } from './placement-buttons';
 
 export function attachSettingsRenderer(App, dependencies) {
@@ -31,6 +32,7 @@ export function attachSettingsRenderer(App, dependencies) {
 	var PlacementInput = dependencies.settingsComponents.PlacementInput;
 	var CheckboxInput = dependencies.settingsComponents.CheckboxInput;
 	var ImageInput = dependencies.settingsComponents.ImageInput;
+	var ColorInput = dependencies.settingsComponents.ColorInput;
 	var text = dependencies.text;
 	var PlacementButtons = createPlacementButtons({
 		createElement: e,
@@ -137,7 +139,7 @@ export function attachSettingsRenderer(App, dependencies) {
 		function livePreview() {
 			var modifiers = (options.button_appearance === 'legacy' ? '' : ' hssb-appearance--' + options.button_appearance) +
 				(options.button_size === 'default' ? '' : ' hssb-size--' + options.button_size) +
-				(options.button_color === 'mono' ? ' hssb-color--mono' : '') +
+				(options.button_color === 'brand' ? '' : ' hssb-color--' + options.button_color) +
 				(options.show_labels ? ' hssb-labels' : '');
 			if (!currentIconset || !modifiers) {
 				// With its size known, the picture does not move the page when it arrives.
@@ -151,6 +153,7 @@ export function attachSettingsRenderer(App, dependencies) {
 				});
 			}
 
+			var colors = currentIconset.paintable ? iconColors(options.button_color, options.button_own_color) : null;
 			return (currentIconset.types || ['square']).map(function (shape) {
 				return e('div', { key: shape, className: 'zm_appearance_preview_row' }, [
 					e('span', { key: 'shape', className: 'zm_appearance_preview_shape' }, shape),
@@ -160,10 +163,11 @@ export function attachSettingsRenderer(App, dependencies) {
 						role: 'group',
 						'aria-label': currentAppearance.label + ' ' + shape + ' ' + text('preview', 'Preview')
 					}, (currentIconset.icons || []).slice(0, 3).map(function (icon) {
-						return e('a', {
+						return e(IconLink, {
 							key: icon.id,
 							href: '#',
-							style: { backgroundImage: 'url("' + getIconPreview(icon, shape) + '")' },
+							icon: getIconPreview(icon, shape),
+							colors: colors,
 							'aria-label': icon.name + ' ' + text('preview', 'Preview'),
 							onClick: function (event) { event.preventDefault(); }
 						}, options.show_labels ? e('span', { className: 'hssb-label' }, icon.name) : null);
@@ -322,6 +326,19 @@ export function attachSettingsRenderer(App, dependencies) {
 						}),
 						styleSelect('button_size', text('buttonSize', 'Button size'), data.button_sizes),
 						styleSelect('button_color', text('buttonColor', 'Button color'), data.button_colors),
+						// A block can use this color while the site shows brand colors, so the field is always here.
+						e(ColorInput, {
+							key: 'own-color',
+							id: 'button_own_color',
+							label: text('ownColor', 'Your own color'),
+							pickLabel: text('pickOwnColor', 'Pick your own color'),
+							name: 'zm_shbt_fld[button_own_color]',
+							value: options.button_own_color,
+							help: text('ownColorHelp', 'For buttons with the color "Your own color", here and in blocks, shortcodes and page builders. Write it as a hex code, such as #1d2327.'),
+							onChange: function (value) {
+								self.update('button_own_color', value);
+							}
+						}),
 						styleSelect('button_alignment', text('buttonAlignment', 'Button alignment'), data.button_alignments, text('buttonAlignmentHelp', 'Moves the buttons and the heading above them. Floating rails and the titles of classic widgets stay where they are.')),
 						e(CheckboxInput, {
 							key: 'show-labels',
@@ -335,7 +352,7 @@ export function attachSettingsRenderer(App, dependencies) {
 							}
 						})
 					]),
-					e('div', { key: 'preview', className: 'button-style-img' }, [
+					e('div', { key: 'preview', className: 'button-style-img' + (options.button_color === 'white' ? ' is-dark' : '') }, [
 						e('span', { key: 'label' }, text('preview', 'Preview')),
 						livePreview()
 					])

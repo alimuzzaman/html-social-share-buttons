@@ -281,6 +281,11 @@
 .zmshbt[class].hssb-color--mono button.hssb-native-button:hover,.zmshbt[class].hssb-color--mono button.hssb-native-button:focus{
 	filter: none;
 }
+.zmshbt[class].hssb-color--white:not([class*="hssb-appearance--"]) button.hssb-native-button:focus-visible{
+	outline: 2px solid #f9f9f9;
+	outline-offset: 2px;
+	box-shadow: 0 0 0 4px #193146;
+}
 .zmshbt[class].hssb-labels button.hssb-native-button:not(.zmshbt-profile-link){
 	box-sizing: border-box;
 	display: inline-flex;

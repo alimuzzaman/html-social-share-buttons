@@ -44,6 +44,7 @@ update_option(
 		'announce_new_tab'       => true,
 		'placement_icons'        => array( 'show_after_post' => 'linkedin,x' ),
 		'floating_position'      => 'bottom',
+		'button_own_color'       => '#0A7D5A',
 		'support_floor_extension' => 'retained',
 	)
 );

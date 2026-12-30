@@ -96,6 +96,8 @@ final class BuilderLabels {
 		return array(
 			ButtonStyle::COLOR_BRAND => __( 'Brand colors', 'html-social-share-buttons' ),
 			ButtonStyle::COLOR_MONO  => __( 'Gray, brand color on hover', 'html-social-share-buttons' ),
+			ButtonStyle::COLOR_OWN   => __( 'Your own color', 'html-social-share-buttons' ),
+			ButtonStyle::COLOR_WHITE => __( 'White, for dark backgrounds', 'html-social-share-buttons' ),
 		);
 	}
 
@@ -125,6 +127,9 @@ final class BuilderLabels {
 	 */
 	public static function styleFields() {
 		$inherit = array( 'inherit' => __( 'Inherit from plugin settings', 'html-social-share-buttons' ) );
+		$colors = self::colors();
+		// Beside a block nobody can see where that color comes from.
+		$colors[ ButtonStyle::COLOR_OWN ] = __( 'Your own color from the plugin settings', 'html-social-share-buttons' );
 
 		return array(
 			'size'      => array(
@@ -133,7 +138,7 @@ final class BuilderLabels {
 			),
 			'color'     => array(
 				'label'   => __( 'Button color', 'html-social-share-buttons' ),
-				'options' => $inherit + self::colors(),
+				'options' => $inherit + $colors,
 			),
 			'labels'    => array(
 				'label'   => __( 'Network names', 'html-social-share-buttons' ),

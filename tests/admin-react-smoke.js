@@ -87,7 +87,7 @@ context.window.zm_sh_react_settings = {
 		{ value: 'soft-shadow', label: 'Soft shadow', help: 'Add a shadow.' },
 	],
 	button_sizes: [{ value: 'default', label: 'Default' }, { value: 'small', label: 'Small' }, { value: 'large', label: 'Large' }],
-	button_colors: [{ value: 'brand', label: 'Brand' }, { value: 'mono', label: 'Gray' }],
+	button_colors: [{ value: 'brand', label: 'Brand' }, { value: 'mono', label: 'Gray' }, { value: 'own', label: 'Own' }, { value: 'white', label: 'White' }],
 	button_alignments: [{ value: 'default', label: 'Theme' }, { value: 'center', label: 'Center' }],
 	mobile_floating_styles: [{ value: 'inline', label: 'Row' }, { value: 'fixed_bottom', label: 'Bar' }, { value: 'hidden', label: 'Hide', help: 'No rails here.' }],
 	floating_positions: [{ value: 'upper', label: 'Upper' }, { value: 'bottom', label: 'Bottom' }],
@@ -170,6 +170,8 @@ context.window.zm_sh_react_settings = {
 };
 
 let appInstance = null;
+// What stands in the text field of the color, or null while nobody types. No other state starts with null.
+let typedColor = null;
 
 const element = {
 	createElement(type, props, ...children) {
@@ -192,7 +194,7 @@ const element = {
 		};
 	},
 	useState(initialValue) {
-		return [initialValue, () => {}];
+		return initialValue === null ? [typedColor, (value) => { typedColor = value; }] : [initialValue, () => {}];
 	},
 	useEffect(callback) {
 		callback();
@@ -373,7 +375,8 @@ if (appInstance.state.options.button_appearance !== 'framed') {
 }
 
 [
-	[ 'button_size', 'large' ], [ 'button_color', 'mono' ], [ 'button_alignment', 'center' ], [ 'show_labels', true ],
+	[ 'button_size', 'large' ], [ 'button_color', 'own' ], [ 'button_color', 'white' ], [ 'button_color', 'mono' ],
+	[ 'button_alignment', 'center' ], [ 'show_labels', true ],
 	[ 'mobile_floating_style', 'hidden' ], [ 'floating_position', 'bottom' ], [ 'floating_singular_only', true ],
 	[ 'product_summary', true ], [ 'hide_on_customer_pages', true ], [ 'campaign_name', 'Share buttons' ],
 	[ 'default_share_image', 'https://example.org/share.jpg' ], [ 'heading_tag', 'p' ], [ 'announce_new_tab', true ],
@@ -1086,4 +1089,84 @@ if (!picture || picture.props.width !== 244 || picture.props.height !== 104) {
 }
 
 require('./template-preview-smoke')(appInstance.constructor, jqueryMock, collectNodes, collectText);
-console.log(`Admin React smoke passed: ${requiredNames.length} active legacy fields present, shortcode and PHP generators intact.`);
+
+// A stored color choice comes back. A word that nobody knows is the choice of the brands.
+Object.entries({ brand: 'brand', mono: 'mono', own: 'own', white: 'white', red: 'brand' }).forEach(([stored, shown]) => {
+	settingsData.options.button_color = stored;
+	const { button_color: color, button_own_color: ownColor } = new appInstance.constructor({}).state.options;
+	same([color, ownColor], [shown, '#1d2327'], `The stored color ${stored}.`);
+});
+
+// The form sends the color of the picker, which always has a whole code: the typed one, or else the
+// one before. The preview follows from the sixth digit on, or when the field is left.
+const textField = () => screenNode(({ id, onBlur }) => id === 'button_own_color' && onBlur).props;
+const picker = () => screenNode(({ name }) => name === 'zm_shbt_fld[button_own_color]').props;
+const press = (key) => textField().onKeyDown({ key });
+same([picker().type, picker()['aria-label'], textField().label], ['color', 'Pick your own color', 'Your own color'], 'The fields of the color.');
+[
+	['one color', () => textField().onChange('#0a7d5a'), '#0a7d5a', '#0a7d5a'],
+	['', () => textField().onBlur(), '#0a7d5a', '#0a7d5a'],
+	['an empty field', () => textField().onChange(''), '', '#0a7d5a'],
+	['', () => textField().onBlur(), '#0a7d5a', '#0a7d5a'],
+	['three digits', () => textField().onChange('#fc0'), '#fc0', '#ffcc00', '#0a7d5a'],
+	['a key', () => press('Tab'), '#fc0', '#ffcc00', '#0a7d5a'],
+	['the field is left', () => textField().onBlur(), '#ffcc00', '#ffcc00'],
+	['capitals without the sign', () => textField().onChange(' E0A800 '), ' E0A800 ', '#e0a800'],
+	['', () => textField().onBlur(), '#e0a800', '#e0a800'],
+	['three capitals', () => textField().onChange('FFF'), 'FFF', '#ffffff', '#e0a800'],
+	['Enter', () => press('Enter'), '#ffffff', '#ffffff'],
+	['a word', () => textField().onChange('orange'), 'orange', '#ffffff'],
+	['', () => textField().onBlur(), '#ffffff', '#ffffff'],
+	['too many digits', () => textField().onChange('#0a7d5a0'), '#0a7d5a0', '#ffffff'],
+	['', () => textField().onBlur(), '#ffffff', '#ffffff'],
+	['the picker', () => picker().onChange({ target: { value: '#8e44ad' } }), '#8e44ad', '#8e44ad'],
+].forEach(([what, act, text, sent, color = sent]) => {
+	const changed = appInstance.state.options.button_own_color !== color;
+	appInstance.state.isDirty = false;
+	act();
+	same(
+		[textField().value, picker().value, appInstance.state.options.button_own_color, appInstance.state.isDirty],
+		[text, sent, color, changed],
+		`The color after ${what || 'the field is left'}:`
+	);
+});
+
+// The preview shows the icons in the chosen colors. It reads their files for that, each one once.
+// The dark box behind white buttons is only for them.
+const examples = JSON.parse(fs.readFileSync('tests/fixtures/icon-colors.json', 'utf8'));
+const requested = [];
+context.window.fetch = async (file) => {
+	requested.push(file);
+	return { ok: true, text: async () => examples[0].svg };
+};
+const previewNow = () => {
+	const box = screenNode(({ className }) => String(className).startsWith('button-style-img'));
+	return [
+		box.props.className,
+		[...new Set(collectNodes(box).filter(({ type }) => type === 'a').map(({ props }) => props.style.backgroundImage))],
+		[...new Set(collectNodes(box).map(({ props }) => (String(props.className).match(/hssb-color--\w+/) || [])[0]).filter(Boolean))],
+	];
+};
+const firstThree = schemaIconIds.slice(0, 3);
+const inBrandColors = firstThree.map((id) => `url("/${id}.png")`);
+async function colorsOfThePreview() {
+	// Without any choice the screen shows the picture of the icon set.
+	choose({ button_size: 'large', button_color: 'own', button_own_color: examples[0].ownColor });
+	same([previewNow(), requested], [['button-style-img', inBrandColors, ['hssb-color--own']], []], 'The icons of an add-on keep their colors.');
+	settingsData.iconsets[0].paintable = true;
+	same(previewNow()[1], inBrandColors, 'Until its file is here, an icon keeps its color.');
+	await new Promise(setImmediate);
+	for (const { color, ownColor, painted } of examples.filter(({ svg }) => svg === examples[0].svg)) {
+		choose({ button_color: color, button_own_color: ownColor });
+		same(previewNow(), [
+			color === 'white' ? 'button-style-img is-dark' : 'button-style-img',
+			painted ? [`url("data:image/svg+xml,${encodeURIComponent(painted)}")`] : inBrandColors,
+			color === 'brand' ? [] : [`hssb-color--${color}`],
+		], `The preview in the color ${color}, ${ownColor}:`);
+	}
+	same(requested, firstThree.map((id) => `/${id}.svg`), 'Each file is read once.');
+}
+
+colorsOfThePreview().then(() =>
+	console.log(`Admin React smoke passed: ${requiredNames.length} active legacy fields present, shortcode and PHP generators intact.`)
+);

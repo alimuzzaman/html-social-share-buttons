@@ -2,6 +2,8 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Domain\Settings;
 
+use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconColors;
+
 /**
  * Size, color, label and alignment choices that apply on top of an icon set and
  * its button appearance. The default style adds no markup and no stylesheet.
@@ -12,6 +14,14 @@ final class ButtonStyle {
 	const SIZE_LARGE   = 'large';
 	const COLOR_BRAND  = 'brand';
 	const COLOR_MONO   = 'mono';
+	/* The settings hold one color for the whole site. */
+	const COLOR_OWN    = 'own';
+	/* White buttons, for a dark background. */
+	const COLOR_WHITE  = 'white';
+	const COLOR_CLASS  = 'hssb-color--';
+
+	const DEFAULT_OWN_COLOR = IconColors::DARK;
+
 	/* The theme decides where the row stands. */
 	const ALIGN_DEFAULT = 'default';
 	const ALIGN_LEFT    = 'left';
@@ -31,6 +41,8 @@ final class ButtonStyle {
 		'color'     => array(
 			self::COLOR_BRAND => self::COLOR_BRAND,
 			self::COLOR_MONO  => self::COLOR_MONO,
+			self::COLOR_OWN   => self::COLOR_OWN,
+			self::COLOR_WHITE => self::COLOR_WHITE,
 		),
 		'labels'    => array(
 			'show'  => true,
@@ -55,12 +67,23 @@ final class ButtonStyle {
 	private $color;
 	private $showLabels;
 	private $alignment;
+	private $ownColor;
 
-	public function __construct( $size = self::SIZE_DEFAULT, $color = self::COLOR_BRAND, $showLabels = false, $alignment = self::ALIGN_DEFAULT ) {
+	/**
+	 * @param mixed $ownColor Hex code. Anything else gives the default color.
+	 */
+	public function __construct(
+		$size = self::SIZE_DEFAULT,
+		$color = self::COLOR_BRAND,
+		$showLabels = false,
+		$alignment = self::ALIGN_DEFAULT,
+		$ownColor = self::DEFAULT_OWN_COLOR
+	) {
 		$this->size       = in_array( $size, array( self::SIZE_SMALL, self::SIZE_LARGE ), true ) ? $size : self::SIZE_DEFAULT;
-		$this->color      = self::COLOR_MONO === $color ? self::COLOR_MONO : self::COLOR_BRAND;
+		$this->color      = in_array( $color, self::CHOICES['color'], true ) ? $color : self::COLOR_BRAND;
 		$this->showLabels = (bool) $showLabels;
 		$this->alignment  = in_array( $alignment, array( self::ALIGN_LEFT, self::ALIGN_CENTER, self::ALIGN_RIGHT ), true ) ? $alignment : self::ALIGN_DEFAULT;
+		$this->ownColor   = self::hexCode( $ownColor );
 	}
 
 	/**
@@ -91,7 +114,7 @@ final class ButtonStyle {
 			}
 		}
 
-		return new self( $values['size'], $values['color'], $values['labels'], $values['alignment'] );
+		return new self( $values['size'], $values['color'], $values['labels'], $values['alignment'], $this->ownColor );
 	}
 
 	public function size() {
@@ -100,6 +123,26 @@ final class ButtonStyle {
 
 	public function color() {
 		return $this->color;
+	}
+
+	/**
+	 * The color of the choice "own" as a hex code with six digits. A site has one.
+	 */
+	public function ownColor() {
+		return $this->ownColor;
+	}
+
+	/**
+	 * What the icons are painted with, or null for icons in the colors of their brands.
+	 *
+	 * @return IconColors|null
+	 */
+	public function iconColors() {
+		if ( self::COLOR_OWN === $this->color ) {
+			return IconColors::own( $this->ownColor );
+		}
+
+		return self::COLOR_WHITE === $this->color ? IconColors::white() : null;
 	}
 
 	public function showLabels() {
@@ -129,7 +172,7 @@ final class ButtonStyle {
 			$modifiers[] = 'hssb-size--' . $this->size;
 		}
 		if ( self::COLOR_BRAND !== $this->color ) {
-			$modifiers[] = 'hssb-color--' . $this->color;
+			$modifiers[] = self::COLOR_CLASS . $this->color;
 		}
 		if ( $this->showLabels && ! $isFloating ) {
 			$modifiers[] = 'hssb-labels';
@@ -139,5 +182,12 @@ final class ButtonStyle {
 		}
 
 		return $modifiers;
+	}
+
+	private static function hexCode( $color ) {
+		$color = is_string( $color ) ? strtolower( trim( $color ) ) : '';
+		$color = preg_replace( '/^#([0-9a-f])([0-9a-f])([0-9a-f])$/D', '#$1$1$2$2$3$3', $color );
+
+		return 1 === preg_match( '/^#[0-9a-f]{6}$/D', $color ) ? $color : self::DEFAULT_OWN_COLOR;
 	}
 }

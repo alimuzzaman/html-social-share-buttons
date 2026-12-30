@@ -57,6 +57,7 @@ final class OptionSettingsRequestMapper {
 		'button_appearance',
 		'button_size',
 		'button_color',
+		'button_own_color',
 		'button_alignment',
 		'show_labels',
 		'iconset_type',
@@ -156,6 +157,7 @@ final class OptionSettingsRequestMapper {
 			'button_appearance'        => isset( $input['button_appearance'] ) ? $input['button_appearance'] : '',
 			'button_size'              => isset( $input['button_size'] ) ? $input['button_size'] : '',
 			'button_color'             => isset( $input['button_color'] ) ? $input['button_color'] : '',
+			'button_own_color'         => isset( $input['button_own_color'] ) ? $input['button_own_color'] : '',
 			'button_alignment'         => isset( $input['button_alignment'] ) ? $input['button_alignment'] : '',
 			'show_labels'              => isset( $input['show_labels'] ) ? $input['show_labels'] : false,
 			'icon_shape'               => isset( $input['iconset_type'] ) ? $input['iconset_type'] : '',
@@ -423,6 +425,10 @@ final class OptionSettingsRequestMapper {
 			} elseif ( 'button_color' === $key ) {
 				if ( ButtonStyle::COLOR_BRAND !== $settings->buttonStyle()->color() ) {
 					$sanitized['button_color'] = $settings->buttonStyle()->color();
+				}
+			} elseif ( 'button_own_color' === $key ) {
+				if ( ButtonStyle::DEFAULT_OWN_COLOR !== $settings->buttonStyle()->ownColor() ) {
+					$sanitized['button_own_color'] = $settings->buttonStyle()->ownColor();
 				}
 			} elseif ( 'button_alignment' === $key ) {
 				if ( ButtonStyle::ALIGN_DEFAULT !== $settings->buttonStyle()->alignment() ) {

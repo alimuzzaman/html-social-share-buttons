@@ -1,0 +1,107 @@
+[
+	{
+		"name": "A white mark on green",
+		"color": "own",
+		"ownColor": "#0a7d5a",
+		"svg": "<svg><path fill=\"#1877F2\" d=\"M0 0h16\"/><path fill=\"#1259b5\" d=\"m9 9 5 5\"/><path fill=\"#fff\" d=\"M4 4h8\"/></svg>",
+		"painted": "<svg><path fill=\"#0a7d5a\" d=\"M0 0h16\"/><path fill=\"#085e44\" d=\"m9 9 5 5\"/><path fill=\"#ffffff\" d=\"M4 4h8\"/></svg>"
+	},
+	{
+		"name": "A dark mark on yellow, where nobody could see white",
+		"color": "own",
+		"ownColor": "#ffd166",
+		"svg": "<svg><path fill=\"#1877F2\" d=\"M0 0h16\"/><path fill=\"#1259b5\" d=\"m9 9 5 5\"/><path fill=\"#fff\" d=\"M4 4h8\"/></svg>",
+		"painted": "<svg><path fill=\"#ffd166\" d=\"M0 0h16\"/><path fill=\"#bf9d4d\" d=\"m9 9 5 5\"/><path fill=\"#1d2327\" d=\"M4 4h8\"/></svg>"
+	},
+	{
+		"name": "Gray with 3.03 to 1 for white",
+		"color": "own",
+		"ownColor": "#949494",
+		"svg": "<svg><path fill=\"#1877F2\" d=\"M0 0h16\"/><path fill=\"#1259b5\" d=\"m9 9 5 5\"/><path fill=\"#fff\" d=\"M4 4h8\"/></svg>",
+		"painted": "<svg><path fill=\"#949494\" d=\"M0 0h16\"/><path fill=\"#6f6f6f\" d=\"m9 9 5 5\"/><path fill=\"#ffffff\" d=\"M4 4h8\"/></svg>"
+	},
+	{
+		"name": "Gray with 2.995 to 1 for white",
+		"color": "own",
+		"ownColor": "#959595",
+		"svg": "<svg><path fill=\"#1877F2\" d=\"M0 0h16\"/><path fill=\"#1259b5\" d=\"m9 9 5 5\"/><path fill=\"#fff\" d=\"M4 4h8\"/></svg>",
+		"painted": "<svg><path fill=\"#959595\" d=\"M0 0h16\"/><path fill=\"#707070\" d=\"m9 9 5 5\"/><path fill=\"#1d2327\" d=\"M4 4h8\"/></svg>"
+	},
+	{
+		"name": "Blue with 3.003 to 1 for white",
+		"color": "own",
+		"ownColor": "#6699cc",
+		"svg": "<svg><path fill=\"#1877F2\" d=\"M0 0h16\"/><path fill=\"#1259b5\" d=\"m9 9 5 5\"/><path fill=\"#fff\" d=\"M4 4h8\"/></svg>",
+		"painted": "<svg><path fill=\"#6699cc\" d=\"M0 0h16\"/><path fill=\"#4d7399\" d=\"m9 9 5 5\"/><path fill=\"#ffffff\" d=\"M4 4h8\"/></svg>"
+	},
+	{
+		"name": "Orange with 2.5 to 1 for white",
+		"color": "own",
+		"ownColor": "#ff8000",
+		"svg": "<svg><path fill=\"#1877F2\" d=\"M0 0h16\"/><path fill=\"#1259b5\" d=\"m9 9 5 5\"/><path fill=\"#fff\" d=\"M4 4h8\"/></svg>",
+		"painted": "<svg><path fill=\"#ff8000\" d=\"M0 0h16\"/><path fill=\"#bf6000\" d=\"m9 9 5 5\"/><path fill=\"#1d2327\" d=\"M4 4h8\"/></svg>"
+	},
+	{
+		"name": "Black",
+		"color": "own",
+		"ownColor": "#000000",
+		"svg": "<svg><path fill=\"#1877F2\" d=\"M0 0h16\"/><path fill=\"#1259b5\" d=\"m9 9 5 5\"/><path fill=\"#fff\" d=\"M4 4h8\"/></svg>",
+		"painted": "<svg><path fill=\"#000000\" d=\"M0 0h16\"/><path fill=\"#000000\" d=\"m9 9 5 5\"/><path fill=\"#ffffff\" d=\"M4 4h8\"/></svg>"
+	},
+	{
+		"name": "A color so dark that its shade is the same",
+		"color": "own",
+		"ownColor": "#020202",
+		"svg": "<svg><path fill=\"#1877F2\" d=\"M0 0h16\"/><path fill=\"#1259b5\" d=\"m9 9 5 5\"/><path fill=\"#fff\" d=\"M4 4h8\"/></svg>",
+		"painted": "<svg><path fill=\"#020202\" d=\"M0 0h16\"/><path fill=\"#020202\" d=\"m9 9 5 5\"/><path fill=\"#ffffff\" d=\"M4 4h8\"/></svg>"
+	},
+	{
+		"name": "White as the color of the site",
+		"color": "own",
+		"ownColor": "#ffffff",
+		"svg": "<svg><path fill=\"#1877F2\" d=\"M0 0h16\"/><path fill=\"#1259b5\" d=\"m9 9 5 5\"/><path fill=\"#fff\" d=\"M4 4h8\"/></svg>",
+		"painted": "<svg><path fill=\"#ffffff\" d=\"M0 0h16\"/><path fill=\"#bfbfbf\" d=\"m9 9 5 5\"/><path fill=\"#1d2327\" d=\"M4 4h8\"/></svg>"
+	},
+	{
+		"name": "White buttons do not ask for the color of the site",
+		"color": "white",
+		"ownColor": "#0a7d5a",
+		"svg": "<svg><path fill=\"#1877F2\" d=\"M0 0h16\"/><path fill=\"#1259b5\" d=\"m9 9 5 5\"/><path fill=\"#fff\" d=\"M4 4h8\"/></svg>",
+		"painted": "<svg><path fill=\"#ffffff\" d=\"M0 0h16\"/><path fill=\"#bfbfbf\" d=\"m9 9 5 5\"/><path fill=\"#1d2327\" d=\"M4 4h8\"/></svg>"
+	},
+	{
+		"name": "Brand colors stay",
+		"color": "brand",
+		"ownColor": "#0a7d5a",
+		"svg": "<svg><path fill=\"#1877F2\" d=\"M0 0h16\"/><path fill=\"#1259b5\" d=\"m9 9 5 5\"/><path fill=\"#fff\" d=\"M4 4h8\"/></svg>",
+		"painted": null
+	},
+	{
+		"name": "Gray is a filter of the stylesheet",
+		"color": "mono",
+		"ownColor": "#0a7d5a",
+		"svg": "<svg><path fill=\"#1877F2\" d=\"M0 0h16\"/><path fill=\"#1259b5\" d=\"m9 9 5 5\"/><path fill=\"#fff\" d=\"M4 4h8\"/></svg>",
+		"painted": null
+	},
+	{
+		"name": "Lines in the color of the brand on a white ground",
+		"color": "own",
+		"ownColor": "#0a7d5a",
+		"svg": "<svg><rect fill=\"#fff\" stroke=\"#1877F2\"/><path stroke=\"#1877F2\" d=\"M4 4h8\"/></svg>",
+		"painted": "<svg><rect fill=\"#ffffff\" stroke=\"#0a7d5a\"/><path stroke=\"#0a7d5a\" d=\"M4 4h8\"/></svg>"
+	},
+	{
+		"name": "White lines on a dark ground",
+		"color": "white",
+		"ownColor": "#0a7d5a",
+		"svg": "<svg><rect fill=\"#fff\" stroke=\"#1877F2\"/><path stroke=\"#1877F2\" d=\"M4 4h8\"/></svg>",
+		"painted": "<svg><rect fill=\"#1d2327\" stroke=\"#ffffff\"/><path stroke=\"#ffffff\" d=\"M4 4h8\"/></svg>"
+	},
+	{
+		"name": "Names of parts are no colors, and codes can have capital letters",
+		"color": "own",
+		"ownColor": "#0a7d5a",
+		"svg": "<svg><path id=\"s2\" fill=\"#0A66C2\"/><path fill=\"#FFF\"/><use href=\"#glyph\"/><g clip-path=\"url(#clip)\"/><use href=\"#facade1\"/><use href=\"#fffa\"/><path fill=\"#0A66C2\"/></svg>",
+		"painted": "<svg><path id=\"s2\" fill=\"#0a7d5a\"/><path fill=\"#ffffff\"/><use href=\"#glyph\"/><g clip-path=\"url(#clip)\"/><use href=\"#facade1\"/><use href=\"#fffa\"/><path fill=\"#0a7d5a\"/></svg>"
+	}
+]

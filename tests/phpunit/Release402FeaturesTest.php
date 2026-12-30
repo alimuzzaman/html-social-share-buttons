@@ -162,6 +162,8 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 			'an icon set that is gone' => array( 'iconset' => 'gone' ),
 			'a network that is gone'   => array( 'icons' => array( 'gone' => '1', 'x' => '1' ) ),
 			'lists of their own'       => array( 'placement_icons' => array( 'show_right' => 'reddit', 'show_after_post' => 'native,line' ) ),
+			'one color'                => $links + array( 'button_color' => 'own', 'button_own_color' => '#0a7d5a', 'show_right' => 'circle' ),
+			'white buttons'            => $links + array( 'button_color' => 'white', 'iconset' => 'default' ),
 		);
 		foreach ( $cases as $name => $settings ) {
 			// A classic theme prints the buttons after the head, a block theme can have some before it.
@@ -200,15 +202,20 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 		$facade = new RenderFacade( $networks, $iconSets, new IconSetAssetResolver( $root, 'https://example.test/plugin' ) );
 		$links = array( 'x' => 'https://x.com/example', 'instagram' => 'https://www.instagram.com/example/', 'gone' => 'https://example.org/', 'facebook' => 'no address' );
 		$counts = array();
+		$painted = array();
 		foreach ( array( 'flat', 'default', 'few-icons', 'gone' ) as $iconSet ) {
 			foreach ( array( 'square', 'circle', 'gone', '' ) as $shape ) {
 				foreach ( array( array( 'x' => '1', 'copy' => false, 'native' => false ), array( 'native' => '1', 'gone' => '1', 'twitter' => '1' ), array( 'gone' => '1' ), array( 'mail' ), array() ) as $icons ) {
-					foreach ( array( array(), array( 'profile_links' => $links ), array( 'profile_links' => $links, 'profile_links_mode' => 'none' ) ) as $profiles ) {
-						$options = $profiles + array( 'iconset' => $iconSet, 'iconset_type' => $shape, 'icons' => $icons );
+					foreach ( array( array(), array( 'profile_links' => $links ), array( 'profile_links' => $links, 'profile_links_mode' => 'none', 'color' => 'mono' ), array( 'profile_links' => $links, 'color' => 'own' ), array( 'color' => 'white' ) ) as $choices ) {
+						$options = $choices + array( 'iconset' => $iconSet, 'iconset_type' => $shape, 'icons' => $icons );
 						$expected = $facade->iconsFor( $options );
 
 						$this->assertSame( $facade->render( $options )->printedIcons(), $expected, wp_json_encode( $options ) );
 						$counts[] = count( $expected );
+						$color = isset( $choices['color'] ) ? $choices['color'] : 'brand';
+						foreach ( $expected as $icon ) {
+							$painted[ $icon['iconset_id'] ][ $color ][ '' !== $icon['painted'] ? $icon['color_class'] : '-' ] = 1;
+						}
 					}
 				}
 			}
@@ -216,6 +223,10 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 		$counts = array_unique( $counts );
 		sort( $counts );
 		$this->assertSame( array( 0, 1, 2, 3 ), $counts );
+		// The files of the third icon set are missing, so it keeps the addresses that it names.
+		$usual = array( 'brand' => array( '-' => 1 ), 'mono' => array( '-' => 1 ) );
+		$colored = $usual + array( 'own' => array( 'hssb-color--own' => 1 ), 'white' => array( 'hssb-color--white' => 1 ) );
+		$this->assertEquals( array( 'flat' => $colored, 'default' => $colored, 'few-icons' => $usual + array( 'own' => array( '-' => 1 ), 'white' => array( '-' => 1 ) ) ), $painted );
 	}
 
 	/**

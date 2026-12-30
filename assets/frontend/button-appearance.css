@@ -524,6 +524,23 @@
 	filter: none;
 }
 
+/*
+ * White buttons stand on a dark ground, where the blue ring of the icon sets is hard to see. A light
+ * and a dark ring show on any ground. The other looks have such a pair already.
+ */
+.zmshbt[class].hssb-color--white:not([class*="hssb-appearance--"]) a:focus-visible {
+	outline: 2px solid #f9f9f9;
+	outline-offset: 2px;
+	box-shadow: 0 0 0 4px #193146;
+}
+
+@media (max-width: 600px) {
+	.zmshbt[class].hssb-mobile--fixed-bottom.hssb-color--white.left,
+	.zmshbt[class].hssb-mobile--fixed-bottom.hssb-color--white.right {
+		background: #1d2327;
+	}
+}
+
 .zmshbt[class].hssb-labels a:not(.zmshbt-profile-link) {
 	box-sizing: border-box;
 	display: inline-flex;

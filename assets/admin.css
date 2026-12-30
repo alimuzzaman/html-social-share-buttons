@@ -641,12 +641,22 @@
 	border-radius: 6px;
 }
 
+/* White buttons need a dark ground. */
+.zm_settings .button-style-img.is-dark {
+	background: #1d2327;
+	color: #f0f0f1;
+}
+
 .zm_settings .button-style-img span {
 	color: var(--zmsh-muted);
 	font-size: 11px;
 	font-weight: 600;
 	letter-spacing: 0;
 	text-transform: uppercase;
+}
+
+.zm_settings .button-style-img.is-dark span:not(.hssb-label) {
+	color: #f0f0f1;
 }
 
 .zm_settings .button-style-img img {
@@ -682,6 +692,47 @@
 	color: var(--zmsh-muted);
 	font-size: 11px;
 	text-transform: capitalize;
+}
+
+/* The label, the text field and its help are items of this grid, so the picker stands beside the field. */
+.zm_color_input {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 44px;
+	column-gap: 8px;
+	max-width: 420px;
+	padding-top: 8px;
+}
+
+.zm_color_input .components-base-control,
+.zm_color_input .components-base-control__field {
+	display: contents;
+}
+
+.zm_color_input .components-base-control__label,
+.zm_color_input .components-base-control__help {
+	grid-column: 1 / -1;
+}
+
+.zm_color_input .components-text-control__input,
+.zm_color_input input[type="color"] {
+	grid-row: 2;
+	width: 100%;
+	margin: 0;
+}
+
+.zm_color_input input[type="color"] {
+	height: 100%;
+	padding: 2px;
+	background: #fff;
+	border: 1px solid #b8c3cc;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.zm_color_input input[type="color"]:focus {
+	border-color: var(--zmsh-accent);
+	box-shadow: 0 0 0 1px var(--zmsh-accent);
+	outline: 2px solid transparent;
 }
 
 .zm_placement_item {

@@ -338,6 +338,97 @@ test.describe( 'Share options', () => {
 		}
 	} );
 
+	test( 'paints the buttons in one color or in white, in the editor too', async ( { page, browser, baseURL }, testInfo ) => {
+		test.setTimeout( 90_000 );
+		await login( page );
+		await page.goto( SETTINGS_URL );
+		const original = testInfo.outputPath( 'original.json' );
+		const start = testInfo.outputPath( 'start.json' );
+		await exportSettings( page, original );
+		fs.writeFileSync( start, JSON.stringify( {
+			plugin: 'html-social-share-buttons',
+			settings: { iconset: 'flat', mobile_floating_style: 'fixed_bottom', icons: { facebook: '1' }, show_in: { show_left: '1' } },
+		} ) );
+		const painted = /^url\("data:image\/svg\+xml,/;
+		// The two colors that cover most of a button when the browser draws its icon.
+		const drawn = ( button ) => button.evaluate( async ( link ) => {
+			const image = new Image( 48, 48 );
+			image.src = window.getComputedStyle( link ).backgroundImage.slice( 5, -2 );
+			await image.decode();
+			const context = Object.assign( document.createElement( 'canvas' ), { width: 48, height: 48 } ).getContext( '2d' );
+			context.drawImage( image, 0, 0, 48, 48 );
+			const { data } = context.getImageData( 0, 0, 48, 48 );
+			const pixels = {};
+			for ( let start = 0; start < data.length; start += 4 ) {
+				const color = '#' + Array.from( data.slice( start, start + 3 ), ( part ) => part.toString( 16 ).padStart( 2, '0' ) ).join( '' );
+				pixels[ color ] = ( pixels[ color ] || 0 ) + 1;
+			}
+			return Object.keys( pixels ).sort( ( a, b ) => pixels[ b ] - pixels[ a ] ).slice( 0, 2 );
+		} );
+		const visitor = await browser.newPage( { baseURL } );
+		const files = [];
+		visitor.on( 'request', ( request ) => /facebook\.(?:svg|png)$/i.test( request.url() ) && files.push( request.url() ) );
+
+		try {
+			await importSettings( page, start );
+			const button = '{"iconset":"flat","iconset_type":"square","icons":["facebook"]}';
+			const fixture = await createPublishedPage( page, {
+				title: 'HSSB color fixture',
+				content: `<!-- wp:html-social-share/social-share ${ button } /-->[zm_sh_btn iconset="default" icons="facebook" class="light" color="white"][zm_sh_btn iconset="flat" icons="facebook" class="brand" color="brand"]`,
+			} );
+
+			await page.goto( SETTINGS_URL );
+			const color = page.getByLabel( 'Your own color', { exact: true } );
+			const picker = page.getByLabel( 'Pick your own color', { exact: true } );
+			const sample = page.locator( '.button-style-img .zmshbt a' ).first();
+			await expect( color ).toHaveValue( '#1d2327' );
+			await page.locator( '#button_color' ).selectOption( 'own' );
+			await color.fill( '0a7d5a' );
+			await expect( picker ).toHaveValue( '#0a7d5a' );
+			await expect( sample ).toHaveCSS( 'background-image', painted );
+			expect( await drawn( sample ) ).toEqual( [ '#0a7d5a', '#ffffff' ] );
+			// The Enter key saves the form, with the color that the text has at this moment.
+			await color.fill( '#FC0' );
+			const saved = page.waitForResponse( ( response ) => !! response.request().postData()?.includes( 'zm_sh_save_settings' ) );
+			await color.press( 'Enter' );
+			await saved;
+			await page.reload();
+			await expect( color ).toHaveValue( '#ffcc00' );
+
+			// Nobody can see a white mark on yellow, so it is dark.
+			await visitor.goto( `/?p=${ fixture.id }` );
+			expect( await drawn( visitor.locator( '.zmshbt.in_block a' ) ) ).toEqual( [ '#ffcc00', '#1d2327' ] );
+			expect( await drawn( visitor.locator( '.zmshbt.left a' ) ) ).toEqual( [ '#ffcc00', '#1d2327' ] );
+			expect( await drawn( visitor.locator( '.zmshbt.light a' ) ) ).toEqual( [ '#ffffff', '#1d2327' ] );
+			// The page holds these icons. Only the one in the color of its brand is a file.
+			await expect( visitor.locator( '.zmshbt.brand a' ) ).toHaveCSS( 'background-image', /\/flat\/square\/Facebook\.png"\)$/ );
+			expect( files.map( ( file ) => file.split( '/iconset/' )[ 1 ] ) ).toEqual( [ 'flat/square/Facebook.png' ] );
+
+			await page.goto( `/wp-admin/post.php?post=${ fixture.id }&action=edit` );
+			const preview = page.frameLocator( 'iframe[name="editor-canvas"]' ).locator( '.zmshbt.hssb-color--own a' );
+			await expect( preview ).toHaveCSS( 'background-image', painted );
+			expect( await drawn( preview ) ).toEqual( [ '#ffcc00', '#1d2327' ] );
+
+			await page.goto( SETTINGS_URL );
+			await page.locator( '#button_color' ).selectOption( 'white' );
+			await expect( page.locator( '.button-style-img' ) ).toHaveCSS( 'background-color', 'rgb(29, 35, 39)' );
+			await saveSettings( page );
+			await visitor.setViewportSize( { width: 390, height: 700 } );
+			await visitor.reload();
+			// The bar at the bottom of a phone gets a ground that shows white buttons.
+			const bar = visitor.locator( '.zmshbt.left' );
+			expect( await drawn( bar.locator( 'a' ) ) ).toEqual( [ '#ffffff', '#1d2327' ] );
+			await expect( bar ).toHaveCSS( 'background-color', 'rgb(29, 35, 39)' );
+			await bar.locator( 'a' ).focus();
+			await expect( bar.locator( 'a' ) ).toHaveCSS( 'outline-color', 'rgb(249, 249, 249)' );
+			await expect( bar.locator( 'a' ) ).toHaveCSS( 'box-shadow', /^rgb\(25, 49, 70\)/ );
+		} finally {
+			await visitor.close();
+			await page.goto( SETTINGS_URL );
+			await importSettings( page, original );
+		}
+	} );
+
 	test( 'keeps the page still when the preview picture arrives', async ( { page } ) => {
 		await login( page );
 		let arrive;

@@ -49,6 +49,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			'image' => array( 'default_share_image' => 'https://example.org/share.jpg' ),
 			'spoken' => array( 'heading_tag' => 'h2', 'announce_new_tab' => true ),
 			'own lists' => array( 'placement_icons' => array( 'show_left' => 'x,copy', 'show_after_post' => '', 'product_summary' => 'line' ) ),
+			'own color' => array( 'button_color' => 'own', 'button_own_color' => '#0a7d5a' ),
 			'full' => $codec->encode( SettingsDefaults::create(), array( 'g_analytics' => true, 'use_port' => true ) ),
 		);
 		foreach ( $cases as $name => $raw ) {
@@ -79,16 +80,18 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			$this->assertSame( 'campaign' === $name ? 'Share buttons' : '', $visible['campaign_name'], $name );
 			$this->assertSame( 'image' === $name ? 'https://example.org/share.jpg' : '', $visible['default_share_image'], $name );
 			$this->assertSame( 'spoken' === $name ? array( 'h2', true ) : array( 'h3', false ), array( $visible['heading_tag'], $visible['announce_new_tab'] ), $name );
+			$this->assertSame( 'own color' === $name ? array( 'own', '#0a7d5a' ) : array( 'brand', '#1d2327' ), array( $visible['button_color'], $visible['button_own_color'] ), $name );
 			$this->assertSame( 'own lists' === $name ? $raw['placement_icons'] : null, isset( $visible['placement_icons'] ) ? $visible['placement_icons'] : null, $name );
 			$decoded = $codec->decode( $visible );
 			$this->assertSame( $before->placementNetworks(), $decoded->placementNetworks(), $name );
+			$this->assertEquals( $before->buttonStyle(), $decoded->buttonStyle(), $name );
 			$this->assertSame( $before->placements(), $decoded->placements(), $name );
 			$this->assertSame( $before->placementShapes(), $decoded->placementShapes(), $name );
 			$this->assertSame( $before->profileLinkPlacements(), $decoded->profileLinkPlacements(), $name );
 			$this->assertSame( $raw, $store->readStored( null ), 'Viewing writes nothing: ' . $name );
 			// Submit rendered controls, not opaque data carried in localization.
 			$form = array_intersect_key( $visible, array_flip( array(
-				'title', 'iconset', 'button_appearance', 'excludes', 'show_in',
+				'title', 'iconset', 'button_appearance', 'button_color', 'button_own_color', 'excludes', 'show_in',
 				'show_left', 'show_right', 'show_before_post', 'show_after_post',
 				'icons', 'share_templates', 'profile_links', 'profile_link_placements', 'placement_icons',
 				'auto_hide_btn', 'nofollow', 'show_for_current_user',
@@ -110,6 +113,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			$this->assertSame( $before->title(), $after->title(), $name );
 			$this->assertSame( $before->iconSetId(), $after->iconSetId(), $name );
 			$this->assertSame( $before->buttonAppearance(), $after->buttonAppearance(), $name );
+			$this->assertEquals( $before->buttonStyle(), $after->buttonStyle(), $name );
 			if ( is_array( $raw ) && isset( $raw['extension'] ) ) {
 				$this->assertSame( $raw['extension'], $store->readStored()['extension'] );
 			}

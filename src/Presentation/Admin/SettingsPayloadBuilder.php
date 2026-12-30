@@ -55,6 +55,7 @@ final class SettingsPayloadBuilder {
 		$options['button_appearance'] = $loaded->buttonAppearance();
 		$options['button_size'] = $loaded->buttonStyle()->size();
 		$options['button_color'] = $loaded->buttonStyle()->color();
+		$options['button_own_color'] = $loaded->buttonStyle()->ownColor();
 		$options['button_alignment'] = $loaded->buttonStyle()->alignment();
 		$options['show_labels'] = $loaded->buttonStyle()->showLabels();
 		$options['icons'] = $loaded->networkStates();
@@ -285,6 +286,9 @@ final class SettingsPayloadBuilder {
 			'buttonAppearance'            => __( 'Button appearance', 'html-social-share-buttons' ),
 			'buttonSize'                  => __( 'Button size', 'html-social-share-buttons' ),
 			'buttonColor'                 => __( 'Button color', 'html-social-share-buttons' ),
+			'ownColor'                    => __( 'Your own color', 'html-social-share-buttons' ),
+			'pickOwnColor'                => __( 'Pick your own color', 'html-social-share-buttons' ),
+			'ownColorHelp'                => __( 'For buttons with the color "Your own color", here and in blocks, shortcodes and page builders. Write it as a hex code, such as #1d2327.', 'html-social-share-buttons' ),
 			'buttonAlignment'             => __( 'Button alignment', 'html-social-share-buttons' ),
 			'buttonAlignmentHelp'         => __( 'Moves the buttons and the heading above them. Floating rails and the titles of classic widgets stay where they are.', 'html-social-share-buttons' ),
 			'showLabels'                  => __( 'Show network names', 'html-social-share-buttons' ),
