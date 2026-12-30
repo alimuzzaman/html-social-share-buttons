@@ -42,7 +42,8 @@ $require( $blocks->is_registered( 'html-social-share/share-quote' ), 'Share Quot
 $quoteBlock = do_blocks( '<!-- wp:html-social-share/share-quote {"quote":"Floor quote","icons":["x"]} /-->' );
 $require( false !== strpos( $quoteBlock, 'Floor quote' ) && false !== strpos( $quoteBlock, 'zmshbt' ), 'stored Share Quote block did not render' );
 $quote = do_shortcode( '[hssb_share_quote citation="Ada" icons="x"]Floor &lt;3 quote[/hssb_share_quote]' );
-$require( 1 === preg_match( '#^<figure class="hssb-quote"><blockquote class="wp-block-quote"><p>Floor &lt;3 quote</p><cite>Ada</cite></blockquote><div .+%E2%80%9CFloor%20%3C3%20quote%E2%80%9D#s', $quote ), 'the shortcode for a quote did not render' );
+// Newer versions of WordPress give the quote and its paragraph more classes.
+$require( 1 === preg_match( '#^<figure class="hssb-quote"><blockquote class="wp-block-quote[^"]*"><p[^>]*>Floor &lt;3 quote</p><cite>Ada</cite></blockquote><div .+%E2%80%9CFloor%20%3C3%20quote%E2%80%9D#s', $quote ), 'the shortcode for a quote did not render' );
 $ownLinks = do_shortcode( '[hssb_profile_links title="Floor" links="github,facebook" github="https://github.com/example"]' );
 $require( 1 === preg_match( "#^<h2 class='hssb-heading'>Floor</h2>.+https://github.com/example.+https://www.facebook.com/example#s", $ownLinks ), 'the shortcode for profile links did not render them in its order' );
 
