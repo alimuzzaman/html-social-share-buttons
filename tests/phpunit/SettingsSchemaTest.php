@@ -19,7 +19,7 @@ final class SettingsSchemaTest extends WP_UnitTestCase {
 		$schema = $this->schema();
 
 		$this->assertSame(
-			array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'copy', 'native', 'mail' ),
+			array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'tumblr', 'flipboard', 'hackernews', 'xing', 'copy', 'print', 'native', 'mail', 'sms' ),
 			$schema->networkIds()
 		);
 		$this->assertSame(

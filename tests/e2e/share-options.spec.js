@@ -277,6 +277,67 @@ test.describe( 'Share options', () => {
 		}
 	} );
 
+	test( 'prints the page and starts a text message', async ( { page, browser, baseURL }, testInfo ) => {
+		test.setTimeout( 90_000 );
+		await login( page );
+		await page.goto( SETTINGS_URL );
+		const original = testInfo.outputPath( 'original.json' );
+		const start = testInfo.outputPath( 'start.json' );
+		await exportSettings( page, original );
+		fs.writeFileSync( start, JSON.stringify( {
+			plugin: 'html-social-share-buttons',
+			settings: { icons: { x: '1' }, show_in: { show_after_post: '1' } },
+		} ) );
+		const context = await browser.newContext( { baseURL } );
+		await context.addInitScript( () => {
+			window.hssbPrinted = 0;
+			window.print = () => {
+				window.hssbPrinted++;
+			};
+		} );
+
+		try {
+			await importSettings( page, start );
+			const fixture = await createPublishedPage( page, { title: 'HSSB print fixture', content: 'Text.' } );
+			const visitor = await context.newPage();
+			const row = visitor.locator( '.zmshbt.in_widget' );
+			const script = visitor.locator( 'script[src*="print-page"]' );
+			await visitor.goto( `/?p=${ fixture.id }` );
+			await expect( row.getByRole( 'link' ) ).toHaveCount( 1 );
+			await expect( script ).toHaveCount( 0 );
+
+			await page.goto( SETTINGS_URL );
+			const card = ( id ) => page.locator( '.zm_network_item' ).filter( { has: page.locator( `input[name="zm_shbt_fld[icons][${ id }]"]` ) } );
+			for ( const id of [ 'print', 'sms' ] ) {
+				await card( id ).locator( 'input[type="checkbox"]' ).check();
+			}
+			// The Print button has no address that someone could change.
+			await expect( card( 'print' ).getByRole( 'button', { name: 'Preview sample', exact: true } ) ).toHaveCount( 0 );
+			await card( 'sms' ).getByRole( 'button', { name: 'Preview sample', exact: true } ).click();
+			await expect( card( 'sms' ).getByRole( 'status' ).locator( 'code' ) ).toContainText( 'sms:?&body=Example%20title' );
+			await saveSettings( page );
+
+			await visitor.reload();
+			const address = visitor.url();
+			const print = row.getByRole( 'link', { name: 'Print this page', exact: true } );
+			await expect( script ).toHaveCount( 1 );
+			await expect( print ).toHaveCSS( 'background-image', /print\.(?:svg|png)"\)$/ );
+			await print.click();
+			await print.press( 'Enter' );
+			expect( await visitor.evaluate( () => window.hssbPrinted ) ).toBe( 2 );
+			expect( visitor.url() ).toBe( address );
+			// Without the script it is a link to the page.
+			await expect( print ).toHaveAttribute( 'href', fixture.link );
+			const message = row.getByRole( 'link', { name: 'Share by text message', exact: true } );
+			await expect( message ).toHaveAttribute( 'href', `sms:?&body=HSSB%20print%20fixture%20${ encodeURIComponent( fixture.link ) }` );
+			expect( await message.getAttribute( 'target' ) ).toBeNull();
+		} finally {
+			await context.close();
+			await page.goto( SETTINGS_URL );
+			await importSettings( page, original );
+		}
+	} );
+
 	test( 'keeps the page still when the preview picture arrives', async ( { page } ) => {
 		await login( page );
 		let arrive;

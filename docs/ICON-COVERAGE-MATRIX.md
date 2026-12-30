@@ -21,10 +21,11 @@ visual, browser, trademark, or license review.
 | Tabler Outline | square, circle | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 
 Later networks are not columns of this table. Native share (3.5.0), Threads and
-Mastodon (3.6.0), LINE and Microsoft Teams (3.7.0) stand under `icons` in every
-manifest. Instagram, YouTube, TikTok, GitHub and RSS (4.0.0) have no share button,
-so they stand under `profile_icons`. Every set has a file for each of them in each
-of its shapes. `tests/phpunit/CanonicalIconAssetTest.php` checks both lists.
+Mastodon (3.6.0), LINE and Microsoft Teams (3.7.0), and Tumblr, Flipboard, Hacker
+News, XING, Print and Text message (4.1.0) stand under `icons` in every manifest.
+Instagram, YouTube, TikTok, GitHub and RSS (4.0.0) have no share button, so they
+stand under `profile_icons`. Every set has a file for each of them in each of its
+shapes. `tests/phpunit/CanonicalIconAssetTest.php` checks both lists.
 
 The Default set does not declare a circle shape. Every declared shape now
 ships all ten built-in network assets. For a built-in set, an unsupported requested shape falls back to
@@ -42,6 +43,7 @@ That is runtime behavior, not a promise of visual equivalence.
 | Historical X artwork in the four PNG packs | X files are regenerated with the pinned MIT-licensed Bootstrap Icons `twitter-x.svg` source by `scripts/generate-legacy-x-assets.js`; historical `twitter`/`Twitter` paths remain unchanged | **Reproducible; trademark review still required** |
 | Prajin square mail tile | Local geometric adaptation of the existing Prajin circle mail artwork; no external asset fetch | Covered by the historical Prajin authorization attestation; archival evidence remains incomplete |
 | WhatsApp, Reddit, and Copy link SVG tiles in historical sets | Generated from pinned MIT Bootstrap Icons v1.13.1 `whatsapp.svg`, `reddit.svg`, and `link-45deg.svg` with checksums by `scripts/generate-legacy-network-assets.js` (`--check` mode); wrappers match each pack's Telegram/Bluesky tiles | **Reproducible; trademark review still required** |
+| Tumblr, Flipboard, Hacker News, and XING glyphs in Bootstrap Solid and the historical sets | Pinned Simple Icons 16.42.0 inputs (CC0 1.0) with checksums; `scripts/iconsets/simple-glyphs.js` scales them to the tile and leaves out the square of Flipboard and Y Combinator | **Reproducible; trademark review still required** |
 | Bundled Telegram and Bluesky SVG glyphs in historical sets | Source notes are recorded, but brand-guideline review remains required | Not cleared for publication by this record |
 | Bootstrap Solid SVG set | Pinned Bootstrap Icons v1.13.1 inputs, checksums, deterministic generator, MIT license text, and manifest coverage are present | Source/license record present; browser and trademark review pending |
 | Tabler Outline SVG set | Pinned Tabler Icons v3.46.0 inputs, checksums, deterministic generator, MIT license text, and manifest coverage are present | Source/license record present; browser and trademark review pending |

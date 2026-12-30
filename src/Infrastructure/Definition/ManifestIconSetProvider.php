@@ -14,8 +14,13 @@ final class ManifestIconSetProvider {
 		$this->manifestDirectory = rtrim( (string) $manifestDirectory, '/\\' );
 	}
 
+	/**
+	 * An add-on can answer `hssb/networks` with a list of its own that lacks a network of this plugin.
+	 * The icon sets then go without the icon of that network.
+	 */
 	public function createRegistry( NetworkRegistry $networks ) {
 		$registry = new IconSetRegistry( $networks );
+		$known = array_flip( $networks->ids() );
 
 		foreach (
 			array(
@@ -35,7 +40,7 @@ final class ManifestIconSetProvider {
 					$definition['stylesheet'],
 					$definition['preview'],
 					$definition['shapes'],
-					$definition['icons'],
+					array_intersect_key( $definition['icons'], $known ),
 					$definition['asset_path'],
 					isset( $definition['profile_icons'] ) ? $definition['profile_icons'] : array()
 				)

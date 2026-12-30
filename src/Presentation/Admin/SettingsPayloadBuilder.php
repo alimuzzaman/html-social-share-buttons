@@ -350,6 +350,7 @@ final class SettingsPayloadBuilder {
 			/* translators: 1: social network name, 2: position, 3: number of buttons. */
 			'buttonMoved'                 => __( '%1$s is now button %2$s of %3$s.', 'html-social-share-buttons' ),
 			'shareByEmail'                => __( 'Share the current page by email.', 'html-social-share-buttons' ),
+			'shareByTextMessage'          => __( 'Share the current page by text message. Phones have an app for it, many computers do not.', 'html-social-share-buttons' ),
 			/* translators: %s is the social network name. */
 			'shareOnNetwork'              => __( 'Share the current page on %s.', 'html-social-share-buttons' ),
 			/* translators: %s is the social network name. */
@@ -416,6 +417,9 @@ final class SettingsPayloadBuilder {
 			'copyLinkDescription'         => __( 'Copy the shared page link to the clipboard.', 'html-social-share-buttons' ),
 			'copyLinkBadgeHelp'           => __( 'Loads a small script on pages that show the Copy link button. Without JavaScript the button is a plain link to the page.', 'html-social-share-buttons' ),
 			'copyLinkHelp'                => __( 'Copies the same URL the other buttons share. It has no share template.', 'html-social-share-buttons' ),
+			'printPageDescription'        => __( 'Open the print dialog of the browser.', 'html-social-share-buttons' ),
+			'printPageBadgeHelp'          => __( 'Loads a small script on pages that show the Print button. Without JavaScript the button is a plain link to the page.', 'html-social-share-buttons' ),
+			'printPageHelp'               => __( 'Prints the page in front of the visitor, without the buttons. It has no share template.', 'html-social-share-buttons' ),
 			'codeGenerator'               => __( 'Code generator', 'html-social-share-buttons' ),
 			'codeGeneratorDescription'    => __( 'Generate embed code from the same icon set and selected networks.', 'html-social-share-buttons' ),
 			'getPhpCode'                  => __( 'Get PHP Code', 'html-social-share-buttons' ),

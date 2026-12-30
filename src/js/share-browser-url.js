@@ -1,4 +1,5 @@
 // One descriptor calculation for the browser-URL and native-share runtimes.
+// HookedShareUrlResolver::SAFE_PROTOCOLS in PHP has the same list.
 function isSafeShareUrl(url) {
 	if (typeof url !== 'string') {
 		return false;
@@ -7,7 +8,7 @@ function isSafeShareUrl(url) {
 	if (!trimmed || /[\u0000-\u001F\u007F]/.test(trimmed)) {
 		return false;
 	}
-	return /^(?:https?:|mailto:)/i.test(trimmed);
+	return /^(?:https?|mailto|sms):/i.test(trimmed);
 }
 
 var oldTags = /^(?:utm_|(?:gclid|gclsrc|dclid|gbraid|wbraid|msclkid|fbclid|li_fat_id|epik|rdt_cid|ttclid|twclid)$)/i;

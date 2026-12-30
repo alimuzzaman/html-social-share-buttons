@@ -41,12 +41,14 @@ final class ShareTemplatePreview {
 		$samples = self::samples();
 		$context = new ShareContext( $samples['permalink'], $samples['title'], $samples['description'], $samples['imageurl'] );
 		$resolved = ( new ResolveShareUrl() )->resolve( $network, $context, $template );
-		if ( preg_match( '/%%(?:permalink|title|description|imageurl)%%/', $effective ) ) {
+		// A space takes the place of each known token, so that the rest of %%title%%%20%%permalink%% is not read as a token.
+		$unknown = preg_replace( '/%%(?:permalink|title|description|imageurl)%%/', ' ', $effective );
+		if ( $unknown !== $effective ) {
 			$diagnostics[] = $this->diagnostic( 'content_tokens', 'info', __( 'Supported content tokens were replaced with sample values.', 'html-social-share-buttons' ) );
 		} else {
 			$diagnostics[] = $this->diagnostic( 'no_content_tokens', 'info', __( 'This destination contains no supported content token.', 'html-social-share-buttons' ) );
 		}
-		if ( preg_match( '/%%(?!(?:permalink|title|description|imageurl)%%)[^%\s]+%%/', $effective ) ) {
+		if ( preg_match( '/%%[^%\s]+%%/', $unknown ) ) {
 			$diagnostics[] = $this->diagnostic( 'unknown_token', 'warning', __( 'The template contains an unknown token.', 'html-social-share-buttons' ) );
 		}
 		if ( preg_match( '/%25%25[^\s]*?%25%25/i', $input ) ) {
@@ -63,7 +65,7 @@ final class ShareTemplatePreview {
 			if ( empty( $parts['host'] ) ) {
 				$diagnostics[] = $this->diagnostic( 'missing_host', 'error', __( 'The HTTP or HTTPS destination needs a host.', 'html-social-share-buttons' ) );
 			}
-		} elseif ( 'mailto' !== $scheme ) {
+		} elseif ( ! in_array( $scheme, array( 'mailto', 'sms' ), true ) ) {
 			$diagnostics[] = $this->diagnostic( 'unusual_scheme', 'warning', __( 'This destination uses an unusual URL scheme.', 'html-social-share-buttons' ) );
 		}
 		if ( is_array( $parts ) && ( isset( $parts['user'] ) || isset( $parts['pass'] ) ) ) {

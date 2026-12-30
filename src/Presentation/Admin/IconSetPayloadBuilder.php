@@ -112,6 +112,7 @@ final class IconSetPayloadBuilder {
 
 		return array(
 			'id'           => $network->id(),
+			'kind'         => $network->kind(),
 			'name'         => BuilderLabels::wpBakeryNetwork( $network->id(), $network->label() ),
 			'preview_url'  => reset( $previewUrls ),
 			'preview_urls' => $previewUrls,

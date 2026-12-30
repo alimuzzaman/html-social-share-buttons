@@ -19,6 +19,7 @@ require_once __DIR__ . '/ElementorStorageContractTest.php';
 final class Release393FeaturesTest extends WP_UnitTestCase {
 	const NAME = 'Müsli & 50 % off';
 	const ENCODED_NAME = 'M%C3%BCsli%20%26%2050%20%25%20off';
+	const WITHOUT_TAGS = array( 'copy', 'print', 'native' );
 	const SITE = array(
 		'iconset'          => 'flat',
 		'show_in'          => array( 'show_left' => '1', 'show_right' => '1', 'show_before_post' => '1', 'show_after_post' => '1' ),
@@ -104,8 +105,9 @@ final class Release393FeaturesTest extends WP_UnitTestCase {
 			if ( ! $node->hasAttribute( 'data-hssb-native-share' ) && ( 'a' !== $node->tagName || $node->hasAttribute( 'data-zmshbt-kind' ) ) ) {
 				continue;
 			}
-			$id = 'twitter' === $node->getAttribute( 'class' ) ? 'x' : $node->getAttribute( 'class' );
-			$buttons[ $id ][] = $node;
+			$class = $node->getAttribute( 'class' );
+			$ids = array( 'twitter' => 'x', 'hssb-print' => 'print' );
+			$buttons[ isset( $ids[ $class ] ) ? $ids[ $class ] : $class ][] = $node;
 		}
 		ksort( $buttons );
 
@@ -120,7 +122,7 @@ final class Release393FeaturesTest extends WP_UnitTestCase {
 		foreach ( $this->buttons( $html ) as $id => $nodes ) {
 			foreach ( $nodes as $node ) {
 				$link = $node->getAttribute( 'native' === $id ? 'data-hssb-native-url' : 'href' );
-				if ( ! in_array( $id, array( 'copy', 'native' ), true ) ) {
+				if ( ! in_array( $id, self::WITHOUT_TAGS, true ) ) {
 					// In a share link the address is encoded, so it ends where the next argument starts.
 					$this->assertSame( 1, preg_match( '/' . preg_quote( rawurlencode( home_url() ), '/' ) . '[^&]*/', $link, $found ), $link );
 					$link = rawurldecode( $found[0] );
@@ -133,15 +135,16 @@ final class Release393FeaturesTest extends WP_UnitTestCase {
 	}
 
 	private function tags( $id ) {
-		if ( in_array( $id, array( 'copy', 'native' ), true ) ) {
+		if ( in_array( $id, self::WITHOUT_TAGS, true ) ) {
 			return '';
 		}
+		$mediums = array( 'mail' => 'email', 'sms' => 'sms' );
 
-		return 'utm_source=' . $id . '&utm_medium=' . ( 'mail' === $id ? 'email' : 'social' ) . '&utm_campaign=' . self::ENCODED_NAME;
+		return 'utm_source=' . $id . '&utm_medium=' . ( isset( $mediums[ $id ] ) ? $mediums[ $id ] : 'social' ) . '&utm_campaign=' . self::ENCODED_NAME;
 	}
 
 	/**
-	 * What each network gets when it shares this address. Copy link and Native share get no tags.
+	 * What each network gets when it shares this address. The buttons that work on the page itself get no tags.
 	 */
 	private function expected( $address, $tagged = true ) {
 		$expected = array();
@@ -196,7 +199,9 @@ final class Release393FeaturesTest extends WP_UnitTestCase {
 		foreach ( array( false, true ) as $browserUrl ) {
 			$this->configure( array( 'campaign_name' => self::NAME, 'use_browser_url' => $browserUrl ) );
 			$this->go_to( $address );
-			$this->assertSame( $this->expected( home_url( '/?s=oats&paged=1' ) ), $this->shared( $this->rails() ) );
+			// The Print button shares nothing. It is a link to the page as it is.
+			$print = array( 'print' => array( $address ) );
+			$this->assertSame( array_merge( $this->expected( home_url( '/?s=oats&paged=1' ) ), $print ), $this->shared( $this->rails() ) );
 
 			// Without a name everything stays as it was.
 			$this->configure( array( 'use_browser_url' => $browserUrl ) );
@@ -220,6 +225,8 @@ final class Release393FeaturesTest extends WP_UnitTestCase {
 		};
 		$ids = $this->networks();
 		sort( $ids );
+		// The Print button shares nothing, so it has no script for the address.
+		$print = array( 'print' => 'no script' );
 		$views = array(
 			'post' => function () {
 				$this->go_to( get_permalink( $this->postId ) );
@@ -235,9 +242,9 @@ final class Release393FeaturesTest extends WP_UnitTestCase {
 		);
 		foreach ( $views as $name => $view ) {
 			$this->configure( array( 'use_browser_url' => true, 'campaign_name' => self::NAME ) );
-			$this->assertSame( array_combine( $ids, array_map( array( $this, 'tags' ), $ids ) ), $tags( $view() ), $name );
+			$this->assertSame( array_merge( array_combine( $ids, array_map( array( $this, 'tags' ), $ids ) ), $print ), $tags( $view() ), $name );
 			$this->configure( array( 'use_browser_url' => true ) );
-			$this->assertSame( array_fill_keys( $ids, 'no tags' ), $tags( $view() ), $name );
+			$this->assertSame( array_merge( array_fill_keys( $ids, 'no tags' ), $print ), $tags( $view() ), $name );
 		}
 
 		// A template without the page address has no place for tags.
@@ -252,7 +259,7 @@ final class Release393FeaturesTest extends WP_UnitTestCase {
 		$this->configure( array( 'use_browser_url' => true, 'campaign_name' => self::NAME ) );
 		$html = $views['post']();
 		$this->assertSame( array_fill_keys( $ids, 'no script' ), $tags( $html ) );
-		$this->assertSame( 2 * ( count( $ids ) - 2 ), substr_count( $html, 'seen=1' ) );
+		$this->assertSame( 2 * ( count( $ids ) - count( self::WITHOUT_TAGS ) ), substr_count( $html, 'seen=1' ) );
 	}
 
 	public function testAShareTemplateCanGoOnWithTheAddress(): void {
@@ -336,7 +343,7 @@ final class Release393FeaturesTest extends WP_UnitTestCase {
 			10,
 			2
 		);
-		$tagged = array_fill_keys( array_diff( $this->networks(), array( 'copy', 'native' ) ), true );
+		$tagged = array_fill_keys( array_diff( $this->networks(), self::WITHOUT_TAGS ), true );
 		$tagged = array_merge( $tagged, array_fill_keys( array( 'x', 'line', 'telegram' ), false ) );
 		foreach ( array( false, true ) as $browserUrl ) {
 			$this->configure( array( 'campaign_name' => self::NAME, 'use_browser_url' => $browserUrl, 'share_templates' => array( 'facebook' => $share . '?ref=own' ) ) );

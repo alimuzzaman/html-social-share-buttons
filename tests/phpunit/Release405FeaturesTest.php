@@ -786,7 +786,7 @@ final class Release405FeaturesTest extends WP_UnitTestCase {
 		$this->assertSame( array( 'Write the quote…', '', 'inherit', 'square', ShareQuote::DEFAULT_NETWORKS ), array_column( $fields, 'default' ) );
 		$this->assertSame( array( 'inherit', 'bootstrap-solid' ), array_slice( array_keys( $fields['iconset']['options'] ), 0, 2 ) );
 		// These share no text.
-		$this->assertSame( array( 'copy', 'facebook', 'linkedin' ), self::sorted( array_diff( LegacyApi::plugin()->networks()->ids(), array_keys( $fields['icons']['options'] ) ) ) );
+		$this->assertSame( array( 'copy', 'facebook', 'linkedin', 'print', 'xing' ), self::sorted( array_diff( LegacyApi::plugin()->networks()->ids(), array_keys( $fields['icons']['options'] ) ) ) );
 		$this->assertSame( ShareQuote::DEFAULT_NETWORKS, array_keys( array_intersect_key( array_fill_keys( ShareQuote::DEFAULT_NETWORKS, '' ), $fields['icons']['options'] ) ) );
 
 		$html = $element->contractRender( array( 'quote' => "I <3 tea\n& cake", 'icons' => array( 'whatsapp', 'twitter', 'gone' ), 'iconset' => 'prajin', 'iconset_type' => 'circle', 'size' => 'large' ) );

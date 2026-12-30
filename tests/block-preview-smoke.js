@@ -241,4 +241,21 @@ for ( const script of [ 'social-share', 'share-quote' ] ) {
 	arrows[ 'Move Pixelfed earlier' ]();
 	assert.deepEqual( changes, [ [ 'pixelfed', 'lost', 'facebook' ], 'Pixelfed is now button 1 of 2.' ] );
 }
-console.log( 'Block preview smoke passed: names of the plugin and of an add-on, and the style choices, in all three blocks.' );
+
+// The switches in the sidebar have every share network of the plugin, in the order of printing, and
+// those that need a script on the page say so. A quote goes only to the networks that take a text.
+// The address of Native share has no place for one, but its script hands the text over.
+const templates = JSON.parse( fs.readFileSync( path.join( __dirname, 'fixtures/settings-schema-baseline.json' ), 'utf8' ) ).share_template_defaults;
+const takesText = ( id ) => id === 'native' || templates[ id ].includes( '%%title%%' );
+for ( const [ script, ids ] of [
+	[ 'social-share', Object.keys( templates ) ],
+	[ 'share-quote', Object.keys( templates ).filter( takesText ) ],
+] ) {
+	const switches = Object.values( preview( script, selected ).boxes ).filter( ( { key } ) => key in templates );
+	assert.deepEqual( switches.map( ( { key } ) => key ), ids );
+	assert.deepEqual(
+		switches.filter( ( { help } ) => help ).map( ( { key } ) => key ),
+		ids.filter( ( id ) => [ 'copy', 'print', 'native' ].includes( id ) )
+	);
+}
+console.log( 'Block preview smoke passed: names of the plugin and of an add-on, the style choices and the networks, in all three blocks.' );

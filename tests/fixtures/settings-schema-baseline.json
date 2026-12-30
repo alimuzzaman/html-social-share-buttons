@@ -58,9 +58,15 @@
     "zm_shbt_fld[icons][mastodon]",
     "zm_shbt_fld[icons][line]",
     "zm_shbt_fld[icons][teams]",
+    "zm_shbt_fld[icons][tumblr]",
+    "zm_shbt_fld[icons][flipboard]",
+    "zm_shbt_fld[icons][hackernews]",
+    "zm_shbt_fld[icons][xing]",
     "zm_shbt_fld[icons][copy]",
+    "zm_shbt_fld[icons][print]",
     "zm_shbt_fld[icons][native]",
     "zm_shbt_fld[icons][mail]",
+    "zm_shbt_fld[icons][sms]",
     "zm_shbt_fld[profile_links][facebook]",
     "zm_shbt_fld[profile_links][x]",
     "zm_shbt_fld[profile_links][linkedin]",
@@ -73,6 +79,10 @@
     "zm_shbt_fld[profile_links][mastodon]",
     "zm_shbt_fld[profile_links][line]",
     "zm_shbt_fld[profile_links][teams]",
+    "zm_shbt_fld[profile_links][tumblr]",
+    "zm_shbt_fld[profile_links][flipboard]",
+    "zm_shbt_fld[profile_links][hackernews]",
+    "zm_shbt_fld[profile_links][xing]",
     "zm_shbt_fld[profile_links][mail]",
     "zm_shbt_fld[profile_link_placements][show_left]",
     "zm_shbt_fld[profile_link_placements][show_right]",
@@ -110,7 +120,12 @@
     "zm_shbt_fld[share_templates][mastodon]",
     "zm_shbt_fld[share_templates][line]",
     "zm_shbt_fld[share_templates][teams]",
-    "zm_shbt_fld[share_templates][mail]"
+    "zm_shbt_fld[share_templates][tumblr]",
+    "zm_shbt_fld[share_templates][flipboard]",
+    "zm_shbt_fld[share_templates][hackernews]",
+    "zm_shbt_fld[share_templates][xing]",
+    "zm_shbt_fld[share_templates][mail]",
+    "zm_shbt_fld[share_templates][sms]"
   ],
   "share_template_defaults": {
     "facebook": "https://www.facebook.com/sharer/sharer.php?u=%%permalink%%",
@@ -125,9 +140,15 @@
     "mastodon": "https://share.joinmastodon.org/?text=%%title%%%20%%permalink%%",
     "line": "https://social-plugins.line.me/lineit/share?url=%%permalink%%&text=%%title%%",
     "teams": "https://teams.microsoft.com/share?href=%%permalink%%&msgText=%%title%%",
+    "tumblr": "https://www.tumblr.com/widgets/share/tool?posttype=link&canonicalUrl=%%permalink%%&title=%%title%%&content=%%permalink%%",
+    "flipboard": "https://share.flipboard.com/bookmarklet/popout?v=2&title=%%title%%&url=%%permalink%%",
+    "hackernews": "https://news.ycombinator.com/submitlink?u=%%permalink%%&t=%%title%%",
+    "xing": "https://www.xing.com/social/share/spi?url=%%permalink%%",
     "copy": "%%permalink%%",
+    "print": "%%permalink%%",
     "native": "%%permalink%%",
-    "mail": "mailto:?subject=%%title%%&body=%%permalink%%"
+    "mail": "mailto:?subject=%%title%%&body=%%permalink%%",
+    "sms": "sms:?&body=%%title%%%20%%permalink%%"
   },
   "sanitization_case": {
     "input": {

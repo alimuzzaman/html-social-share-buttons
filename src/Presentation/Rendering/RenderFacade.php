@@ -5,6 +5,7 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Rendering;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Rendering\BuildShareButtons;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Rendering\ResolveShareUrl;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\Network;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderRequest;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderPlacement;
@@ -198,16 +199,16 @@ final class RenderFacade {
 		if ( $request->openInPopup() && $result->hasExternalShareLink() ) {
 			$frontendFeatures[] = FrontendFeatureRegistry::SHARE_POPUP;
 		}
-		if ( $this->hasCopyAction( $result ) ) {
+		if ( $this->hasButton( $result, Network::KIND_COPY ) ) {
 			$frontendFeatures[] = FrontendFeatureRegistry::COPY_LINK;
 		}
-		foreach ( $result->buttons() as $button ) {
-			if ( $button->network()->isNativeAction() ) {
-				$frontendFeatures[] = FrontendFeatureRegistry::NATIVE_SHARE;
-				if ( '' !== $this->nativeShareStylesheet ) {
-					$stylesheets['hssb-native-share'] = $this->nativeShareStylesheet;
-				}
-				break;
+		if ( $this->hasButton( $result, Network::KIND_PRINT ) ) {
+			$frontendFeatures[] = FrontendFeatureRegistry::PRINT_PAGE;
+		}
+		if ( $this->hasButton( $result, Network::KIND_NATIVE ) ) {
+			$frontendFeatures[] = FrontendFeatureRegistry::NATIVE_SHARE;
+			if ( '' !== $this->nativeShareStylesheet ) {
+				$stylesheets['hssb-native-share'] = $this->nativeShareStylesheet;
 			}
 		}
 
@@ -235,9 +236,9 @@ final class RenderFacade {
 		);
 	}
 
-	private function hasCopyAction( $result ) {
+	private function hasButton( $result, $kind ) {
 		foreach ( $result->buttons() as $button ) {
-			if ( $button->network()->isCopyAction() ) {
+			if ( $kind === $button->network()->kind() ) {
 				return true;
 			}
 		}

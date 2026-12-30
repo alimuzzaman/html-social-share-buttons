@@ -100,6 +100,7 @@ final class PluginFactory {
 			array(
 				FrontendFeatureRegistry::COPY_LINK    => array( $config->copyLinkScriptHandle(), $config->copyLinkScriptUrl() ),
 				FrontendFeatureRegistry::NATIVE_SHARE => array( $config->nativeShareScriptHandle(), $config->nativeShareScriptUrl() ),
+				FrontendFeatureRegistry::PRINT_PAGE   => array( $config->printPageScriptHandle(), $config->printPageScriptUrl() ),
 				FrontendFeatureRegistry::SHARE_POPUP  => array( $config->sharePopupScriptHandle(), $config->sharePopupScriptUrl() ),
 			)
 		);
@@ -182,7 +183,7 @@ final class PluginFactory {
 			$contentLookup = new ExcludedContentLookup( $excludedContent );
 			$settingsAjax = new SettingsAjaxController(
 				$settings,
-				new SettingsRequestSanitizer( $schema, $networks->profileOnlyIds() ),
+				new SettingsRequestSanitizer( $schema, $networks->profileOnlyIds(), $networks->pageActionIds() ),
 				new OptionSettingsRequestMapper( $networks->ids(), $networks->profileOnlyIds() ),
 				$contentLookup,
 				$iconSetPayloads,

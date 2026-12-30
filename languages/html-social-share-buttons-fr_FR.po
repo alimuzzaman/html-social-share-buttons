@@ -67,8 +67,8 @@ msgstr ""
 
 #: src/Presentation/Admin/FormPresenter.php:136
 #: src/Presentation/Admin/SettingsAssetEnqueuer.php:103
-#: src/Presentation/Integration/BuilderLabels.php:57
-#: src/Presentation/Integration/Elementor/ElementorRegistrar.php:77
+#: src/Presentation/Integration/BuilderLabels.php:63
+#: src/Presentation/Integration/Elementor/ElementorRegistrar.php:79
 msgid "Default (legacy)"
 msgstr "Par défaut (ancien)"
 
@@ -117,7 +117,7 @@ msgstr ""
 "contenu, puis l’image de partage par défaut des réglages."
 
 #: src/Presentation/Admin/MetaboxController.php:173
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:404
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:405
 msgid "Choose image"
 msgstr "Choisir une image"
 
@@ -348,7 +348,7 @@ msgstr ""
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:270
 #: src/Presentation/Integration/Elementor/ElementorElement.php:214
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:237
-#: src/js/blocks/share-quote/register.js:67
+#: src/js/blocks/share-quote/register.js:68
 #: src/js/blocks/social-links/register.js:132
 #: src/js/blocks/social-share/register.js:121
 msgid "Button shape"
@@ -434,7 +434,7 @@ msgstr ""
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:284
 #: src/Presentation/Integration/Elementor/ElementorElement.php:204
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:230
-#: src/js/blocks/share-quote/register.js:57
+#: src/js/blocks/share-quote/register.js:58
 #: src/js/blocks/social-links/register.js:118
 #: src/js/blocks/social-share/register.js:102
 msgid "Icon set"
@@ -445,17 +445,17 @@ msgid "Button appearance"
 msgstr "Apparence des boutons"
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:286
-#: src/Presentation/Integration/BuilderLabels.php:125
+#: src/Presentation/Integration/BuilderLabels.php:131
 msgid "Button size"
 msgstr "Taille des boutons"
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:287
-#: src/Presentation/Integration/BuilderLabels.php:129
+#: src/Presentation/Integration/BuilderLabels.php:135
 msgid "Button color"
 msgstr "Couleur des boutons"
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:288
-#: src/Presentation/Integration/BuilderLabels.php:140
+#: src/Presentation/Integration/BuilderLabels.php:146
 msgid "Button alignment"
 msgstr "Alignement des boutons"
 
@@ -644,7 +644,7 @@ msgstr "WooCommerce n’est pas activé, ces options n’ont donc aucun effet."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:328
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:37
-#: src/js/blocks/share-quote/register.js:53
+#: src/js/blocks/share-quote/register.js:54
 #: src/js/blocks/social-share/register.js:69
 msgid "Share buttons"
 msgstr "Boutons de partage"
@@ -750,90 +750,96 @@ msgstr "%1$s est maintenant le bouton %2$s sur %3$s."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:352
 msgid "Share the current page by email."
-msgstr ""
+msgstr "Partager la page actuelle par e-mail."
+
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:353
+msgid ""
+"Share the current page by text message. Phones have an app for it, many "
+"computers do not."
+msgstr "Partager la page actuelle par SMS. Les téléphones ont une application pour cela, beaucoup d’ordinateurs n’en ont pas."
 
 #. translators: %s is the social network name.
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:354
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:355
 #, php-format
 msgid "Share the current page on %s."
-msgstr ""
+msgstr "Partager la page actuelle sur %s."
 
 #. translators: %s is the social network name.
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:356
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:357
 #, php-format
 msgid "%s share template"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:357
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:358
 msgid "Restore defaults"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:358
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:359
 msgid "Share URL"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:359
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:360
 msgid "Share parameters"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:360
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:361
 msgid "Parameter names are managed automatically"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:361
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:362
 msgid "Parameter"
 msgstr ""
 
 #. translators: 1: social network name, 2: parameter name.
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:363
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:364
 #, php-format
 msgid "%1$s %2$s value"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:364
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:365
 msgid "Custom template saved for this platform."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:365
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:366
 msgid "Using the canonical template shown as the placeholder."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:366
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:367
 msgid "Social profile links"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:367
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:368
 msgid ""
 "Add direct profile or contact destinations beside the share buttons. Leave a "
 "field empty to hide it."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:368
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:369
 #: src/js/blocks/social-links/register.js:40
 msgid "Email destination"
 msgstr "Adresse e-mail de destination"
 
 #. translators: %s is the social network name.
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:370
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:371
 #: src/js/blocks/social-links/register.js:197
 #, php-format
 msgid "%s profile URL"
 msgstr "URL du profil %s"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:371
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:372
 #: src/js/blocks/social-links/register.js:44
 msgid "RSS feed URL"
 msgstr "URL du flux RSS"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:372
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:373
 msgid "Use one mailto: address without subject or body parameters."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:373
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:374
 msgid "HTTPS links only."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:374
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:375
 #: src/js/blocks/social-links/register.js:212
 msgid ""
 "The chosen icon set has no icon for this network, so the link does not show."
@@ -841,76 +847,76 @@ msgstr ""
 "Le jeu d’icônes choisi n’a pas d’icône pour ce réseau, donc le lien ne "
 "s’affiche pas."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:375
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:376
 msgid "Audience"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:376
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:377
 msgid ""
 "Choose which visitors can see share buttons across automatic placements, "
 "blocks, shortcodes, widgets, and builder integrations."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:377
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:378
 msgid ""
 "Note: Audience rules are evaluated on the server. Sites using full-page "
 "caching (WP Rocket, LiteSpeed, Cloudflare APO, Nginx FastCGI) serve cached "
 "HTML unless logged-in users bypass page cache."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:378
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:379
 msgid "Current user (content author)"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:379
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:380
 msgid "Other logged-in users"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:380
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:381
 msgid "Logged-out users"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:381
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:382
 msgid "Advanced options"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:382
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:383
 msgid "Fine tune behavior and link output."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:383
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:384
 msgid ""
 "Google Social analytics has been retired. The plugin no longer adds tracking "
 "scripts."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:384
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:385
 msgid "Auto hide button"
 msgstr "Masquer automatiquement le bouton"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:385
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:386
 msgid "Sharing uses WordPress canonical URLs, including any configured port."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:386
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:387
 msgid "No follow social link"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:387
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:388
 msgid "Remove plugin data on uninstall"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:388
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:389
 msgid ""
 "When enabled, deleting this plugin from WordPress also deletes its saved "
 "settings, classic widget instances, and per-post sharing options."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:389
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:390
 msgid "Use browser URL for sharing"
 msgstr "Partager l’URL du navigateur"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:390
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:391
 msgid ""
 "Adds JavaScript to public pages so eligible automatic share links use the "
 "exact browser address at click time, including query strings and fragments. "
@@ -924,11 +930,11 @@ msgstr ""
 "même sur les pages panier, validation de la commande et compte de "
 "WooCommerce."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:391
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:392
 msgid "Campaign name for shared links"
 msgstr "Nom de campagne pour les liens partagés"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:392
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:393
 msgid ""
 "Type a name, such as Share buttons, to see in your statistics which button "
 "brought a visitor. Each share link then gets the tags utm_source (the "
@@ -947,11 +953,11 @@ msgstr ""
 "pas de balises. LinkedIn et Facebook peuvent partager votre page sans les "
 "balises. Laissez le nom vide pour ne rien ajouter."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:393
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:394
 msgid "Open share links in a small window"
 msgstr "Ouvrir les liens de partage dans une petite fenêtre"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:394
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:395
 msgid ""
 "Visitors stay on your page while they share. Phones and tablets keep opening "
 "a new tab."
@@ -959,7 +965,7 @@ msgstr ""
 "Les visiteurs restent sur votre page pendant le partage. Les téléphones et "
 "tablettes continuent d’ouvrir un nouvel onglet."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:395
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:396
 msgid ""
 "Loads a small script on pages that show share buttons. Without JavaScript "
 "the links open in a new tab."
@@ -967,11 +973,11 @@ msgstr ""
 "Charge un petit script sur les pages qui affichent des boutons de partage. "
 "Sans JavaScript, les liens s’ouvrent dans un nouvel onglet."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:396
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:397
 msgid "Tell screen readers that a link opens in a new tab"
 msgstr "Indiquer aux lecteurs d’écran qu’un lien s’ouvre dans un nouvel onglet"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:397
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:398
 msgid ""
 "Adds \"(opens in a new tab)\" to the name of these share and profile links. "
 "Nothing changes for visitors who see the page."
@@ -979,11 +985,11 @@ msgstr ""
 "Ajoute « (s’ouvre dans un nouvel onglet) » au nom de ces liens de partage et "
 "de profil. Rien ne change pour les personnes qui voient la page."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:398
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:399
 msgid "Add social preview tags"
 msgstr "Ajouter les balises d’aperçu social"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:399
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:400
 msgid ""
 "Adds Open Graph and X card tags to posts, pages, the home page, and the "
 "lists of a category, tag, author or post type, so a shared link shows a "
@@ -998,7 +1004,7 @@ msgstr ""
 "balises."
 
 #. translators: %s is the name of an active plugin, such as Yoast SEO.
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:401
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:402
 #, php-format
 msgid ""
 "%s already adds these tags. This option does nothing while that plugin is "
@@ -1007,11 +1013,11 @@ msgstr ""
 "%s ajoute déjà ces balises. Cette option n’a aucun effet tant que cette "
 "extension est active."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:402
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:403
 msgid "Default share image URL"
 msgstr "URL de l’image de partage par défaut"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:403
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:404
 msgid ""
 "For a page without a share image, a featured image and an image in its "
 "content. Social preview tags and the Pinterest button use it. A size of 1200 "
@@ -1022,11 +1028,11 @@ msgstr ""
 "l’utilisent. Une taille de 1200 sur 630 pixels convient à la plupart des "
 "réseaux."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:405
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:406
 msgid "Share BetterLinks short links"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:406
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:407
 msgid ""
 "Share buttons use the BetterLinks short link of the post when it has a "
 "published one. Custom URLs, posts without a short link, and links with a "
@@ -1034,101 +1040,114 @@ msgid ""
 "takes priority over the browser URL."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:407
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:408
 msgid ""
 "Needs the BetterLinks plugin, Free or Pro. BetterLinks is not active, so "
 "post URLs are shared as before."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:408
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:409
 msgid "Create missing BetterLinks short links"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:409
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:410
 msgid ""
 "Creates a short link when a post without one is published or updated. "
 "Requires the option above and BetterLinks 3.1.1 or newer."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:410
-msgid "Adds frontend JavaScript"
-msgstr ""
-
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:411
+msgid "Adds frontend JavaScript"
+msgstr "Ajoute du JavaScript public"
+
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:412
 msgid "Enabling this feature adds JavaScript to public pages on your site."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:412
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:413
 msgid ""
 "Uses the browser address for page-level sharing. Includes query parameters "
 "and fragments. Custom URLs and post-specific links keep their existing "
 "targets."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:413
-msgid "Open the device sharing menu, with a Copy link fallback."
-msgstr ""
-
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:414
+msgid "Open the device sharing menu, with a Copy link fallback."
+msgstr "Ouvrir le menu de partage de l’appareil, ou copier le lien si le navigateur n’a pas ce menu."
+
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:415
 msgid ""
 "Loads a local script only where Native share is shown. Unsupported browsers "
 "use Copy link."
-msgstr ""
+msgstr "Charge un script local seulement là où le partage natif s’affiche. Les autres navigateurs copient le lien."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:415
-#, fuzzy
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:416
 msgid ""
 "Shares the resolved page URL. Without JavaScript a page link is available. "
 "It has no share template."
-msgstr ""
-"Copie la même URL que celle partagée par les autres boutons. Il n’a pas de "
-"modèle de partage."
+msgstr "Partage l’URL de la page. Sans JavaScript, le bouton est un lien vers la page. Ce bouton n’a pas de modèle de partage."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:416
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:417
 msgid "Copy the shared page link to the clipboard."
 msgstr "Copier le lien de la page partagée dans le presse-papiers."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:417
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:418
 msgid ""
 "Loads a small script on pages that show the Copy link button. Without "
 "JavaScript the button is a plain link to the page."
-msgstr ""
+msgstr "Charge un petit script sur les pages qui affichent le bouton Copier le lien. Sans JavaScript, le bouton est un simple lien vers la page."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:418
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:419
 msgid "Copies the same URL the other buttons share. It has no share template."
 msgstr ""
 "Copie la même URL que celle partagée par les autres boutons. Il n’a pas de "
 "modèle de partage."
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:419
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:420
+msgid "Open the print dialog of the browser."
+msgstr "Ouvrir la fenêtre d’impression du navigateur."
+
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:421
+msgid ""
+"Loads a small script on pages that show the Print button. Without JavaScript "
+"the button is a plain link to the page."
+msgstr "Charge un petit script sur les pages qui affichent le bouton Imprimer. Sans JavaScript, le bouton est un simple lien vers la page."
+
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:422
+msgid ""
+"Prints the page in front of the visitor, without the buttons. It has no "
+"share template."
+msgstr "Imprime la page que le visiteur a devant lui, sans les boutons. Ce bouton n’a pas de modèle de partage."
+
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:423
 msgid "Code generator"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:420
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:424
 msgid "Generate embed code from the same icon set and selected networks."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:421
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:425
 msgid "Get PHP Code"
 msgstr "Obtenir le code PHP"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:422
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:426
 msgid "Get Shortcode"
 msgstr "Obtenir le code court"
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:423
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:427
 msgid "Copy code"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:424
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:428
 msgid "Copied!"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:425
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:429
 msgid "Close"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsPayloadBuilder.php:426
+#: src/Presentation/Admin/SettingsPayloadBuilder.php:430
 msgid "Insert share parameter placeholder"
 msgstr ""
 
@@ -1136,44 +1155,44 @@ msgstr ""
 msgid "Saving removes or changes some characters in this template."
 msgstr ""
 
-#: src/Presentation/Admin/ShareTemplatePreview.php:45
+#: src/Presentation/Admin/ShareTemplatePreview.php:47
 msgid "Supported content tokens were replaced with sample values."
 msgstr ""
 
-#: src/Presentation/Admin/ShareTemplatePreview.php:47
+#: src/Presentation/Admin/ShareTemplatePreview.php:49
 msgid "This destination contains no supported content token."
 msgstr ""
 
-#: src/Presentation/Admin/ShareTemplatePreview.php:50
+#: src/Presentation/Admin/ShareTemplatePreview.php:52
 msgid "The template contains an unknown token."
 msgstr ""
 
-#: src/Presentation/Admin/ShareTemplatePreview.php:53
+#: src/Presentation/Admin/ShareTemplatePreview.php:55
 msgid ""
 "Percent-encoded tokens are not replaced. Use the literal %%token%% form."
 msgstr ""
 
-#: src/Presentation/Admin/ShareTemplatePreview.php:56
+#: src/Presentation/Admin/ShareTemplatePreview.php:58
 msgid "The resolved destination still contains an unresolved token."
 msgstr ""
 
-#: src/Presentation/Admin/ShareTemplatePreview.php:61
+#: src/Presentation/Admin/ShareTemplatePreview.php:63
 msgid "Use an absolute URL with a scheme for a predictable share destination."
 msgstr ""
 
-#: src/Presentation/Admin/ShareTemplatePreview.php:64
+#: src/Presentation/Admin/ShareTemplatePreview.php:66
 msgid "The HTTP or HTTPS destination needs a host."
 msgstr ""
 
-#: src/Presentation/Admin/ShareTemplatePreview.php:67
+#: src/Presentation/Admin/ShareTemplatePreview.php:69
 msgid "This destination uses an unusual URL scheme."
 msgstr ""
 
-#: src/Presentation/Admin/ShareTemplatePreview.php:70
+#: src/Presentation/Admin/ShareTemplatePreview.php:72
 msgid "This destination contains URL credentials."
 msgstr ""
 
-#: src/Presentation/Admin/ShareTemplatePreview.php:74
+#: src/Presentation/Admin/ShareTemplatePreview.php:76
 msgid "WordPress URL escaping leaves an empty destination."
 msgstr ""
 
@@ -1187,74 +1206,81 @@ msgid ""
 "Provide a registered network and a template string of at most 8192 bytes."
 msgstr ""
 
-#: src/Presentation/Frontend/HtmlRenderer.php:74
-msgid "Share by email"
-msgstr "Partager par e-mail"
-
 #. translators: %s is the social network name.
-#: src/Presentation/Frontend/HtmlRenderer.php:78
+#: src/Presentation/Frontend/HtmlRenderer.php:82
 #, php-format
 msgid "Share on %s"
 msgstr "Partager sur %s"
 
 #. translators: %s is the name of a link, such as Share on Facebook.
-#: src/Presentation/Frontend/HtmlRenderer.php:130
+#: src/Presentation/Frontend/HtmlRenderer.php:135
 #, php-format
 msgid "%s (opens in a new window)"
 msgstr "%s (s’ouvre dans une nouvelle fenêtre)"
 
 #. translators: %s is the name of a link, such as Share on Facebook.
-#: src/Presentation/Frontend/HtmlRenderer.php:132
+#: src/Presentation/Frontend/HtmlRenderer.php:137
 #, php-format
 msgid "%s (opens in a new tab)"
 msgstr "%s (s’ouvre dans un nouvel onglet)"
 
-#: src/Presentation/Frontend/HtmlRenderer.php:139
+#: src/Presentation/Frontend/HtmlRenderer.php:144
+msgid "Share by text message"
+msgstr "Partager par SMS"
+
+#: src/Presentation/Frontend/HtmlRenderer.php:145
+msgid "Share by email"
+msgstr "Partager par e-mail"
+
+#: src/Presentation/Frontend/HtmlRenderer.php:150
 msgid "Contact us by email"
 msgstr ""
 
-#: src/Presentation/Frontend/HtmlRenderer.php:142
+#: src/Presentation/Frontend/HtmlRenderer.php:153
 msgid "Subscribe to our RSS feed"
 msgstr "S’abonner à notre flux RSS"
 
 #. translators: %s is the social network name.
-#: src/Presentation/Frontend/HtmlRenderer.php:147
+#: src/Presentation/Frontend/HtmlRenderer.php:158
 #, php-format
 msgid "Visit our %s profile"
 msgstr ""
 
-#: src/Presentation/Frontend/HtmlRenderer.php:171
+#: src/Presentation/Frontend/HtmlRenderer.php:182
 #: src/js/blocks/shared/appearance.js:162
 msgid "Share…"
 msgstr "Partager…"
 
-#: src/Presentation/Frontend/HtmlRenderer.php:172
-#, fuzzy
+#: src/Presentation/Frontend/HtmlRenderer.php:183
 msgid "Could not open sharing. Use Copy link."
-msgstr "Impossible de copier le lien"
+msgstr "Impossible d’ouvrir le partage. Utilisez « Copier le lien »."
 
-#: src/Presentation/Frontend/HtmlRenderer.php:173
-#: src/Presentation/Frontend/HtmlRenderer.php:176
-#: src/Presentation/Frontend/HtmlRenderer.php:198
-#: src/Presentation/Integration/BuilderLabels.php:37
-#: src/js/blocks/shared/networks.js:15
+#: src/Presentation/Frontend/HtmlRenderer.php:184
+#: src/Presentation/Frontend/HtmlRenderer.php:187
+#: src/Presentation/Frontend/HtmlRenderer.php:209
+#: src/Presentation/Integration/BuilderLabels.php:41
+#: src/js/blocks/shared/networks.js:19
 msgid "Copy link"
 msgstr "Copier le lien"
 
-#: src/Presentation/Frontend/HtmlRenderer.php:174
-#: src/Presentation/Frontend/HtmlRenderer.php:192
+#: src/Presentation/Frontend/HtmlRenderer.php:185
+#: src/Presentation/Frontend/HtmlRenderer.php:203
 msgid "Link copied"
 msgstr "Lien copié"
 
-#: src/Presentation/Frontend/HtmlRenderer.php:175
-#: src/Presentation/Frontend/HtmlRenderer.php:194
+#: src/Presentation/Frontend/HtmlRenderer.php:186
+#: src/Presentation/Frontend/HtmlRenderer.php:205
 msgid "Could not copy the link"
 msgstr "Impossible de copier le lien"
 
+#: src/Presentation/Frontend/HtmlRenderer.php:225
+msgid "Print this page"
+msgstr "Imprimer cette page"
+
 #: src/Presentation/Integration/Block/BlockRegistrar.php:355
-#: src/Presentation/Integration/BuilderLabels.php:121
+#: src/Presentation/Integration/BuilderLabels.php:127
 #: src/Presentation/Integration/Elementor/ElementorElement.php:249
-#: src/Presentation/Integration/Shortcode/ShortcodeController.php:174
+#: src/Presentation/Integration/Shortcode/ShortcodeController.php:178
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:218
 #: src/js/blocks/social-links/register.js:28
 #: src/js/blocks/social-links/register.js:165
@@ -1323,126 +1349,156 @@ msgid "Microsoft Teams"
 msgstr "Microsoft Teams"
 
 #: src/Presentation/Integration/BuilderLabels.php:32
+#: src/js/blocks/shared/networks.js:15
+msgid "Tumblr"
+msgstr "Tumblr"
+
+#: src/Presentation/Integration/BuilderLabels.php:33
+#: src/js/blocks/shared/networks.js:16
+msgid "Flipboard"
+msgstr "Flipboard"
+
+#: src/Presentation/Integration/BuilderLabels.php:34
+#: src/js/blocks/shared/networks.js:17
+msgid "Hacker News"
+msgstr "Hacker News"
+
+#: src/Presentation/Integration/BuilderLabels.php:35
+#: src/js/blocks/shared/networks.js:18
+msgid "XING"
+msgstr "XING"
+
+#: src/Presentation/Integration/BuilderLabels.php:36
 msgid "Instagram"
 msgstr "Instagram"
 
-#: src/Presentation/Integration/BuilderLabels.php:33
+#: src/Presentation/Integration/BuilderLabels.php:37
 msgid "YouTube"
 msgstr "YouTube"
 
-#: src/Presentation/Integration/BuilderLabels.php:34
+#: src/Presentation/Integration/BuilderLabels.php:38
 msgid "TikTok"
 msgstr "TikTok"
 
-#: src/Presentation/Integration/BuilderLabels.php:35
+#: src/Presentation/Integration/BuilderLabels.php:39
 msgid "GitHub"
 msgstr "GitHub"
 
-#: src/Presentation/Integration/BuilderLabels.php:36
+#: src/Presentation/Integration/BuilderLabels.php:40
 msgid "RSS"
 msgstr "RSS"
 
-#: src/Presentation/Integration/BuilderLabels.php:38
-#: src/js/blocks/shared/networks.js:16
+#: src/Presentation/Integration/BuilderLabels.php:42
+#: src/js/blocks/shared/networks.js:20
+msgid "Print"
+msgstr "Imprimer"
+
+#: src/Presentation/Integration/BuilderLabels.php:43
+#: src/js/blocks/shared/networks.js:21
 msgid "Native share"
 msgstr "Partage natif"
 
-#: src/Presentation/Integration/BuilderLabels.php:39
-#: src/js/blocks/shared/networks.js:17
+#: src/Presentation/Integration/BuilderLabels.php:44
+#: src/js/blocks/shared/networks.js:22
 msgid "Email"
 msgstr "E-mail"
 
-#: src/Presentation/Integration/BuilderLabels.php:49
+#: src/Presentation/Integration/BuilderLabels.php:45
+#: src/js/blocks/shared/networks.js:23
+msgid "Text message"
+msgstr "SMS"
+
+#: src/Presentation/Integration/BuilderLabels.php:55
 msgid "X (formerly Twitter)"
 msgstr ""
 
-#: src/Presentation/Integration/BuilderLabels.php:58
+#: src/Presentation/Integration/BuilderLabels.php:64
 msgid "Flat"
 msgstr ""
 
-#: src/Presentation/Integration/BuilderLabels.php:59
+#: src/Presentation/Integration/BuilderLabels.php:65
 msgid "Long Shadows"
 msgstr ""
 
-#: src/Presentation/Integration/BuilderLabels.php:60
+#: src/Presentation/Integration/BuilderLabels.php:66
 msgid "Prajin"
 msgstr ""
 
-#: src/Presentation/Integration/BuilderLabels.php:61
+#: src/Presentation/Integration/BuilderLabels.php:67
 #: src/js/blocks/social-links/register.js:32
 #: src/js/blocks/social-share/register.js:27
 msgid "Bootstrap Solid"
 msgstr "Bootstrap plein"
 
-#: src/Presentation/Integration/BuilderLabels.php:62
+#: src/Presentation/Integration/BuilderLabels.php:68
 msgid "Tabler Outline"
 msgstr ""
 
-#: src/Presentation/Integration/BuilderLabels.php:72
-#: src/js/blocks/share-quote/register.js:73
+#: src/Presentation/Integration/BuilderLabels.php:78
+#: src/js/blocks/share-quote/register.js:74
 #: src/js/blocks/social-links/register.js:145
 #: src/js/blocks/social-share/register.js:134
 msgid "Square"
 msgstr "Carré"
 
-#: src/Presentation/Integration/BuilderLabels.php:73
-#: src/js/blocks/share-quote/register.js:72
+#: src/Presentation/Integration/BuilderLabels.php:79
+#: src/js/blocks/share-quote/register.js:73
 #: src/js/blocks/social-links/register.js:141
 #: src/js/blocks/social-share/register.js:130
 msgid "Circle"
 msgstr "Cercle"
 
-#: src/Presentation/Integration/BuilderLabels.php:83
+#: src/Presentation/Integration/BuilderLabels.php:89
 msgid "Icon set default"
 msgstr "Par défaut du jeu d’icônes"
 
-#: src/Presentation/Integration/BuilderLabels.php:84
+#: src/Presentation/Integration/BuilderLabels.php:90
 msgid "Small (28 pixels)"
 msgstr "Petite (28 pixels)"
 
-#: src/Presentation/Integration/BuilderLabels.php:85
+#: src/Presentation/Integration/BuilderLabels.php:91
 msgid "Large (48 pixels)"
 msgstr "Grande (48 pixels)"
 
-#: src/Presentation/Integration/BuilderLabels.php:91
+#: src/Presentation/Integration/BuilderLabels.php:97
 msgid "Brand colors"
 msgstr "Couleurs des marques"
 
-#: src/Presentation/Integration/BuilderLabels.php:92
+#: src/Presentation/Integration/BuilderLabels.php:98
 msgid "Gray, brand color on hover"
 msgstr "Gris, couleur de la marque au survol"
 
-#: src/Presentation/Integration/BuilderLabels.php:98
+#: src/Presentation/Integration/BuilderLabels.php:104
 msgid "Left"
 msgstr "Gauche"
 
-#: src/Presentation/Integration/BuilderLabels.php:99
+#: src/Presentation/Integration/BuilderLabels.php:105
 msgid "Center"
 msgstr "Centre"
 
-#: src/Presentation/Integration/BuilderLabels.php:100
+#: src/Presentation/Integration/BuilderLabels.php:106
 msgid "Right"
 msgstr "Droite"
 
-#: src/Presentation/Integration/BuilderLabels.php:108
+#: src/Presentation/Integration/BuilderLabels.php:114
 msgid "Plain text"
 msgstr "Texte simple"
 
 #. translators: %s is the level of a heading, from 2 to 6.
-#: src/Presentation/Integration/BuilderLabels.php:110
+#: src/Presentation/Integration/BuilderLabels.php:116
 #, php-format
 msgid "Heading %s"
 msgstr "Titre %s"
 
-#: src/Presentation/Integration/BuilderLabels.php:133
+#: src/Presentation/Integration/BuilderLabels.php:139
 msgid "Network names"
 msgstr "Noms des réseaux"
 
-#: src/Presentation/Integration/BuilderLabels.php:135
+#: src/Presentation/Integration/BuilderLabels.php:141
 msgid "Show"
 msgstr "Afficher"
 
-#: src/Presentation/Integration/BuilderLabels.php:136
+#: src/Presentation/Integration/BuilderLabels.php:142
 msgid "Hide"
 msgstr "Masquer"
 
@@ -1475,7 +1531,8 @@ msgstr "Adresse"
 
 #: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:70
 msgid "Leave it empty to use the address in the plugin settings."
-msgstr "Laissez ce champ vide pour utiliser l’adresse des réglages de l’extension."
+msgstr ""
+"Laissez ce champ vide pour utiliser l’adresse des réglages de l’extension."
 
 #: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:78
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:188
@@ -1484,49 +1541,53 @@ msgstr "Liens"
 
 #: src/Presentation/Integration/Elementor/ElementorProfileLinks.php:92
 msgid "Without a link here, all profile links in the plugin settings show."
-msgstr "Sans lien ici, tous les liens de profil des réglages de l’extension s’affichent."
+msgstr ""
+"Sans lien ici, tous les liens de profil des réglages de l’extension "
+"s’affichent."
 
 #: src/Presentation/Integration/Elementor/ElementorShareQuote.php:17
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:134
 msgid "HTML Share Quote"
 msgstr "Citation à partager HTML"
 
-#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:35
 #: src/Presentation/Integration/Elementor/ElementorShareQuote.php:43
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:51
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:145
-#: src/js/blocks/share-quote/register.js:114
+#: src/js/blocks/share-quote/register.js:115
 msgid "Quote"
 msgstr "Citation"
 
-#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:45
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:53
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:147
-#: src/js/blocks/share-quote/register.js:113
+#: src/js/blocks/share-quote/register.js:114
 msgid "Write the quote…"
 msgstr "Écrivez la citation…"
 
-#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:52
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:60
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:152
-#: src/js/blocks/share-quote/register.js:121
+#: src/js/blocks/share-quote/register.js:122
 msgid "Quote source"
 msgstr "Source de la citation"
 
-#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:54
-#: src/js/blocks/share-quote/register.js:120
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:62
+#: src/js/blocks/share-quote/register.js:121
 msgid "Add a source (optional)"
 msgstr "Ajoutez une source (facultatif)"
 
-#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:65
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:73
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:72
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:157
 msgid "Networks"
 msgstr "Réseaux"
 
-#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:68
+#: src/Presentation/Integration/Elementor/ElementorShareQuote.php:76
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:162
 msgid ""
 "Without a network the quote shows no buttons. Native share adds frontend "
 "JavaScript."
-msgstr "Sans réseau, la citation s’affiche sans bouton. Le partage natif ajoute du JavaScript aux pages publiques."
+msgstr ""
+"Sans réseau, la citation s’affiche sans bouton. Le partage natif ajoute du "
+"JavaScript aux pages publiques."
 
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:20
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:108
@@ -1547,8 +1608,8 @@ msgstr "Afficher le titre au-dessus des boutons"
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:75
 msgid ""
 "Keep at least one network selected. Clearing all networks hides this widget "
-"on the frontend. Copy link and Native share add frontend JavaScript."
-msgstr ""
+"on the frontend. Copy link, Print and Native share add frontend JavaScript."
+msgstr "Gardez au moins un réseau. Si vous les retirez tous, ce widget ne s’affiche pas sur le site. « Copier le lien », « Imprimer » et « Partage natif » ajoutent du JavaScript aux pages publiques."
 
 #: src/Presentation/Integration/Elementor/ElementorShareWidget.php:92
 #: src/Presentation/Integration/Widget/ShareWidget.php:160
@@ -1582,8 +1643,8 @@ msgid "Select Buttons"
 msgstr "Sélectionner les boutons"
 
 #: src/Presentation/Integration/Widget/ShareWidget.php:154
-msgid "Copy link and Native share add frontend JavaScript."
-msgstr ""
+msgid "Copy link, Print and Native share add frontend JavaScript."
+msgstr "« Copier le lien », « Imprimer » et « Partage natif » ajoutent du JavaScript aux pages publiques."
 
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:63
 msgid "Add social share button"
@@ -1610,8 +1671,9 @@ msgid "Icons"
 msgstr ""
 
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:90
-msgid "Select icons. Copy link and Native share add frontend JavaScript."
-msgstr ""
+msgid ""
+"Select icons. Copy link, Print and Native share add frontend JavaScript."
+msgstr "Sélectionnez les icônes. « Copier le lien », « Imprimer » et « Partage natif » ajoutent du JavaScript aux pages publiques."
 
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:100
 msgid "Hide profile links in this element"
@@ -1633,13 +1695,17 @@ msgstr "Une citation que les lecteurs peuvent partager"
 
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:148
 msgid "The quote shows without formatting such as bold text."
-msgstr "La citation s’affiche sans mise en forme, par exemple sans texte en gras."
+msgstr ""
+"La citation s’affiche sans mise en forme, par exemple sans texte en gras."
 
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:191
 msgid ""
 "If you tick none, the links with an address under Addresses show. Without "
 "such an address, all profile links in the plugin settings show."
-msgstr "Si vous n’en cochez aucun, les liens qui ont une adresse sous « Adresses » s’affichent. Sans une telle adresse, tous les liens de profil des réglages de l’extension s’affichent."
+msgstr ""
+"Si vous n’en cochez aucun, les liens qui ont une adresse sous « Adresses » "
+"s’affichent. Sans une telle adresse, tous les liens de profil des réglages "
+"de l’extension s’affichent."
 
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:203
 msgid "Addresses"
@@ -1649,7 +1715,7 @@ msgstr "Adresses"
 msgid "Links to your social profiles"
 msgstr "Liens vers vos profils sociaux"
 
-#: src/js/blocks/share-quote/register.js:85
+#: src/js/blocks/share-quote/register.js:86
 #: src/js/blocks/social-share/register.js:201
 msgid "Adds frontend JavaScript on pages that show this button."
 msgstr "Ajoute du JavaScript public sur les pages qui affichent ce bouton."
@@ -1770,7 +1836,9 @@ msgstr "Citation à partager HTML"
 #: blocks/share-quote/block.json
 msgctxt "block description"
 msgid "Show a quote with buttons that share the quote and a link to the post."
-msgstr "Affiche une citation avec des boutons qui partagent la citation et un lien vers l’article."
+msgstr ""
+"Affiche une citation avec des boutons qui partagent la citation et un lien "
+"vers l’article."
 
 #: blocks/share-quote/block.json
 msgctxt "block keyword"

@@ -33,7 +33,7 @@ final class CampaignTags {
 	}
 
 	/**
-	 * Copy link and Native share get no tags, because nobody knows where that address goes.
+	 * The buttons that work on the page itself get no tags, because nobody knows where a copied address goes.
 	 *
 	 * @param string $template The template that makes the link, after all filters.
 	 * @return string|null Null means that the address has to stay as it is.
@@ -42,7 +42,7 @@ final class CampaignTags {
 		if ( '' === $name ) {
 			return null;
 		}
-		if ( $network->isCopyAction() || $network->isNativeAction() ) {
+		if ( $network->isPageAction() ) {
 			return '';
 		}
 		// A share template can go on with the address, as in %%permalink%%?ref=share or %%permalink%%amp/.
@@ -52,8 +52,16 @@ final class CampaignTags {
 		}
 
 		return 'utm_source=' . $network->id() .
-			'&utm_medium=' . ( 'mail' === $network->id() ? 'email' : 'social' ) .
+			'&utm_medium=' . self::medium( $network ) .
 			'&utm_campaign=' . rawurlencode( $name );
+	}
+
+	private static function medium( Network $network ) {
+		if ( $network->isTextMessage() ) {
+			return 'sms';
+		}
+
+		return 'mail' === $network->id() ? 'email' : 'social';
 	}
 
 	/**

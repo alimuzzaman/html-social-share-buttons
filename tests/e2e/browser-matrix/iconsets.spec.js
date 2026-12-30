@@ -4,21 +4,21 @@ const { test, expect } = require( '@playwright/test' );
 const { createPublishedPage, login } = require( '../helpers/wordpress' );
 
 const cells = [
-	{ id: 'default-square', iconset: 'default', shape: 'square', links: 10 },
-	{ id: 'flat-square', iconset: 'flat', shape: 'square', links: 10 },
-	{ id: 'flat-circle', iconset: 'flat', shape: 'circle', links: 10 },
-	{ id: 'long-shadows-square', iconset: 'long-shadows', shape: 'square', links: 10 },
-	{ id: 'long-shadows-circle', iconset: 'long-shadows', shape: 'circle', links: 10 },
-	{ id: 'prajin-square', iconset: 'prajin', shape: 'square', links: 10 },
-	{ id: 'prajin-circle', iconset: 'prajin', shape: 'circle', links: 10 },
-	{ id: 'bootstrap-solid-square', iconset: 'bootstrap-solid', shape: 'square', links: 10 },
-	{ id: 'bootstrap-solid-circle', iconset: 'bootstrap-solid', shape: 'circle', links: 10 },
-	{ id: 'tabler-outline-square', iconset: 'tabler-outline', shape: 'square', links: 10 },
-	{ id: 'tabler-outline-circle', iconset: 'tabler-outline', shape: 'circle', links: 10 },
+	{ id: 'default-square', iconset: 'default', shape: 'square' },
+	{ id: 'flat-square', iconset: 'flat', shape: 'square' },
+	{ id: 'flat-circle', iconset: 'flat', shape: 'circle' },
+	{ id: 'long-shadows-square', iconset: 'long-shadows', shape: 'square' },
+	{ id: 'long-shadows-circle', iconset: 'long-shadows', shape: 'circle' },
+	{ id: 'prajin-square', iconset: 'prajin', shape: 'square' },
+	{ id: 'prajin-circle', iconset: 'prajin', shape: 'circle' },
+	{ id: 'bootstrap-solid-square', iconset: 'bootstrap-solid', shape: 'square' },
+	{ id: 'bootstrap-solid-circle', iconset: 'bootstrap-solid', shape: 'circle' },
+	{ id: 'tabler-outline-square', iconset: 'tabler-outline', shape: 'square' },
+	{ id: 'tabler-outline-circle', iconset: 'tabler-outline', shape: 'circle' },
 ];
 
 const networks =
-	'facebook,x,linkedin,pinterest,telegram,bluesky,whatsapp,reddit,copy,mail';
+	'facebook,x,linkedin,pinterest,telegram,bluesky,whatsapp,reddit,copy,mail,tumblr,flipboard,hackernews,xing,print,sms';
 
 function fixtureContent() {
 	return cells
@@ -69,13 +69,14 @@ test.describe( 'Icon-set browser matrix', () => {
 			);
 			await expect(
 				wrapper.locator( 'a:not(.zmshbt-profile-link)' )
-			).toHaveCount( cell.links );
-			await expect(
-				wrapper.locator( 'a.facebook:not(.zmshbt-profile-link)' )
-			).toHaveCSS(
-				'background-image',
-				/url\(.+\)/
-			);
+			).toHaveCount( networks.split( ',' ).length );
+			// Each link has a picture, and the site has the file.
+			expect( await wrapper.locator( 'a' ).evaluateAll( ( links ) => Promise.all( links.map( ( link ) => new Promise( ( done ) => {
+				const picture = new window.Image();
+				picture.onload = () => done( '' );
+				picture.onerror = () => done( link.className );
+				picture.src = window.getComputedStyle( link ).backgroundImage.replace( /^url\("(.+)"\)$/, '$1' );
+			} ) ) ).then( ( missing ) => missing.filter( Boolean ) ) ), cell.id ).toEqual( [] );
 		}
 
 		if ( testInfo.project.name.endsWith( 'mobile-viewport' ) ) {
@@ -314,21 +315,21 @@ test( 'the page ends above the phone bar of every pack, look and size', async ( 
 		const room = () => [ getComputedStyle( document.body ).paddingBottom, getComputedStyle( document.documentElement ).scrollPaddingBottom ].map( parseFloat );
 		for ( const name of classes ) {
 			// The last bar has every network that the plugin knows.
-			for ( const buttons of [ [ 1 ], [ 6 ], [ 7 ], [ 8 ], [ 12 ], [ 13 ], [ 18 ], [ 5, 6 ], [ 7, 4 ], [ 15, 5 ], [ 15, 9 ], [ 15, 14 ], [ 15, 18 ] ] ) {
+			for ( const buttons of [ [ 1 ], [ 6 ], [ 7 ], [ 8 ], [ 12 ], [ 13 ], [ 18 ], [ 5, 6 ], [ 7, 4 ], [ 15, 5 ], [ 15, 9 ], [ 15, 14 ], [ 15, 18 ], [ 21, 14 ], [ 21, 18 ], [ 21, 22 ] ] ) {
 				const number = buttons.length + buttons.reduce( ( sum, part ) => sum + part ) - 1;
 				window.fill( left, name, ...buttons );
 				const { height } = left.getBoundingClientRect();
 				const alone = room();
 				// Seven buttons have a line of their own on a wider phone, unless they are wide.
 				const isOneLine = number < 8 && window.innerWidth >= 394 && ! /prajin|large/.test( name );
-				if ( ! ( Math.min( ...alone ) >= height && Math.max( ...alone ) < height + ( isOneLine ? 20 : most * ( number > 18 ? 2 : 1 ) ) ) ) {
+				if ( ! ( Math.min( ...alone ) >= height && Math.max( ...alone ) < height + ( isOneLine ? 20 : most * Math.ceil( number / 18 ) ) ) ) {
 					found.push( `${ name }, ${ buttons } buttons: ${ height } and ${ alone }` );
 				}
 				if ( name.includes( 'hssb-appearance' ) ) {
 					continue; // Which bars count has nothing to do with the look.
 				}
 				const otherShape = name.includes( 'square' ) ? name.replace( 'square', 'circle' ) : name.replace( 'circle', 'square' );
-				window.fill( right, otherShape.replace( 'left', 'right' ), ...( number > 7 ? [ 7 ] : [ 15, 18 ] ) );
+				window.fill( right, otherShape.replace( 'left', 'right' ), ...( number > 7 ? [ 7 ] : [ 21, 22 ] ) );
 				if ( `${ room() }` !== `${ alone }` ) {
 					found.push( `${ name }, ${ buttons } buttons: ${ alone }, but ${ room() } with a hidden bar` );
 				}
@@ -382,6 +383,15 @@ test( 'the page ends above the phone bar of every pack, look and size', async ( 
 	expect( await distances( [ plain, small, large, `${ plain } hssb-appearance--framed` ] ) ).toEqual( [ '12 18 18 12', '12 18 18 12', '12 18 18 12', '12 8 8 12' ] );
 	await page.setViewportSize( { width: 320, height: 700 } );
 	expect( await distances( [ plain, small ] ) ).toEqual( [ '12 18 18 12', '12 18 18 12' ] );
+	// The room beside a scrollbar is not the width of the window.
+	await page.setViewportSize( { width: 394, height: 700 } );
+	await page.locator( 'section' ).evaluate( ( all ) => {
+		all.style.cssText = 'width:calc(100vw - 17px);transform:translate(0)';
+	} );
+	expect( await distances( [ bars.find( ( name ) => /bootstrap-solid square hssb-size--small/.test( name ) ) ] ) ).toEqual( [ '12 18 18 12' ] );
+	await page.locator( 'section' ).evaluate( ( all ) => {
+		all.style.cssText = '';
+	} );
 
 	// A link that gets the focus, and the end of the page, stand above the bar.
 	for ( const name of [ bars[ 0 ], `${ bars[ 0 ] } hssb-size--large` ] ) {

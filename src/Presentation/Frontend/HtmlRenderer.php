@@ -69,9 +69,13 @@ final class HtmlRenderer {
 				$output .= $this->copyLink( $button, $result, $visibleLabel );
 				continue;
 			}
-			$isMail = 'mail' === $button->network()->id();
-			$label = $isMail
-				? __( 'Share by email', 'html-social-share-buttons' )
+			if ( $button->network()->isPrintAction() ) {
+				$output .= $this->printLink( $button, $result, $visibleLabel );
+				continue;
+			}
+			$opensApp = $button->network()->opensApp();
+			$label = $opensApp
+				? $this->appLabel( $button->network() )
 				: $this->newTabName(
 					sprintf(
 						/* translators: %s is the social network name. */
@@ -81,7 +85,7 @@ final class HtmlRenderer {
 					$request,
 					$request->openInPopup()
 				);
-			$target = $isMail ? "' href='" : "' target='_blank' href='";
+			$target = $opensApp ? "' href='" : "' target='_blank' href='";
 			$output .= "<a class='" .
 				esc_attr( $this->cssClass( $button->network() ) ) .
 				$target .
@@ -105,8 +109,9 @@ final class HtmlRenderer {
 				esc_attr( $this->cssClass( $network ) . ' zmshbt-profile-link' ) .
 				"' data-zmshbt-kind='profile'";
 			if ( 'mail' !== $networkId ) {
-				$output .= " target='_blank' rel='" .
-					esc_attr( implode( ' ', $result->relTokens() ) ) . "'";
+				// Mastodon marks the address of a site as verified when the site links back with rel="me".
+				$relTokens = array_merge( 'mastodon' === $networkId ? array( 'me' ) : array(), $result->relTokens() );
+				$output .= " target='_blank' rel='" . esc_attr( implode( ' ', $relTokens ) ) . "'";
 			}
 			$output .= " href='" . esc_url( $profileLink->url() ) . "' aria-label='" .
 				esc_attr(
@@ -132,6 +137,12 @@ final class HtmlRenderer {
 		$inTab = __( '%s (opens in a new tab)', 'html-social-share-buttons' );
 
 		return sprintf( $opensWindow ? $inWindow : $inTab, $name );
+	}
+
+	private function appLabel( Network $network ) {
+		return $network->isTextMessage()
+			? __( 'Share by text message', 'html-social-share-buttons' )
+			: __( 'Share by email', 'html-social-share-buttons' );
 	}
 
 	private function profileLabel( Network $network ) {
@@ -196,6 +207,22 @@ final class HtmlRenderer {
 			esc_attr( implode( ' ', $result->relTokens() ) ) .
 			"' aria-label='" .
 			esc_attr__( 'Copy link', 'html-social-share-buttons' ) .
+			"'>" . $visibleLabel . "</a>\n";
+	}
+
+	/**
+	 * A link to the page, so the button does something without JavaScript too. The script opens the
+	 * print dialog for a plain click.
+	 */
+	private function printLink( ResolvedButton $button, RenderResult $result, $visibleLabel = '' ) {
+		return "<a class='" .
+			esc_attr( $this->cssClass( $button->network() ) ) .
+			"' href='" .
+			$this->buttonUrl( $button ) .
+			"' data-hssb-print='1' rel='" .
+			esc_attr( implode( ' ', $result->relTokens() ) ) .
+			"' aria-label='" .
+			esc_attr__( 'Print this page', 'html-social-share-buttons' ) .
 			"'>" . $visibleLabel . "</a>\n";
 	}
 

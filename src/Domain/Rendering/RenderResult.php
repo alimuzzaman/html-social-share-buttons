@@ -68,12 +68,12 @@ final class RenderResult {
 	}
 
 	/**
-	 * Whether a share link leaves the page. Email and the action buttons do not.
+	 * Whether a share link leaves the page. Email, a text message and the action buttons do not.
 	 */
 	public function hasExternalShareLink() {
 		foreach ( $this->buttons as $button ) {
 			$network = $button->network();
-			if ( 'mail' !== $network->id() && ! $network->isCopyAction() && ! $network->isNativeAction() ) {
+			if ( ! $network->opensApp() && ! $network->isPageAction() ) {
 				return true;
 			}
 		}

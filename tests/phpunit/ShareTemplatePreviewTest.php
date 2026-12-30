@@ -19,6 +19,7 @@ final class ShareTemplatePreviewTest extends WP_UnitTestCase {
 			$result = $preview->preview( $network->id(), '' );
 			$this->assertTrue( $result['uses_default'] );
 			$this->assertSame( html_entity_decode( esc_url( $url ), ENT_QUOTES, 'UTF-8' ), $result['resolved_url'], $network->id() );
+			$this->assertSame( array(), array_diff( array_column( $result['diagnostics'], 'severity' ), array( 'info' ) ), $network->id() );
 		}
 	}
 
@@ -26,6 +27,7 @@ final class ShareTemplatePreviewTest extends WP_UnitTestCase {
 		$preview = new ShareTemplatePreview( ( new BuiltInNetworkProvider() )->createRegistry() );
 		$cases = array(
 			'https://example.com/?q=%%typo%%' => 'unknown_token',
+			'https://example.com/?q=%%title%%%20%%typo%%%20%%permalink%%' => 'unknown_token',
 			'https://example.com/?q=%25%25title%25%25' => 'encoded_token',
 			'https://user:pass@example.com/' => 'credentials',
 			'//example.com/' => 'relative_url',

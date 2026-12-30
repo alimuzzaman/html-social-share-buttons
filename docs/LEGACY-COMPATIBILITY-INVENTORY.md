@@ -183,8 +183,8 @@ Frontend DOM/API identifiers that must remain covered include:
 
 | New hook | Legacy bridge |
 |---|---|
-| `hssb/networks` | no direct old equivalent; since 4.0.0 the registry also holds networks that are only profile links, and `has()`, `get()`, `all()` and `ids()` leave them out, so an add-on can register `instagram` or another of these IDs as a share network as before |
-| `hssb/icon_sets` | adapt registrations from `zm_sh_add_iconset`; since 4.0.0 `IconSet` takes an optional eighth argument with the icons of the networks that are only profile links |
+| `hssb/networks` | no direct old equivalent; since 4.0.0 the registry also holds networks that are only profile links, and `has()`, `get()`, `all()` and `ids()` leave them out, so an add-on can register `instagram` or another of these IDs as a share network as before; the networks that this plugin got in 3.7.0 and later (LINE, Microsoft Teams, Tumblr, Flipboard, Hacker News, XING, Print and Text message) give way to the one that an add-on registers with the same ID |
+| `hssb/icon_sets` | adapt registrations from `zm_sh_add_iconset`; since 4.0.0 `IconSet` takes an optional eighth argument with the icons of the networks that are only profile links; since 4.1.0 the address and the class of an old icon set also win for a network that this plugin got in 3.7.0 or later |
 | `hssb/share_templates` | bridge through `zm_sh_share_templates` |
 | `hssb/share_template` | bridge through `zm_sh_share_template` |
 | `hssb/share_title` | bridge through `zm_sh_title` |

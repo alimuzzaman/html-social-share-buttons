@@ -6,21 +6,27 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Definition\BuiltInNetworkProvider;
 
 $expected = array(
-	'facebook'  => 'https://www.facebook.com/sharer/sharer.php?u=%%permalink%%',
-	'x'         => 'https://x.com/intent/tweet?url=%%permalink%%&text=%%title%%',
-	'linkedin'  => 'https://www.linkedin.com/sharing/share-offsite/?url=%%permalink%%',
-	'pinterest' => 'https://www.pinterest.com/pin/create/button/?url=%%permalink%%&media=%%imageurl%%&description=%%title%%',
-	'telegram'  => 'https://t.me/share/url?url=%%permalink%%&text=%%title%%',
-	'bluesky'   => 'https://bsky.app/intent/compose?text=%%title%%%0A%%permalink%%',
-	'whatsapp'  => 'https://wa.me/?text=%%title%%%20%%permalink%%',
-	'reddit'    => 'https://www.reddit.com/submit?url=%%permalink%%&title=%%title%%',
-	'threads'   => 'https://www.threads.com/intent/post?url=%%permalink%%&text=%%title%%',
-	'mastodon'  => 'https://share.joinmastodon.org/?text=%%title%%%20%%permalink%%',
-	'line'      => 'https://social-plugins.line.me/lineit/share?url=%%permalink%%&text=%%title%%',
-	'teams'     => 'https://teams.microsoft.com/share?href=%%permalink%%&msgText=%%title%%',
-	'copy'      => '%%permalink%%',
-	'native'    => '%%permalink%%',
-	'mail'      => 'mailto:?subject=%%title%%&body=%%permalink%%',
+	'facebook'   => 'https://www.facebook.com/sharer/sharer.php?u=%%permalink%%',
+	'x'          => 'https://x.com/intent/tweet?url=%%permalink%%&text=%%title%%',
+	'linkedin'   => 'https://www.linkedin.com/sharing/share-offsite/?url=%%permalink%%',
+	'pinterest'  => 'https://www.pinterest.com/pin/create/button/?url=%%permalink%%&media=%%imageurl%%&description=%%title%%',
+	'telegram'   => 'https://t.me/share/url?url=%%permalink%%&text=%%title%%',
+	'bluesky'    => 'https://bsky.app/intent/compose?text=%%title%%%0A%%permalink%%',
+	'whatsapp'   => 'https://wa.me/?text=%%title%%%20%%permalink%%',
+	'reddit'     => 'https://www.reddit.com/submit?url=%%permalink%%&title=%%title%%',
+	'threads'    => 'https://www.threads.com/intent/post?url=%%permalink%%&text=%%title%%',
+	'mastodon'   => 'https://share.joinmastodon.org/?text=%%title%%%20%%permalink%%',
+	'line'       => 'https://social-plugins.line.me/lineit/share?url=%%permalink%%&text=%%title%%',
+	'teams'      => 'https://teams.microsoft.com/share?href=%%permalink%%&msgText=%%title%%',
+	'tumblr'     => 'https://www.tumblr.com/widgets/share/tool?posttype=link&canonicalUrl=%%permalink%%&title=%%title%%&content=%%permalink%%',
+	'flipboard'  => 'https://share.flipboard.com/bookmarklet/popout?v=2&title=%%title%%&url=%%permalink%%',
+	'hackernews' => 'https://news.ycombinator.com/submitlink?u=%%permalink%%&t=%%title%%',
+	'xing'       => 'https://www.xing.com/social/share/spi?url=%%permalink%%',
+	'copy'       => '%%permalink%%',
+	'print'      => '%%permalink%%',
+	'native'     => '%%permalink%%',
+	'mail'       => 'mailto:?subject=%%title%%&body=%%permalink%%',
+	'sms'        => 'sms:?&body=%%title%%%20%%permalink%%',
 );
 
 $templates = array();
@@ -56,7 +62,7 @@ foreach ( glob( __DIR__ . '/../resources/iconsets/*.php' ) as $manifest ) {
 		fwrite( STDERR, sprintf( "New platform IDs are missing from %s.\n", $manifest ) );
 		exit( 1 );
 	}
-	if ( array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'copy', 'native', 'mail' ) !== array_keys( $definition['icons'] ) ) {
+	if ( array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'tumblr', 'flipboard', 'hackernews', 'xing', 'copy', 'print', 'native', 'mail', 'sms' ) !== array_keys( $definition['icons'] ) ) {
 		fwrite( STDERR, sprintf( "Icon manifest network order changed in %s.\n", $manifest ) );
 		exit( 1 );
 	}
@@ -72,7 +78,7 @@ $icon_asset_directories = array(
 	'iconset/prajin/circle',
 );
 
-$icon_asset_platforms = array( 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'copy' );
+$icon_asset_platforms = array( 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'tumblr', 'flipboard', 'hackernews', 'xing', 'copy', 'print', 'sms' );
 
 foreach ( $icon_asset_directories as $directory ) {
 	foreach ( $icon_asset_platforms as $platform ) {

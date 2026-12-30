@@ -254,7 +254,7 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 		$plugin = LegacyApi::plugin();
 		$share = $plugin->networks()->ids();
 		$links = array_keys( self::LINKS );
-		$profile = array_merge( array_diff( $share, array( 'copy', 'native', 'mail' ) ), $links, array( 'mail' ) );
+		$profile = array_merge( array_diff( $share, array( 'copy', 'print', 'native', 'mail', 'sms' ) ), $links, array( 'mail' ) );
 
 		set_current_screen( 'settings_page_zm_shbt_opt' );
 		$plugin->admin()->enqueueAssets( 'settings_page_zm_shbt_opt' );
@@ -521,7 +521,7 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 			'rss'       => 'RSS',
 			'myspace'   => 'Myspace',
 		);
-		$known = array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams' );
+		$known = array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'tumblr', 'flipboard', 'hackernews', 'xing' );
 		$this->assertAddressFields( array_diff_key( $this->namesOf( $known ), $names ) + array_slice( $names, 0, 3 ) + array( 'mail' => 'Email' ) + $names, $plugin );
 
 		$links = array(
@@ -590,7 +590,7 @@ final class Release400FeaturesTest extends WP_Ajax_UnitTestCase {
 		$fields = array_keys( $plugin->networks()->forProfileLinks() );
 		$this->assertSame( array( 'mail', 'myspace' ), array_slice( $fields, -2 ) );
 		$this->assertContains( 'x', $fields );
-		$this->assertAddressFields( $this->namesOf( array_slice( $fields, 0, 12 ) ) + array_combine( array_keys( self::LINKS ), array( 'Instagram', 'YouTube', 'TikTok', 'GitHub', 'RSS' ) ) + array( 'mail' => 'Email', 'myspace' => 'Myspace' ), $plugin );
+		$this->assertAddressFields( $this->namesOf( array_slice( $fields, 0, 16 ) ) + array_combine( array_keys( self::LINKS ), array( 'Instagram', 'YouTube', 'TikTok', 'GitHub', 'RSS' ) ) + array( 'mail' => 'Email', 'myspace' => 'Myspace' ), $plugin );
 
 		// The old set has no icon for X, so the link shows with the sets of this plugin only.
 		$links = array( 'x' => 'https://x.com/example', 'myspace' => 'https://myspace.com/example' );

@@ -5,15 +5,15 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 4.0.5 brings share quotes and rows of profile links to the classic editor, Elementor
-and WPBakery. Until now they were blocks only. A share quote also has the look and the width
-that a block theme gives to quotes.
+Version 4.1.0 adds share buttons for Tumblr, Flipboard, Hacker News and XING, a Text message
+button and a Print button. All are off until someone chooses them. The link to a Mastodon
+profile now has `rel="me"`, so Mastodon can show the site as verified.
 
 ## Features
 
 - Facebook, X, LinkedIn, Pinterest, Telegram, Bluesky, WhatsApp, Reddit, Threads,
-  Mastodon, LINE, Microsoft Teams, and email share actions, plus optional Copy link and Native share
-  buttons.
+  Mastodon, LINE, Microsoft Teams, Tumblr, Flipboard, Hacker News, XING, email, and text
+  message share actions, plus optional Copy link, Print, and Native share buttons.
 - Optional social preview tags from the share title, text and image of a post, from the
   name and description of a category, tag or post type, and from the name of an author.
   They stay off while an SEO plugin or Jetpack prints its own.
@@ -29,7 +29,7 @@ that a block theme gives to quotes.
   contacting sharing services.
 - Separate profile and contact links with placement-level inherit or suppress
   controls. They cover the share networks, Instagram, YouTube, TikTok, GitHub, an RSS
-  feed and email.
+  feed and email. The link to a Mastodon profile has `rel="me"`.
 - Audience controls independently show or hide every share-button surface for
   the content author, other logged-in users, and logged-out visitors. Existing
   installations default all three audiences to visible.
@@ -117,9 +117,11 @@ A share quote and a row of profile links have shortcodes of their own:
   `labels`. Without `iconset` they follow the settings.
 
 Share actions use the current page by default. Profile links are separate
-destinations. Public output uses server-rendered HTML and CSS without frontend
-plugin JavaScript. Legacy Google Social Analytics is retired. Sharing uses
-WordPress canonical URLs, including any configured port.
+destinations. Public output is server-rendered HTML and CSS, and by default it
+loads no script of the plugin. The buttons Copy link, Print and Native share, the
+small share window and the option to share the browser URL each load a small local
+script, only on pages that need it. Legacy Google Social Analytics is retired.
+Sharing uses WordPress canonical URLs, including any configured port.
 
 Fresh installations do not offer the historical Default pack in normal icon
 style selectors. Existing settings, blocks, widgets, shortcodes, and builder

@@ -40,17 +40,45 @@ export function attachSettingsRenderer(App, dependencies) {
 		text: text
 	});
 
+	/* The buttons that work on the page itself. Each needs a script, and none has a share template. */
+	var pageActions = {
+		copy: {
+			feature: 'copy_link',
+			description: text('copyLinkDescription', 'Copy the shared page link to the clipboard.'),
+			badge: text('copyLinkBadgeHelp', 'Loads a small script on pages that show the Copy link button. Without JavaScript the button is a plain link to the page.'),
+			help: text('copyLinkHelp', 'Copies the same URL the other buttons share. It has no share template.')
+		},
+		print: {
+			feature: 'print_page',
+			description: text('printPageDescription', 'Open the print dialog of the browser.'),
+			badge: text('printPageBadgeHelp', 'Loads a small script on pages that show the Print button. Without JavaScript the button is a plain link to the page.'),
+			help: text('printPageHelp', 'Prints the page in front of the visitor, without the buttons. It has no share template.')
+		},
+		native: {
+			feature: 'native_share',
+			description: text('nativeShareDescription', 'Open the device sharing menu, with a Copy link fallback.'),
+			badge: text('nativeShareBadgeHelp', 'Loads a local script only where Native share is shown. Unsupported browsers use Copy link.'),
+			help: text('nativeShareHelp', 'Shares the resolved page URL. Without JavaScript a page link is available. It has no share template.')
+		}
+	};
+
 	/* What the badge beside a network says when its button needs a script on the page. */
-	function scriptOf(networkId) {
-		var features = data.frontend_features || {};
-		var isNative = networkId === 'native';
-		var feature = (isNative ? features.native_share : networkId === 'copy' && features.copy_link) || {};
+	function scriptOf(icon) {
+		var action = pageActions[icon.kind];
+		var feature = (action && (data.frontend_features || {})[action.feature]) || {};
 		return feature.requires_frontend_js ? {
 			label: text('frontendJsBadge', 'Adds frontend JavaScript'),
-			description: isNative ? text('nativeShareBadgeHelp', 'Loads a local script only where Native share is shown. Unsupported browsers use Copy link.') : text('copyLinkBadgeHelp', 'Loads a small script on pages that show the Copy link button. Without JavaScript the button is a plain link to the page.'),
-			id: feature.id || (isNative ? 'native_share' : 'copy_link'),
-			setting: feature.setting || ('icons.' + networkId)
+			description: action.badge,
+			id: feature.id || action.feature,
+			setting: feature.setting || ('icons.' + icon.id)
 		} : null;
+	}
+
+	function shareDescription(icon) {
+		if (icon.kind === 'message') {
+			return text('shareByTextMessage', 'Share the current page by text message. Phones have an app for it, many computers do not.');
+		}
+		return icon.id === 'mail' ? text('shareByEmail', 'Share the current page by email.') : format(text('shareOnNetwork', 'Share the current page on %s.'), [icon.name]);
 	}
 
 	/* The panel of a network that is off here stays open while a placement with a list of its own shows it. */
@@ -188,7 +216,7 @@ export function attachSettingsRenderer(App, dependencies) {
 				networks: ((currentIconset && currentIconset.icons) || []).filter(function (icon) {
 					return icon.id !== 'twitter';
 				}).map(function (icon) {
-					return { id: icon.id, name: icon.name, icon: getIconPreview(icon, shape), script: scriptOf(icon.id) };
+					return { id: icon.id, name: icon.name, icon: getIconPreview(icon, shape), script: scriptOf(icon) };
 				}),
 				list: options.placement_icons[id],
 				followed: choice.followed,
@@ -519,8 +547,8 @@ export function attachSettingsRenderer(App, dependencies) {
 						return e('div', { key: 'network-column-' + columnIndex, className: 'zm_network_column' }, column.map(function (icon) {
 					var enabled = toBoolean(options.icons[icon.id]);
 					var keepOpen = placementNetworks.indexOf(icon.id) !== -1;
-					if (icon.id === 'copy' || icon.id === 'native') {
-						return self.renderCopyLinkPanel(icon, enabled, keepOpen, networkPreviewType);
+					if (pageActions[icon.kind]) {
+						return self.renderPageActionPanel(icon, enabled, keepOpen, networkPreviewType);
 					}
 					var template = hasOwn(self.state.shareTemplateOverrides, icon.id) ? self.state.shareTemplateOverrides[icon.id] : '';
 					var defaultTemplate = data.share_template_defaults && data.share_template_defaults[icon.id] ? data.share_template_defaults[icon.id] : (options.share_templates[icon.id] || '');
@@ -540,7 +568,7 @@ export function attachSettingsRenderer(App, dependencies) {
 							alt: ''
 						}) : icon.name.substring(0, 1)),
 						title: icon.name,
-						description: networkDescription(icon.id === 'mail' ? text('shareByEmail', 'Share the current page by email.') : format(text('shareOnNetwork', 'Share the current page on %s.'), [icon.name]), enabled, keepOpen),
+						description: networkDescription(shareDescription(icon), enabled, keepOpen),
 						label: enabled ? text('enabled', 'Enabled') : text('disabled', 'Disabled'),
 						name: 'zm_shbt_fld[icons][' + icon.id + ']',
 							checked: enabled,
@@ -966,7 +994,7 @@ export function attachSettingsRenderer(App, dependencies) {
 		}
 	};
 
-	App.prototype.renderCopyLinkPanel = function (icon, enabled, keepOpen, networkPreviewType) {
+	App.prototype.renderPageActionPanel = function (icon, enabled, keepOpen, networkPreviewType) {
 		var self = this;
 		var preview = getIconPreview(icon, networkPreviewType);
 		return e(ExpandableTogglePanel, {
@@ -980,17 +1008,17 @@ export function attachSettingsRenderer(App, dependencies) {
 				alt: ''
 			}) : icon.name.substring(0, 1)),
 			title: icon.name,
-			description: networkDescription(icon.id === 'native' ? text('nativeShareDescription', 'Open the device sharing menu, with a Copy link fallback.') : text('copyLinkDescription', 'Copy the shared page link to the clipboard.'), enabled, keepOpen),
+			description: networkDescription(pageActions[icon.kind].description, enabled, keepOpen),
 			label: enabled ? text('enabled', 'Enabled') : text('disabled', 'Disabled'),
 			name: 'zm_shbt_fld[icons][' + icon.id + ']',
 			checked: enabled,
 			keepOpen: keepOpen,
-			frontendJsFeature: scriptOf(icon.id),
+			frontendJsFeature: scriptOf(icon),
 			onChange: function (value) {
 				self.update('icon_' + icon.id, value);
 			}
 		}, [
-			e('p', { key: 'help', className: 'components-base-control__help' }, icon.id === 'native' ? text('nativeShareHelp', 'Shares the resolved page URL. Without JavaScript a page link is available. It has no share template.') : text('copyLinkHelp', 'Copies the same URL the other buttons share. It has no share template.'))
+			e('p', { key: 'help', className: 'components-base-control__help' }, pageActions[icon.kind].help)
 		]);
 	};
 }

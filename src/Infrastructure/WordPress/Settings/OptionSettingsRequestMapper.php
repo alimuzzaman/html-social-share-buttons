@@ -32,9 +32,15 @@ final class OptionSettingsRequestMapper {
 		'mastodon',
 		'line',
 		'teams',
+		'tumblr',
+		'flipboard',
+		'hackernews',
+		'xing',
 		'copy',
+		'print',
 		'native',
 		'mail',
+		'sms',
 	);
 	/** Only `profile_links` can hold these. They have no share button. */
 	private $coreProfileOnlyKeys = array(

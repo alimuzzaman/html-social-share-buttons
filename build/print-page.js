@@ -1,0 +1,1 @@
+(()=>{"use strict";window.addEventListener("click",function(t){!function(t){for(;t&&t!==document;){if(t.getAttribute&&"1"===t.getAttribute("data-hssb-print"))return t;t=t.parentNode}return null}(t.target)||t.defaultPrevented||0!==t.button||t.metaKey||t.ctrlKey||t.shiftKey||t.altKey||"function"==typeof window.print&&(t.preventDefault(),window.print())})})();

@@ -19,7 +19,8 @@ import { networks } from '../shared/networks';
 	const localized = editorData( 'hssbShareQuoteBlock' );
 	// Only networks that accept text can carry the quote.
 	const availableNetworks = networks( __ ).filter(
-		( network ) => ! [ 'facebook', 'linkedin', 'copy' ].includes( network.id )
+		( network ) =>
+			! [ 'facebook', 'linkedin', 'xing', 'copy', 'print' ].includes( network.id )
 	);
 	const supportsBlockApiV3 =
 		localized.apiVersion === 3 &&

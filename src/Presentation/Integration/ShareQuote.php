@@ -11,7 +11,7 @@ final class ShareQuote extends ButtonRow {
 	const CSS_CLASS = 'hssb-quote';
 	const DEFAULT_NETWORKS = array( 'x', 'bluesky', 'threads', 'whatsapp' );
 	/* These share the address of a page and no text with it. */
-	const NETWORKS_WITHOUT_TEXT = array( 'facebook', 'linkedin', 'copy' );
+	const NETWORKS_WITHOUT_TEXT = array( 'facebook', 'linkedin', 'xing', 'copy', 'print' );
 	/* A page shows these codes as brackets, and WordPress finds no shortcode in them. */
 	const BRACKET_CODES = array(
 		'[' => '&#091;',
