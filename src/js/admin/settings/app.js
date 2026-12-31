@@ -68,6 +68,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		use_port: 0,
 		nofollow: 0,
 		use_browser_url: 0,
+		campaign_name: '',
 		post_types: [],
 		mobile_floating_style: 'inline',
 		floating_position: 'upper',
@@ -319,6 +320,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'button_alignment':
 				case 'mobile_floating_style':
 				case 'floating_position':
+				case 'campaign_name':
 					nextOptions[path] = value;
 					break;
 				case 'post_types':

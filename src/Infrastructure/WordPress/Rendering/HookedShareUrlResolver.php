@@ -6,6 +6,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Application\Rendering\ResolveShareUrl;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Rendering\ShareUrlResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\Network;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ShareContext;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\CampaignTags;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\ExtensionHooks;
 
 /**
@@ -27,10 +28,11 @@ final class HookedShareUrlResolver implements ShareUrlResolver {
 		Network $network,
 		ShareContext $context,
 		$templateOverride = '',
-		$permalinkOverride = ''
+		$permalinkOverride = '',
+		$campaignName = ''
 	) {
 		$template = $this->selectedTemplate( $network, $templateOverride );
-		$url = $this->resolver->resolve( $network, $context, $template, $permalinkOverride );
+		$url = $this->resolver->resolve( $network, $context, $template, $permalinkOverride, $campaignName );
 
 		return $this->extensions->shareUrl( $url );
 	}
@@ -44,18 +46,19 @@ final class HookedShareUrlResolver implements ShareUrlResolver {
 		Network $network,
 		ShareContext $context,
 		$templateOverride = '',
-		$permalinkOverride = ''
+		$permalinkOverride = '',
+		$campaignName = ''
 	) {
 		$template = $this->selectedTemplate( $network, $templateOverride );
 		$hasExternalShareUrlFilters = $this->hasExternalShareUrlFilters();
-		$url = $this->resolver->resolve( $network, $context, $template, $permalinkOverride );
+		$url = $this->resolver->resolve( $network, $context, $template, $permalinkOverride, $campaignName );
 		$url = $this->extensions->shareUrl( $url );
 
 		return array(
 			'url'        => $url,
 			'descriptor' => $hasExternalShareUrlFilters
 				? array()
-				: $this->descriptorFor( $network, $template, $context ),
+				: $this->descriptorFor( $network, $template, $context, $campaignName ),
 		);
 	}
 
@@ -64,14 +67,14 @@ final class HookedShareUrlResolver implements ShareUrlResolver {
 	 * The per-network template hook is applied once here, while the final URL
 	 * hook causes a safe server-only fallback because it receives a full URL.
 	 */
-	public function browserUrlDescriptor( Network $network, ShareContext $context, $templateOverride = '' ) {
+	public function browserUrlDescriptor( Network $network, ShareContext $context, $templateOverride = '', $campaignName = '' ) {
 		if ( $this->hasExternalShareUrlFilters() ) {
 			return array();
 		}
 
 		$template = $this->selectedTemplate( $network, $templateOverride );
 
-		return $this->descriptorFor( $network, $template, $context );
+		return $this->descriptorFor( $network, $template, $context, $campaignName );
 	}
 
 	private function selectedTemplate( Network $network, $templateOverride ) {
@@ -90,10 +93,13 @@ final class HookedShareUrlResolver implements ShareUrlResolver {
 		return $template;
 	}
 
-	private function descriptorFor( Network $network, $template, ShareContext $context ) {
-		return ( $network->isCopyAction() || $network->isNativeAction() )
+	private function descriptorFor( Network $network, $template, ShareContext $context, $campaignName ) {
+		$descriptor = ( $network->isCopyAction() || $network->isNativeAction() )
 			? ResolveShareUrl::copyDescriptor()
 			: $this->descriptorFromTemplate( $template, $context );
+		$tags = $descriptor ? CampaignTags::forNetwork( $network, $campaignName, $template ) : null;
+
+		return null === $tags ? $descriptor : $descriptor + array( 'tags' => $tags );
 	}
 
 	private function descriptorFromTemplate( $template, ShareContext $context ) {

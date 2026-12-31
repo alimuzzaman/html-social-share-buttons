@@ -76,6 +76,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 			'hide_on_customer_pages'   => true,
 			'use_betterlinks'          => true,
 			'use_browser_url'          => true,
+			'campaign_name'            => 'Müsli & 50 % off',
 			'nofollow'                 => true,
 			'open_in_popup'            => true,
 			'social_preview_tags'      => true,
@@ -105,7 +106,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 
 	public function testAFileFromAnOlderVersionSetsNewerChoicesToTheirDefaults(): void {
 		$this->_setRole( 'administrator' );
-		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_alignment' => 'right', 'product_summary' => true, 'hide_on_customer_pages' => true ) );
+		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_alignment' => 'right', 'product_summary' => true, 'hide_on_customer_pages' => true, 'campaign_name' => 'New' ) );
 		$_POST = wp_slash(
 			array(
 				'nonce' => wp_create_nonce( 'zm_sh_admin' ),
@@ -121,6 +122,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		$this->assertArrayNotHasKey( 'button_alignment', $stored );
 		$this->assertArrayNotHasKey( 'product_summary', $stored );
 		$this->assertArrayNotHasKey( 'hide_on_customer_pages', $stored );
+		$this->assertArrayNotHasKey( 'campaign_name', $stored );
 	}
 
 	public function testImportRejectsOtherFilesAndKeepsSettings(): void {

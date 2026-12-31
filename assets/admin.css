@@ -777,6 +777,11 @@
 	gap: 10px 14px;
 }
 
+.zm_campaign_name {
+	grid-column: 1 / -1;
+	margin-bottom: 12px;
+}
+
 .zm_network_columns {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));

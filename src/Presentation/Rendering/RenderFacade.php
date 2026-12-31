@@ -149,6 +149,10 @@ final class RenderFacade {
 		$shortUrl = $this->shortLinks && null === $context && ! $pageLevelBrowserUrl && $this->usesCurrentPostPermalink( $explicitUrl )
 			? $this->shortLinks->shortUrl( $this->contexts->permalink( $contextPostId ), $contextPostId )
 			: '';
+		// An address that the site owner wrote and a short link stay as they are.
+		$options['campaign_name'] = $settings && null === $context && '' === $shortUrl && $this->usesCurrentPostPermalink( $explicitUrl )
+			? $settings->campaignName()
+			: '';
 		$options = $this->normalizeOptions( $options, $contextPostId );
 		if ( '' !== $shortUrl ) {
 			$options['url'] = $shortUrl;

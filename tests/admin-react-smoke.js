@@ -354,7 +354,7 @@ if (appInstance.state.options.button_appearance !== 'framed') {
 [
 	[ 'button_size', 'large' ], [ 'button_color', 'mono' ], [ 'button_alignment', 'center' ], [ 'show_labels', true ],
 	[ 'mobile_floating_style', 'hidden' ], [ 'floating_position', 'bottom' ], [ 'floating_singular_only', true ],
-	[ 'product_summary', true ], [ 'hide_on_customer_pages', true ],
+	[ 'product_summary', true ], [ 'hide_on_customer_pages', true ], [ 'campaign_name', 'Share buttons' ],
 ].forEach(([key, value]) => {
 	nodes.find((node) => node.props && node.props.name === `zm_shbt_fld[${key}]`).props.onChange(value);
 	if (appInstance.state.options[key] !== value) {

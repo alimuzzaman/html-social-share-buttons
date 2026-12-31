@@ -36,6 +36,7 @@ final class Settings {
 	private $floatingSingularOnly;
 	private $productSummary;
 	private $hideOnCustomerPages;
+	private $campaignName;
 
 	public function __construct(
 		$title,
@@ -68,7 +69,8 @@ final class Settings {
 		$floatingPosition = FloatingStyle::POSITION_DEFAULT,
 		$floatingSingularOnly = false,
 		$productSummary = false,
-		$hideOnCustomerPages = false
+		$hideOnCustomerPages = false,
+		$campaignName = ''
 	) {
 		$this->title             = (string) $title;
 		$this->iconSetId         = (string) $iconSetId;
@@ -101,6 +103,7 @@ final class Settings {
 		$this->floatingSingularOnly   = (bool) $floatingSingularOnly;
 		$this->productSummary         = (bool) $productSummary;
 		$this->hideOnCustomerPages    = (bool) $hideOnCustomerPages;
+		$this->campaignName           = CampaignTags::name( $campaignName );
 	}
 
 	public function title() {
@@ -258,6 +261,13 @@ final class Settings {
 	 */
 	public function hideOnCustomerPages() {
 		return $this->hideOnCustomerPages;
+	}
+
+	/**
+	 * The campaign that share links name to statistics tools. Empty means that links stay plain.
+	 */
+	public function campaignName() {
+		return $this->campaignName;
 	}
 
 	public function floatingModifiers() {

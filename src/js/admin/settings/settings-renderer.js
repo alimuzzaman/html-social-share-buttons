@@ -562,6 +562,20 @@ export function attachSettingsRenderer(App, dependencies) {
 								self.update('use_browser_url', value);
 							}
 						}),
+						e(TextControl, {
+							key: 'campaign-name',
+							id: 'campaign_name',
+							className: 'zm_campaign_name',
+							label: text('campaignName', 'Campaign name for shared links'),
+							name: 'zm_shbt_fld[campaign_name]',
+							value: options.campaign_name,
+							maxLength: 60,
+							help: text('campaignNameHelp', 'Type a name, such as Share buttons, to see in your statistics which button brought a visitor. Each share link then gets the tags utm_source (the network), utm_medium and utm_campaign (this name). They take the place of the utm_ tags and ad click IDs that a visitor arrived with. Copy link, Native share, BetterLinks short links and custom URLs get no tags. LinkedIn and Facebook can share your page without the tags. Leave the name empty to add nothing.'),
+							onChange: function (value) {
+								self.update('campaign_name', value);
+							},
+							__nextHasNoMarginBottom: true
+						}),
 						e(CheckboxInput, {
 							key: 'open-in-popup',
 							id: 'open_in_popup',

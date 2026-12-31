@@ -4,6 +4,7 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Application\Rendering;
 
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\Network;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ShareContext;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\CampaignTags;
 
 final class ResolveShareUrl implements ShareUrlResolver {
 	/**
@@ -22,7 +23,8 @@ final class ResolveShareUrl implements ShareUrlResolver {
 		Network $network,
 		ShareContext $context,
 		$templateOverride = '',
-		$permalinkOverride = ''
+		$permalinkOverride = '',
+		$campaignName = ''
 	) {
 		$template = is_string( $templateOverride ) && '' !== trim( $templateOverride )
 			? $templateOverride
@@ -30,6 +32,10 @@ final class ResolveShareUrl implements ShareUrlResolver {
 		$permalink = is_string( $permalinkOverride ) && '' !== $permalinkOverride
 			? $permalinkOverride
 			: $context->permalink();
+		$tags = CampaignTags::forNetwork( $network, $campaignName, $template );
+		if ( null !== $tags ) {
+			$permalink = CampaignTags::apply( $permalink, $tags );
+		}
 		if ( $network->isCopyAction() || $network->isNativeAction() ) {
 			return $permalink;
 		}

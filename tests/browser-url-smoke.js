@@ -102,6 +102,20 @@ const raw = run({
 }, 'https://site.example/article/?q=a%2Bb&x=1#part');
 assert.strictEqual(raw.link.value('href'), 'https://site.example/article/?q=a%2Bb&x=1#part');
 
+// The tags of a campaign name. PHPUnit reads the same cases for the links that the server prints.
+const campaign = JSON.parse(fs.readFileSync('tests/fixtures/campaign-tags.json', 'utf8'));
+Object.entries(campaign.addresses).forEach(([name, [address, expected]]) => {
+	const results = [[campaign.tags, expected.replace('TAGS', campaign.tags)], ['', expected.replace(/[?&]TAGS/, '')], [undefined, address]];
+	results.forEach(([tags, shared]) => {
+		const link = (encoding) => run({
+			'data-hssb-browser-descriptor': JSON.stringify({ permalink_slot: '%%permalink%%', template: encoding ? '%%permalink%%' : 'https://share.example/?u=%%permalink%%', encoding, tags }),
+			'data-hssb-server-href': 'https://fallback.example/',
+		}, address).link.value('href');
+		assert.strictEqual(link('raw'), shared, `${name}, tags: ${tags}`);
+		assert.strictEqual(link(), 'https://share.example/?u=' + encodeURIComponent(shared), `${name}, encoded`);
+	});
+});
+
 (function verifyButtonSkipAndScopedObserver() {
 	let observerCallback = null;
 	let queryCalls = 0;
