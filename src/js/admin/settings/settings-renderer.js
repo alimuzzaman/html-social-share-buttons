@@ -29,6 +29,7 @@ export function attachSettingsRenderer(App, dependencies) {
 	var SectionHeader = dependencies.settingsComponents.SectionHeader;
 	var PlacementInput = dependencies.settingsComponents.PlacementInput;
 	var CheckboxInput = dependencies.settingsComponents.CheckboxInput;
+	var ImageInput = dependencies.settingsComponents.ImageInput;
 	var text = dependencies.text;
 	function format(template, values) {
 		var nextIndex = 0;
@@ -643,6 +644,17 @@ export function attachSettingsRenderer(App, dependencies) {
 								: text('socialPreviewTagsHelp', 'Adds Open Graph and X card tags, so a shared link shows a title, text and image.'),
 							onChange: function (value) {
 								self.update('social_preview_tags', value);
+							}
+						}),
+						e(ImageInput, {
+							key: 'default-share-image',
+							id: 'default_share_image',
+							label: text('defaultShareImage', 'Default share image URL'),
+							name: 'zm_shbt_fld[default_share_image]',
+							value: options.default_share_image,
+							help: text('defaultShareImageHelp', 'For a page without a share image, a featured image and an image in its content. Social preview tags and the Pinterest button use it. A size of 1200 by 630 pixels fits most networks.'),
+							onChange: function (value) {
+								self.update('default_share_image', value);
 							}
 						}),
 						e(CheckboxInput, {

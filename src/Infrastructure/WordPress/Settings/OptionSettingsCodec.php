@@ -105,7 +105,8 @@ final class OptionSettingsCodec implements SettingsCodec {
 			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['floating_singular_only'] ) ? $stored['floating_singular_only'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['product_summary'] ) ? $stored['product_summary'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['hide_on_customer_pages'] ) ? $stored['hide_on_customer_pages'] : false ),
-			isset( $stored['campaign_name'] ) ? $stored['campaign_name'] : ''
+			isset( $stored['campaign_name'] ) ? $stored['campaign_name'] : '',
+			isset( $stored['default_share_image'] ) ? $stored['default_share_image'] : ''
 		);
 	}
 
@@ -176,6 +177,10 @@ final class OptionSettingsCodec implements SettingsCodec {
 		unset( $original['campaign_name'] );
 		if ( '' !== $settings->campaignName() ) {
 			$original['campaign_name'] = $settings->campaignName();
+		}
+		unset( $original['default_share_image'] );
+		if ( '' !== $settings->defaultShareImage() ) {
+			$original['default_share_image'] = $settings->defaultShareImage();
 		}
 		$style = $settings->buttonStyle();
 		unset( $original['button_size'], $original['button_color'], $original['button_alignment'] );

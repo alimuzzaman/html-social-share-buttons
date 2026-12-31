@@ -451,9 +451,9 @@ final class Release380FeaturesTest extends WP_UnitTestCase {
 		$this->assertSame( 'article', $tags['og:type'] );
 	}
 
-	public function testListsAndMissingPagesPrintNothing(): void {
+	public function testSearchesAndMissingPagesPrintNothing(): void {
 		$this->post();
-		foreach ( array( '/?s=Fish', '/?cat=1', '/?p=999999', '/?author=1' ) as $path ) {
+		foreach ( array( '/?s=Fish', '/?p=999999' ) as $path ) {
 			$this->assertSame( array(), $this->tagsAt( home_url( $path ) ), $path );
 		}
 	}

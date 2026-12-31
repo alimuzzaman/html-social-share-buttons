@@ -140,7 +140,10 @@ final class SettingsRequestSanitizer {
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['floating_singular_only'] ) ? $input['floating_singular_only'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['product_summary'] ) ? $input['product_summary'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['hide_on_customer_pages'] ) ? $input['hide_on_customer_pages'] : false ),
-			isset( $input['campaign_name'] ) ? $input['campaign_name'] : ''
+			isset( $input['campaign_name'] ) ? $input['campaign_name'] : '',
+			isset( $input['default_share_image'] ) && is_string( $input['default_share_image'] )
+				? esc_url_raw( trim( $input['default_share_image'] ), array( 'http', 'https' ) )
+				: ''
 		);
 	}
 

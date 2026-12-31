@@ -2,6 +2,7 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering;
 
+use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ShareContext;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\ExtensionHooks;
 
@@ -12,18 +13,22 @@ use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\Extens
 final class ShareContextFactory {
 	private $permalinks;
 	private $extensions;
+	private $settings;
 	private $contentImage;
 
 	/**
 	 * @param CurrentPostPermalink|null $permalinks Optional permalink adapter.
 	 * @param ExtensionHooks|null        $extensions Optional extension hooks.
+	 * @param SettingsRepository|null    $settings Optional settings, for the default share image.
 	 */
 	public function __construct(
 		$permalinks = null,
-		$extensions = null
+		$extensions = null,
+		$settings = null
 	) {
 		$this->permalinks = $permalinks ? $permalinks : new CurrentPostPermalink();
 		$this->extensions = $extensions ? $extensions : new ExtensionHooks();
+		$this->settings = $settings instanceof SettingsRepository ? $settings : null;
 		$this->contentImage = new ContentImage();
 	}
 
@@ -62,8 +67,25 @@ final class ShareContextFactory {
 			$this->pagePermalink(),
 			$this->extensions->shareTitle( '' !== $title ? $this->plainText( $title ) : $this->pageTitle() ),
 			$this->description( $postId ),
-			PostShareDetails::get( $postId, PostShareDetails::IMAGE )
+			$postId ? PostShareDetails::get( $postId, PostShareDetails::IMAGE ) : $this->defaultImage()
 		);
+	}
+
+	/**
+	 * The featured image of a post. The page of a picture in the media library shows that picture.
+	 * Themes can hide the image of a post with a password, so nothing names that one.
+	 *
+	 * @return int Attachment ID, or 0.
+	 */
+	public function imageId( $postId ) {
+		$post = get_post( $postId );
+		if ( ! $post || '' !== $post->post_password ) {
+			return 0;
+		}
+
+		return 'attachment' === $post->post_type && wp_attachment_is_image( $post )
+			? (int) $post->ID
+			: (int) get_post_thumbnail_id( $post );
 	}
 
 	/**
@@ -73,6 +95,13 @@ final class ShareContextFactory {
 	 */
 	public function contentImage( $postId ) {
 		return $this->contentImage->first( $postId );
+	}
+
+	/**
+	 * The address of the picture for a page that has none of its own, or ''.
+	 */
+	public function defaultImage() {
+		return $this->settings ? $this->settings->load()->defaultShareImage() : '';
 	}
 
 	private function description( $postId ) {
@@ -116,19 +145,19 @@ final class ShareContextFactory {
 
 	private function imageUrl( $postId ) {
 		if ( ! $postId ) {
-			return '';
+			return $this->defaultImage();
 		}
 		$custom = PostShareDetails::get( $postId, PostShareDetails::IMAGE );
 		if ( '' !== $custom ) {
 			return $custom;
 		}
-		$thumbnailId = get_post_thumbnail_id( $postId );
-		$imageUrl = $thumbnailId ? wp_get_attachment_url( $thumbnailId ) : '';
+		$imageId = $this->imageId( $postId );
+		$imageUrl = $imageId ? wp_get_attachment_url( $imageId ) : '';
 		if ( is_string( $imageUrl ) && '' !== $imageUrl ) {
 			return $imageUrl;
 		}
 		$contentImage = $this->contentImage( $postId );
 
-		return $contentImage ? $contentImage['url'] : '';
+		return $contentImage ? $contentImage['url'] : $this->defaultImage();
 	}
 }

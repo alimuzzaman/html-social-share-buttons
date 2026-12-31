@@ -6,6 +6,14 @@ use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Rendering\PostShareDetails;
 
 final class MetaboxController {
+	/**
+	 * Pages of the networks that show the preview of an address and read it again.
+	 */
+	const PREVIEW_TOOLS = array(
+		'Facebook Sharing Debugger' => 'https://developers.facebook.com/tools/debug/?q=',
+		'LinkedIn Post Inspector'   => 'https://www.linkedin.com/post-inspector/inspect/',
+	);
+
 	private $config;
 
 	public function __construct( PluginConfig $config ) {
@@ -20,6 +28,19 @@ final class MetaboxController {
 	public function registerPostHooks() {
 		add_action( 'add_meta_boxes', array( $this, 'addMetaBox' ) );
 		add_action( 'save_post', array( $this, 'save' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueueImageChooser' ) );
+	}
+
+	/**
+	 * The button that takes the share image from the media library. Without it, the address can be typed.
+	 */
+	public function enqueueImageChooser() {
+		if ( ! current_user_can( 'upload_files' ) || ! $this->supportsPostType( get_post_type() ) ) {
+			return;
+		}
+		// WordPress loads the window once. It needs the post to list and attach its uploads.
+		wp_enqueue_media( array( 'post' => get_post() ) );
+		wp_enqueue_script( $this->config->shareImageScriptHandle(), $this->config->shareImageScriptUrl(), array( 'media-views' ), $this->config->version(), true );
 	}
 
 	public function addMetaBox( $postType ) {
@@ -138,15 +159,36 @@ final class MetaboxController {
 			$post,
 			PostShareDetails::IMAGE,
 			__( 'Share image URL', 'html-social-share-buttons' ),
-			__( 'Used by Pinterest and by social preview tags. If it is empty, they use the featured image, then the first image in the content.', 'html-social-share-buttons' ),
-			'url'
+			__( 'Used by Pinterest and by social preview tags. If it is empty, they use the featured image, then the first image in the content, then the default share image from the settings.', 'html-social-share-buttons' ),
+			true
 		);
+		$this->renderPreviewTools( $post );
 	}
 
-	private function renderDetail( $post, $key, $label, $help, $type = 'text' ) {
+	private function renderDetail( $post, $key, $label, $help, $isImage = false ) {
 		echo '<p><label for="' . esc_attr( $key ) . '"><strong>' . esc_html( $label ) . '</strong></label>';
-		echo '<input type="' . esc_attr( $type ) . '" class="widefat" id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( PostShareDetails::get( $post->ID, $key ) ) . '" aria-describedby="' . esc_attr( $key ) . '-help" />';
+		echo '<input type="' . ( $isImage ? 'url' : 'text' ) . '" class="widefat" id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( PostShareDetails::get( $post->ID, $key ) ) . '" aria-describedby="' . esc_attr( $key ) . '-help"';
+		if ( $isImage ) {
+			// The script makes the button from this label.
+			echo ' data-hssb-choose-image="' . esc_attr__( 'Choose image', 'html-social-share-buttons' ) . '"';
+		}
+		echo ' /> ';
 		echo '<span class="description" id="' . esc_attr( $key ) . '-help">' . esc_html( $help ) . '</span></p>';
+	}
+
+	/**
+	 * Networks keep the preview they have seen first. Their own tools show it and read the page again.
+	 */
+	private function renderPreviewTools( $post ) {
+		$status = get_post_status_object( (string) get_post_status( $post ) );
+		if ( ! $status || ! $status->public || ! is_post_type_viewable( (string) get_post_type( $post ) ) ) {
+			return;
+		}
+		echo '<p><strong>' . esc_html__( 'Check the link preview', 'html-social-share-buttons' ) . '</strong>';
+		foreach ( self::PREVIEW_TOOLS as $name => $address ) {
+			echo '<br /><a href="' . esc_url( $address . rawurlencode( (string) get_permalink( $post ) ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $name ) . '</a>';
+		}
+		echo '<br /><span class="description">' . esc_html__( 'These pages show what the network knows about this post, and can read it again. They open in a new tab and ask you to log in.', 'html-social-share-buttons' ) . '</span></p>';
 	}
 
 	/**

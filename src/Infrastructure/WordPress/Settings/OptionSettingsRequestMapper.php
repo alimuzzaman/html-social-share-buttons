@@ -61,6 +61,7 @@ final class OptionSettingsRequestMapper {
 		'nofollow',
 		'use_browser_url',
 		'campaign_name',
+		'default_share_image',
 		'post_types',
 		'mobile_floating_style',
 		'floating_position',
@@ -172,6 +173,7 @@ final class OptionSettingsRequestMapper {
 			? OptionSettingsTruthiness::isStrictBoolean( $input['use_browser_url'] )
 			: false,
 			'campaign_name'            => isset( $input['campaign_name'] ) ? $input['campaign_name'] : '',
+			'default_share_image'      => isset( $input['default_share_image'] ) ? $input['default_share_image'] : '',
 			'post_types'               => isset( $input['post_types'] ) && is_array( $input['post_types'] )
 				? array_values( $input['post_types'] )
 				: array(),
@@ -412,6 +414,10 @@ final class OptionSettingsRequestMapper {
 			} elseif ( 'campaign_name' === $key ) {
 				if ( '' !== $settings->campaignName() ) {
 					$sanitized['campaign_name'] = $settings->campaignName();
+				}
+			} elseif ( 'default_share_image' === $key ) {
+				if ( '' !== $settings->defaultShareImage() ) {
+					$sanitized['default_share_image'] = $settings->defaultShareImage();
 				}
 			} elseif ( 'post_types' === $key ) {
 				$postTypes = $settings->postTypes();

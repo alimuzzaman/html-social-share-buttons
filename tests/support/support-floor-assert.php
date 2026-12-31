@@ -10,7 +10,7 @@ $require = function ( $condition, $message ) use ( &$failures ) {
 };
 
 $pluginData = get_plugin_data( WP_PLUGIN_DIR . '/html-social-share-buttons/html-social-share.php' );
-$require( isset( $pluginData['Version'] ) && '4.0.0' === $pluginData['Version'], 'active version is not 4.0.0' );
+$require( isset( $pluginData['Version'] ) && '4.0.1' === $pluginData['Version'], 'active version is not 4.0.1' );
 $require( function_exists( 'zm_sh_btn' ), 'legacy PHP facade is missing' );
 $require( class_exists( 'zm_sh_iconset' ), 'legacy icon-set class is missing' );
 $require( shortcode_exists( 'zm_sh_btn' ), 'legacy shortcode is missing' );
@@ -62,6 +62,13 @@ the_post();
 $rail = zm_sh_btn( array( 'class' => 'left', 'icons' => array( 'pinterest' => 1 ) ) );
 $require( false !== strpos( $rail, 'media=https%3A%2F%2Fexample.org%2Ffloor.jpg' ), 'the Pinterest link does not name the first image of the post' );
 $require( false !== strpos( $rail, 'hssb-position--bottom' ), 'the floating rail does not have its stored position' );
+
+query_posts( array( 'cat' => (int) get_option( 'default_category' ) ) );
+ob_start();
+\Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi::plugin()->service( 'preview' )->output();
+$previewTags = ob_get_clean();
+$require( false !== strpos( $previewTags, '<meta property="og:title" content="Uncategorized" />' ), 'preview tags do not name the category' );
+$require( false !== strpos( $previewTags, '<meta property="og:image" content="https://example.org/default.jpg" />' ), 'preview tags do not name the default share image' );
 wp_reset_query();
 
 $stored = get_option( 'zm_shbt_fld' );

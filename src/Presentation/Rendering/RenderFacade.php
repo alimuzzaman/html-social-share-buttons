@@ -70,8 +70,8 @@ final class RenderFacade {
 		$this->extensions = $extensions ? $extensions : new ExtensionHooks();
 		$this->mapper = $mapper ? $mapper : new RenderRequestMapper();
 		$this->renderer = $renderer ? $renderer : new HtmlRenderer();
-		$this->contexts = $contexts ? $contexts : new ShareContextFactory( null, $this->extensions );
 		$this->settings = $settings instanceof SettingsRepository ? $settings : null;
+		$this->contexts = $contexts ? $contexts : new ShareContextFactory( null, $this->extensions, $this->settings );
 		$this->visibility = $visibility ? $visibility : new ViewerVisibilityPolicy();
 		$this->buttonAppearanceStylesheet = (string) $buttonAppearanceStylesheet;
 		$this->buttonAppearanceStyleHandle = (string) $buttonAppearanceStyleHandle;

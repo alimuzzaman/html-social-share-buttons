@@ -62,6 +62,7 @@ final class SettingsPayloadBuilder {
 		$options['nofollow'] = $loaded->noFollow();
 		$options['use_browser_url'] = $loaded->useBrowserUrl();
 		$options['campaign_name'] = $loaded->campaignName();
+		$options['default_share_image'] = $loaded->defaultShareImage();
 		$options['post_types'] = $loaded->postTypes();
 		$options['mobile_floating_style'] = $loaded->mobileFloatingStyle();
 		$options['floating_position'] = $loaded->floatingPosition();
@@ -259,7 +260,7 @@ final class SettingsPayloadBuilder {
 			'permalink'                   => __( 'Permalink', 'html-social-share-buttons' ),
 			'permalinkDescription'        => __( 'The canonical post URL', 'html-social-share-buttons' ),
 			'imageUrl'                    => __( 'Image URL', 'html-social-share-buttons' ),
-			'imageUrlDescription'         => __( 'The share image, featured image or first content image of the post', 'html-social-share-buttons' ),
+			'imageUrlDescription'         => __( 'The share image, featured image or first content image of the post, or the default share image', 'html-social-share-buttons' ),
 			'defaultTitle'                => __( 'Share this with your friends', 'html-social-share-buttons' ),
 			'enabled'                     => __( 'Enabled', 'html-social-share-buttons' ),
 			'disabled'                    => __( 'Disabled', 'html-social-share-buttons' ),
@@ -381,9 +382,12 @@ final class SettingsPayloadBuilder {
 			'openInPopupHelp'             => __( 'Visitors stay on your page while they share. Phones and tablets keep opening a new tab.', 'html-social-share-buttons' ),
 			'openInPopupBadgeHelp'        => __( 'Loads a small script on pages that show share buttons. Without JavaScript the links open in a new tab.', 'html-social-share-buttons' ),
 			'socialPreviewTags'           => __( 'Add social preview tags', 'html-social-share-buttons' ),
-			'socialPreviewTagsHelp'       => __( 'Adds Open Graph and X card tags to posts, pages and the home page, so a shared link shows a title, text and image. The share title, text and image of a post come first. Leave this off if your theme already adds these tags.', 'html-social-share-buttons' ),
+			'socialPreviewTagsHelp'       => __( 'Adds Open Graph and X card tags to posts, pages, the home page, and the lists of a category, tag, author or post type, so a shared link shows a title, text and image. The share title, text and image of a post come first. Leave this off if your theme already adds these tags.', 'html-social-share-buttons' ),
 			/* translators: %s is the name of an active plugin, such as Yoast SEO. */
 			'socialPreviewTagsProvider'   => __( '%s already adds these tags. This option does nothing while that plugin is active.', 'html-social-share-buttons' ),
+			'defaultShareImage'           => __( 'Default share image URL', 'html-social-share-buttons' ),
+			'defaultShareImageHelp'       => __( 'For a page without a share image, a featured image and an image in its content. Social preview tags and the Pinterest button use it. A size of 1200 by 630 pixels fits most networks.', 'html-social-share-buttons' ),
+			'chooseImage'                 => __( 'Choose image', 'html-social-share-buttons' ),
 			'useBetterLinks'              => __( 'Share BetterLinks short links', 'html-social-share-buttons' ),
 			'useBetterLinksHelp'          => __( 'Share buttons use the BetterLinks short link of the post when it has a published one. Custom URLs, posts without a short link, and links with a password, expiry, or dynamic redirect are shared as before. A short link takes priority over the browser URL.', 'html-social-share-buttons' ),
 			'betterLinksInactive'         => __( 'Needs the BetterLinks plugin, Free or Pro. BetterLinks is not active, so post URLs are shared as before.', 'html-social-share-buttons' ),

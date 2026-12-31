@@ -777,9 +777,23 @@
 	gap: 10px 14px;
 }
 
-.zm_campaign_name {
+.zm_campaign_name,
+.zm_image_input {
 	grid-column: 1 / -1;
 	margin-bottom: 12px;
+}
+
+.zm_image_input .button {
+	margin-top: 8px;
+}
+
+.zm_image_input img {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	max-height: 120px;
+	margin-top: 8px;
+	border: 1px solid #dcdcde;
 }
 
 .zm_network_columns {

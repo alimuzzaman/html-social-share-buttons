@@ -46,6 +46,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			'partial' => array( 'icons' => array( 'twitter' => 'false' ), 'extension' => array( 'opaque' ) ),
 			'shop' => array( 'product_summary' => true, 'hide_on_customer_pages' => true ),
 			'campaign' => array( 'campaign_name' => 'Share buttons' ),
+			'image' => array( 'default_share_image' => 'https://example.org/share.jpg' ),
 			'full' => $codec->encode( SettingsDefaults::create(), array( 'g_analytics' => true, 'use_port' => true ) ),
 		);
 		foreach ( $cases as $name => $raw ) {
@@ -73,6 +74,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			$this->assertSame( $before->excludedContent(), $visible['excludes'], $name );
 			$this->assertSame( array( 'shop' === $name, 'shop' === $name ), array( $visible['product_summary'], $visible['hide_on_customer_pages'] ), $name );
 			$this->assertSame( 'campaign' === $name ? 'Share buttons' : '', $visible['campaign_name'], $name );
+			$this->assertSame( 'image' === $name ? 'https://example.org/share.jpg' : '', $visible['default_share_image'], $name );
 			$decoded = $codec->decode( $visible );
 			$this->assertSame( $before->placements(), $decoded->placements(), $name );
 			$this->assertSame( $before->placementShapes(), $decoded->placementShapes(), $name );
