@@ -82,6 +82,11 @@ test.describe( 'Elementor integration', () => {
 		);
 		await expect( legacyDefault ).toHaveAttribute( 'hidden', '' );
 		await expect( legacyDefault ).toBeDisabled();
+
+		// A choice shows in the preview before the page is saved.
+		await page.locator( '.elementor-tab-control-style' ).first().click();
+		await page.locator( '.elementor-control-size select' ).selectOption( 'large' );
+		await expect( previewFacebook ).toHaveCSS( 'height', '48px' );
 	} );
 
 	test( 'preserves an existing legacy Default selection in the Elementor editor', async ( {

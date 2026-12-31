@@ -16,8 +16,14 @@
             "Show configured profile links": [
                 "Afficher les liens de profil configur\u00e9s"
             ],
+            "Appearance": [
+                "Apparence"
+            ],
             "Icon set": [
                 "Jeu d\u2019ic\u00f4nes"
+            ],
+            "Share\u2026": [
+                "Partager\u2026"
             ],
             "Copy link": [
                 "Copier le lien"
@@ -85,6 +91,12 @@
             "Adds frontend JavaScript on pages that show this button.": [
                 "Ajoute du JavaScript public sur les pages qui affichent ce bouton."
             ],
+            "Contact email": [
+                "Adresse e-mail de contact"
+            ],
+            "%s profile": [
+                "Profil %s"
+            ],
             "Profile links after share buttons": [
                 "Liens de profil apr\u00e8s les boutons de partage"
             ],
@@ -96,12 +108,6 @@
             ],
             "Hide this block on posts excluded in Settings or the page metabox (useful in Site Editor templates).": [
                 "Masquer ce bloc sur les publications exclues dans les r\u00e9glages ou la bo\u00eete m\u00e9ta de la page (utile dans les mod\u00e8les de l\u2019\u00e9diteur de site)."
-            ],
-            "Contact email": [
-                "Adresse e-mail de contact"
-            ],
-            "%s profile": [
-                "Profil %s"
             ],
             "Select share networks": [
                 "S\u00e9lectionner les r\u00e9seaux de partage"

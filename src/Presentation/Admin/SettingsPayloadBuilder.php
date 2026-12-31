@@ -13,6 +13,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\BetterLinks;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\SocialPreviewTags;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
 
 final class SettingsPayloadBuilder {
 	private $settings;
@@ -49,6 +50,7 @@ final class SettingsPayloadBuilder {
 		$options['button_appearance'] = $loaded->buttonAppearance();
 		$options['button_size'] = $loaded->buttonStyle()->size();
 		$options['button_color'] = $loaded->buttonStyle()->color();
+		$options['button_alignment'] = $loaded->buttonStyle()->alignment();
 		$options['show_labels'] = $loaded->buttonStyle()->showLabels();
 		$options['icons'] = $loaded->networkStates();
 		$options['profile_links'] = $loaded->profileLinks();
@@ -83,8 +85,11 @@ final class SettingsPayloadBuilder {
 			'exclude_custom'                 => $excluded['custom'],
 			'defaultIconset'                 => IconSetSelectionPolicy::NEW_DEFAULT_ID,
 			'button_appearances'             => $this->buttonAppearances(),
-			'button_sizes'                   => $this->buttonSizes(),
-			'button_colors'                  => $this->buttonColors(),
+			'button_sizes'                   => $this->choices( BuilderLabels::sizes() ),
+			'button_colors'                  => $this->choices( BuilderLabels::colors() ),
+			'button_alignments'              => $this->choices(
+				array( ButtonStyle::ALIGN_DEFAULT => __( 'Theme default', 'html-social-share-buttons' ) ) + BuilderLabels::alignments()
+			),
 			'available_post_types'           => $this->availablePostTypes(),
 			'mobile_floating_styles'         => $this->mobileFloatingStyles(),
 			'floating_positions'             => $this->floatingPositions(),
@@ -129,34 +134,19 @@ final class SettingsPayloadBuilder {
 		);
 	}
 
-	private function buttonSizes() {
-		return array(
-			array(
-				'value' => ButtonStyle::SIZE_DEFAULT,
-				'label' => __( 'Icon set default', 'html-social-share-buttons' ),
-			),
-			array(
-				'value' => ButtonStyle::SIZE_SMALL,
-				'label' => __( 'Small (28 pixels)', 'html-social-share-buttons' ),
-			),
-			array(
-				'value' => ButtonStyle::SIZE_LARGE,
-				'label' => __( 'Large (48 pixels)', 'html-social-share-buttons' ),
-			),
-		);
-	}
+	/**
+	 * Value => label, as the list that the settings screen reads.
+	 */
+	private function choices( array $labels ) {
+		$choices = array();
+		foreach ( $labels as $value => $label ) {
+			$choices[] = array(
+				'value' => $value,
+				'label' => $label,
+			);
+		}
 
-	private function buttonColors() {
-		return array(
-			array(
-				'value' => ButtonStyle::COLOR_BRAND,
-				'label' => __( 'Brand colors', 'html-social-share-buttons' ),
-			),
-			array(
-				'value' => ButtonStyle::COLOR_MONO,
-				'label' => __( 'Gray, brand color on hover', 'html-social-share-buttons' ),
-			),
-		);
+		return $choices;
 	}
 
 	private function availablePostTypes() {
@@ -263,11 +253,13 @@ final class SettingsPayloadBuilder {
 			'excludeHelp'                 => __( 'Search published pages and posts, or press Enter to add a custom value.', 'html-social-share-buttons' ),
 			'excludePlaceholder'          => __( 'Search pages, posts, or add a custom value', 'html-social-share-buttons' ),
 			'appearance'                  => __( 'Appearance', 'html-social-share-buttons' ),
-			'appearanceDescription'       => __( 'Choose the icon set and how the buttons are presented on your site. Appearance applies everywhere the plugin renders buttons.', 'html-social-share-buttons' ),
+			'appearanceDescription'       => __( 'Choose the icon set and how the buttons are presented on your site. A block, shortcode, widget or builder element can choose its own size, color, names and alignment.', 'html-social-share-buttons' ),
 			'iconSet'                     => __( 'Icon set', 'html-social-share-buttons' ),
 			'buttonAppearance'            => __( 'Button appearance', 'html-social-share-buttons' ),
 			'buttonSize'                  => __( 'Button size', 'html-social-share-buttons' ),
 			'buttonColor'                 => __( 'Button color', 'html-social-share-buttons' ),
+			'buttonAlignment'             => __( 'Button alignment', 'html-social-share-buttons' ),
+			'buttonAlignmentHelp'         => __( 'Moves the buttons and the heading above them. Floating rails and the titles of classic widgets stay where they are.', 'html-social-share-buttons' ),
 			'showLabels'                  => __( 'Show network names', 'html-social-share-buttons' ),
 			'showLabelsHelp'              => __( 'Adds the name beside each share icon. Floating side bars and profile links keep icons only.', 'html-social-share-buttons' ),
 			'backup'                      => __( 'Export and import', 'html-social-share-buttons' ),

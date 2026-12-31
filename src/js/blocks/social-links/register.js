@@ -1,4 +1,5 @@
 import metadata from '../../../../blocks/social-links/block.json';
+import { activeIconSet, alignmentClass, buttonRow, stylePanel } from '../shared/appearance';
 import { editorData } from '../shared/block-data';
 import { networks } from '../shared/networks';
 
@@ -27,9 +28,6 @@ import { networks } from '../shared/networks';
 					'html-social-share-buttons'
 				),
 		  };
-	const iconsetAssets = localized.iconsetAssets;
-	const inheritedIconset = localized.inheritedIconset;
-	const buttonAppearance = localized.buttonAppearance;
 	const availableNetworks = networks( __ ).filter( ( network ) => ! [ 'copy', 'native' ].includes( network.id ) );
 	const supportsBlockApiV3 =
 		localized.apiVersion === 3 &&
@@ -51,29 +49,13 @@ import { networks } from '../shared/networks';
 		...metadata,
 		apiVersion: supportsBlockApiV3 ? metadata.apiVersion : 1,
 		edit( props ) {
-			const modernAppearance = buttonAppearance !== 'legacy';
 			const attributes = props.attributes;
 			const selectableIconsets = Object.assign( {}, iconsets );
 			if ( localized.legacyIconsets[ attributes.iconset ] ) {
 				selectableIconsets[ attributes.iconset ] =
 					localized.legacyIconsets[ attributes.iconset ];
 			}
-			const activeIconsetId =
-				attributes.iconset === 'inherit'
-					? inheritedIconset
-					: attributes.iconset;
-			const activeIconset = iconsetAssets[ activeIconsetId ] || {
-				types: [ 'square' ],
-				icons: {},
-			};
-			const supportedTypes = activeIconset.types.length
-				? activeIconset.types
-				: [ 'square' ];
-			const previewType = supportedTypes.indexOf(
-				attributes.iconset_type
-			) !== -1
-				? attributes.iconset_type
-				: supportedTypes[ 0 ];
+			const { supportedTypes } = activeIconSet( localized, attributes );
 			const profileLinks = profileLinksForPreview( attributes );
 			const selectedNetworks = availableNetworks.filter( function ( network ) {
 				return !! profileLinks[ network.id ];
@@ -226,65 +208,30 @@ import { networks } from '../shared/networks';
 									  } )
 								: null,
 						]
-					)
+					),
+					stylePanel( localized, props )
 				),
 				el(
 					'div',
 					blockProps,
 					[
 						attributes.title
-							? el( 'h3', { key: 'title' }, attributes.title )
+							? el(
+									'h3',
+									{
+										key: 'title',
+										className: alignmentClass( localized, attributes ),
+									},
+									attributes.title
+							  )
 							: null,
 						selectedNetworks.length
-							? el(
-									'div',
-									{
-										key: 'icons',
-										className: modernAppearance
-											? 'zmshbt in_block ' + activeIconsetId + ' ' + previewType + ' hssb-appearance--' + buttonAppearance
-											: 'hssb-social-links-block-preview__icons',
-										style: modernAppearance ? { padding: '8px 0' } : {
-											display: 'flex',
-											flexWrap: 'wrap',
-											gap: '8px',
-											alignItems: 'center',
-											padding: '8px 0',
-										},
-									},
-									selectedNetworks.map( function ( network ) {
-										const src =
-											activeIconset.icons[ network.id ] &&
-											activeIconset.icons[ network.id ][ previewType ];
-										if ( ! src ) {
-											return null;
-										}
-										if ( modernAppearance ) {
-											return el( 'a', {
-													key: network.id,
-													role: 'img',
-													className: 'zmshbt-profile-link',
-													'aria-label': network.label,
-													style: { backgroundImage: 'url("' + src + '")' },
-											  } );
-										}
-										return el( 'img', {
-													key: network.id,
-													src,
-													alt: network.label,
-													className:
-														'hssb-social-links-block-preview__icon',
-													style: {
-														width: '34px',
-														height: '34px',
-														objectFit: 'contain',
-														borderRadius:
-															previewType === 'circle'
-																? '50%'
-																: '2px',
-													},
-												  } );
-									} )
-								  )
+							? buttonRow(
+									localized,
+									attributes,
+									[],
+									selectedNetworks.map( ( network ) => network.id )
+							  )
 							: el(
 									'span',
 									{

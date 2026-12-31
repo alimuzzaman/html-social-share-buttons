@@ -7,6 +7,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
 
@@ -68,7 +69,7 @@ final class ShortcodeController {
 			'iconset_type'       => 'square',
 			'class'              => 'in_shortcode',
 			'profile_links_mode' => 'inherit',
-		);
+		) + array_fill_keys( array_keys( ButtonStyle::CHOICES ), 'inherit' );
 		$shortcode = in_array( $tag, $this->config->shortcodeAliases(), true )
 			? $tag
 			: $this->config->shortcode();
@@ -86,7 +87,7 @@ final class ShortcodeController {
 			'profile_links_mode' => $this->profileLinksMode( $attributes['profile_links_mode'] ),
 			/* Existing shortcode calls inherited these links from the runtime settings. */
 			'profile_links'      => $this->settings->load()->profileLinks(),
-		);
+		) + ButtonStyle::choicesIn( $attributes );
 
 		$outcome = $this->renderer->render( $options );
 		$this->assets->collect( $outcome );

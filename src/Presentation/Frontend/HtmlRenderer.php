@@ -26,7 +26,9 @@ final class HtmlRenderer {
 	) {
 		$output = '';
 		if ( '' !== trim( $request->heading() ) && ( $request->showHeading() || $this->showsHeading( $request->placement() ) ) ) {
-			$output = '<h3>' . esc_html( $request->heading() ) . '</h3>';
+			$alignment = $request->alignmentModifier();
+			$output = ( '' === $alignment ? '<h3>' : "<h3 class='" . esc_attr( $alignment ) . "'>" ) .
+				esc_html( $request->heading() ) . '</h3>';
 		}
 
 		$appearanceClass = ButtonAppearance::modifier( $request->buttonAppearance() );

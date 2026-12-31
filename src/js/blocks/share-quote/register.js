@@ -1,4 +1,5 @@
 import metadata from '../../../../blocks/share-quote/block.json';
+import { activeIconSet, buttonRow, stylePanel } from '../shared/appearance';
 import { editorData } from '../shared/block-data';
 import { networks } from '../shared/networks';
 
@@ -34,15 +35,7 @@ import { networks } from '../shared/networks';
 				iconsets[ attributes.iconset ] =
 					localized.legacyIconsets[ attributes.iconset ];
 			}
-			const activeIconset = localized.iconsetAssets[
-				attributes.iconset === 'inherit'
-					? localized.inheritedIconset
-					: attributes.iconset
-			] || { types: [ 'square' ], icons: {} };
-			const shape =
-				activeIconset.types.indexOf( attributes.iconset_type ) !== -1
-					? attributes.iconset_type
-					: activeIconset.types[ 0 ];
+			const { shape, supportedTypes } = activeIconSet( localized, attributes );
 			const blockProps = supportsBlockApiV3
 				? blockEditor.useBlockProps( { className: 'hssb-quote' } )
 				: { className: 'hssb-quote' };
@@ -72,7 +65,7 @@ import { networks } from '../shared/networks';
 						el( SelectControl, {
 							label: __( 'Button shape', 'html-social-share-buttons' ),
 							value: shape,
-							options: activeIconset.types.map( ( type ) => ( {
+							options: supportedTypes.map( ( type ) => ( {
 								label:
 									type === 'circle'
 										? __( 'Circle', 'html-social-share-buttons' )
@@ -104,7 +97,8 @@ import { networks } from '../shared/networks';
 									} ),
 							} )
 						)
-					)
+					),
+					stylePanel( localized, props )
 				),
 				el(
 					'figure',
@@ -127,24 +121,7 @@ import { networks } from '../shared/networks';
 								props.setAttributes( { citation: value } ),
 						} )
 					),
-					el(
-						'div',
-						{ style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } },
-						selected.map( ( id ) => {
-							const icon = activeIconset.icons[ id ];
-							const network = availableNetworks.find(
-								( item ) => item.id === id
-							);
-							return icon && icon[ shape ]
-								? el( 'img', {
-										key: id,
-										src: icon[ shape ],
-										alt: network ? network.label : id,
-										style: { width: '34px', height: '34px' },
-								  } )
-								: null;
-						} )
-					)
+					selected.length > 0 && buttonRow( localized, attributes, selected )
 				)
 			);
 		},

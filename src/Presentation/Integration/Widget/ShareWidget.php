@@ -8,6 +8,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
 
@@ -55,7 +56,8 @@ class ShareWidget extends \WP_Widget {
 
 	public function widget( $arguments, $instance ) {
 		$instance = is_array( $instance ) ? $instance : array();
-		$options = $this->options( $instance );
+		// Code can print a widget with the words that a shortcode accepts. The form knows only its own.
+		$options = ButtonStyle::choicesIn( $instance ) + $this->options( $instance );
 		$options['icons'] = $this->normalizeIconSelection( $options['icons'] );
 
 		$beforeWidget = isset( $arguments['before_widget'] ) ? $arguments['before_widget'] : '';
@@ -110,7 +112,7 @@ class ShareWidget extends \WP_Widget {
 			$updated['profile_links_mode'] = $this->profileLinksMode( $newInstance['profile_links_mode'] );
 		}
 
-		return $updated;
+		return $updated + $this->styleChoices( $newInstance );
 	}
 
 	public function form( $instance ) {
@@ -154,6 +156,16 @@ class ShareWidget extends \WP_Widget {
 				<option value="none" <?php selected( $options['profile_links_mode'], 'none' ); ?>><?php esc_html_e( 'Hide profile links in this widget', 'html-social-share-buttons' ); ?></option>
 			</select>
 		</p>
+		<?php foreach ( BuilderLabels::styleFields() as $name => $field ) : ?>
+			<p>
+				<label for="<?php echo esc_attr( $this->get_field_id( $name ) ); ?>"><?php echo esc_html( $field['label'] ); ?></label>
+				<select class="widefat" id="<?php echo esc_attr( $this->get_field_id( $name ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( $name ) ); ?>">
+					<?php foreach ( $field['options'] as $value => $label ) : ?>
+						<option value="<?php echo esc_attr( $value ); ?>" <?php selected( isset( $options[ $name ] ) ? $options[ $name ] : 'inherit', $value ); ?>><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</p>
+		<?php endforeach; ?>
 		<?php
 	}
 
@@ -179,7 +191,23 @@ class ShareWidget extends \WP_Widget {
 			'profile_links_mode' => $this->profileLinksMode(
 				isset( $options['profile_links_mode'] ) ? $options['profile_links_mode'] : 'inherit'
 			),
-		);
+		) + $this->styleChoices( $instance );
+	}
+
+	/**
+	 * Only what differs from the plugin settings, so an untouched widget keeps
+	 * the stored value it had before these choices existed.
+	 */
+	private function styleChoices( array $instance ) {
+		$choices = array();
+		foreach ( BuilderLabels::styleFields() as $name => $field ) {
+			$choice = isset( $instance[ $name ] ) ? $this->scalar( $instance[ $name ], '' ) : '';
+			if ( 'inherit' !== $choice && isset( $field['options'][ $choice ] ) ) {
+				$choices[ $name ] = $choice;
+			}
+		}
+
+		return $choices;
 	}
 
 	private function enabledNetworks( array $states ) {

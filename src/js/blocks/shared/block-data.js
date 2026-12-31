@@ -10,6 +10,7 @@ export function editorData( globalName ) {
 
 	return {
 		apiVersion: Number( localized.apiVersion ) || 1,
+		networks: localized.networks || [],
 		iconsets: localized.iconsets || {},
 		legacyIconsets: localized.legacyIconsets || {},
 		iconsetAssets: localized.iconsetAssets || {},
@@ -17,6 +18,11 @@ export function editorData( globalName ) {
 		buttonAppearance: [ 'minimal', 'framed', 'soft-shadow' ].indexOf( localized.buttonAppearance ) === -1
 			? 'legacy'
 			: localized.buttonAppearance,
+		buttonStyle: Object.assign(
+			{ size: 'default', color: 'brand', labels: 'hide', alignment: 'default' },
+			localized.buttonStyle
+		),
+		styleFields: localized.styleFields || {},
 		profileLinks: localized.profileLinks || {},
 	};
 }

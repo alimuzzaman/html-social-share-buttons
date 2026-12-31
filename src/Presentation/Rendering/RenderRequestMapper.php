@@ -180,14 +180,23 @@ final class RenderRequestMapper {
 			'in_php_function' => RenderPlacement::PHP_API,
 		);
 		$className = $this->htmlClass( $className );
+		if ( isset( $placements[ $className ] ) ) {
+			return $placements[ $className ];
+		}
 
-		return isset( $placements[ $className ] )
-			? $placements[ $className ]
-			: RenderPlacement::FLOATING_LEFT;
+		// A row without a class prints `left`. Any other class is not a floating rail.
+		return '' === $className ? RenderPlacement::FLOATING_LEFT : RenderPlacement::PHP_API;
 	}
 
+	/**
+	 * Empty for a name that no network can have. A typed list or an old add-on may hold one.
+	 */
 	private function networkId( $networkId ) {
 		$networkId = $this->key( $networkId, '' );
+		if ( ! preg_match( '/^[a-z][a-z0-9-]*$/', $networkId ) ) {
+			return '';
+		}
+
 		return 'twitter' === $networkId ? 'x' : $networkId;
 	}
 

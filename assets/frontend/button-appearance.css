@@ -3,6 +3,7 @@
 .zmshbt.hssb-appearance--soft-shadow {
 	--hssb-target-size: 44px;
 	--hssb-gap: 8px;
+	--hssb-margin: 0;
 	--hssb-square-radius: 10px;
 	--hssb-circle-radius: 50%;
 	--hssb-surface: #fff;
@@ -129,9 +130,9 @@
 	transform: translateY(0) scale(.98);
 }
 
-.zmshbt.hssb-appearance--minimal .zmshbt-profile-separator,
-.zmshbt.hssb-appearance--framed .zmshbt-profile-separator,
-.zmshbt.hssb-appearance--soft-shadow .zmshbt-profile-separator {
+.zmshbt[class].hssb-appearance--minimal .zmshbt-profile-separator,
+.zmshbt[class].hssb-appearance--framed .zmshbt-profile-separator,
+.zmshbt[class].hssb-appearance--soft-shadow .zmshbt-profile-separator {
 	display: block;
 	align-self: center;
 	width: 1px;
@@ -404,6 +405,12 @@
 	background-size: auto 100%;
 }
 
+/* Buttons with names stand on the middle of the line. */
+.zmshbt[class].hssb-labels .zmshbt-profile-link,
+.zmshbt[class].hssb-labels .zmshbt-profile-separator {
+	vertical-align: middle;
+}
+
 .zmshbt[class].hssb-labels.prajin.square a:not(.zmshbt-profile-link) {
 	width: auto;
 	padding-left: calc(var(--hssb-size, var(--hssb-target-size, 36px)) * 1.28 + 8px);
@@ -423,6 +430,43 @@
 .zmshbt[class].hssb-labels a:not(.zmshbt-profile-link):hover,
 .zmshbt[class].hssb-labels a:not(.zmshbt-profile-link):active {
 	transform: none;
+}
+
+/* The icon sets print a line of buttons, so `text-align` moves them. The other looks are a flex row. */
+.zmshbt.hssb-align--left {
+	justify-content: flex-start;
+	justify-content: left;
+	text-align: left;
+}
+
+.zmshbt.hssb-align--center {
+	justify-content: center;
+	text-align: center;
+}
+
+.zmshbt.hssb-align--right {
+	justify-content: flex-end;
+	justify-content: right;
+	text-align: right;
+}
+
+/* The icon sets stack the buttons of a row with a class of its own, and `text-align` moves only a line. */
+.zmshbt[class].hssb-align--left a,
+.zmshbt[class].hssb-align--center a,
+.zmshbt[class].hssb-align--right a {
+	display: inline-block;
+}
+
+h3[class].hssb-align--left {
+	text-align: left;
+}
+
+h3[class].hssb-align--center {
+	text-align: center;
+}
+
+h3[class].hssb-align--right {
+	text-align: right;
 }
 
 [dir="rtl"] .zmshbt[class].hssb-labels a:not(.zmshbt-profile-link) {

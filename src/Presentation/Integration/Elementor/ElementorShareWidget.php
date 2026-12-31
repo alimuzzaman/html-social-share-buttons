@@ -8,6 +8,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
 
@@ -154,11 +155,13 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 			$handles[] = 'social-share-' . sanitize_key( $iconSet->id() );
 		}
 		$settings = $this->settings->load();
-		if ( $settings->needsAppearanceStylesheet() ) {
+		// The page inside the editor shows a choice before it is saved.
+		$isPreviewPage = $this->isPreviewPage();
+		if ( $settings->needsAppearanceStylesheet() || $isPreviewPage ) {
 			$handles[] = $this->config->buttonAppearanceStyleHandle();
 		}
 		$networkStates = $settings->networkStates();
-		if ( ! empty( $networkStates['native'] ) || $this->isEditorPreview() ) {
+		if ( ! empty( $networkStates['native'] ) || $isPreviewPage ) {
 			$handles[] = 'social-share-hssb-native-share';
 		}
 
@@ -234,6 +237,26 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 		);
 
 		$this->end_controls_section();
+
+		$this->start_controls_section(
+			'style_section',
+			array(
+				'label' => esc_html__( 'Appearance', 'html-social-share-buttons' ),
+				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
+			)
+		);
+		foreach ( BuilderLabels::styleFields() as $name => $field ) {
+			$this->add_control(
+				$name,
+				array(
+					'label'   => $field['label'],
+					'type'    => \Elementor\Controls_Manager::SELECT,
+					'options' => $field['options'],
+					'default' => 'inherit',
+				)
+			);
+		}
+		$this->end_controls_section();
 	}
 
 	protected function render() {
@@ -263,7 +286,7 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 				'profile_links_mode' => $this->profileLinksMode(
 					isset( $settings['profile_links_mode'] ) ? $settings['profile_links_mode'] : 'inherit'
 				),
-			)
+			) + ButtonStyle::choicesIn( $settings )
 		);
 		$this->assets->collect( $outcome );
 		if ( $this->isEditorPreview() ) {
@@ -380,18 +403,27 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 		return is_scalar( $value ) ? (string) $value : (string) $fallback;
 	}
 
+	/**
+	 * The editor asks for one widget again after each change.
+	 */
 	private function isEditorPreview() {
-		if (
-			! class_exists( '\\Elementor\\Plugin' ) ||
-			! isset( \Elementor\Plugin::$instance ) ||
-			! is_object( \Elementor\Plugin::$instance ) ||
-			! isset( \Elementor\Plugin::$instance->editor ) ||
-			! is_object( \Elementor\Plugin::$instance->editor ) ||
-			! method_exists( \Elementor\Plugin::$instance->editor, 'is_edit_mode' )
-		) {
-			return false;
-		}
+		return $this->elementorConfirms( 'editor', 'is_edit_mode' );
+	}
 
-		return (bool) \Elementor\Plugin::$instance->editor->is_edit_mode();
+	/**
+	 * The page inside the editor's frame, which loads the styles of every widget.
+	 */
+	private function isPreviewPage() {
+		return $this->elementorConfirms( 'preview', 'is_preview_mode' );
+	}
+
+	private function elementorConfirms( $part, $method ) {
+		$elementor = class_exists( '\\Elementor\\Plugin' ) ? \Elementor\Plugin::$instance : null;
+
+		return is_object( $elementor )
+			&& isset( $elementor->{$part} )
+			&& is_object( $elementor->{$part} )
+			&& method_exists( $elementor->{$part}, $method )
+			&& $elementor->{$part}->{$method}();
 	}
 }

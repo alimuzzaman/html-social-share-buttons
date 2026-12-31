@@ -8,6 +8,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
 
@@ -49,6 +50,66 @@ final class WpBakeryRegistrar {
 		}
 
 		$currentIconSet = $this->currentIconSet();
+		$params = array(
+			array(
+				'type'        => 'textfield',
+				'holder'      => 'div',
+				'class'       => '',
+				'heading'     => __( 'Title', 'html-social-share-buttons' ),
+				'param_name'  => 'title',
+				'value'       => __( 'Share this page', 'html-social-share-buttons' ),
+				'description' => __( 'Add social share button', 'html-social-share-buttons' ),
+			),
+			array(
+				'type'        => 'dropdown',
+				'holder'      => 'div',
+				'class'       => '',
+				'heading'     => __( 'Iconset', 'html-social-share-buttons' ),
+				'param_name'  => 'iconset',
+				'value'       => $this->iconSetChoices(),
+				'description' => __( 'Select iconset to use', 'html-social-share-buttons' ),
+			),
+			array(
+				'type'        => 'dropdown',
+				'holder'      => 'div',
+				'class'       => '',
+				'heading'     => __( 'Iconset type', 'html-social-share-buttons' ),
+				'param_name'  => 'iconset_type',
+				'value'       => $currentIconSet->shapes(),
+				'description' => __( 'Select iconset type', 'html-social-share-buttons' ),
+			),
+			array(
+				'type'        => 'checkbox',
+				'holder'      => 'div',
+				'class'       => '',
+				'heading'     => __( 'Icons', 'html-social-share-buttons' ),
+				'param_name'  => 'icons',
+				'value'       => $this->networkChoices( $currentIconSet->id() ),
+				'description' => __( 'Select icons. Copy link and Native share add frontend JavaScript.', 'html-social-share-buttons' ),
+			),
+			array(
+				'type'        => 'dropdown',
+				'holder'      => 'div',
+				'class'       => '',
+				'heading'     => __( 'Profile links', 'html-social-share-buttons' ),
+				'param_name'  => 'profile_links_mode',
+				'value'       => array(
+					__( 'Show configured profile links', 'html-social-share-buttons' ) => 'inherit',
+					__( 'Hide profile links in this element', 'html-social-share-buttons' ) => 'none',
+				),
+				'std'         => 'inherit',
+				'description' => __( 'Choose whether this element displays globally configured profile links.', 'html-social-share-buttons' ),
+			),
+		);
+		foreach ( BuilderLabels::styleFields() as $name => $field ) {
+			$params[] = array(
+				'type'       => 'dropdown',
+				'heading'    => $field['label'],
+				'param_name' => $name,
+				'value'      => array_flip( $field['options'] ),
+				'std'        => 'inherit',
+			);
+		}
 		vc_map(
 			array(
 				'name'        => __( 'Html Social Share', 'html-social-share-buttons' ),
@@ -57,57 +118,7 @@ final class WpBakeryRegistrar {
 				'class'       => $this->config->wpBakeryClass(),
 				'controls'    => 'full',
 				'category'    => __( 'Content', 'html-social-share-buttons' ),
-				'params'      => array(
-					array(
-						'type'        => 'textfield',
-						'holder'      => 'div',
-						'class'       => '',
-						'heading'     => __( 'Title', 'html-social-share-buttons' ),
-						'param_name'  => 'title',
-						'value'       => __( 'Share this page', 'html-social-share-buttons' ),
-						'description' => __( 'Add social share button', 'html-social-share-buttons' ),
-					),
-					array(
-						'type'        => 'dropdown',
-						'holder'      => 'div',
-						'class'       => '',
-						'heading'     => __( 'Iconset', 'html-social-share-buttons' ),
-						'param_name'  => 'iconset',
-						'value'       => $this->iconSetChoices(),
-						'description' => __( 'Select iconset to use', 'html-social-share-buttons' ),
-					),
-					array(
-						'type'        => 'dropdown',
-						'holder'      => 'div',
-						'class'       => '',
-						'heading'     => __( 'Iconset type', 'html-social-share-buttons' ),
-						'param_name'  => 'iconset_type',
-						'value'       => $currentIconSet->shapes(),
-						'description' => __( 'Select iconset type', 'html-social-share-buttons' ),
-					),
-					array(
-						'type'        => 'checkbox',
-						'holder'      => 'div',
-						'class'       => '',
-						'heading'     => __( 'Icons', 'html-social-share-buttons' ),
-						'param_name'  => 'icons',
-						'value'       => $this->networkChoices( $currentIconSet->id() ),
-						'description' => __( 'Select icons. Copy link and Native share add frontend JavaScript.', 'html-social-share-buttons' ),
-					),
-					array(
-						'type'        => 'dropdown',
-						'holder'      => 'div',
-						'class'       => '',
-						'heading'     => __( 'Profile links', 'html-social-share-buttons' ),
-						'param_name'  => 'profile_links_mode',
-						'value'       => array(
-							__( 'Show configured profile links', 'html-social-share-buttons' ) => 'inherit',
-							__( 'Hide profile links in this element', 'html-social-share-buttons' ) => 'none',
-						),
-						'std'         => 'inherit',
-						'description' => __( 'Choose whether this element displays globally configured profile links.', 'html-social-share-buttons' ),
-					),
-				),
+				'params'      => $params,
 			)
 		);
 	}
@@ -152,7 +163,7 @@ final class WpBakeryRegistrar {
 				'profile_links_mode' => $this->profileLinksMode(
 					isset( $attributes['profile_links_mode'] ) ? $attributes['profile_links_mode'] : 'inherit'
 				),
-			)
+			) + ButtonStyle::choicesIn( $attributes )
 		);
 		$this->assets->collect( $outcome );
 

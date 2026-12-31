@@ -10,6 +10,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderRequest;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\RenderPlacement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ShareContext;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\FloatingStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
@@ -96,7 +97,7 @@ final class RenderFacade {
 		$options['button_appearance'] = $settings
 			? $settings->buttonAppearance()
 			: ButtonAppearance::LEGACY;
-		$options['button_style'] = $settings ? $settings->buttonStyle() : null;
+		$options['button_style'] = ( $settings ? $settings->buttonStyle() : new ButtonStyle() )->with( $options );
 		$options['open_in_popup'] = $settings ? $settings->openInPopup() : false;
 		$options['auto_hide_enabled'] = $settings
 			? $settings->autoHideEnabled()

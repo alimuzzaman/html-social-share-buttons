@@ -9,7 +9,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
-use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
@@ -54,22 +54,8 @@ final class BlockRegistrar {
 	public function registerHooks() {
 		if ( function_exists( 'add_action' ) ) {
 			add_action( 'init', array( $this, 'registerBlocks' ) );
-			add_action( 'enqueue_block_editor_assets', array( $this, 'enqueueEditorAppearanceStyle' ) );
 			add_action( 'enqueue_block_editor_assets', array( $this, 'localizeEditorScripts' ) );
 		}
-	}
-
-	public function enqueueEditorAppearanceStyle() {
-		if ( ButtonAppearance::LEGACY === $this->settings->load()->buttonAppearance() ) {
-			return;
-		}
-
-		wp_enqueue_style(
-			$this->config->buttonAppearanceStyleHandle(),
-			$this->config->buttonAppearanceStyleUrl(),
-			array(),
-			$this->config->version()
-		);
 	}
 
 	public function register() {
@@ -81,6 +67,7 @@ final class BlockRegistrar {
 			return;
 		}
 
+		$this->registerEditorStyle();
 		$this->registerEditorScript(
 			$this->config->shareBlockEditorHandle(),
 			'social-share'
@@ -183,7 +170,7 @@ final class BlockRegistrar {
 			'profile_links' => $profileLinks,
 			'profiles_only' => true,
 			'show_heading'  => true,
-		);
+		) + ButtonStyle::choicesIn( $attributes );
 
 		return $this->renderOutcome( $options, $this->contextPostId( $block ) );
 	}
@@ -224,7 +211,7 @@ final class BlockRegistrar {
 					'icons'              => $this->icons( $icons ),
 					'class'              => 'in_block',
 					'profile_links_mode' => 'none',
-				),
+				) + ButtonStyle::choicesIn( $attributes ),
 				$this->contextPostId( $block )
 			);
 			$this->assetCollector->collect( $outcome );
@@ -283,7 +270,7 @@ final class BlockRegistrar {
 			'profile_links_mode' => $this->profileLinksMode(
 				isset( $attributes['profile_links_mode'] ) ? $attributes['profile_links_mode'] : 'inherit'
 			),
-		);
+		) + ButtonStyle::choicesIn( $attributes );
 
 		return $this->renderOutcome( $options, $contextPostId );
 	}
@@ -311,6 +298,7 @@ final class BlockRegistrar {
 		$fallback = array(
 			'attributes'    => isset( $metadata['attributes'] ) ? $metadata['attributes'] : array(),
 			'editor_script' => $editorScript,
+			'editor_style'  => $this->config->blockEditorStyleHandle(),
 		);
 		if ( class_exists( 'WP_Block_Type' ) && property_exists( 'WP_Block_Type', 'uses_context' ) && isset( $metadata['usesContext'] ) ) {
 			$fallback['uses_context'] = $metadata['usesContext'];
@@ -358,6 +346,30 @@ final class BlockRegistrar {
 		return $this->config->version();
 	}
 
+	/**
+	 * The preview uses the stylesheets of the public page. As the editor style of
+	 * each block they also load inside the frame of the editor, where a style from
+	 * `enqueue_block_editor_assets` does not.
+	 *
+	 * They have handles of their own. WordPress keeps the first registration of a
+	 * handle, and a theme may register its own stylesheet for a public one.
+	 */
+	private function registerEditorStyle() {
+		$editorHandle = $this->config->blockEditorStyleHandle();
+		$iconSetHandles = array();
+		foreach ( $this->iconSets->all() as $iconSet ) {
+			$handle = $editorHandle . '-' . $iconSet->id();
+			wp_register_style( $handle, $this->assets->stylesheetUrl( $iconSet ), array(), $this->config->version() );
+			$iconSetHandles[] = $handle;
+		}
+		wp_register_style(
+			$editorHandle,
+			$this->config->buttonAppearanceStyleUrl(),
+			$iconSetHandles,
+			$this->config->version()
+		);
+	}
+
 	private function registerEditorScript( $handle, $entry ) {
 		$assetPath = $this->pluginRoot . '/build/' . $entry . '.asset.php';
 		$asset = file_exists( $assetPath ) ? require $assetPath : array();
@@ -389,6 +401,7 @@ final class BlockRegistrar {
 
 	private function editorConfig() {
 		$settings = $this->settings->load();
+		$buttonStyle = $settings->buttonStyle();
 		$networks = array();
 		foreach ( $this->networks->all() as $network ) {
 			$networks[] = array(
@@ -417,6 +430,13 @@ final class BlockRegistrar {
 			'iconsetAssets'    => $this->builderIconSetAssets(),
 			'inheritedIconset' => $this->resolvedIconSet( 'inherit' ),
 			'buttonAppearance' => $settings->buttonAppearance(),
+			'buttonStyle'      => array(
+				'size'      => $buttonStyle->size(),
+				'color'     => $buttonStyle->color(),
+				'labels'    => $buttonStyle->showLabels() ? 'show' : 'hide',
+				'alignment' => $buttonStyle->alignment(),
+			),
+			'styleFields'      => BuilderLabels::styleFields(),
 			'profileLinks'     => $settings->profileLinks(),
 		);
 	}
