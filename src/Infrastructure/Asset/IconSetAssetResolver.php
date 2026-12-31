@@ -33,6 +33,18 @@ final class IconSetAssetResolver {
 		return $this->url( $iconSet, $iconSet->preview() );
 	}
 
+	/**
+	 * Width and height of the picture of one of this plugin's own icon sets.
+	 * The picture of an add-on can have any size, so that one gives an empty array.
+	 */
+	public function previewSize( IconSet $iconSet ) {
+		if ( '' === $iconSet->assetPath() || isset( $this->externalLocations[ $iconSet->id() ] ) ) {
+			return array();
+		}
+
+		return '.svg' === substr( $iconSet->preview(), -4 ) ? array( 300, 20 ) : array( 244, 104 );
+	}
+
 	public function iconPath( IconSet $iconSet, $shape, $networkId ) {
 		$this->assertShape( $iconSet, $shape );
 

@@ -15,6 +15,7 @@ import { renderProfileLinksSection } from '../profile-links';
 
 export function attachSettingsRenderer(App, dependencies) {
 	var e = dependencies.createElement;
+	var ButtonOrder = dependencies.ButtonOrder;
 	var data = dependencies.data;
 	var iconsets = dependencies.iconsets;
 	var findIconset = dependencies.findIconset;
@@ -87,8 +88,12 @@ export function attachSettingsRenderer(App, dependencies) {
 				(options.button_color === 'mono' ? ' hssb-color--mono' : '') +
 				(options.show_labels ? ' hssb-labels' : '');
 			if (!currentIconset || !modifiers) {
+				// With its size known, the picture does not move the page when it arrives.
+				var size = currentIconset && currentIconset.preview_size || [];
 				return e('img', {
 					key: 'image',
+					width: size[0],
+					height: size[1],
 					src: currentIconset ? currentIconset.preview_img : '',
 					alt: currentIconset ? currentIconset.name : ''
 				});
@@ -115,11 +120,18 @@ export function attachSettingsRenderer(App, dependencies) {
 			});
 		}
 
+		var iconsById = {};
 		if (currentIconset && currentIconset.icons && currentIconset.icons.length) {
 			currentIconset.icons.forEach(function (icon, index) {
+				iconsById[icon.id] = icon;
 				socialNetworkColumns[index % 2].push(icon);
 			});
 		}
+		var orderedButtons = Object.keys(options.icons).filter(function (id) {
+			return options.icons[id];
+		}).map(function (id) {
+			return { id: id, name: iconsById[id].name, icon: getIconPreview(iconsById[id], networkPreviewType) };
+		});
 		var placementColumns = [
 			[
 				{ id: 'show_left', label: text('leftSide', 'Left side'), description: text('leftSideDescription', 'A vertical rail on the left edge of the screen.') },
@@ -392,6 +404,36 @@ export function attachSettingsRenderer(App, dependencies) {
 					title: text('socialNetworks', 'Social Networks'),
 					description: text('socialNetworksDescription', 'Select the share buttons that should be available in the output.')
 				}),
+				// The switches below are sent column by column, so the order has its own field.
+				e('input', {
+					key: 'icon-order',
+					type: 'hidden',
+					name: 'zm_shbt_fld[icon_order]',
+					value: Object.keys(options.icons).join()
+				}),
+				orderedButtons.length > 1 ? e('div', { key: 'button-order', className: 'zm_button_order' }, [
+					e('h3', { key: 'label', className: 'zm_subsection_heading' }, text('buttonOrder', 'Button order')),
+					e('p', { key: 'help', className: 'components-base-control__help' }, text('buttonOrderHelp', 'The automatic buttons and the code generator follow this order.')),
+					e(ButtonOrder, {
+						key: 'list',
+						items: orderedButtons,
+						label: text('buttonOrder', 'Button order'),
+						names: {
+							earlier: function (name) {
+								return format(text('moveEarlier', 'Move %s earlier'), [name]);
+							},
+							later: function (name) {
+								return format(text('moveLater', 'Move %s later'), [name]);
+							},
+							moved: function (name, position, total) {
+								return format(text('buttonMoved', '%1$s is now button %2$s of %3$s.'), [name, position, total]);
+							}
+						},
+						onChange: function (ids) {
+							self.update('button_order', ids);
+						}
+					})
+				]) : null,
 					e('div', { key: 'network-columns', className: 'zm_network_columns' }, socialNetworkColumns.map(function (column, columnIndex) {
 						return e('div', { key: 'network-column-' + columnIndex, className: 'zm_network_column' }, column.map(function (icon) {
 					var enabled = toBoolean(options.icons[icon.id]);

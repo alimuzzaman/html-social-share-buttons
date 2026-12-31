@@ -196,7 +196,8 @@ final class WpBakeryRegistrar {
 	private function networkChoices( $iconSetId ) {
 		$choices = array();
 		$iconSet = $this->iconSets->get( $iconSetId );
-		foreach ( $this->networks->all() as $network ) {
+		// WPBakery saves a selection in the order of this list.
+		foreach ( $this->networks->inOrder( array_keys( $this->settings->load()->networkStates() ) ) as $network ) {
 			if ( $iconSet->hasIcon( $network->id() ) ) {
 				$label = BuilderLabels::wpBakeryNetwork( $network->id(), $network->label() );
 				$choices[ $label ] = $network->id();

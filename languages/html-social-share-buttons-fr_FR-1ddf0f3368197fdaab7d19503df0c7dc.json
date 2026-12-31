@@ -19,6 +19,18 @@
             "Icon set": [
                 "Jeu d\u2019ic\u00f4nes"
             ],
+            "Button order": [
+                "Ordre des boutons"
+            ],
+            "Move %s earlier": [
+                "Avancer %s"
+            ],
+            "Move %s later": [
+                "Reculer %s"
+            ],
+            "%1$s is now button %2$s of %3$s.": [
+                "%1$s est maintenant le bouton %2$s sur %3$s."
+            ],
             "Share\u2026": [
                 "Partager\u2026"
             ],

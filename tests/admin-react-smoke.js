@@ -97,12 +97,21 @@ context.window.zm_sh_react_settings = {
 			id: 'bootstrap-solid',
 			name: 'Bootstrap Solid',
 			preview_img: '/preview.png',
+			preview_size: [244, 104],
 			types: ['square', 'circle'],
 			icons: schemaIconIds.map((id) => ({
 				id,
 				name: id,
 				preview_url: `/${id}.png`,
 			})),
+		},
+		{
+			id: 'reversed',
+			name: 'Reversed',
+			preview_img: '/reversed.png',
+			preview_size: [244, 104],
+			types: ['square', 'circle'],
+			icons: schemaIconIds.map((id) => ({ id, name: id, preview_url: `/${id}.png` })).reverse(),
 		},
 	],
 	options: Object.assign({}, settingsSchema.default_options, {
@@ -821,6 +830,51 @@ const expectedPhpFragment = `$options['icons']\t\t\t= array( '${enabledSchemaIco
 
 if (!phpTextarea || !phpTextarea.props.value.includes(expectedPhpFragment)) {
 	throw new Error('PHP code generator output did not include the expected legacy icon assignment.');
+}
+
+// The arrows of the button order list move one button. A hidden field sends the order of all networks.
+const screenNode = (matches) => collectNodes(appInstance.render()).find((node) => node.props && matches(node.props));
+const sentOrder = () => screenNode((props) => props.name === 'zm_shbt_fld[icon_order]').props.value;
+const arrow = (label) => screenNode((props) => props['aria-label'] === label).props;
+const [firstId, secondId] = enabledSchemaIconIds;
+const lastId = enabledSchemaIconIds[enabledSchemaIconIds.length - 1];
+if (sentOrder() !== schemaIconIds.join(',')) {
+	throw new Error(`The settings should send the stored order of all networks. Got ${sentOrder()}.`);
+}
+[`Move ${firstId} earlier`, `Move ${lastId} later`].forEach((label) => {
+	arrow(label).onClick();
+	if (arrow(label)['aria-disabled'] !== true || sentOrder() !== schemaIconIds.join(',')) {
+		throw new Error(`"${label}" has nowhere to go and should change nothing.`);
+	}
+});
+// A network that is off, here Telegram, keeps its place among the others.
+const withTelegram = (ids) => schemaIconIds.map((id) => (id === 'telegram' ? id : ids.shift())).join();
+arrow(`Move ${firstId} later`).onClick();
+if (sentOrder() !== withTelegram([secondId, firstId, ...enabledSchemaIconIds.slice(2)])) {
+	throw new Error(`The first button should be second now. Got ${sentOrder()}.`);
+}
+arrow(`Move ${firstId} earlier`).onClick();
+enabledSchemaIconIds.slice(1).forEach(() => arrow(`Move ${firstId} later`).onClick());
+if (sentOrder() !== withTelegram([...enabledSchemaIconIds.slice(1), firstId])) {
+	throw new Error(`The first button should be last now. Got ${sentOrder()}.`);
+}
+phpGeneratorAction.props.onClick({ currentTarget: { focus() {} } });
+if (!screenNode((props) => props.id === 'copy_shortcode').props.value.includes(`'${lastId}', '${firstId}' );`)) {
+	throw new Error('The code generator should follow the button order.');
+}
+const chosenOrder = sentOrder();
+['reversed', 'bootstrap-solid'].forEach((iconset) => {
+	appInstance.update('iconset', iconset);
+	if (sentOrder() !== chosenOrder) {
+		throw new Error(`The icon set ${iconset} should not change the button order. Got ${sentOrder()}.`);
+	}
+});
+
+// The picture of the icon set has its size from the start, so the page stays still while it loads.
+Object.entries({ button_appearance: 'legacy', button_size: 'default', button_color: 'brand', show_labels: false }).forEach(([name, value]) => appInstance.update(name, value));
+const picture = screenNode((props) => props.src === '/preview.png');
+if (!picture || picture.props.width !== 244 || picture.props.height !== 104) {
+	throw new Error('The preview picture should reserve its space.');
 }
 
 require('./template-preview-smoke')(appInstance.constructor, jqueryMock, collectNodes, collectText);

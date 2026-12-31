@@ -39,6 +39,15 @@ final class NetworkRegistry {
 		return array_values( $this->networks );
 	}
 
+	/**
+	 * Every network. Those with a given ID come first, in the order of the IDs.
+	 */
+	public function inOrder( array $ids ) {
+		$first = array_intersect_key( array_flip( $ids ), $this->networks );
+
+		return array_values( array_replace( $first, $this->networks ) );
+	}
+
 	public function ids() {
 		return array_keys( $this->networks );
 	}

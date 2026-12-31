@@ -60,11 +60,16 @@ final class IconSetPayloadBuilder {
 		);
 	}
 
-	public function iconNames( $id ) {
+	/**
+	 * The networks of an icon set. Those in $order come first, in that order.
+	 */
+	public function iconNames( $id, array $order = array() ) {
 		$iconSet = $this->iconSets->get( $id );
 		$names = array();
-		foreach ( array_keys( $iconSet->iconFiles() ) as $networkId ) {
-			$names[ $networkId ] = BuilderLabels::wpBakeryNetwork( $networkId, $this->networks->get( $networkId )->label() );
+		foreach ( $this->networks->inOrder( $order ) as $network ) {
+			if ( $iconSet->hasIcon( $network->id() ) ) {
+				$names[ $network->id() ] = BuilderLabels::wpBakeryNetwork( $network->id(), $network->label() );
+			}
 		}
 
 		return $names;
@@ -94,11 +99,12 @@ final class IconSetPayloadBuilder {
 		}
 
 		return array(
-			'id'          => $iconSet->id(),
-			'name'        => BuilderLabels::iconSet( $iconSet->id(), $iconSet->label() ),
-			'preview_img' => esc_url_raw( $this->assets->previewUrl( $iconSet ) ),
-			'types'       => $shapes,
-			'icons'       => $icons,
+			'id'           => $iconSet->id(),
+			'name'         => BuilderLabels::iconSet( $iconSet->id(), $iconSet->label() ),
+			'preview_img'  => esc_url_raw( $this->assets->previewUrl( $iconSet ) ),
+			'preview_size' => $this->assets->previewSize( $iconSet ),
+			'types'        => $shapes,
+			'icons'        => $icons,
 		);
 	}
 }

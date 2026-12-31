@@ -22,9 +22,11 @@ const editorData = {
 };
 
 // Runs a built block script and returns the name and the text of each button in the
-// preview, and the classes of their row and of the title.
+// preview, the classes of their row and of the title, the arrows of the sidebar by their
+// name, and what the arrows change and announce.
 function preview( script, attributes ) {
 	let edit;
+	const changes = [];
 	const window = {
 		hssbShareBlock: editorData,
 		hssbSocialLinksBlock: editorData,
@@ -35,7 +37,7 @@ function preview( script, attributes ) {
 				Fragment: 'fragment',
 				createElement: ( type, props, ...children ) =>
 					typeof type === 'function' ? type( props ) : { type, props, children },
-				useState: ( value ) => [ value ],
+				useState: ( value ) => [ value, ( message ) => changes.push( message ) ],
 			},
 			blockEditor: { InspectorControls: 'aside', PlainText: 'textarea', useBlockProps: ( props ) => props },
 			components: new Proxy( {}, { get: ( target, name ) => name } ),
@@ -46,20 +48,28 @@ function preview( script, attributes ) {
 
 	const buttons = [];
 	const classes = [];
+	const arrows = {};
 	( function visit( node ) {
 		if ( Array.isArray( node ) ) {
 			node.forEach( visit );
 		} else if ( node?.type === 'a' ) {
 			const [ label ] = node.children;
 			buttons.push( [ node.props[ 'aria-label' ], label ? label.children[ 0 ] : '' ] );
+		} else if ( node?.type === 'button' ) {
+			arrows[ node.props[ 'aria-label' ] ] = node.props.onClick;
 		} else if ( node?.type ) {
 			if ( node.type === 'h3' || node.props?.key === 'buttons' ) {
 				classes.push( node.props.className );
 			}
 			visit( node.children );
 		}
-	} )( edit( { attributes: { iconset: 'default', ...attributes }, setAttributes() {} } ) );
-	return { buttons, classes };
+	} )(
+		edit( {
+			attributes: { iconset: 'default', ...attributes },
+			setAttributes: ( change ) => changes.push( [ ...change.icons ] ),
+		} )
+	);
+	return { buttons, classes, arrows, changes };
 }
 
 const shares = [ [ 'Facebook', 'Facebook' ], [ 'Pixelfed', 'Pixelfed' ] ];
@@ -80,4 +90,24 @@ for ( const [ script, attributes ] of [ [ 'social-share', selected ], [ 'share-q
 }
 assert.deepEqual( preview( 'social-links', links ).classes, [ undefined, plain ] );
 assert.deepEqual( preview( 'social-links', { ...links, ...choices } ).classes, [ 'hssb-align--center', chosen ] );
+
+// The list in the sidebar that moves the buttons. A network of an add-on that is off now
+// has no button, so the list leaves it out and the block keeps its place.
+const withLost = { icons: [ 'facebook', 'lost', 'pixelfed' ] };
+for ( const script of [ 'social-share', 'share-quote' ] ) {
+	for ( const attributes of [ selected, withLost ] ) {
+		assert.deepEqual( Object.keys( preview( script, attributes ).arrows ), [
+			'Move Facebook earlier',
+			'Move Facebook later',
+			'Move Pixelfed earlier',
+			'Move Pixelfed later',
+		] );
+	}
+	assert.deepEqual( preview( script, { icons: [ 'facebook', 'lost' ] } ).arrows, {} );
+	const { arrows, changes } = preview( script, withLost );
+	arrows[ 'Move Pixelfed later' ]();
+	assert.deepEqual( changes, [] );
+	arrows[ 'Move Pixelfed earlier' ]();
+	assert.deepEqual( changes, [ [ 'pixelfed', 'lost', 'facebook' ], 'Pixelfed is now button 1 of 2.' ] );
+}
 console.log( 'Block preview smoke passed: names of the plugin and of an add-on, and the style choices, in all three blocks.' );

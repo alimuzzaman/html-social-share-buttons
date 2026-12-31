@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.9.3
+Stable tag: 3.9.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,7 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * Optional small share window, so visitors stay on your page.
 * Optional campaign name for share links, so your statistics show which button brought a visitor.
 * Button size, gray buttons with brand color on hover, optional network names, and alignment to the left, center or right. Set them once for the whole site, or choose them for one block, shortcode, widget or builder element.
+* The buttons in the order you want, for the whole site or for one block.
 * **HTML Share Quote** block: readers share a quote together with the link to your post.
 * Settings export and import for moving between sites.
 * Optional BetterLinks support (Free and Pro): share the short link of a post, including Pro custom domains.
@@ -124,6 +125,12 @@ A shortcode accepts these attributes. Leave one out to follow the plugin setting
 * `labels`: `show` or `hide` the network names
 * `alignment`: `left`, `center` or `right`
 
+= Can I change the order of the buttons? =
+
+Yes. **Button order** under **Settings > HTML Social Share** lists the buttons that are on. Use the arrows beside each one. The automatic buttons follow this list.
+
+The HTML Social Share and HTML Share Quote blocks have the same list in their sidebar. A shortcode prints the networks in the order of its `icons` attribute. A classic widget or Elementor element takes the order of the settings the next time you choose its networks. A WPBakery element takes it the next time you save the element.
+
 = Can I move the floating buttons, or hide them on phones? =
 
 Yes. Under **Display placement** in **Settings > HTML Social Share**, set **Floating rail position** and **Mobile floating rail layout**. **Show floating rails only on single posts and pages** takes them off the blog page, archives, the shop page, search results and 404 pages.
@@ -149,6 +156,13 @@ Visit the [WordPress.org support forum](https://wordpress.org/support/plugin/htm
 Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains credited for the historical Prajin pack. Maintainer attestation (2026-08-12): the Flat, Long Shadow, and Prajin PNG packs are used with authorization from their respective rights holders. The Default PNG pack is retained under the release owner's accepted compatibility exception. Generated Bootstrap Icons v1.13.1 and Tabler Icons v3.46.0 sources and their MIT license notices are included with the plugin. Full uncompressed source code, asset provenance (`resources/iconsets/ASSET-SOURCES.md`), and build instructions (`pnpm install && pnpm run build`) are maintained at [GitHub](https://github.com/alimuzzaman/html-social-share-buttons).
 
 == Changelog ==
+
+= 3.9.4 - 2027-01-06 =
+* **FEATURE**: Added a **Button order** list to the settings. Two arrows move each button. The automatic buttons and the code generator follow the list.
+* **FEATURE**: Added the same list to the sidebar of the HTML Social Share and HTML Share Quote blocks.
+* **FEATURE**: Listed the networks of the classic widget, the Elementor element and the WPBakery element in the order of the settings.
+* **FIX**: Kept the order of the buttons when you save the settings. Each save sorted them by the two columns of the settings screen, so LinkedIn moved in front of X.
+* **FIX**: Reserved the space of the preview picture in the settings. The page moved when the picture arrived, and a click on Save Changes at that moment saved nothing.
 
 = 3.9.3 - 2027-01-04 =
 * **FEATURE**: Added a campaign name for share links. With a name, each link adds the tags `utm_source`, `utm_medium` and `utm_campaign` to the address it shares, so your statistics show which button brought a visitor. Without a name, nothing changes.
@@ -187,26 +201,12 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **DEVELOPER**: Added the `hssb/social_preview_tags` filter to change or remove the preview tags.
 * **ACCESSIBILITY**: Gave the on/off switches in Settings the name of their network or placement. Screen readers announced most of them only as "Enabled" or "Disabled".
 
-= 3.7.0 - 2026-12-23 =
-* **FEATURE**: Added BetterLinks support (Free and Pro), off by default. Share buttons can use the published BetterLinks short link of a post, including Pro custom domains, and missing links can be created when a post is published or updated. Creating links needs BetterLinks 3.1.1 or newer.
-* **FEATURE**: Added a share title, share text and share image for each post, set in the HTML Social Share box of the editor.
-* **FEATURE**: Added button size (small, large), gray buttons with the brand color on hover, and optional network names beside the icons.
-* **FEATURE**: Added the HTML Share Quote block, which shares a quote together with the link to the post.
-* **FEATURE**: Added LINE and Microsoft Teams share buttons, off by default, in all six icon sets.
-* **FEATURE**: Added settings export and import.
-* **COMPATIBILITY**: Tested with WordPress 7.2.
-* **FIX**: Let editors and authors change the icon set in WPBakery; the network list no longer breaks for users who cannot manage settings.
-* **FIX**: Kept the unused Native share placeholder hidden beside Copy link on WordPress 5.3-6.3.
-* **FIX**: Returned an empty result, not a fatal error, when a theme calls `zm_sh_btn()` before the plugin has started.
-* **FIX**: Corrected the `%%description%%` label in the template editor. It inserts the new per-post share text, or the site tagline when a post has none.
-* **FIX**: Stopped printing an empty heading when the title is empty.
-* **FIX**: Showed an error, not "Settings saved", when WordPress could not store the settings.
-* **PERFORMANCE**: Built the block editor data only when an editor opens, decoded saved settings once per change, and dropped an unneeded database query and a filter that ran on every translated string.
-* **MAINTENANCE**: Removed unused icons, an old widget-screen stylesheet and duplicate label code. This cleanup did not change any button, icon set or setting.
-
-See `changelog.txt` for 3.6.0 and earlier release history.
+See `changelog.txt` for 3.7.0 and earlier release history.
 
 == Upgrade Notice ==
+
+= 3.9.4 =
+Lets you put the buttons in the order you want, for the whole site or for one block. Saving the settings no longer changes the order. An update alone moves no button.
 
 = 3.9.3 =
 Adds an optional campaign name for share links, so your statistics show which button brought a visitor. Nothing changes until you type a name.
@@ -222,9 +222,3 @@ Lets you move the floating buttons, hide them on phones, or show them only on si
 
 = 3.8.0 =
 Fixes the settings on WordPress 6.9 and older, where a save turned off every network and placement. If that happened to you, turn them on again. Adds optional social preview tags and an optional small share window, both off until you turn them on.
-
-= 3.7.0 =
-Adds BetterLinks support, per-post share details, button size, color and names, a share-quote block, LINE, Microsoft Teams, and settings export. Fixes WPBakery access for editors.
-
-= 3.6.0 =
-Fixes classic widget registration, head CSS pre-enqueuing, non-ASCII URL & template percent-encoding, HTML entities in shared titles, and global nofollow/template inheritance. Adds Threads, Mastodon, post-type controls, CPT support, mobile sticky bar, and opt-in uninstall.

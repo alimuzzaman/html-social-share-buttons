@@ -1,3 +1,4 @@
+import { createButtonOrder } from '../button-order';
 import { createSettingsComponents } from './components';
 import { attachExcludeSelectorBehavior } from './exclude-selector-behavior';
 import { attachModalBehavior } from './modal-behavior';
@@ -176,6 +177,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 	});
 	attachSettingsRenderer(App, {
 		createElement: e,
+		ButtonOrder: createButtonOrder(wp.element),
 		data: data,
 		iconsets: iconsets,
 		findIconset: findIconset,
@@ -311,6 +313,15 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'iconset':
 					nextOptions.iconset = value;
 					nextOptions = normalizeForIconset(nextOptions);
+					break;
+				case 'button_order':
+					// The list holds only networks that are on. One that is off keeps its place.
+					var moved = 0;
+					nextOptions.icons = {};
+					Object.keys(prev.options.icons).forEach(function (id) {
+						var next = prev.options.icons[id] ? value[moved++] : id;
+						nextOptions.icons[next] = prev.options.icons[next];
+					});
 					break;
 				case 'button_appearance':
 					nextOptions.button_appearance = value;

@@ -33,11 +33,12 @@ foreach ( array_keys( $keys ) as $key ) {
 	}
 }
 
-$blockSource = (string) file_get_contents( $root . '/src/js/blocks/social-share/register.js' );
+$orderPanelSource = (string) file_get_contents( $root . '/src/js/blocks/shared/button-order.js' );
+$blockSource      = $orderPanelSource . file_get_contents( $root . '/src/js/blocks/social-share/register.js' );
 $socialLinksBlockSource = (string) file_get_contents(
 	$root . '/src/js/blocks/social-links/register.js'
 );
-$shareQuoteBlockSource = (string) file_get_contents(
+$shareQuoteBlockSource = $orderPanelSource . file_get_contents(
 	$root . '/src/js/blocks/share-quote/register.js'
 );
 $sharedBlockSource = (string) file_get_contents(

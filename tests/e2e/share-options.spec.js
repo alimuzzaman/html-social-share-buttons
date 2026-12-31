@@ -91,6 +91,80 @@ test.describe( 'Share options', () => {
 		await expect( page.getByLabel( 'Show network names', { exact: true } ) ).not.toBeChecked();
 	} );
 
+	test( 'keeps the buttons in the chosen order', async ( { page }, testInfo ) => {
+		test.setTimeout( 60_000 );
+		await login( page );
+		await page.goto( SETTINGS_URL );
+		const original = testInfo.outputPath( 'original.json' );
+		const three = testInfo.outputPath( 'three.json' );
+		await exportSettings( page, original );
+		fs.writeFileSync( three, JSON.stringify( {
+			plugin: 'html-social-share-buttons',
+			settings: { icons: { facebook: '1', x: '1', linkedin: '1' }, show_in: { show_after_post: '1' } },
+		} ) );
+
+		try {
+			await importSettings( page, three );
+			const list = page.getByRole( 'list', { name: 'Button order', exact: true } );
+			const chosen = [ 'LinkedIn', 'X (formerly Twitter)', 'Facebook' ];
+			// X is off while the other two change places. It comes back between them.
+			const middle = page.locator( 'input[name="zm_shbt_fld[icons][x]"]' );
+			await middle.uncheck();
+			const later = list.getByRole( 'button', { name: 'Move Facebook later', exact: true } );
+			await later.focus();
+			await page.keyboard.press( 'Enter' );
+			await expect( list.getByRole( 'listitem' ) ).toHaveText( [ 'LinkedIn', 'Facebook' ] );
+			// The button is at the end now, and the keyboard stays where it was.
+			await expect( later ).toBeFocused();
+			await expect( later ).toHaveAttribute( 'aria-disabled', 'true' );
+			await middle.check();
+			await expect( list.getByRole( 'listitem' ) ).toHaveText( chosen );
+			// The arrow is in the middle of its button, although WordPress has a taller line for icons there.
+			await expect( later.locator( '.dashicons' ) ).toHaveCSS( 'line-height', '20px' );
+			await saveSettings( page );
+
+			// The next save, of something else, keeps the order.
+			await page.reload();
+			await expect( list.getByRole( 'listitem' ) ).toHaveText( chosen );
+			await page.getByLabel( 'Show network names', { exact: true } ).check();
+			await saveSettings( page );
+			await page.reload();
+			await expect( list.getByRole( 'listitem' ) ).toHaveText( chosen );
+
+			const fixture = await createPublishedPage( page, { title: 'HSSB button order fixture', content: 'Text.' } );
+			await page.goto( `/?p=${ fixture.id }` );
+			await expect( page.locator( '.zmshbt a' ) ).toHaveText( [ 'LinkedIn', 'X', 'Facebook' ] );
+		} finally {
+			await page.goto( SETTINGS_URL );
+			await importSettings( page, original );
+		}
+	} );
+
+	test( 'keeps the page still when the preview picture arrives', async ( { page } ) => {
+		await login( page );
+		let arrive;
+		const held = new Promise( ( resolve ) => {
+			arrive = resolve;
+		} );
+		await page.route( /\/preview\.(svg|png)/, async ( route ) => {
+			await held;
+			await route.continue();
+		} );
+		await page.goto( SETTINGS_URL, { waitUntil: 'domcontentloaded' } );
+		const picture = page.locator( '.button-style-img img' );
+		await expect( picture ).toHaveAttribute( 'src', /preview/ );
+		// Everything else in the form has to be there before the first look.
+		await page.waitForFunction( () => document.fonts.status === 'loaded' && [
+			...document.querySelectorAll( '#wpbody-content img' ),
+		].every( ( image ) => image.complete || image.closest( '.button-style-img' ) ) );
+		const width = () => picture.evaluate( ( image ) => image.naturalWidth );
+		expect( await width() ).toBe( 0 );
+		const before = await page.locator( '#submit' ).boundingBox();
+		arrive();
+		await expect.poll( width ).toBeGreaterThan( 0 );
+		expect( await page.locator( '#submit' ).boundingBox() ).toEqual( before );
+	} );
+
 	test( 'keeps the Minimal target size when names are shown, in the editor too', async ( { page } ) => {
 		await login( page );
 		await page.goto( SETTINGS_URL );
@@ -315,9 +389,10 @@ test.describe( 'Share options', () => {
 	test( 'inserts a Share Quote block and shares its text', async ( { page } ) => {
 		test.setTimeout( 60_000 );
 		await login( page );
+		// WordPress covers the editor of an empty page with a choice of patterns.
 		const fixture = await createPublishedPage( page, {
 			title: 'HSSB quote fixture',
-			content: '',
+			content: '<!-- wp:paragraph --><p>Fixture</p><!-- /wp:paragraph -->',
 		} );
 		await page.goto( `/wp-admin/post.php?post=${ fixture.id }&action=edit` );
 		await page.waitForFunction( () =>
@@ -344,12 +419,19 @@ test.describe( 'Share options', () => {
 					.attributes[ name ], attribute ) ).toBe( fields[ attribute ] );
 			} ).toPass( { timeout: 15_000 } );
 		}
+		await page.evaluate( () => window.wp.data.dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' ) );
+		const sidebar = page.locator( '.interface-interface-skeleton__sidebar' );
+		await sidebar.getByRole( 'button', { name: 'Button order', exact: true } ).click();
+		await sidebar.getByRole( 'button', { name: 'Move WhatsApp earlier', exact: true } ).click();
+		await expect( sidebar.getByRole( 'status' ) ).toHaveText( 'WhatsApp is now button 1 of 2.' );
+		await expect( canvas.locator( '.zmshbt a' ).first() ).toHaveAttribute( 'aria-label', 'WhatsApp' );
 		await page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).savePost() );
 
 		await page.goto( `/?p=${ fixture.id }` );
 		const quote = page.locator( '.hssb-quote' );
 		await expect( quote.locator( 'blockquote' ) ).toContainText( 'Ship small & often' );
 		await expect( quote.locator( 'cite' ) ).toHaveText( 'A colleague' );
+		await expect( quote.locator( 'a' ).first() ).toHaveClass( /\bwhatsapp\b/ );
 		await expect( quote.locator( 'a.twitter' ) ).toHaveAttribute(
 			'href',
 			/Ship%20small%20%26%20often/

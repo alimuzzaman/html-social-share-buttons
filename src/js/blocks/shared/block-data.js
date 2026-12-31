@@ -26,3 +26,17 @@ export function editorData( globalName ) {
 		profileLinks: localized.profileLinks || {},
 	};
 }
+
+/**
+ * The names of all networks, with those that an add-on registers.
+ *
+ * @param {Object} localized Editor data.
+ * @return {Object} Names by network ID.
+ */
+export function networkLabels( localized ) {
+	const labels = {};
+	localized.networks.forEach( ( { id, label } ) => {
+		labels[ id ] = label;
+	} );
+	return labels;
+}

@@ -171,7 +171,11 @@ test.describe( 'Gutenberg integration', () => {
 		for ( const [ label, word ] of [ [ 'Button size', 'large' ], [ 'Network names', 'show' ], [ 'Button alignment', 'right' ] ] ) {
 			await sidebar.getByLabel( label, { exact: true } ).selectOption( word );
 		}
-		await expectLargeNamedRowOnTheRight( sharePreview.locator( '.zmshbt' ) );
+		await expectLargeNamedRowOnTheRight( sharePreview.locator( '.zmshbt' ), [ 'Facebook', 'X' ] );
+		await sidebar.getByRole( 'button', { name: 'Button order', exact: true } ).click();
+		await sidebar.getByRole( 'button', { name: 'Move Facebook later', exact: true } ).click();
+		await expect( sidebar.getByRole( 'status' ) ).toHaveText( 'Facebook is now button 2 of 2.' );
+		await expect( sharePreview.locator( '.zmshbt a' ).first() ).toHaveAttribute( 'aria-label', 'X' );
 
 		await selectBlockAndOpenInspector( page, clientIds.links );
 		await sidebar
@@ -213,7 +217,7 @@ test.describe( 'Gutenberg integration', () => {
 					title: 'Persisted share title',
 					iconset: 'flat',
 					iconset_type: 'circle',
-					icons: [ 'facebook', 'x' ],
+					icons: [ 'x', 'facebook' ],
 					size: 'large',
 					color: 'inherit',
 					labels: 'show',
@@ -247,7 +251,7 @@ test.describe( 'Gutenberg integration', () => {
 		await expect( shareWrapper ).toBeVisible();
 		await expect( shareWrapper ).toHaveClass( /\bflat\b/ );
 		await expect( shareWrapper ).toHaveClass( /\bcircle\b/ );
-		await expectLargeNamedRowOnTheRight( shareWrapper );
+		await expectLargeNamedRowOnTheRight( shareWrapper, [ 'X', 'Facebook' ] );
 		const facebookShare = shareWrapper.locator(
 			'a.facebook:not(.zmshbt-profile-link)'
 		);
@@ -309,8 +313,8 @@ test.describe( 'Gutenberg integration', () => {
 } );
 
 // The preview in the editor and the public page both have to look like this.
-async function expectLargeNamedRowOnTheRight( row ) {
-	await expect( row.locator( 'a' ) ).toHaveText( [ 'Facebook', 'X' ] );
+async function expectLargeNamedRowOnTheRight( row, names ) {
+	await expect( row.locator( 'a' ) ).toHaveText( names );
 	await expect.poll( () => row.evaluate( ( element ) => {
 		const last = element.querySelector( 'a:last-of-type' ).getBoundingClientRect();
 		const space = element.getBoundingClientRect().right - last.right;

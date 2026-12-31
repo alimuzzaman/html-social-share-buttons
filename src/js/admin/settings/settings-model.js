@@ -82,13 +82,15 @@ export function getIconPreview(icon, type) {
 
 export function buildIconState(iconset, existing) {
 	var nextIcons = {};
-	if (!iconset) {
-		return nextIcons;
-	}
-	for (var i = 0; i < (iconset.icons || []).length; i++) {
-		var icon = iconset.icons[i];
-		nextIcons[icon.id] = toBoolean(existing[icon.id]);
-	}
+	var ids = ((iconset && iconset.icons) || []).map(function (icon) {
+		return icon.id;
+	});
+	// The stored order comes first.
+	Object.keys(existing).filter(function (id) {
+		return ids.indexOf(id) !== -1;
+	}).concat(ids).forEach(function (id) {
+		nextIcons[id] = toBoolean(existing[id]);
+	});
 	return nextIcons;
 }
 

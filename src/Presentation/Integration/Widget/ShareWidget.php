@@ -90,14 +90,18 @@ class ShareWidget extends \WP_Widget {
 
 	public function update( $newInstance, $oldInstance ) {
 		$newInstance = is_array( $newInstance ) ? $newInstance : array();
+		$icons = $this->normalizeIconSelection( isset( $newInstance['icons'] ) ? $newInstance['icons'] : array() );
+		$oldIcons = $this->normalizeIconSelection( isset( $oldInstance['icons'] ) ? $oldInstance['icons'] : array() );
+		if ( count( $icons ) === count( $oldIcons ) && ! array_diff_key( $icons, $oldIcons ) ) {
+			// The form sends its networks in the order of the settings. The same ones as before keep their own order.
+			$icons = $oldIcons;
+		}
 
 		$updated = array(
 			'title'        => isset( $newInstance['title'] )
 				? sanitize_text_field( $this->scalar( $newInstance['title'], '' ) )
 				: '',
-			'icons'        => $this->normalizeIconSelection(
-				isset( $newInstance['icons'] ) ? $newInstance['icons'] : array()
-			),
+			'icons'        => $icons,
 			'iconset_type' => sanitize_key(
 				$this->scalar( isset( $newInstance['iconset_type'] ) ? $newInstance['iconset_type'] : '', 'square' )
 			),
@@ -141,7 +145,7 @@ class ShareWidget extends \WP_Widget {
 		</p>
 		<fieldset>
 			<legend><?php esc_html_e( 'Select Buttons', 'html-social-share-buttons' ); ?></legend>
-			<?php foreach ( $this->networks->all() as $network ) : ?>
+			<?php foreach ( $this->networks->inOrder( array_keys( $this->settings->load()->networkStates() ) ) as $network ) : ?>
 				<label>
 					<input type="checkbox" name="<?php echo esc_attr( $this->get_field_name( 'icons' ) ); ?>[<?php echo esc_attr( $network->id() ); ?>]" value="1" <?php checked( isset( $options['icons'][ $network->id() ] ) ); ?> />
 					<?php echo esc_html( BuilderLabels::network( $network->id(), $network->label() ) ); ?>

@@ -1,6 +1,7 @@
 import metadata from '../../../../blocks/share-quote/block.json';
 import { activeIconSet, buttonRow, stylePanel } from '../shared/appearance';
 import { editorData } from '../shared/block-data';
+import { orderPanel } from '../shared/button-order';
 import { networks } from '../shared/networks';
 
 /* Bundled at build time through src/js/share-quote.js. */
@@ -98,6 +99,7 @@ import { networks } from '../shared/networks';
 							} )
 						)
 					),
+					orderPanel( localized, props ),
 					stylePanel( localized, props )
 				),
 				el(

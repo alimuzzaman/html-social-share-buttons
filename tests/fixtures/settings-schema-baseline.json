@@ -37,6 +37,7 @@
     "zm_shbt_fld[button_color]",
     "zm_shbt_fld[button_alignment]",
     "zm_shbt_fld[show_labels]",
+    "zm_shbt_fld[icon_order]",
     "zm_shbt_fld[show_in][show_left]",
     "zm_shbt_fld[show_left]",
     "zm_shbt_fld[show_in][show_right]",
