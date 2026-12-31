@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 4.0.4
+Stable tag: 4.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,7 +43,9 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * Own share buttons for each automatic placement, for example two on the side and six after the post.
 * A title above the buttons, as a heading of the level you choose or as plain text.
 * Printed pages leave out the buttons and their title.
-* **HTML Share Quote** block: readers share a quote together with the link to your post.
+* Share quotes: readers share a quote together with the link to your post.
+* A row of only profile links. It can have addresses and an order of its own.
+* Share quotes and rows of profile links are blocks, Elementor and WPBakery elements, and shortcodes.
 * Settings export and import for moving between sites.
 * Optional BetterLinks support (Free and Pro): share the short link of a post, including Pro custom domains.
 * Per-network URL templates with advisory preview diagnostics, global `nofollow`, and opt-in clean uninstall.
@@ -55,6 +57,10 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 `[zm_sh_btn iconset="long-shadows" iconset_type="square" icons="facebook,x,linkedin,pinterest,mail"]`
 
 `[html-social-share-buttons iconset="bootstrap-solid" size="large" labels="show" alignment="center" icons="facebook,x,whatsapp"]`
+
+`[hssb_share_quote citation="Ada"]A sentence that readers like to share.[/hssb_share_quote]`
+
+`[hssb_profile_links title="Follow us" links="instagram,youtube,github"]`
 
 == Installation ==
 
@@ -152,21 +158,42 @@ Yes. Each button is a link with a name such as "Share on Facebook", and it shows
 
 = Do the buttons show on a printed page? =
 
-No. Version 4.0.3 and later leave out the buttons and their title. The text of an HTML Share Quote block stays.
+No. Version 4.0.3 and later leave out the buttons and their title. The text of a share quote stays.
 
 = Can I link to my Instagram, YouTube or TikTok profile? =
 
 Yes. Type the address under **Social profile links** in **Settings > HTML Social Share**. The icon then stands beside your share buttons and in the **HTML Social Links** block. GitHub and an RSS feed have a field there too. Addresses start with `https://`.
 
-One HTML Social Links block can have addresses of its own. Choose **Use custom profile links** in its sidebar.
+One row of profile links can have addresses of its own. In the HTML Social Links block, choose **Use custom profile links** in the sidebar. In the Elementor and WPBakery element and in the shortcode `[hssb_profile_links]`, type the address there.
 
 None of these five has a web address that shares a page, so they are not in the list of share buttons.
+
+= Can I use a share quote or a row of profile links without the block editor? =
+
+Yes. Elementor and WPBakery have the elements **HTML Share Quote** and **HTML Social Links**. In the classic editor and in a **Text** widget, write a shortcode.
+
+`[hssb_share_quote citation="Ada" icons="x,bluesky,whatsapp"]A sentence that readers like to share.[/hssb_share_quote]`
+
+* `citation`: who said it, or where it stands
+* `icons`: the networks. `icons=""` shows the quote without buttons. Facebook and LinkedIn take only the link, not the quote.
+
+`[hssb_profile_links title="Follow us" links="instagram,youtube" youtube="https://www.youtube.com/@example"]`
+
+* `title`: a title above the links
+* `links`: the links to show, in this order
+* `youtube`, `github`, `mail` or the name of another network: an address for this row only. Without it, the row takes the address from **Social profile links** in the settings.
+
+With no `links` and no address, the row shows all links from the settings.
+
+Both accept `iconset`, `iconset_type` (`square` or `circle`), `size`, `color` and `alignment`. The quote also accepts `labels`.
 
 = Can I change the order of the buttons? =
 
 Yes. **Button order** under **Settings > HTML Social Share** lists the buttons that are on. Use the arrows beside each one. The automatic buttons follow this list, except in a placement with its own choice.
 
 The HTML Social Share and HTML Share Quote blocks have the same list in their sidebar. A shortcode prints the networks in the order of its `icons` attribute. A classic widget or Elementor element takes the order of the settings the next time you choose its networks. A WPBakery element takes it the next time you save the element.
+
+Profile links have an order of their own in the Elementor element **HTML Social Links** and in the shortcode `[hssb_profile_links]`.
 
 = Can the floating buttons show other networks than the row after the post? =
 
@@ -199,6 +226,16 @@ Visit the [WordPress.org support forum](https://wordpress.org/support/plugin/htm
 Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains credited for the historical Prajin pack. Maintainer attestation (2026-08-12): the Flat, Long Shadow, and Prajin PNG packs are used with authorization from their respective rights holders. The Default PNG pack is retained under the release owner's accepted compatibility exception. Generated Bootstrap Icons v1.13.1 and Tabler Icons v3.46.0 sources and their MIT license notices are included with the plugin. Full uncompressed source code, asset provenance (`resources/iconsets/ASSET-SOURCES.md`), and build instructions (`pnpm install && pnpm run build`) are maintained at [GitHub](https://github.com/alimuzzaman/html-social-share-buttons).
 
 == Changelog ==
+
+= 4.0.5 - 2027-01-18 =
+* **FEATURE**: Added shortcodes for a share quote, `[hssb_share_quote]`, and for a row of profile links, `[hssb_profile_links]`. They work in the classic editor and in a Text widget. Until now both were blocks only.
+* **FEATURE**: Added the elements HTML Share Quote and HTML Social Links to Elementor and WPBakery.
+* **FEATURE**: A row of profile links in a shortcode or a builder element can link to other profiles than the plugin settings. The shortcode and the Elementor element also give the links an order of their own.
+* **FIX**: Gave share quotes the look and the width that a block theme gives to quotes. Only the Quote block of WordPress had them.
+* **FIX**: Shared the characters `<`, `&` and quotation marks in a quote as they are. The shared text had codes such as `&lt;` in their place.
+* **FIX**: Shared one space for an empty line in a quote. There were two.
+* **FIX**: Left out the title of an HTML Social Links block when its icon set has no icon for any of the links.
+* **FIX**: Showed quotation marks and square brackets in the title of the WPBakery element Html Social Share. The page had backticks in their place.
 
 = 4.0.4 - 2027-01-16 =
 * **FEATURE**: Added **Share buttons** to each automatic placement. The left side, the right side, the rows before and after the post and the row under the WooCommerce product summary can each show networks of their own, in an order of their own. A placement keeps the buttons it has now until you choose.
@@ -238,16 +275,12 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **FIX**: Gave every network of an add-on an address field for its profile link. The HTML Social Links block listed only the networks of the plugin, and the settings listed only networks with an icon in the first icon set.
 * **FIX**: Removed the loose divider from the block previews when the chosen icon set has no icon for any of the profile links. The page never printed it.
 
-= 3.9.4 - 2027-01-06 =
-* **FEATURE**: Added a **Button order** list to the settings. Two arrows move each button. The automatic buttons and the code generator follow the list.
-* **FEATURE**: Added the same list to the sidebar of the HTML Social Share and HTML Share Quote blocks.
-* **FEATURE**: Listed the networks of the classic widget, the Elementor element and the WPBakery element in the order of the settings.
-* **FIX**: Kept the order of the buttons when you save the settings. Each save sorted them by the two columns of the settings screen, so LinkedIn moved in front of X.
-* **FIX**: Reserved the space of the preview picture in the settings. The page moved when the picture arrived, and a click on Save Changes at that moment saved nothing.
-
-See `changelog.txt` for 3.9.3 and earlier release history.
+See `changelog.txt` for 3.9.4 and earlier release history.
 
 == Upgrade Notice ==
+
+= 4.0.5 =
+Share quotes and rows of profile links now also work as shortcodes and as Elementor and WPBakery elements. An update alone changes one thing you can see: on a block theme, an HTML Share Quote block gets the look and the width that your theme gives to quotes.
 
 = 4.0.4 =
 Each automatic placement can now have its own share buttons in its own order, for example two on the side and six after the post. An update alone changes nothing: every placement keeps the buttons it has until you choose.
@@ -263,6 +296,3 @@ Adds a default share image, a button that takes images from the media library, a
 
 = 4.0.0 =
 Adds profile links for Instagram, YouTube, TikTok, GitHub and your RSS feed. A link shows only after you type its address. The first number changed, but this is a small update: nothing was removed, and an update alone changes nothing on your site.
-
-= 3.9.4 =
-Lets you put the buttons in the order you want, for the whole site or for one block. Saving the settings no longer changes the order. An update alone moves no button.

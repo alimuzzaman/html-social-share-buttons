@@ -9,11 +9,14 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\ShareQuote;
 
 final class ElementorRegistrar {
 	/* Styles without a file. WordPress prints the stylesheets they need instead. */
 	const SITE_ICON_SET_STYLE   = 'hssb-site-icon-set';
 	const SITE_APPEARANCE_STYLE = 'hssb-site-appearance';
+	/* One line of CSS for a quote in its element, or nothing. The theme of the moment decides. */
+	const QUOTE_STYLE = 'hssb-quote-element';
 
 	private $renderer;
 	private $settings;
@@ -44,6 +47,15 @@ final class ElementorRegistrar {
 	public function registerHooks() {
 		add_action( $this->config->elementorHook(), array( $this, 'registerWidget' ) );
 		add_action( 'elementor/editor/after_enqueue_scripts', array( $this, 'enqueueEditorAssets' ) );
+		add_action( 'elementor/preview/init', array( $this, 'enqueuePreviewStyles' ) );
+	}
+
+	/**
+	 * The page inside the editor gets its elements after it has loaded. WordPress adds the look that a
+	 * block theme gives to quotes only when it knows of a quote before that.
+	 */
+	public function enqueuePreviewStyles() {
+		ShareQuote::enqueueStyles();
 	}
 
 	public function enqueueEditorAssets() {
@@ -75,7 +87,7 @@ final class ElementorRegistrar {
 			return;
 		}
 		$this->registerStyles();
-		ElementorShareWidget::configureDependencies(
+		ElementorElement::configureDependencies(
 			$this->renderer,
 			$this->settings,
 			$this->iconSets,
@@ -83,22 +95,12 @@ final class ElementorRegistrar {
 			$this->assets,
 			$this->config
 		);
-		$widget = new ElementorShareWidget(
-			$this->renderer,
-			$this->settings,
-			$this->iconSets,
-			$this->networks,
-			$this->assets,
-			$this->config
-		);
-
-		if ( method_exists( $widgetsManager, 'register' ) ) {
-			$widgetsManager->register( $widget );
+		$method = method_exists( $widgetsManager, 'register' ) ? 'register' : 'register_widget_type';
+		if ( ! method_exists( $widgetsManager, $method ) ) {
 			return;
 		}
-
-		if ( method_exists( $widgetsManager, 'register_widget_type' ) ) {
-			$widgetsManager->register_widget_type( $widget );
+		foreach ( array( new ElementorShareWidget(), new ElementorShareQuote(), new ElementorProfileLinks() ) as $widget ) {
+			$widgetsManager->{$method}( $widget );
 		}
 	}
 
@@ -143,5 +145,24 @@ final class ElementorRegistrar {
 			$settings->needsAppearanceStylesheet() ? array( $this->config->buttonAppearanceStyleHandle() ) : array(),
 			$this->config->version()
 		);
+		$this->registerQuoteStyle();
+	}
+
+	/**
+	 * A browser moves a quote in on both sides, and Elementor has no field that takes this away. In a
+	 * classic theme it can be all that marks a quote, so there it stays.
+	 *
+	 * This is no style of a control. Elementor keeps those in a file, and its older versions keep the file
+	 * when the theme changes.
+	 */
+	private function registerQuoteStyle() {
+		$isNew = wp_register_style( self::QUOTE_STYLE, false, array(), $this->config->version() );
+		if ( $isNew && function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) {
+			wp_add_inline_style(
+				self::QUOTE_STYLE,
+				'.elementor-widget-' . $this->config->elementorShareQuoteName() . ' .' . ShareQuote::CSS_CLASS
+					. '>blockquote{margin-top:0;margin-left:0;margin-right:0}'
+			);
+		}
 	}
 }

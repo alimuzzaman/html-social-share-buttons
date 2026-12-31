@@ -140,7 +140,7 @@ final class Release370FeaturesTest extends WP_UnitTestCase {
 			) . ' /-->'
 		);
 
-		$this->assertStringContainsString( '<blockquote class="wp-block-quote"><p>Fast &amp; simple</p><cite>Alim</cite></blockquote>', $html );
+		$this->assertMatchesRegularExpression( '#<blockquote class="wp-block-quote[^"]*"><p[^>]*>Fast &amp; simple</p><cite>Alim</cite></blockquote>#', $html );
 		$this->assertStringContainsString( 'hssb-quote', $html );
 		$this->assertStringContainsString( 'text=' . rawurlencode( '“Fast & simple” — Alim' ), $html );
 		$this->assertStringContainsString( rawurlencode( get_permalink( $postId ) ), $html );

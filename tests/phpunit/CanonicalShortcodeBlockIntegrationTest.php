@@ -47,7 +47,8 @@ final class CanonicalShortcodeBlockIntegrationTest extends WP_UnitTestCase {
 			$this->settings,
 			$iconSets,
 			$this->assets,
-			$config
+			$config,
+			$networks
 		);
 		$this->blocks = new BlockRegistrar(
 			$root,

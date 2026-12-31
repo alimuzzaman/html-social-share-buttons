@@ -45,8 +45,13 @@ final class BuildShareButtons {
 				$networks[] = $this->networks->get( $networkId );
 			}
 		}
-		foreach ( $this->networks->forProfileLinks() as $networkId => $network ) {
-			if ( isset( $request->profileLinks()[ $networkId ] ) && $iconSet->hasProfileIcon( $network ) ) {
+		$links = $request->profileLinks();
+		$linkNetworks = array_intersect_key( $this->networks->forProfileLinks(), $links );
+		if ( $request->profileLinksInOrder() ) {
+			$linkNetworks = array_replace( array_intersect_key( $links, $linkNetworks ), $linkNetworks );
+		}
+		foreach ( $linkNetworks as $network ) {
+			if ( $iconSet->hasProfileIcon( $network ) ) {
 				$profiles[] = $network;
 			}
 		}

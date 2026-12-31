@@ -539,6 +539,7 @@ final class Release380FeaturesTest extends WP_UnitTestCase {
 			'shortcode' => do_shortcode( '[zm_sh_btn icons="x"]' ),
 			'block'     => do_blocks( '<!-- wp:html-social-share/social-share {"icons":["x"]} /-->' ),
 			'quote'     => do_blocks( '<!-- wp:html-social-share/share-quote {"quote":"Words","icons":["x"]} /-->' ),
+			'quote shortcode' => do_shortcode( '[hssb_share_quote icons="x"]Words[/hssb_share_quote]' ),
 			'widget'    => (string) ob_get_clean(),
 		);
 		foreach ( $surfaces as $name => $html ) {

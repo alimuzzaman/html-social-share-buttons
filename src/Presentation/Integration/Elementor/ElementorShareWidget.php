@@ -2,136 +2,15 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Elementor;
 
-use Alimuzzaman\HtmlSocialShareButtons\Presentation\Rendering\RenderFacade;
-use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
-use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
-use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
-use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
-use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
 
 /**
  * Canonical Elementor implementation for the historic widget type.
- *
- * Elementor loads this class only after its Widget_Base class is available.
  */
-class ElementorShareWidget extends \Elementor\Widget_Base {
-	private static $configuredDependencies = array();
-	private $renderer;
-	private $settings;
-	private $iconSets;
-	private $networks;
-	private $assets;
-	private $config;
-	/** The settings of one saved element. The widget type itself has none. */
-	private $elementSettings = null;
-
-	/**
-	 * Elementor creates a new widget instance for each stored element using its
-	 * standard ($data, $args) constructor.  The registrar configures the
-	 * canonical services once before it registers the widget type.  The
-	 * dependency-injected form remains available for direct integration callers
-	 * and contract tests.
-	 */
-	public function __construct(
-		$rendererOrData = array(),
-		$settingsOrArgs = null,
-		$iconSets = null,
-		$networks = null,
-		$assets = null,
-		$config = null
-	) {
-		$elementData = array();
-		$elementArgs = array();
-		if ( $rendererOrData instanceof RenderFacade ) {
-			$this->setDependencies(
-				$rendererOrData,
-				$settingsOrArgs,
-				$iconSets,
-				$networks,
-				$assets,
-				$config
-			);
-		} else {
-			$this->setConfiguredDependencies();
-			$elementData = is_array( $rendererOrData ) ? $rendererOrData : array();
-			$elementArgs = is_array( $settingsOrArgs ) ? $settingsOrArgs : array();
-			if ( ! empty( $elementData ) ) {
-				$this->elementSettings = isset( $elementData['settings'] ) && is_array( $elementData['settings'] )
-					? $elementData['settings'] : array();
-			}
-		}
-
-		/* Elementor initializes its internal data in Widget_Base::__construct(). */
-		if ( is_callable( array( get_parent_class( $this ), '__construct' ) ) ) {
-			parent::__construct( $elementData, $elementArgs );
-		}
-	}
-
-	public static function configureDependencies(
-		RenderFacade $renderer,
-		SettingsRepository $settings,
-		IconSetRegistry $iconSets,
-		NetworkRegistry $networks,
-		AssetCollector $assets,
-		PluginConfig $config
-	) {
-		self::$configuredDependencies = array(
-			'renderer' => $renderer,
-			'settings' => $settings,
-			'iconSets' => $iconSets,
-			'networks' => $networks,
-			'assets'   => $assets,
-			'config'   => $config,
-		);
-	}
-
-	private function setDependencies(
-		$renderer,
-		$settings,
-		$iconSets,
-		$networks,
-		$assets,
-		$config
-	) {
-		$this->renderer = $renderer;
-		$this->settings = $settings;
-		$this->iconSets = $iconSets;
-		$this->networks = $networks;
-		$this->assets = $assets;
-		$this->config = $config;
-	}
-
-	private function setConfiguredDependencies() {
-		$dependencies = self::$configuredDependencies;
-		if (
-			! isset( $dependencies['renderer'] ) ||
-			! $dependencies['renderer'] instanceof RenderFacade ||
-			! isset( $dependencies['settings'] ) ||
-			! $dependencies['settings'] instanceof SettingsRepository ||
-			! isset( $dependencies['iconSets'] ) ||
-			! $dependencies['iconSets'] instanceof IconSetRegistry ||
-			! isset( $dependencies['networks'] ) ||
-			! $dependencies['networks'] instanceof NetworkRegistry ||
-			! isset( $dependencies['assets'] ) ||
-			! $dependencies['assets'] instanceof AssetCollector ||
-			! isset( $dependencies['config'] ) ||
-			! $dependencies['config'] instanceof PluginConfig
-		) {
-			throw new \RuntimeException( 'Elementor share widget dependencies have not been configured.' );
-		}
-
-		$this->setDependencies(
-			$dependencies['renderer'],
-			$dependencies['settings'],
-			$dependencies['iconSets'],
-			$dependencies['networks'],
-			$dependencies['assets'],
-			$dependencies['config']
-		);
-	}
+class ElementorShareWidget extends ElementorElement {
+	const DEFAULT_NETWORKS = array( 'facebook', 'x', 'linkedin', 'pinterest', 'mail' );
 
 	public function get_name() {
 		return $this->config->elementorWidgetName();
@@ -145,65 +24,10 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 		return 'eicon-share';
 	}
 
-	public function get_categories() {
-		return array( 'general' );
-	}
+	protected function stylesOfElement( array $settings ) {
+		$icons = $this->chosenNetworks( $settings, self::DEFAULT_NETWORKS );
 
-	/**
-	 * Elementor asks a saved element for its styles when the page is saved, and loads the list in the
-	 * head for visitors. For the page inside the editor it asks the widget type, which has no settings.
-	 */
-	public function get_style_depends() {
-		return null === $this->elementSettings || $this->isPreviewPage()
-			? $this->stylesOfEveryChoice()
-			: $this->stylesOfElement( $this->elementSettings );
-	}
-
-	/**
-	 * Elementor keeps the list with the page. What the plugin settings decide stands in it under a name
-	 * of its own, so a later change of the settings needs no new list.
-	 */
-	private function stylesOfElement( array $settings ) {
-		$icons = $this->normalizeIconSelection(
-			isset( $settings['icons'] ) ? $settings['icons'] : $this->defaultNetworks()
-		);
-		if ( empty( $icons ) ) {
-			return array();
-		}
-
-		$iconSet = $this->ownIconSet( isset( $settings['iconset'] ) ? $settings['iconset'] : 'inherit' );
-		$handles = array(
-			'' === $iconSet ? ElementorRegistrar::SITE_ICON_SET_STYLE : 'social-share-' . $iconSet,
-			ElementorRegistrar::SITE_APPEARANCE_STYLE,
-		);
-		$ownStyle = new ButtonStyle();
-		if ( array() !== $ownStyle->with( $settings )->modifiers() ) {
-			$handles[] = $this->config->buttonAppearanceStyleHandle();
-		}
-		if ( isset( $icons['native'] ) ) {
-			$handles[] = 'social-share-hssb-native-share';
-		}
-
-		return $handles;
-	}
-
-	private function stylesOfEveryChoice() {
-		$handles = array();
-		foreach ( $this->iconSets->all() as $iconSet ) {
-			$handles[] = 'social-share-' . sanitize_key( $iconSet->id() );
-		}
-		$settings = $this->settings->load();
-		// The page inside the editor shows a choice before it is saved.
-		$isPreviewPage = $this->isPreviewPage();
-		if ( $settings->needsAppearanceStylesheet() || $isPreviewPage ) {
-			$handles[] = $this->config->buttonAppearanceStyleHandle();
-		}
-		$networkStates = $settings->networkStates();
-		if ( ! empty( $networkStates['native'] ) || $isPreviewPage ) {
-			$handles[] = 'social-share-hssb-native-share';
-		}
-
-		return $handles;
+		return empty( $icons ) ? array() : $this->stylesOfRow( $settings, isset( $icons['native'] ) );
 	}
 
 	protected function register_controls() {
@@ -235,25 +59,12 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 			)
 		);
 
-		$this->add_control(
-			'iconset',
-			array(
-				'label'   => esc_html__( 'Icon set', 'html-social-share-buttons' ),
-				'type'    => \Elementor\Controls_Manager::SELECT,
-				'options' => $this->iconSetOptions(),
-				'default' => 'inherit',
-			)
-		);
-
-		$this->add_control(
-			'iconset_type',
-			array(
-				'label'   => esc_html__( 'Button shape', 'html-social-share-buttons' ),
-				'type'    => \Elementor\Controls_Manager::SELECT,
-				'options' => $this->shapeOptions(),
-				'default' => 'square',
-			)
-		);
+		/*
+		 * Elementor caches one control schema for both new and stored widgets.
+		 * Keep the legacy value in that schema so old elements can hydrate it;
+		 * the editor-only script hides it unless the current element selected it.
+		 */
+		$this->addIconSetControls( $this->iconSetOptions( IconSetSelectionPolicy::LEGACY_DEFAULT_ID ) );
 
 		$this->add_control(
 			'icons',
@@ -266,7 +77,7 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 					'html-social-share-buttons'
 				),
 				'options'     => $this->networkOptions(),
-				'default'     => array( 'facebook', 'x', 'linkedin', 'pinterest', 'mail' ),
+				'default'     => self::DEFAULT_NETWORKS,
 				'label_block' => true,
 			)
 		);
@@ -285,34 +96,13 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 		);
 
 		$this->end_controls_section();
-
-		$this->start_controls_section(
-			'style_section',
-			array(
-				'label' => esc_html__( 'Appearance', 'html-social-share-buttons' ),
-				'tab'   => \Elementor\Controls_Manager::TAB_STYLE,
-			)
-		);
-		foreach ( BuilderLabels::styleFields() as $name => $field ) {
-			$this->add_control(
-				$name,
-				array(
-					'label'   => $field['label'],
-					'type'    => \Elementor\Controls_Manager::SELECT,
-					'options' => $field['options'],
-					'default' => 'inherit',
-				)
-			);
-		}
-		$this->end_controls_section();
+		$this->addStyleControls( BuilderLabels::styleFields() );
 	}
 
 	protected function render() {
 		$settings = $this->get_settings_for_display();
 		$settings = is_array( $settings ) ? $settings : array();
-		$icons = $this->normalizeIconSelection(
-			isset( $settings['icons'] ) ? $settings['icons'] : $this->defaultNetworks()
-		);
+		$icons = $this->chosenNetworks( $settings, self::DEFAULT_NETWORKS );
 		if ( empty( $icons ) ) {
 			return;
 		}
@@ -338,57 +128,7 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 			) + ButtonStyle::choicesIn( $settings )
 		);
 		$this->assets->collect( $outcome );
-		if ( $this->isEditorPreview() ) {
-			echo $this->assets->inlineIconStyles( true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		}
-
-		echo wp_kses_post( $outcome->html() );
-	}
-
-	private function iconSetOptions() {
-		$options = array(
-			'inherit' => __( 'Inherit from plugin settings', 'html-social-share-buttons' ),
-		);
-		/*
-		 * Elementor caches one control schema for both new and stored widgets.
-		 * Keep the legacy value in that schema so old elements can hydrate it;
-		 * the editor-only script hides it unless the current element selected it.
-		 */
-		foreach ( IconSetSelectionPolicy::choices( $this->iconSets, IconSetSelectionPolicy::LEGACY_DEFAULT_ID ) as $iconSet ) {
-			$options[ $iconSet->id() ] = BuilderLabels::iconSet( $iconSet->id(), $iconSet->label() );
-		}
-
-		return $options;
-	}
-
-	private function shapeOptions() {
-		$options = array();
-		foreach ( $this->allShapes() as $shape ) {
-			$options[ $shape ] = BuilderLabels::shape( $shape, ucfirst( $shape ) );
-		}
-
-		return $options;
-	}
-
-	private function allShapes() {
-		$shapes = array();
-		foreach ( $this->iconSets->all() as $iconSet ) {
-			foreach ( $iconSet->shapes() as $shape ) {
-				$shapes[ $shape ] = $shape;
-			}
-		}
-
-		return empty( $shapes ) ? array( 'square' ) : array_values( $shapes );
-	}
-
-	private function networkOptions() {
-		$options = array();
-		// Elementor saves a selection in the order of this list.
-		foreach ( $this->networks->inOrder( array_keys( $this->settings->load()->networkStates() ) ) as $network ) {
-			$options[ $network->id() ] = BuilderLabels::network( $network->id(), $network->label() );
-		}
-
-		return $options;
+		$this->printElement( $outcome->html() );
 	}
 
 	private function resolveIconSet( $iconSet ) {
@@ -397,23 +137,10 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 		return '' === $iconSet ? $this->settings->load()->iconSetId() : $iconSet;
 	}
 
-	/**
-	 * The icon set that an element names itself, or nothing when it follows the plugin settings.
-	 */
-	private function ownIconSet( $iconSet ) {
-		$iconSet = sanitize_key( $this->scalar( $iconSet, 'inherit' ) );
-
-		return 'inherit' !== $iconSet && $this->iconSets->has( $iconSet ) ? $iconSet : '';
-	}
-
 	private function resolveShape( $shape ) {
 		$shape = sanitize_key( $this->scalar( $shape, 'square' ) );
 
 		return '' === $shape ? 'square' : $shape;
-	}
-
-	private function defaultNetworks() {
-		return array( 'facebook', 'x', 'linkedin', 'pinterest', 'mail' );
 	}
 
 	private function profileLinks( array $settings ) {
@@ -428,58 +155,5 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 		$mode = strtolower( $this->scalar( $value, 'inherit' ) );
 
 		return in_array( $mode, array( 'inherit', 'none', 'custom' ), true ) ? $mode : 'inherit';
-	}
-
-	private function normalizeIconSelection( $icons ) {
-		if ( ! is_array( $icons ) ) {
-			return $this->defaultNetworks();
-		}
-		if ( empty( $icons ) ) {
-			return array();
-		}
-
-		$normalized = array();
-		foreach ( $icons as $networkId ) {
-			if ( ! is_scalar( $networkId ) ) {
-				continue;
-			}
-			$networkId = sanitize_key( (string) $networkId );
-			if ( 'twitter' === $networkId ) {
-				$networkId = 'x';
-			}
-			if ( '' !== $networkId && $this->networks->has( $networkId ) ) {
-				$normalized[ $networkId ] = 'on';
-			}
-		}
-
-		return $normalized;
-	}
-
-	private function scalar( $value, $fallback ) {
-		return is_scalar( $value ) ? (string) $value : (string) $fallback;
-	}
-
-	/**
-	 * The editor asks for one widget again after each change.
-	 */
-	private function isEditorPreview() {
-		return $this->elementorConfirms( 'editor', 'is_edit_mode' );
-	}
-
-	/**
-	 * The page inside the editor's frame, which loads the styles of every widget.
-	 */
-	private function isPreviewPage() {
-		return $this->elementorConfirms( 'preview', 'is_preview_mode' );
-	}
-
-	private function elementorConfirms( $part, $method ) {
-		$elementor = class_exists( '\\Elementor\\Plugin' ) ? \Elementor\Plugin::$instance : null;
-
-		return is_object( $elementor )
-			&& isset( $elementor->{$part} )
-			&& is_object( $elementor->{$part} )
-			&& method_exists( $elementor->{$part}, $method )
-			&& $elementor->{$part}->{$method}();
 	}
 }

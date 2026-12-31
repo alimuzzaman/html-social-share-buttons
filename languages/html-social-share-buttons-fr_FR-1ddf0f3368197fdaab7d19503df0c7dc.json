@@ -88,20 +88,20 @@
             "Circle": [
                 "Cercle"
             ],
-            "Adds frontend JavaScript on pages that show this button.": [
-                "Ajoute du JavaScript public sur les pages qui affichent ce bouton."
+            "Quote": [
+                "Citation"
             ],
             "Write the quote\u2026": [
                 "\u00c9crivez la citation\u2026"
             ],
-            "Quote": [
-                "Citation"
+            "Quote source": [
+                "Source de la citation"
             ],
             "Add a source (optional)": [
                 "Ajoutez une source (facultatif)"
             ],
-            "Quote source": [
-                "Source de la citation"
+            "Adds frontend JavaScript on pages that show this button.": [
+                "Ajoute du JavaScript public sur les pages qui affichent ce bouton."
             ],
             "Contact email": [
                 "Adresse e-mail de contact"

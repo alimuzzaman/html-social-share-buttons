@@ -248,19 +248,22 @@ final class Release394FeaturesTest extends WP_Ajax_UnitTestCase {
 			$this->assertSame( $expected, $form[1] );
 
 			$elementor = new class() {
-				public $element;
+				public $elements = array();
 
 				public function register( $element ) {
-					$this->element = $element;
+					$this->elements[ $element->get_name() ] = $element;
 				}
 			};
 			$plugin->elementor()->registerWidget( $elementor );
-			$controls = $elementor->element->contractControls()['content_section']['controls'];
-			$this->assertSame( $expected, array_keys( $controls['icons']['options'] ) );
-
 			$plugin->wpBakery()->registerElement();
-			$params = array_column( $GLOBALS['hssb_wpbakery_definition']['params'], null, 'param_name' );
-			$this->assertSame( $expected, array_values( $params['icons']['value'] ) );
+			// These share no text, so a quote does not offer them.
+			$withText = array_values( array_diff( $expected, array( 'facebook', 'linkedin', 'copy' ) ) );
+			foreach ( array( 'zm_social_share' => array( 'zm_sh_btn', $expected ), 'hssb_share_quote' => array( 'hssb_share_quote', $withText ) ) as $element => list( $base, $list ) ) {
+				$controls = $elementor->elements[ $element ]->contractControls()['content_section']['controls'];
+				$this->assertSame( $list, array_keys( $controls['icons']['options'] ), $element );
+				$params = array_column( $GLOBALS['hssb_wpbakery_definitions'][ $base ]['params'], null, 'param_name' );
+				$this->assertSame( $list, array_values( $params['icons']['value'] ), $base );
+			}
 
 			// WPBakery asks for this list again when someone changes the icon set.
 			$this->assertSame( $expected, array_keys( $this->ajax( 'get_iconset_details', array( 'iconset' => 'flat' ) ) ) );

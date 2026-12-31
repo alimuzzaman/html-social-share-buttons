@@ -1,5 +1,15 @@
 HTML Social Share Buttons historical changelog
 
+= 4.0.5 - 2027-01-18 =
+* **FEATURE**: Added shortcodes for a share quote, `[hssb_share_quote]`, and for a row of profile links, `[hssb_profile_links]`. They work in the classic editor and in a Text widget. Until now both were blocks only.
+* **FEATURE**: Added the elements HTML Share Quote and HTML Social Links to Elementor and WPBakery.
+* **FEATURE**: A row of profile links in a shortcode or a builder element can link to other profiles than the plugin settings. The shortcode and the Elementor element also give the links an order of their own.
+* **FIX**: Gave share quotes the look and the width that a block theme gives to quotes. Only the Quote block of WordPress had them.
+* **FIX**: Shared the characters `<`, `&` and quotation marks in a quote as they are. The shared text had codes such as `&lt;` in their place.
+* **FIX**: Shared one space for an empty line in a quote. There were two.
+* **FIX**: Left out the title of an HTML Social Links block when its icon set has no icon for any of the links.
+* **FIX**: Showed quotation marks and square brackets in the title of the WPBakery element Html Social Share. The page had backticks in their place.
+
 = 4.0.4 - 2027-01-16 =
 * **FEATURE**: Added **Share buttons** to each automatic placement. The left side, the right side, the rows before and after the post and the row under the WooCommerce product summary can each show networks of their own, in an order of their own. A placement keeps the buttons it has now until you choose.
 * **FEATURE**: A placement can also show only your profile links, without a share button.
