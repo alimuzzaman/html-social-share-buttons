@@ -40,6 +40,7 @@ final class Settings {
 	private $defaultShareImage;
 	private $headingTag;
 	private $announceNewTab;
+	private $placementNetworks;
 
 	public function __construct(
 		$title,
@@ -76,7 +77,8 @@ final class Settings {
 		$campaignName = '',
 		$defaultShareImage = '',
 		$headingTag = HeadingTag::DEFAULT_TAG,
-		$announceNewTab = false
+		$announceNewTab = false,
+		array $placementNetworks = array()
 	) {
 		$this->title             = (string) $title;
 		$this->iconSetId         = (string) $iconSetId;
@@ -113,6 +115,7 @@ final class Settings {
 		$this->defaultShareImage      = is_string( $defaultShareImage ) ? $defaultShareImage : '';
 		$this->headingTag             = HeadingTag::normalize( $headingTag );
 		$this->announceNewTab         = (bool) $announceNewTab;
+		$this->placementNetworks      = PlacementNetworks::normalize( $placementNetworks );
 	}
 
 	public function title() {
@@ -137,6 +140,27 @@ final class Settings {
 
 	public function networkStates() {
 		return $this->networkStates;
+	}
+
+	/**
+	 * The share buttons of an automatic placement, in the form of networkStates(). Without a list of its
+	 * own it shows those of the site, and the row on a product page shows those after the content.
+	 */
+	public function networksFor( $placement ) {
+		if ( Placement::PRODUCT_SUMMARY === $placement && ! isset( $this->placementNetworks[ $placement ] ) ) {
+			$placement = Placement::AFTER_CONTENT;
+		}
+
+		return isset( $this->placementNetworks[ $placement ] )
+			? array_fill_keys( $this->placementNetworks[ $placement ], true )
+			: $this->networkStates;
+	}
+
+	/**
+	 * @return array[] Network IDs by placement, for each placement with a list of its own.
+	 */
+	public function placementNetworks() {
+		return $this->placementNetworks;
 	}
 
 	public function shareTemplates() {

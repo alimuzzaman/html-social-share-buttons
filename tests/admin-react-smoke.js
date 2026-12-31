@@ -136,6 +136,7 @@ context.window.zm_sh_react_settings = {
 		show_right: 'circle',
 		show_before_post: 'square',
 		show_after_post: 'circle',
+		placement_icons: { show_right: 'mail' },
 		icons: Object.fromEntries(
 			schemaIconIds.map((id) => [id, id === 'telegram' ? 0 : 1])
 		),
@@ -925,6 +926,129 @@ const chosenOrder = sentOrder();
 		throw new Error(`The YouTube field should follow the icon set ${iconset}. Its help is: ${help}`);
 	}
 });
+
+// Each placement can have a list of its own. A hidden field sends it as a text.
+function same(found, expected, message) {
+	if (JSON.stringify(found) !== JSON.stringify(expected)) {
+		throw new Error(`${message} Expected ${JSON.stringify(expected)}, got ${JSON.stringify(found)}.`);
+	}
+}
+const choose = (values) => Object.entries(values).forEach(([path, value]) => appInstance.update(path, value));
+const partWith = (className, matches) => collectNodes(
+	collectNodes(appInstance.render()).find(
+		(node) => node.props && String(node.props.className).includes(className) && collectNodes(node).some(({ props }) => props && matches(props))
+	)
+);
+const buttonsOf = (id) => partWith('zm_placement_buttons', (props) => props.id === `placement_icons_${id}`);
+const sourceOf = (id) => buttonsOf(id).find((node) => node.type === 'select');
+const labelsOf = (id) => buttonsOf(id).filter((node) => node.type === 'label');
+const boxOf = (id, network) => collectNodes(labelsOf(id).find((node) => collectText(node) === network)).find((node) => node.type === 'input').props;
+const orderOf = (id) => buttonsOf(id).filter((node) => node.type === 'li').map(collectText);
+const sentList = (id) => (screenNode((props) => props.name === `zm_shbt_fld[placement_icons][${id}]`) || { props: { value: null } }).props.value;
+const saysNone = (id) => buttonsOf(id).some((node) => node.type === 'p' && collectText(node).startsWith('No share button is chosen'));
+
+same([sentList('show_right'), sourceOf('show_right')], ['mail', undefined], 'A placement that is off keeps its stored list.');
+choose({ iconset: 'reversed' });
+same(sentList('show_right'), 'mail', 'Another icon set should keep the list.');
+choose({ iconset: 'bootstrap-solid', 'placement_icons.show_right': null });
+same([sentList(''), sentList('show_right')], ['', null], 'The page should always say that it knows the lists.');
+choose({ 'placement_icons.show_right': 'mail' });
+choose({ product_summary: false });
+same(sourceOf('product_summary'), undefined, 'The row under the product summary is off.');
+choose({ 'show_in.show_left': true, 'show_in.show_after_post': true, product_summary: true });
+const siteList = sentOrder().split(',').filter((id) => id !== 'telegram').join();
+same([sentList('show_left'), sourceOf('show_left').props.value, labelsOf('show_left').length], [null, 'followed', 0], 'A placement shows the buttons of the site at first.');
+same(
+	['show_left', 'show_right', 'product_summary'].map((id) => sourceOf(id) && sourceOf(id).props.options.map(({ label }) => label)),
+	[['Same as under Social Networks', 'Choose for this placement'], undefined, ['Same as After post', 'Choose for this placement']],
+	'A placement that is on should say whose buttons it shows.'
+);
+const optionsBefore = appInstance.state.options;
+sourceOf('show_left').props.onChange('own');
+same([sentList('show_left'), sourceOf('show_left').props.value], [siteList, 'own'], 'A list of its own starts with the buttons of the site.');
+same(optionsBefore.placement_icons, { show_right: 'mail' }, 'A change should leave the last state as it was.');
+
+const [firstButton, secondButton] = siteList.split(',');
+same(['telegram', firstButton].map((id) => boxOf('show_left', id).checked), [false, true], 'The boxes should show the list.');
+boxOf('show_left', 'telegram').onChange();
+boxOf('show_left', secondButton).onChange();
+same(sentList('show_left'), [firstButton, ...siteList.split(',').slice(2), 'telegram'].join(), 'A new button goes to the end.');
+same(sentOrder().split(',').length, schemaIconIds.length, 'The buttons of the site stay as they are.');
+
+choose({ 'placement_icons.show_left': 'add-on,x,facebook,copy' });
+same(orderOf('show_left'), ['x', 'facebook', 'copy'], 'A network without an icon does not show.');
+buttonsOf('show_left').find((node) => node.props && node.props['aria-label'] === 'Move facebook earlier').props.onClick();
+same(sentList('show_left'), 'add-on,facebook,x,copy', 'A network without an icon keeps its place.');
+boxOf('show_left', 'x').onChange();
+same(sentList('show_left'), 'add-on,facebook,copy', 'Only the button without a tick goes away.');
+
+const listNames = (id) => buttonsOf(id).filter((node) => ['legend', 'ol'].includes(node.type)).map((node) => node.props['aria-label'] || collectText(node));
+choose({ 'placement_icons.show_after_post': 'mail,line' });
+sourceOf('product_summary').props.onChange('own');
+same(sentList('product_summary'), 'mail,line', 'The row under the product summary starts with the buttons of After post.');
+same(listNames('show_left'), ['Left side: Share buttons', 'Left side: Button order'], 'Each list should name its placement.');
+same(listNames('product_summary'), ['Share buttons under the product summary', 'Share buttons under the product summary: Button order'], 'The list of the row should name the row.');
+choose({ 'placement_icons.show_after_post': null, 'placement_icons.product_summary': null });
+sourceOf('product_summary').props.onChange('own');
+same([sentList('show_after_post'), sentList('product_summary')], [null, siteList], 'After post can follow the site again.');
+
+choose({ 'placement_icons.show_left': 'x' });
+same([orderOf('show_left'), saysNone('show_left')], [[], false], 'One button has no order.');
+boxOf('show_left', 'x').onChange();
+same([sentList('show_left'), saysNone('show_left')], ['', true], 'A placement can have no share button.');
+boxOf('show_left', 'copy').onChange();
+same([sentList('show_left'), saysNone('show_left')], ['copy', false], 'An empty list can get a button.');
+choose({ 'placement_icons.show_left': 'add-on' });
+same(saysNone('show_left'), true, 'A network without an icon is no button.');
+sourceOf('show_left').props.onChange('followed');
+same([sentList('show_left'), saysNone('show_left')], [null, false], 'A placement can show the buttons of the site again.');
+
+// The panel of a network that only a placement shows is open and says so.
+const panelState = (id) => {
+	const panel = partWith('zm_network_item', (props) => props.name === `zm_shbt_fld[icons][${id}]`);
+	return [
+		panel.some(({ props }) => props && String(props.className).includes('zm_expandable_toggle_panel_details')),
+		collectText(panel[0]).includes('Only a placement with its own choice shows this button.'),
+	];
+};
+const OFF = [false, false];
+choose({ icon_reddit: 0, icon_copy: 0, 'placement_icons.product_summary': null });
+same([panelState('reddit'), panelState('copy')], [OFF, OFF], 'A network that nothing shows has a closed panel.');
+[
+	{ list: 'show_left', on: { 'show_in.show_left': true }, off: { 'show_in.show_left': false } },
+	{ list: 'product_summary', on: { product_summary: true }, off: { product_summary: false } },
+	// The row under the product summary can show these too.
+	{ list: 'show_after_post', on: { 'show_in.show_after_post': false, product_summary: true }, off: { product_summary: false } },
+].forEach(({ list, on, off }) => {
+	choose({ [`placement_icons.${list}`]: 'x,reddit,copy', ...on });
+	same([panelState('reddit'), panelState('copy'), panelState('x')], [[true, true], [true, true], [true, false]], `${list} on:`);
+	choose(off);
+	same([panelState('reddit'), panelState('copy'), sentList(list)], [OFF, OFF, 'x,reddit,copy'], `${list} off:`);
+	choose({ [`placement_icons.${list}`]: null });
+});
+choose({ 'show_in.show_after_post': false, product_summary: true, 'placement_icons.show_after_post': 'x,reddit', 'placement_icons.product_summary': 'x,copy' });
+same([panelState('reddit'), panelState('copy')], [OFF, [true, true]], 'The row with its own buttons does not show those of After post.');
+choose({ 'placement_icons.show_after_post': null });
+
+choose({ 'show_in.show_left': true, product_summary: true, 'placement_icons.show_left': 'x', 'placement_icons.product_summary': 'x' });
+const [firstIcon] = settingsData.iconsets[0].icons;
+firstIcon.preview_urls = { square: '/square.png', circle: '/circle.png' };
+settingsData.iconsets[0].icons.push({ id: 'twitter', name: 'old name' });
+settingsData.frontend_features = { copy_link: { requires_frontend_js: true }, native_share: { requires_frontend_js: true } };
+const pictureOf = (id) => collectNodes(labelsOf(id).find((node) => collectText(node) === firstIcon.name)).find((node) => node.type === 'img').props.src;
+same([pictureOf('show_left'), pictureOf('product_summary')], ['/square.png', '/circle.png'], 'The icons should have the shape of the placement.');
+same(labelsOf('show_left').map(collectText), schemaIconIds, 'X should stand in the list once.');
+same(
+	buttonsOf('show_left').filter(({ props }) => props && String(props.className).startsWith('zm_frontend_js_badge')).map(({ props }) => props['aria-describedby']),
+	['show_left-copy-frontend-js-help', 'show_left-native-frontend-js-help'],
+	'The buttons that need a script should say so.'
+);
+const saysScript = (id) => collectNodes(screenNode((props) => props.name === `zm_shbt_fld[icons][${id}]`).props.label)
+	.some(({ props }) => props && String(props.className).startsWith('zm_frontend_js_badge'));
+same(['copy', 'native', 'reddit'].map(saysScript), [true, true, false], 'So should their switches for the site.');
+settingsData.iconsets[0].icons.pop();
+delete firstIcon.preview_urls;
+delete settingsData.frontend_features;
 
 // The picture of the icon set has its size from the start, so the page stays still while it loads.
 Object.entries({ button_appearance: 'legacy', button_size: 'default', button_color: 'brand', show_labels: false }).forEach(([name, value]) => appInstance.update(name, value));

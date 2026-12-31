@@ -21,6 +21,15 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults;
  * infrastructure concern, not a legacy runtime dependency.
  */
 final class OptionSettingsCodec implements SettingsCodec {
+	/** The keys of `placement_icons`, with the placement that shows these share buttons. */
+	const PLACEMENT_ICON_KEYS = array(
+		'show_left'        => Placement::LEFT,
+		'show_right'       => Placement::RIGHT,
+		'show_before_post' => Placement::BEFORE_CONTENT,
+		'show_after_post'  => Placement::AFTER_CONTENT,
+		'product_summary'  => Placement::PRODUCT_SUMMARY,
+	);
+
 	public function decode( array $stored ) {
 		return $this->fromArray( $stored );
 	}
@@ -109,8 +118,38 @@ final class OptionSettingsCodec implements SettingsCodec {
 			isset( $stored['campaign_name'] ) ? $stored['campaign_name'] : '',
 			isset( $stored['default_share_image'] ) ? $stored['default_share_image'] : '',
 			isset( $stored['heading_tag'] ) ? $stored['heading_tag'] : null,
-			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['announce_new_tab'] ) ? $stored['announce_new_tab'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['announce_new_tab'] ) ? $stored['announce_new_tab'] : false ),
+			self::placementNetworks( $stored )
 		);
+	}
+
+	/**
+	 * The field `placement_icons` of a stored or submitted option, by placement.
+	 */
+	public static function placementNetworks( array $stored ) {
+		$lists = array();
+		if ( isset( $stored['placement_icons'] ) && is_array( $stored['placement_icons'] ) ) {
+			foreach ( array_intersect_key( self::PLACEMENT_ICON_KEYS, $stored['placement_icons'] ) as $key => $placement ) {
+				$lists[ $placement ] = $stored['placement_icons'][ $key ];
+			}
+		}
+
+		return $lists;
+	}
+
+	/**
+	 * The same field as the option holds it. A placement without a list of its own has no key.
+	 */
+	public static function placementIcons( Settings $settings ) {
+		$lists = $settings->placementNetworks();
+		$icons = array();
+		foreach ( self::PLACEMENT_ICON_KEYS as $key => $placement ) {
+			if ( isset( $lists[ $placement ] ) ) {
+				$icons[ $key ] = implode( ',', $lists[ $placement ] );
+			}
+		}
+
+		return $icons;
 	}
 
 	public function toArray( Settings $settings, array $original = array() ) {
@@ -190,6 +229,7 @@ final class OptionSettingsCodec implements SettingsCodec {
 			$original['heading_tag'] = $settings->headingTag();
 		}
 		$this->writeBoolean( $original, 'announce_new_tab', $settings->announceNewTab() );
+		$this->writePlacementIcons( $original, self::placementIcons( $settings ) );
 		$style = $settings->buttonStyle();
 		unset( $original['button_size'], $original['button_color'], $original['button_alignment'] );
 		if ( ButtonStyle::SIZE_DEFAULT !== $style->size() ) {
@@ -296,6 +336,17 @@ final class OptionSettingsCodec implements SettingsCodec {
 			return;
 		}
 		$target['profile_link_placements'] = $stored;
+	}
+
+	private function writePlacementIcons( array &$target, array $icons ) {
+		// An extension can keep keys of its own beside these.
+		if ( isset( $target['placement_icons'] ) && is_array( $target['placement_icons'] ) ) {
+			$icons += array_diff_key( $target['placement_icons'], self::PLACEMENT_ICON_KEYS );
+		}
+		unset( $target['placement_icons'] );
+		if ( ! empty( $icons ) ) {
+			$target['placement_icons'] = $icons;
+		}
 	}
 
 	private function storedNetworkStates( array $states, array $original ) {

@@ -76,7 +76,7 @@ final class SettingsAjaxController {
 			wp_send_json_error( array( 'message' => __( 'No settings were received.', 'html-social-share-buttons' ) ), 400 );
 		}
 
-		$stored = $this->persist( $formData[ $this->config->optionName() ] );
+		$stored = $this->persist( $this->withKnownLists( $formData[ $this->config->optionName() ] ) );
 		if ( false === $stored ) {
 			wp_send_json_error( array( 'message' => __( 'Settings could not be saved. Try again.', 'html-social-share-buttons' ) ), 500 );
 		}
@@ -212,6 +212,17 @@ final class SettingsAjaxController {
 		} finally {
 			$this->persistingReplacement = false;
 		}
+	}
+
+	/**
+	 * A settings page that was open during the update to 4.0.4 does not know that a placement can have
+	 * buttons of its own. A newer page always sends the field, also without such a choice.
+	 */
+	private function withKnownLists( array $input ) {
+		$stored = $this->settings->readStored( array() );
+		$hasLists = is_array( $stored ) && isset( $stored['placement_icons'] );
+
+		return $input + ( $hasLists ? array( 'placement_icons' => $stored['placement_icons'] ) : array() );
 	}
 
 	/**

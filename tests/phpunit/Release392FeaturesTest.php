@@ -294,6 +294,32 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * It has the buttons of After post, too, until it has a list of its own. Its shape and its profile links stay those of After post.
+	 */
+	public function testTheRowCanHaveButtonsOfItsOwn(): void {
+		$settings = array( 'product_summary' => true, 'profile_links' => array( 'x' => 'https://x.com/example' ) ) + self::AROUND;
+		$cases = array(
+			'site'       => array( array(), array( 'Share on X', 'Copy link', 'Visit our X profile' ) ),
+			'after post' => array( array( 'show_after_post' => 'mail,line' ), array( 'Share by email', 'Share on LINE', 'Visit our X profile' ) ),
+			'of its own' => array( array( 'show_after_post' => 'mail,line', 'product_summary' => 'reddit,x' ), array( 'Share on Reddit', 'Share on X', 'Visit our X profile' ) ),
+			'only links' => array( array( 'product_summary' => '' ), array( 'Visit our X profile' ) ),
+		);
+		foreach ( $cases as $name => list( $lists, $expected ) ) {
+			foreach ( array( self::SHARE, self::META_BLOCK, self::DETAILS_BLOCK ) as $place ) {
+				$html = $this->view( array( 'placement_icons' => $lists ) + $settings, array( $place ) )[ $place ];
+				$row = strstr( strstr( $html . '<details>', '<details>', true ), '<h3' );
+				preg_match_all( '/ aria-label=["\']([^"\']+)/', $row, $names );
+
+				$this->assertSame( $expected, $names[1], $name . ' ' . $place );
+				$this->assertStringContainsString( 'zmshbt in_widget flat circle', $row, $name . ' ' . $place );
+			}
+		}
+		$view = $this->view( array( 'placement_icons' => $cases['of its own'][0], 'profile_link_placements' => array( 'show_after_post' => 'none' ) ) + $settings );
+		$this->assertStringNotContainsString( 'Visit our', $view[ self::SHARE ] );
+		$this->assertStringContainsString( 'Share on Reddit', $view[ self::SHARE ] );
+	}
+
+	/**
 	 * The elements of a piece of HTML with their attributes and texts. WordPress sorts attributes when it cleans HTML.
 	 */
 	private function elements( $html ) {
@@ -354,6 +380,11 @@ final class Release392FeaturesTest extends WP_UnitTestCase {
 			'rails and row'      => array( $rails, '1 0 1', 'social-share-flat hssb-button-appearance hssb-icons' ),
 			'products off'       => array( array( 'post_types' => array( 'post' ) ) + $rails, '1 0 0', 'social-share-flat hssb-icons' ),
 			'no buttons'         => array( array( 'icons' => array() ) + $rails, '0 0 0', '' ),
+			'a list of its own'  => array( array( 'icons' => array(), 'placement_icons' => array( 'product_summary' => 'native' ) ) + $rails, '1 0 0', 'social-share-flat social-share-hssb-native-share hssb-icons' ),
+			// A theme can lack the place of the row. Then the rows in the description show, so the head has their styles too.
+			'list of After post' => array( array( 'icons' => array(), 'placement_icons' => array( 'show_after_post' => 'native', 'product_summary' => 'x' ) ) + $rails, '1 0 0', 'social-share-flat social-share-hssb-native-share hssb-icons' ),
+			'the row alone'      => array( array( 'icons' => array(), 'placement_icons' => array( 'show_after_post' => 'native', 'product_summary' => 'x' ), 'post_types' => array( 'post' ) ) + $rails, '1 0 0', 'social-share-flat hssb-icons' ),
+			'an empty list'      => array( array( 'placement_icons' => array( 'product_summary' => '' ), 'post_types' => array( 'post' ) ) + $rails, '0 0 0', '' ),
 			'links not in a row' => array( array( 'icons' => array(), 'profile_links' => array( 'x' => 'https://x.com/example' ), 'profile_link_placements' => array( 'show_after_post' => 'none' ), 'post_types' => array( 'post' ) ) + $rails, '0 0 0', '' ),
 		);
 		foreach ( $cases as $name => list( $settings, $groups, $head ) ) {

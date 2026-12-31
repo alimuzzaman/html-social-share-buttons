@@ -19,6 +19,9 @@
             "Icon set": [
                 "Jeu d\u2019ic\u00f4nes"
             ],
+            "Share buttons": [
+                "Boutons de partage"
+            ],
             "Button order": [
                 "Ordre des boutons"
             ],
@@ -84,9 +87,6 @@
             ],
             "Circle": [
                 "Cercle"
-            ],
-            "Share buttons": [
-                "Boutons de partage"
             ],
             "Adds frontend JavaScript on pages that show this button.": [
                 "Ajoute du JavaScript public sur les pages qui affichent ce bouton."

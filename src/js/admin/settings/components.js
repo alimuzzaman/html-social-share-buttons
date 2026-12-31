@@ -206,7 +206,8 @@ export function createSettingsComponents(runtime) {
 				],
 				onChange: props.onProfileLinkMode,
 				__nextHasNoMarginBottom: true
-			})
+			}),
+			props.shareButtons
 		]);
 	}
 

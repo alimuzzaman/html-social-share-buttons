@@ -39,6 +39,7 @@ update_option(
 		'default_share_image'    => 'https://example.org/default.jpg',
 		'heading_tag'            => 'h2',
 		'announce_new_tab'       => true,
+		'placement_icons'        => array( 'show_after_post' => 'linkedin,x' ),
 		'floating_position'      => 'bottom',
 		'support_floor_extension' => 'retained',
 	)

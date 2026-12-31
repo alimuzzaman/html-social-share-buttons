@@ -13,6 +13,7 @@ import {
 	normalizeSettingsOptions,
 	normalizeTemplateOverrides as normalizeOverrides,
 	toBoolean,
+	withNewOrder,
 } from './settings-model';
 import { attachTemplateEditorBehavior } from './template-editor-behavior';
 import { attachTemplatePreviewBehavior } from './template-preview-behavior';
@@ -64,6 +65,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		share_templates: {},
 		profile_links: {},
 		profile_link_placements: {},
+		placement_icons: {},
 		g_analytics: 0,
 		auto_hide_btn: 0,
 		use_port: 0,
@@ -307,6 +309,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 			nextOptions.share_templates = $.extend({}, prev.options.share_templates || {});
 			nextOptions.profile_links = $.extend({}, prev.options.profile_links || {});
 			nextOptions.profile_link_placements = $.extend({}, prev.options.profile_link_placements || {});
+			nextOptions.placement_icons = $.extend({}, prev.options.placement_icons || {});
 			switch (path) {
 				case 'title':
 					nextOptions.title = value;
@@ -319,12 +322,11 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 					nextOptions = normalizeForIconset(nextOptions);
 					break;
 				case 'button_order':
-					// The list holds only networks that are on. One that is off keeps its place.
-					var moved = 0;
 					nextOptions.icons = {};
-					Object.keys(prev.options.icons).forEach(function (id) {
-						var next = prev.options.icons[id] ? value[moved++] : id;
-						nextOptions.icons[next] = prev.options.icons[next];
+					withNewOrder(Object.keys(prev.options.icons), function (id) {
+						return prev.options.icons[id];
+					}, value).forEach(function (id) {
+						nextOptions.icons[id] = prev.options.icons[id];
 					});
 					break;
 				case 'button_appearance':
@@ -392,6 +394,8 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 						nextOptions.share_templates[path.substring(16)] = value;
 					} else if (path.indexOf('profile_links.') === 0) {
 						nextOptions.profile_links[path.substring(14)] = value;
+					} else if (path.indexOf('placement_icons.') === 0) {
+						nextOptions.placement_icons[path.substring(16)] = value;
 					} else if (path.indexOf('icon_') === 0) {
 						nextOptions.icons[path.substring(5)] = toBoolean(value);
 					}

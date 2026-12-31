@@ -48,6 +48,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			'campaign' => array( 'campaign_name' => 'Share buttons' ),
 			'image' => array( 'default_share_image' => 'https://example.org/share.jpg' ),
 			'spoken' => array( 'heading_tag' => 'h2', 'announce_new_tab' => true ),
+			'own lists' => array( 'placement_icons' => array( 'show_left' => 'x,copy', 'show_after_post' => '', 'product_summary' => 'line' ) ),
 			'full' => $codec->encode( SettingsDefaults::create(), array( 'g_analytics' => true, 'use_port' => true ) ),
 		);
 		foreach ( $cases as $name => $raw ) {
@@ -78,7 +79,9 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			$this->assertSame( 'campaign' === $name ? 'Share buttons' : '', $visible['campaign_name'], $name );
 			$this->assertSame( 'image' === $name ? 'https://example.org/share.jpg' : '', $visible['default_share_image'], $name );
 			$this->assertSame( 'spoken' === $name ? array( 'h2', true ) : array( 'h3', false ), array( $visible['heading_tag'], $visible['announce_new_tab'] ), $name );
+			$this->assertSame( 'own lists' === $name ? $raw['placement_icons'] : null, isset( $visible['placement_icons'] ) ? $visible['placement_icons'] : null, $name );
 			$decoded = $codec->decode( $visible );
+			$this->assertSame( $before->placementNetworks(), $decoded->placementNetworks(), $name );
 			$this->assertSame( $before->placements(), $decoded->placements(), $name );
 			$this->assertSame( $before->placementShapes(), $decoded->placementShapes(), $name );
 			$this->assertSame( $before->profileLinkPlacements(), $decoded->profileLinkPlacements(), $name );
@@ -87,7 +90,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			$form = array_intersect_key( $visible, array_flip( array(
 				'title', 'iconset', 'button_appearance', 'excludes', 'show_in',
 				'show_left', 'show_right', 'show_before_post', 'show_after_post',
-				'icons', 'share_templates', 'profile_links', 'profile_link_placements',
+				'icons', 'share_templates', 'profile_links', 'profile_link_placements', 'placement_icons',
 				'auto_hide_btn', 'nofollow', 'show_for_current_user',
 				'show_for_logged_in_user', 'show_for_logged_out_user',
 			) ) );
@@ -102,6 +105,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 			$after = $store->load();
 			$this->assertSame( $before->placements(), $after->placements(), $name );
 			$this->assertSame( $before->placementShapes(), $after->placementShapes(), $name );
+			$this->assertSame( $before->placementNetworks(), $after->placementNetworks(), $name );
 			$this->assertSame( array_filter( $before->networkStates() ), array_filter( $after->networkStates() ), $name );
 			$this->assertSame( $before->title(), $after->title(), $name );
 			$this->assertSame( $before->iconSetId(), $after->iconSetId(), $name );

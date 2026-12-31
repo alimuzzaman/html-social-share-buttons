@@ -62,6 +62,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 			'share_templates'          => array( 'x' => 'https://example.com/?u=%%permalink%%&t=%%title%%%20now' ),
 			'profile_links'            => array( 'x' => 'https://x.com/example' ),
 			'profile_link_placements'  => array( 'show_after_post' => 'none' ),
+			'placement_icons'          => array( 'show_left' => 'whatsapp,x,add-on', 'show_right' => '', 'show_before_post' => 'copy', 'show_after_post' => 'x', 'product_summary' => 'line' ),
 			'button_appearance'        => 'framed',
 			'button_size'              => 'small',
 			'button_color'             => 'mono',
@@ -93,8 +94,9 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		$export = $this->requestJson( 'hssb_export_settings' );
 		$this->assertTrue( $export['success'] );
 		$this->assertArrayNotHasKey( 'addon_secret', $export['data']['settings'] );
+		$this->assertSame( $settings['placement_icons'], $export['data']['settings']['placement_icons'] );
 
-		$this->seedStoredOption( array( 'title' => 'Other site', 'addon_key' => 'kept' ) );
+		$this->seedStoredOption( array( 'title' => 'Other site', 'addon_key' => 'kept', 'placement_icons' => array( 'show_left' => 'mail', 'addon_slot' => 'kept' ) ) );
 		$_POST = wp_slash(
 			array(
 				'nonce' => wp_create_nonce( 'zm_sh_admin' ),
@@ -105,11 +107,12 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 
 		$this->assertEquals( $before, $this->pluginSettings() );
 		$this->assertSame( 'kept', get_option( 'zm_shbt_fld' )['addon_key'] );
+		$this->assertSame( 'kept', get_option( 'zm_shbt_fld' )['placement_icons']['addon_slot'] );
 	}
 
 	public function testAFileFromAnOlderVersionSetsNewerChoicesToTheirDefaults(): void {
 		$this->_setRole( 'administrator' );
-		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_alignment' => 'right', 'product_summary' => true, 'hide_on_customer_pages' => true, 'campaign_name' => 'New', 'default_share_image' => 'https://example.org/new.jpg', 'heading_tag' => 'h2', 'announce_new_tab' => true ) );
+		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_alignment' => 'right', 'product_summary' => true, 'hide_on_customer_pages' => true, 'campaign_name' => 'New', 'default_share_image' => 'https://example.org/new.jpg', 'heading_tag' => 'h2', 'announce_new_tab' => true, 'placement_icons' => array( 'show_left' => 'x', 'product_summary' => '' ) ) );
 		$_POST = wp_slash(
 			array(
 				'nonce' => wp_create_nonce( 'zm_sh_admin' ),
@@ -128,13 +131,14 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		$this->assertArrayNotHasKey( 'campaign_name', $stored );
 		$this->assertArrayNotHasKey( 'default_share_image', $stored );
 		$this->assertArrayNotHasKey( 'heading_tag', $stored );
+		$this->assertArrayNotHasKey( 'placement_icons', $stored );
 		$this->assertArrayNotHasKey( 'announce_new_tab', $stored );
 	}
 
 	public function testImportRejectsOtherFilesAndKeepsSettings(): void {
 		$this->_setRole( 'administrator' );
 		update_option( 'zm_shbt_fld', array( 'title' => 'Untouched' ) );
-		$files = array( '', 'not json', '[]', '{"plugin":"html-social-share-buttons","settings":[1]}', '{"plugin":"html-social-share-buttons","settings":{"icons":[1]}}', '{"plugin":"html-social-share-buttons","settings":{"share_templates":{"x":true}}}', '{"plugin":"html-social-share-buttons","settings":{"title":"Changed","post_types":[[1]]}}', '{"plugin":"html-social-share-buttons","settings":{"title":"Changed","icons":{"x":"maybe"}}}', '{"plugin":"html-social-share-buttons","settings":{"title":["x"],"icons":"x"}}', '{"plugin":"html-social-share-buttons","settings":{"other":"x"}}', '{"plugin":"other","settings":{"title":"x"}}', '{"plugin":"html-social-share-buttons","settings":"x"}' );
+		$files = array( '', 'not json', '[]', '{"plugin":"html-social-share-buttons","settings":[1]}', '{"plugin":"html-social-share-buttons","settings":{"icons":[1]}}', '{"plugin":"html-social-share-buttons","settings":{"share_templates":{"x":true}}}', '{"plugin":"html-social-share-buttons","settings":{"title":"Changed","placement_icons":{"show_left":true}}}', '{"plugin":"html-social-share-buttons","settings":{"title":"Changed","post_types":[[1]]}}', '{"plugin":"html-social-share-buttons","settings":{"title":"Changed","icons":{"x":"maybe"}}}', '{"plugin":"html-social-share-buttons","settings":{"title":["x"],"icons":"x"}}', '{"plugin":"html-social-share-buttons","settings":{"other":"x"}}', '{"plugin":"other","settings":{"title":"x"}}', '{"plugin":"html-social-share-buttons","settings":"x"}' );
 		foreach ( $files as $file ) {
 			$_POST = wp_slash( array( 'nonce' => wp_create_nonce( 'zm_sh_admin' ), 'file' => $file ) );
 			$this->assertFalse( $this->requestJson( 'hssb_import_settings' )['success'], $file );
@@ -457,6 +461,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 					'extension-network' => 'https://example.test/share?url=%%permalink%%',
 				),
 				'profile_link_placements' => array( 'extension-placement' => 'custom-mode' ),
+				'placement_icons'         => array( 'extension-placement' => array( 'opaque' ), 'show_left' => 'x', 'show_right' => 'line', 'product_summary' => 'copy' ),
 			)
 		);
 		$_POST = array(
@@ -470,6 +475,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 						'share_templates' => array(
 							'telegram' => 'https://t.me/share/url?url=%%permalink%%&text=%%title%%',
 						),
+						'placement_icons' => array( 'show_right' => '', 'show_after_post' => 'Twitter, copy,copy', 'extension-placement' => 'x', 'show_before_post' => array( 'x' ) ),
 					),
 				)
 			),
@@ -490,9 +496,44 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 			$stored['share_templates']['extension-network']
 		);
 		$this->assertSame( 'custom-mode', $stored['profile_link_placements']['extension-placement'] );
+		// The form sends each list that is still there.
+		$this->assertEquals( array( 'extension-placement' => array( 'opaque' ), 'show_right' => '', 'show_after_post' => 'x,copy' ), $stored['placement_icons'] );
 	}
 
-	private function seedStoredOption( array $value ) {
+	public function testAPageFromBeforeTheListsOfPlacementsKeepsThem(): void {
+		$this->_setRole( 'administrator' );
+		$lists = array( 'show_left' => 'x,copy', 'product_summary' => '', 'extension-placement' => array( 'opaque' ) );
+		$cases = array(
+			'page of an older version'   => array( array(), $lists ),
+			'page without an own choice' => array( array( 'placement_icons' => array( '' ) ), array( 'extension-placement' => array( 'opaque' ) ) ),
+		);
+		foreach ( $cases as $name => list( $sent, $expected ) ) {
+			$this->seedStoredOption( array( 'title' => 'Before', 'placement_icons' => $lists ) );
+			$_POST = array(
+				'nonce'    => wp_create_nonce( 'zm_sh_admin' ),
+				'settings' => http_build_query( array( 'zm_shbt_fld' => array( 'title' => 'After' ) + $sent ) ),
+			);
+
+			$this->assertTrue( $this->requestJson( 'zm_sh_save_settings' )['success'], $name );
+			$this->assertEquals( array( 'title' => 'After', 'placement_icons' => $expected ), get_option( 'zm_shbt_fld' ), $name );
+		}
+	}
+
+	public function testASaveReplacesAStoredValueThatIsNoArray(): void {
+		$this->_setRole( 'administrator' );
+		foreach ( array( 'text', (object) array( 'placement_icons' => array( 'show_left' => 'x' ) ) ) as $stored ) {
+			$this->seedStoredOption( $stored );
+			$_POST = array(
+				'nonce'    => wp_create_nonce( 'zm_sh_admin' ),
+				'settings' => http_build_query( array( 'zm_shbt_fld' => array( 'title' => 'After' ) ) ),
+			);
+
+			$this->assertTrue( $this->requestJson( 'zm_sh_save_settings' )['success'], gettype( $stored ) );
+			$this->assertSame( array( 'title' => 'After' ), get_option( 'zm_shbt_fld' ), gettype( $stored ) );
+		}
+	}
+
+	private function seedStoredOption( $value ) {
 		global $wpdb;
 		update_option( 'zm_shbt_fld', array( 'title' => 'seed' ) );
 		$wpdb->update(

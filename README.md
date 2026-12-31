@@ -5,10 +5,9 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 4.0.3 leaves the buttons out of printed pages, keeps the end of the page free above
-the bar on phones, and makes names on Soft shadow buttons readable in a dark section. New
-choices set the type of the title, show a title above one block, and tell screen readers
-that a link opens in a new tab.
+Version 4.0.4 lets each automatic placement have its own share buttons in its own order. So
+the bar on the side can show two networks and the row after the post six. A placement
+without a choice shows the buttons of the site, as before.
 
 ## Features
 
@@ -42,6 +41,8 @@ that a link opens in a new tab.
 - Button size, brand or gray color, network names, and alignment. They are set for
   the whole site, and one block, shortcode, widget or builder element can differ.
 - A list for the order of the buttons, in the settings and in the sidebar of the blocks.
+- Own share buttons for each automatic placement and for the row under the WooCommerce
+  product summary, in an order of their own. A placement can also show only profile links.
 - A title above the buttons, as a heading of level 2 to 6 or as plain text. It has the class
   `hssb-heading`.
 - Names for screen readers on every link, with an optional hint that it opens in a new tab.

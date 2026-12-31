@@ -9,6 +9,8 @@ final class Placement {
 	const RIGHT          = 'right';
 	const BEFORE_CONTENT = 'before_content';
 	const AFTER_CONTENT  = 'after_content';
+	/** The row on a product page. It follows AFTER_CONTENT, except for share buttons of its own. */
+	const PRODUCT_SUMMARY = 'product_summary';
 
 	private function __construct() {
 	}
