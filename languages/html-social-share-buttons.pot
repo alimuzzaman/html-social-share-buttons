@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: HTML Social Share Buttons 4.0.1\n"
+"Project-Id-Version: HTML Social Share Buttons 4.0.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/html-social-share-buttons\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -61,7 +61,7 @@ msgstr ""
 #: src/Presentation/Admin/FormPresenter.php:136
 #: src/Presentation/Admin/SettingsAssetEnqueuer.php:103
 #: src/Presentation/Integration/BuilderLabels.php:56
-#: src/Presentation/Integration/Elementor/ElementorRegistrar.php:63
+#: src/Presentation/Integration/Elementor/ElementorRegistrar.php:67
 msgid "Default (legacy)"
 msgstr ""
 
@@ -299,7 +299,7 @@ msgid "Disabled"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:267
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:203
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:241
 #: src/js/blocks/share-quote/register.js:67
 #: src/js/blocks/social-links/register.js:132
 #: src/js/blocks/social-share/register.js:108
@@ -307,7 +307,7 @@ msgid "Button shape"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:268
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:229
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:267
 #: src/Presentation/Integration/Widget/ShareWidget.php:157
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:94
 #: src/js/blocks/social-links/register.js:158
@@ -315,7 +315,7 @@ msgid "Profile links"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:269
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:232
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:270
 #: src/Presentation/Integration/Widget/ShareWidget.php:159
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:97
 #: src/js/blocks/social-share/register.js:145
@@ -351,7 +351,7 @@ msgid "Search pages, posts, or add a custom value"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:277
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:244
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:282
 #: src/js/blocks/shared/appearance.js:182
 msgid "Appearance"
 msgstr ""
@@ -361,7 +361,7 @@ msgid "Choose the icon set and how the buttons are presented on your site. A blo
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:279
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:193
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:231
 #: src/js/blocks/share-quote/register.js:57
 #: src/js/blocks/social-links/register.js:118
 #: src/js/blocks/social-share/register.js:89
@@ -989,7 +989,7 @@ msgstr ""
 
 #: src/Presentation/Integration/Block/BlockRegistrar.php:413
 #: src/Presentation/Integration/BuilderLabels.php:108
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:301
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:339
 #: src/Presentation/Integration/Shortcode/ShortcodeController.php:118
 #: src/js/blocks/social-links/register.js:28
 #: src/js/blocks/social-links/register.js:165
@@ -1171,39 +1171,39 @@ msgstr ""
 msgid "Hide"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:135
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:141
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:115
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:116
 msgid "Html Social Share"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:175
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:213
 #: src/js/blocks/share-quote/register.js:53
 #: src/js/blocks/social-share/register.js:69
 msgid "Share buttons"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:183
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:221
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:58
 #: src/js/blocks/social-links/register.js:107
 #: src/js/blocks/social-share/register.js:78
 msgid "Title"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:185
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:223
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:60
 msgid "Share this page"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:213
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:251
 msgid "Networks"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:216
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:254
 msgid "Keep at least one network selected. Clearing all networks hides this widget on the frontend. Copy link and Native share add frontend JavaScript."
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:233
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:271
 #: src/Presentation/Integration/Widget/ShareWidget.php:160
 msgid "Hide profile links in this widget"
 msgstr ""

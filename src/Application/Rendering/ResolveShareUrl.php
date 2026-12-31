@@ -40,15 +40,6 @@ final class ResolveShareUrl implements ShareUrlResolver {
 			return $permalink;
 		}
 
-		return str_replace(
-			array( '%%permalink%%', '%%title%%', '%%description%%', '%%imageurl%%' ),
-			array(
-				rawurlencode( $permalink ),
-				rawurlencode( $context->title() ),
-				rawurlencode( $context->description() ),
-				rawurlencode( $context->imageUrl() ),
-			),
-			$template
-		);
+		return $context->fill( str_replace( '%%permalink%%', rawurlencode( $permalink ), $template ) );
 	}
 }

@@ -184,24 +184,40 @@ final class VisibleContent {
 
 	/**
 	 * All that is saved in these blocks and in the synced patterns they use, as one text to search. A
-	 * shortcode can start in a pattern and end in the post, or the other way round.
+	 * shortcode can start in a pattern and end in the post, or the other way round. An end that is
+	 * overlooked shows the text before it, so this search reads every pattern, shown or not.
 	 */
 	private static function saved( array $blocks ) {
-		return maybe_serialize( array( $blocks, self::patterns( $blocks ) ) );
+		return maybe_serialize( array( $blocks, self::patterns( $blocks, '__return_true' ) ) );
 	}
 
 	/**
+	 * The synced patterns that the page shows with these blocks, also those inside each other.
+	 *
 	 * @return array[] Blocks of the synced patterns by post ID.
 	 */
-	private static function patterns( array $blocks, array $found = array() ) {
+	public static function shownPatterns( array $blocks ) {
+		return self::patterns(
+			$blocks,
+			// The conditions of render_block_core_block(). For WordPress "0" is no password.
+			static function ( $pattern ) {
+				return 'wp_block' === $pattern->post_type && 'publish' === $pattern->post_status && empty( $pattern->post_password );
+			}
+		);
+	}
+
+	/**
+	 * @param callable $isRead Whether to read a pattern, and the patterns inside it.
+	 */
+	private static function patterns( array $blocks, $isRead, array $found = array() ) {
 		foreach ( $blocks as $block ) {
 			$id = 'core/block' === $block['blockName'] && isset( $block['attrs']['ref'] ) ? absint( $block['attrs']['ref'] ) : 0;
 			$pattern = $id && ! isset( $found[ $id ] ) ? get_post( $id ) : null;
-			if ( $pattern ) {
+			if ( $pattern && call_user_func( $isRead, $pattern ) ) {
 				$found[ $id ] = parse_blocks( $pattern->post_content );
-				$found = self::patterns( $found[ $id ], $found );
+				$found = self::patterns( $found[ $id ], $isRead, $found );
 			}
-			$found = self::patterns( $block['innerBlocks'], $found );
+			$found = self::patterns( $block['innerBlocks'], $isRead, $found );
 		}
 
 		return $found;

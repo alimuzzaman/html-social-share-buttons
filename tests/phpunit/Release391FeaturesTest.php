@@ -14,8 +14,6 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->wordpressVersion = $GLOBALS['wp_version'];
-		// Another test starts a second plugin, whose shortcode stays registered.
-		LegacyApi::plugin()->shortcode()->register();
 		$this->clearEditorData();
 	}
 
@@ -257,7 +255,7 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 		update_option( 'zm_shbt_fld', array( 'iconset' => 'tabler-outline', 'icons' => array( 'x' => '1' ), 'show_in' => array(), 'profile_links' => array( 'x' => 'https://x.com/example' ) ) );
 		foreach ( $contents as $name => $content ) {
 			$this->go_to( get_permalink( self::factory()->post->create( array( 'post_content' => wp_slash( $content ) ) ) ) );
-			wp_styles()->queue = array();
+			hssb_test_start_page_view();
 			LegacyApi::plugin()->frontend()->enqueueHeadStyles();
 			$head = wp_styles()->queue;
 
@@ -286,7 +284,7 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 				if ( $filtered ) {
 					add_filter( 'shortcode_atts_' . $tag, $large );
 				}
-				wp_styles()->queue = array();
+				hssb_test_start_page_view();
 				LegacyApi::plugin()->frontend()->enqueueHeadStyles();
 				$this->assertSame( $filtered, in_array( 'hssb-button-appearance', wp_styles()->queue, true ), $tag );
 				$this->assertSame( $filtered, false !== strpos( do_shortcode( "[{$tag}]" ), 'hssb-size--large' ), $tag );

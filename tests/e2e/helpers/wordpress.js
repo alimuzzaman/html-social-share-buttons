@@ -1,6 +1,8 @@
 const { expect } = require( '@playwright/test' );
 const builderStorage = require( '../../fixtures/builder-storage-baseline.json' );
 
+const SETTINGS_URL = '/wp-admin/options-general.php?page=zm_shbt_opt';
+
 async function login( page ) {
 	await page.goto( '/wp-login.php', { waitUntil: 'domcontentloaded' } );
 	if ( /\/wp-admin\//.test( page.url() ) ) {
@@ -21,6 +23,29 @@ async function login( page ) {
 		throw new Error( 'WordPress test login did not reach wp-admin.' );
 	}
 	await page.goto( '/wp-admin/', { waitUntil: 'domcontentloaded' } );
+}
+
+async function exportSettings( page, path ) {
+	const download = page.waitForEvent( 'download' );
+	await page.getByRole( 'button', { name: 'Export settings' } ).click();
+	await ( await download ).saveAs( path );
+}
+
+async function importSettings( page, path ) {
+	page.once( 'dialog', ( dialog ) => dialog.accept() );
+	const reloaded = page.waitForEvent( 'load' );
+	await page.locator( '#hssb-import-file' ).setInputFiles( path );
+	await reloaded;
+	await expect( page.locator( '#button_size' ) ).toBeVisible();
+}
+
+async function saveSettings( page ) {
+	const response = page.waitForResponse( ( candidate ) =>
+		candidate.url().includes( '/wp-admin/admin-ajax.php' ) &&
+		candidate.request().postData()?.includes( 'zm_sh_save_settings' )
+	);
+	await page.locator( '#submit' ).click();
+	expect( ( await response ).ok() ).toBeTruthy();
 }
 
 /**
@@ -226,11 +251,15 @@ function storedElementorFixturePostId() {
 }
 
 module.exports = {
+	SETTINGS_URL,
 	assertVisibleCanonicalShareButtons,
 	builderStorage,
 	createPublishedPage,
 	createStoredElementorFixture,
+	exportSettings,
+	importSettings,
 	login,
 	saveElementorFixture,
+	saveSettings,
 	storedElementorFixturePostId,
 };

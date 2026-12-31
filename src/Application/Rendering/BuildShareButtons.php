@@ -26,24 +26,48 @@ final class BuildShareButtons {
 		$this->urlResolver = $urlResolver;
 	}
 
-	public function build( RenderRequest $request, ShareContext $context ) {
+	/**
+	 * What a request prints, before any address is made: the icon set, its shape, the networks of the
+	 * share buttons and those of the profile links.
+	 *
+	 * @return array `iconSet`, `shape`, `networks` and `profiles`.
+	 */
+	public function select( RenderRequest $request ) {
 		$iconSetId = $this->iconSets->has( $request->iconSetId() )
 			? $request->iconSetId()
 			: 'default';
 		$iconSet = $this->iconSets->get( $iconSetId );
-		$shape = in_array( $request->shape(), $iconSet->shapes(), true )
-			? $request->shape()
-			: $iconSet->shapes()[0];
+		$networks = array();
+		$profiles = array();
+
+		foreach ( $request->networkIds() as $networkId ) {
+			if ( $this->networks->has( $networkId ) && $iconSet->hasIcon( $networkId ) ) {
+				$networks[] = $this->networks->get( $networkId );
+			}
+		}
+		foreach ( $this->networks->forProfileLinks() as $networkId => $network ) {
+			if ( isset( $request->profileLinks()[ $networkId ] ) && $iconSet->hasProfileIcon( $network ) ) {
+				$profiles[] = $network;
+			}
+		}
+
+		return array(
+			'iconSet'  => $iconSet,
+			'shape'    => in_array( $request->shape(), $iconSet->shapes(), true ) ? $request->shape() : $iconSet->shapes()[0],
+			'networks' => $networks,
+			'profiles' => $profiles,
+		);
+	}
+
+	public function build( RenderRequest $request, ShareContext $context ) {
+		$selection = $this->select( $request );
+		$iconSet = $selection['iconSet'];
 		$overrides = $request->templateOverrides();
 		$buttons = array();
 		$profileLinks = array();
 
-		foreach ( $request->networkIds() as $networkId ) {
-			if ( ! $this->networks->has( $networkId ) || ! $iconSet->hasIcon( $networkId ) ) {
-				continue;
-			}
-
-			$network = $this->networks->get( $networkId );
+		foreach ( $selection['networks'] as $network ) {
+			$networkId = $network->id();
 			$templateOverride = isset( $overrides[ $networkId ] ) ? $overrides[ $networkId ] : '';
 			$resolved = $this->resolveButton(
 				$network,
@@ -62,16 +86,11 @@ final class BuildShareButtons {
 			);
 		}
 
-		$requestedProfileLinks = $request->profileLinks();
-		foreach ( $this->networks->forProfileLinks() as $networkId => $network ) {
-			if ( ! isset( $requestedProfileLinks[ $networkId ] ) || ! $iconSet->hasProfileIcon( $network ) ) {
-				continue;
-			}
-
+		foreach ( $selection['profiles'] as $network ) {
 			$profileLinks[] = new ResolvedProfileLink(
 				$network,
-				$requestedProfileLinks[ $networkId ],
-				$iconSet->iconFile( $networkId )
+				$request->profileLinks()[ $network->id() ],
+				$iconSet->iconFile( $network->id() )
 			);
 		}
 
@@ -82,7 +101,7 @@ final class BuildShareButtons {
 
 		return new RenderResult(
 			$iconSet,
-			$shape,
+			$selection['shape'],
 			$request->placement(),
 			$request->heading(),
 			$relTokens,
@@ -103,15 +122,7 @@ final class BuildShareButtons {
 			? ResolveShareUrl::copyDescriptor()
 			: array(
 				'permalink_slot' => '%%permalink%%',
-				'template'       => str_replace(
-					array( '%%title%%', '%%description%%', '%%imageurl%%' ),
-					array(
-						rawurlencode( $context->title() ),
-						rawurlencode( $context->description() ),
-						rawurlencode( $context->imageUrl() ),
-					),
-					$template
-				),
+				'template'       => $context->fill( $template ),
 			);
 		$tags = CampaignTags::forNetwork( $network, $campaignName, $template );
 

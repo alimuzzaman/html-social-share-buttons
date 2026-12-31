@@ -77,7 +77,7 @@ final class Release390FeaturesTest extends WP_UnitTestCase {
 		$pages = array();
 		foreach ( $this->urls as $name => $url ) {
 			$this->go_to( $url );
-			wp_styles()->queue = array();
+			hssb_test_start_page_view();
 			$frontend->enqueueHeadStyles();
 			$styles = wp_styles()->queue;
 			ob_start();
@@ -110,7 +110,7 @@ final class Release390FeaturesTest extends WP_UnitTestCase {
 		);
 		$this->urls = $single + $lists;
 		$styles = array( 'social-share-flat', 'hssb-button-appearance' );
-		$rail = array( 2, $styles, $styles );
+		$rail = array( 2, array_merge( $styles, array( 'hssb-icons' ) ), $styles );
 		$none = array( 0, array(), array() );
 		$everywhere = array_fill_keys( array_keys( $this->urls ), $rail );
 
@@ -129,7 +129,7 @@ final class Release390FeaturesTest extends WP_UnitTestCase {
 
 		// Buttons below the content of that page are not rails. They stay, and need their styles.
 		$below = array( 'show_in' => array( 'show_left' => '1', 'show_after_post' => '1' ), 'show_after_post' => 'square', 'floating_singular_only' => true );
-		$this->assertSame( array( 'shop' => array( 0, array( 'social-share-flat' ), array() ) ), $this->railPages( $below ) );
+		$this->assertSame( array( 'shop' => array( 0, array( 'social-share-flat', 'hssb-icons' ), array() ) ), $this->railPages( $below ) );
 		$this->assertStringContainsString( 'zmshbt in_widget', LegacyApi::plugin()->frontend()->filterContentWithOptions( 'Products', get_option( 'zm_shbt_fld' ) ) );
 	}
 

@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 4.0.1
+Stable tag: 4.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,7 +76,11 @@ No. Bundled icons load locally from your WordPress site with no tracking scripts
 
 = How does it affect Core Web Vitals (LCP, INP, CLS)? =
 
-By default, the plugin loads 0 KB of frontend JavaScript (zero INP impact), skips fallback CSS on pages without share buttons, and pre-enqueues active stylesheets in the document head for automatic placements and detected post blocks or shortcodes to reduce layout shift (CLS).
+By default, the plugin loads no JavaScript for visitors (zero INP impact), and no styles on a page without buttons. The styles load in the head, so the page does not move when they arrive (CLS). On a block theme this covers every button, also in a header or a synced pattern. On a classic theme it covers the automatic buttons, and the blocks, synced patterns and shortcodes in the content of a post.
+
+= Why does my Elementor page load the stylesheets of all icon sets? =
+
+Up to version 4.0.1, the plugin gave Elementor the names of all six, and Elementor keeps this list with the page. Save the page again, or click **Clear Files & Data** under **Elementor > Tools**. The page then loads only the icon set it uses.
 
 = Does it work with Block Themes (FSE), GeneratePress, Kadence, Elementor, and WooCommerce? =
 
@@ -173,6 +177,14 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 
 == Changelog ==
 
+= 4.0.2 - 2027-01-12 =
+* **FIX**: Loaded the styles of all buttons in the head on a block theme. The styles of buttons in a header, a template or a synced pattern came at the end, so the page moved while it loaded.
+* **FIX**: Loaded the styles of buttons in a synced pattern in the head on a classic theme too, when the content of a post uses the pattern.
+* **FIX**: Printed the rules that show the icons as a style of WordPress with the name `hssb-icons`. The head has those of all automatic buttons. They stood in the footer, away from the other styles.
+* **FIX**: Loaded only the icon set that an Elementor element uses. Each element loaded the stylesheets of all six sets. Save an older page again, or click **Clear Files & Data** under **Elementor > Tools**, to get this.
+* **FIX**: Left out the heading and the styles of an automatic placement that has no button. The heading stood there alone.
+* **FIX**: Looked for the picture of a post only when a link uses it, such as the Pinterest link.
+
 = 4.0.1 - 2027-01-10 =
 * **FEATURE**: Added **Default share image URL** to the settings. The Pinterest button and the social preview tags use it for a page without a share image, a featured image and an image in its content.
 * **FEATURE**: Added social preview tags to the lists of a category, tag, author or post type, and to the WooCommerce shop. A site with **Add social preview tags** on gets them with this update.
@@ -205,22 +217,12 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **FIX**: Stopped sharing the browser address of these three pages. With **Use browser URL for sharing** on, a button on the page after an order shared an address with the key of that order. The buttons share the page itself, or the home page where WordPress has no such page.
 * **FIX**: Returned no image for a draft, pending, scheduled or private post from the old `zm_sh_filters::image_url()` function. The plugin does not use it, but an old theme may.
 
-= 3.9.1 - 2026-12-31 =
-* **FEATURE**: Added size, color, network names and alignment to each block, shortcode, widget, Elementor element and WPBakery element, and to `zm_sh_btn()`. A choice you leave alone follows the plugin settings.
-* **FEATURE**: Added a button alignment for the whole site: left, center or right. The heading moves with the buttons. Floating rails and the titles of classic widgets stay where they are.
-* **FIX**: Showed the buttons in the block editor again with the appearance Minimal, Framed or Soft shadow. Current WordPress versions showed an empty space there.
-* **FIX**: Showed the buttons in the block editor with the size, color and names that visitors see.
-* **FIX**: Treated a shortcode or PHP call with a class of its own as a normal row. It counted as a floating rail, so it ignored the network names setting and got the classes for the position and the phone layout of the rails.
-* **FIX**: Loaded the styles of the HTML Share Quote block, and of a shortcode without an icon set, in the head of the page. They came at the end, so the buttons could jump while the page loaded.
-* **FIX**: Put profile links in line with the share buttons when the network names show. They stood up to 33 pixels higher.
-* **FIX**: Stopped a PHP notice on WordPress 5.3 about the network list of the blocks.
-* **FIX**: Skipped names that no network can have, such as `my_network` or `123`, in shortcodes, blocks and old settings. One such name stopped the whole page with a fatal error.
-* **FIX**: Found the right image of a post for Pinterest links and social preview tags when its description holds a `>` sign, or when two of its attributes have no space between them. They named another image or none.
-* **FIX**: Returned no image for a password-protected post from the old `zm_sh_filters::image_url()` function. The plugin does not use it, but an old theme may.
-
-See `changelog.txt` for 3.9.0 and earlier release history.
+See `changelog.txt` for 3.9.1 and earlier release history.
 
 == Upgrade Notice ==
+
+= 4.0.2 =
+On a block theme, the styles of the buttons now load before the page shows, so the page no longer moves. Elementor pages load only the icon set they use, after you save them again. An automatic placement without any button no longer prints its heading.
 
 = 4.0.1 =
 Adds a default share image, a button that takes images from the media library, and social preview tags for categories, tags, author pages and the WooCommerce shop. If you have the preview tags on, those lists get them with this update. The buttons look the same as before.
@@ -236,6 +238,3 @@ Adds an optional campaign name for share links, so your statistics show which bu
 
 = 3.9.2 =
 Adds a row of buttons under the product summary of WooCommerce, and a choice to hide automatic buttons on the cart, checkout and account pages. With the browser URL option on, the page after an order no longer shares the key of that order.
-
-= 3.9.1 =
-Gives each block, shortcode, widget and builder element its own size, color, network names and alignment, and adds an alignment for the whole site. Shows the buttons in the block editor again with the appearances Minimal, Framed and Soft shadow.

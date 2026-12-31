@@ -15,6 +15,8 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
 final class AssetCollector {
 	private $stylesheets = array();
 	private $printedIcons = array();
+	private $styledRules = array();
+	private $iconStyleCount = 0;
 	private $fallbackStylesheet;
 	private $version;
 	private $buttonAppearanceStyleHandle;
@@ -28,7 +30,7 @@ final class AssetCollector {
 	 * @param array $featureScripts Frontend feature ID => array( handle, url )
 	 *                              for features other than browser URL.
 	 */
-	public function __construct( $fallbackStylesheet, $version = '4.0.1', $buttonAppearanceStyleHandle = 'hssb-button-appearance', $frontendScriptUrl = '', $frontendScriptHandle = 'hssb-browser-url', array $featureScripts = array() ) {
+	public function __construct( $fallbackStylesheet, $version = '4.0.2', $buttonAppearanceStyleHandle = 'hssb-button-appearance', $frontendScriptUrl = '', $frontendScriptHandle = 'hssb-browser-url', array $featureScripts = array() ) {
 		$this->fallbackStylesheet = (string) $fallbackStylesheet;
 		$this->version = (string) $version;
 		$this->buttonAppearanceStyleHandle = (string) $buttonAppearanceStyleHandle;
@@ -154,13 +156,44 @@ final class AssetCollector {
 		return $scripts;
 	}
 
-	public function inlineIconStyles( $autoHideEnabled ) {
-		if ( empty( $this->printedIcons ) && $autoHideEnabled ) {
-			return '';
+	/**
+	 * The icons are background pictures, and their rules have no stylesheet. As a style of WordPress
+	 * they stand beside the stylesheets: in the head when the page was rendered before it, or moved
+	 * there from the footer by WordPress 6.9 and later. WordPress prints a style once, so rules that
+	 * are new after the head get another one. An add-on can still change a network by then.
+	 *
+	 * @param array[] $expected Icons that the page prints later, in the form of printedIcons().
+	 */
+	public function enqueueIconStyles( $autoHideEnabled, array $expected = array() ) {
+		$rules = array_diff( $this->iconRules( $this->printedIcons + $expected ), $this->styledRules );
+		$css = implode( '', $rules );
+		if ( 0 === $this->iconStyleCount ) {
+			$css .= $this->floatingRules( $autoHideEnabled );
+		}
+		if ( '' === $css ) {
+			return;
 		}
 
-		$css = '';
-		foreach ( $this->printedIcons as $iconSet ) {
+		++$this->iconStyleCount;
+		$handle = 1 === $this->iconStyleCount ? 'hssb-icons' : 'hssb-icons-' . $this->iconStyleCount;
+		wp_register_style( $handle, false, array(), $this->version );
+		wp_enqueue_style( $handle );
+		wp_add_inline_style( $handle, $css );
+		$this->styledRules = array_merge( $this->styledRules, $rules );
+	}
+
+	/**
+	 * All rules collected so far, for a preview that WordPress prints no styles for.
+	 */
+	public function inlineIconStyles( $autoHideEnabled ) {
+		$css = implode( '', $this->iconRules( $this->printedIcons ) ) . $this->floatingRules( $autoHideEnabled );
+
+		return '' === $css ? '' : '<style>' . $css . '</style>';
+	}
+
+	private function iconRules( array $icons ) {
+		$rules = array();
+		foreach ( $icons as $iconSet ) {
 			$iconSetId = isset( $iconSet['iconset_id'] ) ? $iconSet['iconset_id'] : '';
 			$iconSetType = isset( $iconSet['iconset_type'] ) ? $iconSet['iconset_type'] : '';
 			$iconSetUrl = isset( $iconSet['iconset_url'] ) ? $iconSet['iconset_url'] : '';
@@ -171,16 +204,16 @@ final class AssetCollector {
 				continue;
 			}
 
-			$css .= '.zmshbt.' . esc_attr( $iconSetId ) . '.' . esc_attr( $iconSetType ) .
+			$rules[] = '.zmshbt.' . esc_attr( $iconSetId ) . '.' . esc_attr( $iconSetType ) .
 				' .' . esc_attr( $className ) . " {background-image:url('" .
 				esc_url( $iconSetUrl . $iconSetType . '/' . $image ) . "');}";
 		}
 
-		if ( ! $autoHideEnabled ) {
-			$css .= '.zmshbt.left{left:0 !important;}.zmshbt.right{right:0 !important;}';
-		}
+		return $rules;
+	}
 
-		return '' === $css ? '' : '<style>' . $css . '</style>';
+	private function floatingRules( $autoHideEnabled ) {
+		return $autoHideEnabled ? '' : '.zmshbt.left{left:0 !important;}.zmshbt.right{right:0 !important;}';
 	}
 
 	/**

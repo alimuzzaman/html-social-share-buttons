@@ -70,4 +70,27 @@ tests_add_filter(
 	}
 );
 
+/**
+ * A page view starts without collected assets and printed styles. All tests share one process.
+ */
+function hssb_test_start_page_view() {
+	$assets = \Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi::plugin()->frontend()->assets();
+	Closure::bind(
+		function () {
+			foreach ( get_object_vars( $this->fresh() ) as $name => $value ) {
+				$this->$name = $value;
+			}
+		},
+		$assets,
+		get_class( $assets )
+	)();
+	foreach ( array_keys( wp_styles()->registered ) as $handle ) {
+		if ( 0 === strpos( $handle, 'hssb-icons' ) ) {
+			wp_deregister_style( $handle );
+		}
+	}
+	wp_styles()->queue = array();
+	wp_styles()->done  = array();
+}
+
 require $tests_dir . '/includes/bootstrap.php';

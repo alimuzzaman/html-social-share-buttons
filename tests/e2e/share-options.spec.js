@@ -1,8 +1,6 @@
 const fs = require( 'fs' );
 const { test, expect } = require( '@playwright/test' );
-const { createPublishedPage, login } = require( './helpers/wordpress' );
-
-const SETTINGS_URL = '/wp-admin/options-general.php?page=zm_shbt_opt';
+const { SETTINGS_URL, createPublishedPage, exportSettings, importSettings, login, saveSettings } = require( './helpers/wordpress' );
 
 test.describe( 'Share options', () => {
 	test( 'applies the button style and restores it from an exported file', async ( {
@@ -523,6 +521,42 @@ test.describe( 'Share options', () => {
 		}
 	} );
 
+	// The default theme renders the page before its head, so the styles for a pattern are known in time.
+	test( 'has the styles of a synced pattern in the head', async ( { page, browser, baseURL } ) => {
+		await login( page );
+		await page.goto( '/wp-admin/post-new.php?post_type=page', { waitUntil: 'domcontentloaded' } );
+		await page.waitForFunction( () => window.wp?.apiFetch );
+		const pattern = await page.evaluate( () => window.wp.apiFetch( {
+			path: '/wp/v2/blocks',
+			method: 'POST',
+			data: {
+				title: 'HSSB pattern fixture',
+				status: 'publish',
+				content: '<!-- wp:html-social-share/social-share {"iconset":"prajin","size":"large","icons":["x","copy","native"]} /-->',
+			},
+		} ) );
+		const fixture = await createPublishedPage( page, {
+			title: 'HSSB pattern page fixture',
+			content: `<!-- wp:block {"ref":${ pattern.id }} /-->`,
+		} );
+		const context = await browser.newContext( { baseURL } );
+		try {
+			const visitor = await context.newPage();
+			await visitor.goto( `/?p=${ fixture.id }` );
+			const buttons = visitor.locator( '.zmshbt.in_block.prajin a' );
+			await expect( buttons.first() ).toBeVisible();
+			for ( const icon of [ /\/twitter\.png"\)$/i, /\/copy\.\w+"\)$/ ] ) {
+				expect( await buttons.evaluateAll( ( links ) => links.map( ( link ) => window.getComputedStyle( link ).backgroundImage ) ) ).toContainEqual( expect.stringMatching( icon ) );
+			}
+			for ( const id of [ 'social-share-prajin-css', 'hssb-button-appearance-css', 'social-share-hssb-native-share-css', 'hssb-icons-inline-css' ] ) {
+				await expect( visitor.locator( `head #${ id }` ) ).toHaveCount( 1 );
+				await expect( visitor.locator( `body #${ id }` ) ).toHaveCount( 0 );
+			}
+		} finally {
+			await context.close();
+		}
+	} );
+
 	test( 'inserts a Share Quote block and shares its text', async ( { page } ) => {
 		test.setTimeout( 60_000 );
 		await login( page );
@@ -576,20 +610,6 @@ test.describe( 'Share options', () => {
 	} );
 } );
 
-async function exportSettings( page, path ) {
-	const download = page.waitForEvent( 'download' );
-	await page.getByRole( 'button', { name: 'Export settings' } ).click();
-	await ( await download ).saveAs( path );
-}
-
-async function importSettings( page, path ) {
-	page.once( 'dialog', ( dialog ) => dialog.accept() );
-	const reloaded = page.waitForEvent( 'load' );
-	await page.locator( '#hssb-import-file' ).setInputFiles( path );
-	await reloaded;
-	await expect( page.locator( '#button_size' ) ).toBeVisible();
-}
-
 /**
  * Store a small picture. The page must be one of the block editor, which knows the REST nonce.
  *
@@ -626,13 +646,4 @@ async function selectPicture( page, id ) {
 	await media.locator( `li.attachment[data-id="${ id }"]` ).click();
 	await media.locator( '.media-button-select' ).click();
 	await expect( media ).toHaveCount( 0 );
-}
-
-async function saveSettings( page ) {
-	const response = page.waitForResponse( ( candidate ) =>
-		candidate.url().includes( '/wp-admin/admin-ajax.php' ) &&
-		candidate.request().postData()?.includes( 'zm_sh_save_settings' )
-	);
-	await page.locator( '#submit' ).click();
-	expect( ( await response ).ok() ).toBeTruthy();
 }

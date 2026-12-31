@@ -68,7 +68,7 @@ msgstr ""
 #: src/Presentation/Admin/FormPresenter.php:136
 #: src/Presentation/Admin/SettingsAssetEnqueuer.php:103
 #: src/Presentation/Integration/BuilderLabels.php:56
-#: src/Presentation/Integration/Elementor/ElementorRegistrar.php:63
+#: src/Presentation/Integration/Elementor/ElementorRegistrar.php:67
 msgid "Default (legacy)"
 msgstr "Par défaut (ancien)"
 
@@ -111,7 +111,10 @@ msgid ""
 "Used by Pinterest and by social preview tags. If it is empty, they use the "
 "featured image, then the first image in the content, then the default share "
 "image from the settings."
-msgstr "Utilisée par Pinterest et par les balises d’aperçu social. Si ce champ est vide, ils utilisent l’image mise en avant, puis la première image du contenu, puis l’image de partage par défaut des réglages."
+msgstr ""
+"Utilisée par Pinterest et par les balises d’aperçu social. Si ce champ est "
+"vide, ils utilisent l’image mise en avant, puis la première image du "
+"contenu, puis l’image de partage par défaut des réglages."
 
 #: src/Presentation/Admin/MetaboxController.php:173
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:390
@@ -126,7 +129,10 @@ msgstr "Vérifier l’aperçu du lien"
 msgid ""
 "These pages show what the network knows about this post, and can read it "
 "again. They open in a new tab and ask you to log in."
-msgstr "Ces pages montrent ce que le réseau sait de cet article et peuvent le relire. Elles s’ouvrent dans un nouvel onglet et vous demandent de vous connecter."
+msgstr ""
+"Ces pages montrent ce que le réseau sait de cet article et peuvent le "
+"relire. Elles s’ouvrent dans un nouvel onglet et vous demandent de vous "
+"connecter."
 
 #: src/Presentation/Admin/SettingsAjaxController.php:53
 msgid "You are not allowed to search content."
@@ -321,7 +327,9 @@ msgstr "URL de l’image"
 msgid ""
 "The share image, featured image or first content image of the post, or the "
 "default share image"
-msgstr "L’image de partage, l’image mise en avant ou la première image du contenu de l’article, ou l’image de partage par défaut"
+msgstr ""
+"L’image de partage, l’image mise en avant ou la première image du contenu de "
+"l’article, ou l’image de partage par défaut"
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:264
 msgid "Share this with your friends"
@@ -336,7 +344,7 @@ msgid "Disabled"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:267
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:203
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:241
 #: src/js/blocks/share-quote/register.js:67
 #: src/js/blocks/social-links/register.js:132
 #: src/js/blocks/social-share/register.js:108
@@ -344,7 +352,7 @@ msgid "Button shape"
 msgstr "Forme des boutons"
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:268
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:229
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:267
 #: src/Presentation/Integration/Widget/ShareWidget.php:157
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:94
 #: src/js/blocks/social-links/register.js:158
@@ -352,7 +360,7 @@ msgid "Profile links"
 msgstr "Liens de profil"
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:269
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:232
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:270
 #: src/Presentation/Integration/Widget/ShareWidget.php:159
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:97
 #: src/js/blocks/social-share/register.js:145
@@ -390,7 +398,7 @@ msgid "Search pages, posts, or add a custom value"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:277
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:244
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:282
 #: src/js/blocks/shared/appearance.js:182
 msgid "Appearance"
 msgstr "Apparence"
@@ -406,7 +414,7 @@ msgstr ""
 "choisir sa taille, sa couleur, ses noms et son alignement."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:279
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:193
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:231
 #: src/js/blocks/share-quote/register.js:57
 #: src/js/blocks/social-links/register.js:118
 #: src/js/blocks/social-share/register.js:89
@@ -914,7 +922,13 @@ msgid ""
 "lists of a category, tag, author or post type, so a shared link shows a "
 "title, text and image. The share title, text and image of a post come first. "
 "Leave this off if your theme already adds these tags."
-msgstr "Ajoute les balises Open Graph et X card aux articles, aux pages, à la page d’accueil et aux listes d’une catégorie, d’une étiquette, d’un auteur ou d’un type de publication, pour qu’un lien partagé affiche un titre, un texte et une image. Le titre, le texte et l’image de partage d’un article sont prioritaires. Laissez cette option désactivée si votre thème ajoute déjà ces balises."
+msgstr ""
+"Ajoute les balises Open Graph et X card aux articles, aux pages, à la page "
+"d’accueil et aux listes d’une catégorie, d’une étiquette, d’un auteur ou "
+"d’un type de publication, pour qu’un lien partagé affiche un titre, un texte "
+"et une image. Le titre, le texte et l’image de partage d’un article sont "
+"prioritaires. Laissez cette option désactivée si votre thème ajoute déjà ces "
+"balises."
 
 #. translators: %s is the name of an active plugin, such as Yoast SEO.
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:387
@@ -935,7 +949,11 @@ msgid ""
 "For a page without a share image, a featured image and an image in its "
 "content. Social preview tags and the Pinterest button use it. A size of 1200 "
 "by 630 pixels fits most networks."
-msgstr "Pour une page sans image de partage, sans image mise en avant et sans image dans son contenu. Les balises d’aperçu social et le bouton Pinterest l’utilisent. Une taille de 1200 sur 630 pixels convient à la plupart des réseaux."
+msgstr ""
+"Pour une page sans image de partage, sans image mise en avant et sans image "
+"dans son contenu. Les balises d’aperçu social et le bouton Pinterest "
+"l’utilisent. Une taille de 1200 sur 630 pixels convient à la plupart des "
+"réseaux."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:391
 msgid "Share BetterLinks short links"
@@ -1152,7 +1170,7 @@ msgstr "Impossible de copier le lien"
 
 #: src/Presentation/Integration/Block/BlockRegistrar.php:413
 #: src/Presentation/Integration/BuilderLabels.php:108
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:301
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:339
 #: src/Presentation/Integration/Shortcode/ShortcodeController.php:118
 #: src/js/blocks/social-links/register.js:28
 #: src/js/blocks/social-links/register.js:165
@@ -1334,41 +1352,41 @@ msgstr "Afficher"
 msgid "Hide"
 msgstr "Masquer"
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:135
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:141
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:115
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:116
 msgid "Html Social Share"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:175
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:213
 #: src/js/blocks/share-quote/register.js:53
 #: src/js/blocks/social-share/register.js:69
 msgid "Share buttons"
 msgstr "Boutons de partage"
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:183
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:221
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:58
 #: src/js/blocks/social-links/register.js:107
 #: src/js/blocks/social-share/register.js:78
 msgid "Title"
 msgstr "Titre"
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:185
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:223
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:60
 msgid "Share this page"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:213
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:251
 msgid "Networks"
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:216
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:254
 msgid ""
 "Keep at least one network selected. Clearing all networks hides this widget "
 "on the frontend. Copy link and Native share add frontend JavaScript."
 msgstr ""
 
-#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:233
+#: src/Presentation/Integration/Elementor/ElementorShareWidget.php:271
 #: src/Presentation/Integration/Widget/ShareWidget.php:160
 msgid "Hide profile links in this widget"
 msgstr ""
