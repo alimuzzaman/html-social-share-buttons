@@ -11,9 +11,14 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsSchema;
 
 final class SettingsRequestSanitizer {
 	private $schema;
+	private $profileOnlyIds;
 
-	public function __construct( SettingsSchema $schema ) {
+	/**
+	 * @param array $profileOnlyIds Networks that have a profile link and no share button.
+	 */
+	public function __construct( SettingsSchema $schema, array $profileOnlyIds = array() ) {
 		$this->schema = $schema;
+		$this->profileOnlyIds = $profileOnlyIds;
 	}
 
 	public function sanitize( array $input ) {
@@ -88,15 +93,10 @@ final class SettingsRequestSanitizer {
 					$submittedTemplates[ $networkId ]
 				);
 			}
-			if ( isset( $submittedProfileLinks[ $networkId ] ) ) {
-				$profileLink = $this->sanitizeProfileLink(
-					$networkId,
-					$submittedProfileLinks[ $networkId ]
-				);
-				if ( '' !== $profileLink ) {
-					$profileLinks[ $networkId ] = $profileLink;
-				}
-			}
+			$profileLinks[ $networkId ] = $this->submittedProfileLink( $networkId, $submittedProfileLinks );
+		}
+		foreach ( $this->profileOnlyIds as $networkId ) {
+			$profileLinks[ $networkId ] = $this->submittedProfileLink( $networkId, $submittedProfileLinks );
 		}
 
 		return new Settings(
@@ -114,7 +114,7 @@ final class SettingsRequestSanitizer {
 			$this->toBoolean( isset( $input['auto_hide_enabled'] ) ? $input['auto_hide_enabled'] : false ),
 			$this->toBoolean( isset( $input['preserve_url_port'] ) ? $input['preserve_url_port'] : false ),
 			$this->toBoolean( isset( $input['no_follow'] ) ? $input['no_follow'] : false ),
-			$profileLinks,
+			array_filter( $profileLinks ),
 			$profileLinkPlacements,
 			$this->audienceValue( $input, 'show_for_current_user', $defaults->showForCurrentUser() ),
 			$this->audienceValue( $input, 'show_for_logged_in_user', $defaults->showForLoggedInUser() ),
@@ -160,6 +160,12 @@ final class SettingsRequestSanitizer {
 		}
 
 		return array_values( $sanitized );
+	}
+
+	private function submittedProfileLink( $networkId, array $submitted ) {
+		return isset( $submitted[ $networkId ] )
+			? $this->sanitizeProfileLink( $networkId, $submitted[ $networkId ] )
+			: '';
 	}
 
 	private function sanitizeProfileLink( $networkId, $value ) {

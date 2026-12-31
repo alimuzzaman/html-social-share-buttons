@@ -4,6 +4,7 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin;
 
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsStateStore;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsCodec;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsRequestMapper;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\SettingsRequestSanitizer;
@@ -16,7 +17,7 @@ final class SettingsAjaxController {
 	private $content;
 	private $iconSets;
 	private $config;
-	private $backupMapper;
+	private $networks;
 	private $persistingReplacement = false;
 
 	public function __construct(
@@ -25,7 +26,8 @@ final class SettingsAjaxController {
 		OptionSettingsRequestMapper $mapper,
 		ExcludedContentLookup $content,
 		IconSetPayloadBuilder $iconSets,
-		PluginConfig $config
+		PluginConfig $config,
+		NetworkRegistry $networks
 	) {
 		$this->settings = $settings;
 		$this->sanitizer = $sanitizer;
@@ -33,8 +35,7 @@ final class SettingsAjaxController {
 		$this->content = $content;
 		$this->iconSets = $iconSets;
 		$this->config = $config;
-		// Without registered networks, so add-on entries never leave the site or get replaced.
-		$this->backupMapper = new OptionSettingsRequestMapper();
+		$this->networks = $networks;
 	}
 
 	public function registerHooks() {
@@ -95,15 +96,16 @@ final class SettingsAjaxController {
 		$this->verifySettingsRequest(
 			__( 'You are not allowed to export these settings.', 'html-social-share-buttons' )
 		);
+		$mapper = $this->backupMapper();
 		$stored = $this->settings->readStored( array() );
-		$exported = is_array( $stored ) ? $this->backupMapper->ownedFields( $stored ) : array();
+		$exported = is_array( $stored ) ? $mapper->ownedFields( $stored ) : array();
 		if ( empty( $exported ) ) {
 			// None of these settings are saved yet, so the file holds the values in use.
 			$settings = $this->settings->load();
 			$stored = ( new OptionSettingsCodec() )->encode( $settings, array( 'iconset_type' => '' ) );
 			// Automatic placement also shows the networks listed as off here.
 			$stored['icons'] = $settings->networkStates();
-			$exported = $this->backupMapper->ownedFields( $stored );
+			$exported = $mapper->ownedFields( $stored );
 		}
 
 		wp_send_json_success(
@@ -133,11 +135,12 @@ final class SettingsAjaxController {
 				? $data['settings']
 				: array();
 		// A damaged file must not reset the settings it fails to describe.
-		if ( empty( $settings ) || $settings !== $this->backupMapper->ownedFields( $settings ) ) {
+		if ( empty( $settings ) || ( new OptionSettingsRequestMapper() )->ownedFields( $settings ) !== $settings ) {
 			wp_send_json_error( array( 'message' => __( 'This is not an HTML Social Share Buttons settings file.', 'html-social-share-buttons' ) ), 400 );
 		}
 
-		if ( false === $this->persist( $settings, $this->backupMapper ) ) {
+		$mapper = $this->backupMapper();
+		if ( false === $this->persist( $mapper->ownedFields( $settings ), $mapper ) ) {
 			wp_send_json_error( array( 'message' => __( 'Settings could not be imported. Try again.', 'html-social-share-buttons' ) ), 500 );
 		}
 		wp_send_json_success( array( 'message' => __( 'Settings imported.', 'html-social-share-buttons' ) ) );
@@ -209,6 +212,13 @@ final class SettingsAjaxController {
 		} finally {
 			$this->persistingReplacement = false;
 		}
+	}
+
+	/**
+	 * Asks for the networks now, because an old add-on can bring its own at any time.
+	 */
+	private function backupMapper() {
+		return $this->mapper->forBackup( $this->networks->profileOnlyIds() );
 	}
 
 	private function verifySettingsRequest( $message ) {

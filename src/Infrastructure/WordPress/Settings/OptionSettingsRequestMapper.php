@@ -35,6 +35,14 @@ final class OptionSettingsRequestMapper {
 		'native',
 		'mail',
 	);
+	/** Only `profile_links` can hold these. They have no share button. */
+	private $coreProfileOnlyKeys = array(
+		'instagram',
+		'youtube',
+		'tiktok',
+		'github',
+		'rss',
+	);
 	private $scalarFields = array(
 		'title',
 		'iconset',
@@ -69,15 +77,29 @@ final class OptionSettingsRequestMapper {
 		'show_for_logged_out_user',
 	);
 	private $allowedNetworkKeys;
+	private $allowedProfileKeys;
 
-	public function __construct( array $registeredNetworkIds = array() ) {
-		$keys = $this->coreNetworkKeys;
-		foreach ( $registeredNetworkIds as $networkId ) {
-			if ( is_string( $networkId ) && 1 === preg_match( '/^[a-z0-9_-]+$/i', $networkId ) ) {
-				$keys[] = strtolower( $networkId );
-			}
-		}
-		$this->allowedNetworkKeys = array_values( array_unique( $keys ) );
+	/**
+	 * @param string[]      $registeredNetworkIds Networks with a share button.
+	 * @param string[]|null $profileOnlyIds       Networks without one. Null means those of this plugin.
+	 */
+	public function __construct( array $registeredNetworkIds = array(), $profileOnlyIds = null ) {
+		$this->allowedNetworkKeys = $this->withRegistered( $this->coreNetworkKeys, $registeredNetworkIds );
+		$this->allowedProfileKeys = $this->withRegistered(
+			$this->allowedNetworkKeys,
+			is_array( $profileOnlyIds ) ? $profileOnlyIds : $this->coreProfileOnlyKeys
+		);
+	}
+
+	/**
+	 * The mapper for a settings file. The entries of add-ons never leave the site or
+	 * get replaced, also when an add-on took the ID of a network of this plugin. An
+	 * address without a field on this site stays too, as when somebody saves.
+	 *
+	 * @param string[] $profileOnlyIds Networks without a share button on this site.
+	 */
+	public function forBackup( array $profileOnlyIds ) {
+		return new self( array(), array_intersect( $this->coreProfileOnlyKeys, $profileOnlyIds ) );
 	}
 
 	public function toCanonical( array $input ) {
@@ -207,7 +229,7 @@ final class OptionSettingsRequestMapper {
 			'show_in'                 => array( array_keys( $this->placements ), 'is_scalar' ),
 			'profile_link_placements' => array( array_keys( $this->placements ), 'is_string' ),
 			'share_templates'         => array( $this->allowedNetworkKeys, 'is_string' ),
-			'profile_links'           => array( $this->allowedNetworkKeys, 'is_string' ),
+			'profile_links'           => array( $this->allowedProfileKeys, 'is_string' ),
 		);
 		foreach ( $nested as $field => $rule ) {
 			if ( isset( $stored[ $field ] ) && is_array( $stored[ $field ] ) ) {
@@ -257,7 +279,7 @@ final class OptionSettingsRequestMapper {
 		$this->removeOwnedNestedKeys( $replacement, 'profile_link_placements', $placementKeys );
 		$this->removeOwnedNestedKeys( $replacement, 'icons', $this->replaceableIconKeys( $stored, $input ) );
 		$this->removeOwnedNestedKeys( $replacement, 'share_templates', $this->allowedNetworkKeys );
-		$this->removeOwnedNestedKeys( $replacement, 'profile_links', $this->allowedNetworkKeys );
+		$this->removeOwnedNestedKeys( $replacement, 'profile_links', $this->allowedProfileKeys );
 
 		foreach ( $this->mapStoredSubmission( $settings, $input, true ) as $key => $value ) {
 			if ( is_array( $value ) && isset( $replacement[ $key ] ) && is_array( $replacement[ $key ] ) ) {
@@ -520,6 +542,16 @@ final class OptionSettingsRequestMapper {
 		if ( empty( $stored[ $field ] ) ) {
 			unset( $stored[ $field ] );
 		}
+	}
+
+	private function withRegistered( array $keys, array $registeredIds ) {
+		foreach ( $registeredIds as $networkId ) {
+			if ( is_string( $networkId ) && 1 === preg_match( '/^[a-z0-9_-]+$/i', $networkId ) ) {
+				$keys[] = strtolower( $networkId );
+			}
+		}
+
+		return array_values( array_unique( $keys ) );
 	}
 
 	private function audienceInput( array $input, $key ) {

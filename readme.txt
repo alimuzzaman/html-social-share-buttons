@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 3.9.4
+Stable tag: 4.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * <strong>Place anywhere:</strong> Automatic before/after and floating placement with post-type controls, three Block API v3 Gutenberg blocks, classic widget, Elementor, WPBakery, shortcodes, and PHP.
 * <strong>Modern destinations:</strong> Facebook, X, LinkedIn, Pinterest, Telegram, Bluesky, WhatsApp, Reddit, Threads, Mastodon, LINE, Microsoft Teams, email, plus optional Copy link and Native share actions.
 * <strong>Responsive & accessible:</strong> Legacy, Minimal, Framed, and Soft shadow CSS-only appearances, optional CSS-only mobile sticky bottom bar, keyboard focus rings, and `prefers-reduced-motion` support.
-* <strong>Share and follow separately:</strong> Share actions open a composer for the current page; profile links open your configured profile or `mailto:` destination.
+* <strong>Share and follow separately:</strong> Share actions open a composer for the current page. Profile links open your own page on these networks, on Instagram, YouTube, TikTok or GitHub, your RSS feed, or your email address.
 
 <strong>Other features:</strong>
 
@@ -125,6 +125,14 @@ A shortcode accepts these attributes. Leave one out to follow the plugin setting
 * `labels`: `show` or `hide` the network names
 * `alignment`: `left`, `center` or `right`
 
+= Can I link to my Instagram, YouTube or TikTok profile? =
+
+Yes. Type the address under **Social profile links** in **Settings > HTML Social Share**. The icon then stands beside your share buttons and in the **HTML Social Links** block. GitHub and an RSS feed have a field there too. Addresses start with `https://`.
+
+One HTML Social Links block can have addresses of its own. Choose **Use custom profile links** in its sidebar.
+
+None of these five has a web address that shares a page, so they are not in the list of share buttons.
+
 = Can I change the order of the buttons? =
 
 Yes. **Button order** under **Settings > HTML Social Share** lists the buttons that are on. Use the arrows beside each one. The automatic buttons follow this list.
@@ -156,6 +164,12 @@ Visit the [WordPress.org support forum](https://wordpress.org/support/plugin/htm
 Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains credited for the historical Prajin pack. Maintainer attestation (2026-08-12): the Flat, Long Shadow, and Prajin PNG packs are used with authorization from their respective rights holders. The Default PNG pack is retained under the release owner's accepted compatibility exception. Generated Bootstrap Icons v1.13.1 and Tabler Icons v3.46.0 sources and their MIT license notices are included with the plugin. Full uncompressed source code, asset provenance (`resources/iconsets/ASSET-SOURCES.md`), and build instructions (`pnpm install && pnpm run build`) are maintained at [GitHub](https://github.com/alimuzzaman/html-social-share-buttons).
 
 == Changelog ==
+
+= 4.0.0 - 2027-01-08 =
+* **FEATURE**: Added profile links for Instagram, YouTube, TikTok, GitHub and an RSS feed, with icons in all six icon sets. Type an address under **Social profile links** in the settings or in the HTML Social Links block. An empty field prints nothing.
+* **FEATURE**: Added a note under an address field when the chosen icon set has no icon for that network. The page leaves such a link out, and the settings did not say so.
+* **FIX**: Gave every network of an add-on an address field for its profile link. The HTML Social Links block listed only the networks of the plugin, and the settings listed only networks with an icon in the first icon set.
+* **FIX**: Removed the loose divider from the block previews when the chosen icon set has no icon for any of the profile links. The page never printed it.
 
 = 3.9.4 - 2027-01-06 =
 * **FEATURE**: Added a **Button order** list to the settings. Two arrows move each button. The automatic buttons and the code generator follow the list.
@@ -193,17 +207,12 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **FEATURE**: Added an option to show the floating rails only on single posts and pages, off by default. It takes them off the blog page, archives, the WooCommerce shop page, search results and 404 pages.
 * **FIX**: Pinterest links have an image again when a post has no share image and no featured image. They name the first image in its content, as they did before 3.0.0. Social preview tags use the same image. Small images, shortcodes, blocks of other plugins and blocks that may be hidden from visitors are skipped.
 
-= 3.8.0 - 2026-12-29 =
-* **FEATURE**: Added social preview tags (Open Graph and X card), off by default. Posts, pages and the home page can tell Facebook, LinkedIn and other networks which title, text and image to show. The share details of a post come first. The option does nothing while Jetpack or an SEO plugin such as Yoast SEO or Rank Math prints its own tags.
-* **FEATURE**: Added an option to open share links in a small window, off by default. Visitors stay on your page while they share. Phones and tablets keep opening a new tab.
-* **FIX**: Fixed saving the settings on WordPress 6.9 and older. A save turned off all networks, all placements and the other switches, so the share buttons left the site. If that happened to you, turn them on again after the update.
-* **FIX**: Fixed the share template fields in the settings. Text typed next to a placeholder appeared more than once, and deleting all text of a field left the settings screen empty.
-* **DEVELOPER**: Added the `hssb/social_preview_tags` filter to change or remove the preview tags.
-* **ACCESSIBILITY**: Gave the on/off switches in Settings the name of their network or placement. Screen readers announced most of them only as "Enabled" or "Disabled".
-
-See `changelog.txt` for 3.7.0 and earlier release history.
+See `changelog.txt` for 3.8.0 and earlier release history.
 
 == Upgrade Notice ==
+
+= 4.0.0 =
+Adds profile links for Instagram, YouTube, TikTok, GitHub and your RSS feed. A link shows only after you type its address. The first number changed, but this is a small update: nothing was removed, and an update alone changes nothing on your site.
 
 = 3.9.4 =
 Lets you put the buttons in the order you want, for the whole site or for one block. Saving the settings no longer changes the order. An update alone moves no button.
@@ -219,6 +228,3 @@ Gives each block, shortcode, widget and builder element its own size, color, net
 
 = 3.9.0 =
 Lets you move the floating buttons, hide them on phones, or show them only on single posts and pages. Pinterest links use the first image in the content when a post has no share image or featured image.
-
-= 3.8.0 =
-Fixes the settings on WordPress 6.9 and older, where a save turned off every network and placement. If that happened to you, turn them on again. Adds optional social preview tags and an optional small share window, both off until you turn them on.

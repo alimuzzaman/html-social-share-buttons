@@ -6,6 +6,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Application\Content\ExcludedContentPolicy
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Rendering\RenderFacade;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSet;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
@@ -225,18 +226,24 @@ final class BlockRegistrar {
 		$assets = array();
 		foreach ( $this->iconSets->all() as $iconSet ) {
 			$assets[ $iconSet->id() ] = array(
-				'types' => $iconSet->shapes(),
-				'icons' => array(),
+				'types'        => $iconSet->shapes(),
+				'icons'        => $this->iconUrls( $iconSet, array_keys( $iconSet->iconFiles() ) ),
+				'profileIcons' => $this->iconUrls( $iconSet, $iconSet->profileIconIds( $this->networks ) ),
 			);
-			foreach ( $iconSet->iconFiles() as $networkId => $unused ) {
-				foreach ( $iconSet->shapes() as $shape ) {
-					$assets[ $iconSet->id() ]['icons'][ $networkId ][ $shape ] =
-						$this->assets->iconUrl( $iconSet, $shape, $networkId );
-				}
-			}
 		}
 
 		return $assets;
+	}
+
+	private function iconUrls( IconSet $iconSet, array $networkIds ) {
+		$urls = array();
+		foreach ( $networkIds as $networkId ) {
+			foreach ( $iconSet->shapes() as $shape ) {
+				$urls[ $networkId ][ $shape ] = $this->assets->iconUrl( $iconSet, $shape, $networkId );
+			}
+		}
+
+		return $urls;
 	}
 
 	private function renderShare( $attributes, $contextPostId ) {
@@ -402,14 +409,6 @@ final class BlockRegistrar {
 	private function editorConfig() {
 		$settings = $this->settings->load();
 		$buttonStyle = $settings->buttonStyle();
-		$networks = array();
-		foreach ( $this->networks->all() as $network ) {
-			$networks[] = array(
-				'id'    => $network->id(),
-				'label' => BuilderLabels::network( $network->id(), $network->label() ),
-			);
-		}
-
 		$iconSets = array(
 			'inherit' => __( 'Inherit from plugin settings', 'html-social-share-buttons' ),
 		);
@@ -424,7 +423,8 @@ final class BlockRegistrar {
 
 		return array(
 			'apiVersion'       => $this->supportedBlockApiVersion(),
-			'networks'         => $networks,
+			'networks'         => $this->networkNames( $this->networks->all() ),
+			'profileNetworks'  => $this->networkNames( $this->networks->forProfileLinks() ),
 			'iconsets'         => $iconSets,
 			'legacyIconsets'   => $legacyIconSets,
 			'iconsetAssets'    => $this->builderIconSetAssets(),
@@ -439,6 +439,18 @@ final class BlockRegistrar {
 			'styleFields'      => BuilderLabels::styleFields(),
 			'profileLinks'     => $settings->profileLinks(),
 		);
+	}
+
+	private function networkNames( array $networks ) {
+		$names = array();
+		foreach ( $networks as $network ) {
+			$names[] = array(
+				'id'    => $network->id(),
+				'label' => BuilderLabels::network( $network->id(), $network->label() ),
+			);
+		}
+
+		return $names;
 	}
 
 	private function supportedBlockApiVersion() {

@@ -181,11 +181,12 @@ final class PluginFactory {
 			$contentLookup = new ExcludedContentLookup( $excludedContent );
 			$settingsAjax = new SettingsAjaxController(
 				$settings,
-				new SettingsRequestSanitizer( $schema ),
-				new OptionSettingsRequestMapper( $networks->ids() ),
+				new SettingsRequestSanitizer( $schema, $networks->profileOnlyIds() ),
+				new OptionSettingsRequestMapper( $networks->ids(), $networks->profileOnlyIds() ),
 				$contentLookup,
 				$iconSetPayloads,
-				$config
+				$config,
+				$networks
 			);
 			$services['shareTemplatePreview'] = new ShareTemplatePreviewController( new ShareTemplatePreview( $networks ), $config );
 			$services['admin'] = new SettingsPageController(

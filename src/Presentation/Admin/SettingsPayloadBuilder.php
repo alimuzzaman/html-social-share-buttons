@@ -21,6 +21,7 @@ final class SettingsPayloadBuilder {
 	private $content;
 	private $iconSets;
 	private $networks;
+	private $profileNetworks;
 	private $config;
 	private $codec;
 
@@ -37,6 +38,8 @@ final class SettingsPayloadBuilder {
 		$this->content = $content;
 		$this->iconSets = $iconSets;
 		$this->networks = $networks;
+		// A save keeps the addresses of the networks known by now, not of later ones.
+		$this->profileNetworks = $networks->forProfileLinks();
 		unset( $pluginFile );
 		$this->config = $config;
 		$this->codec = $codec;
@@ -80,6 +83,7 @@ final class SettingsPayloadBuilder {
 			'nonce'                          => wp_create_nonce( $this->config->adminNonceAction() ),
 			'iconsets'                       => $this->iconSets->settingsPayload( $options['iconset'] ),
 			'options'                        => $options,
+			'profile_networks'               => $this->profileNetworks(),
 			'share_template_defaults'        => $this->defaultTemplates(),
 			'share_template_preview_samples' => ShareTemplatePreview::samples(),
 			'share_template_overrides'       => isset( $options['share_templates'] ) && is_array( $options['share_templates'] )
@@ -103,6 +107,18 @@ final class SettingsPayloadBuilder {
 			'social_tags_provider'           => SocialPreviewTags::activeProvider(),
 			'strings'                        => $this->interfaceStrings(),
 		);
+	}
+
+	private function profileNetworks() {
+		$networks = array();
+		foreach ( $this->profileNetworks as $network ) {
+			$networks[] = array(
+				'id'   => $network->id(),
+				'name' => BuilderLabels::wpBakeryNetwork( $network->id(), $network->label() ),
+			);
+		}
+
+		return $networks;
 	}
 
 	private function defaultTemplates() {
@@ -339,8 +355,10 @@ final class SettingsPayloadBuilder {
 			'emailDestination'            => __( 'Email destination', 'html-social-share-buttons' ),
 			/* translators: %s is the social network name. */
 			'profileUrl'                  => __( '%s profile URL', 'html-social-share-buttons' ),
+			'rssFeedUrl'                  => __( 'RSS feed URL', 'html-social-share-buttons' ),
 			'emailDestinationHelp'        => __( 'Use one mailto: address without subject or body parameters.', 'html-social-share-buttons' ),
 			'httpsLinksOnly'              => __( 'HTTPS links only.', 'html-social-share-buttons' ),
+			'profileIconMissing'          => __( 'The chosen icon set has no icon for this network, so the link does not show.', 'html-social-share-buttons' ),
 			'audience'                    => __( 'Audience', 'html-social-share-buttons' ),
 			'audienceDescription'         => __( 'Choose which visitors can see share buttons across automatic placements, blocks, shortcodes, widgets, and builder integrations.', 'html-social-share-buttons' ),
 			'audienceCacheNotice'         => __( 'Note: Audience rules are evaluated on the server. Sites using full-page caching (WP Rocket, LiteSpeed, Cloudflare APO, Nginx FastCGI) serve cached HTML unless logged-in users bypass page cache.', 'html-social-share-buttons' ),

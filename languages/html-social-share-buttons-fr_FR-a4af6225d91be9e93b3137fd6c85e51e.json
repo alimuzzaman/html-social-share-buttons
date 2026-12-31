@@ -28,6 +28,12 @@
             "%s profile URL": [
                 "URL du profil %s"
             ],
+            "RSS feed URL": [
+                "URL du flux RSS"
+            ],
+            "The chosen icon set has no icon for this network, so the link does not show.": [
+                "Le jeu d\u2019ic\u00f4nes choisi n\u2019a pas d\u2019ic\u00f4ne pour ce r\u00e9seau, donc le lien ne s\u2019affiche pas."
+            ],
             "Share\u2026": [
                 "Partager\u2026"
             ],
@@ -94,6 +100,9 @@
             "Contact email": [
                 "Adresse e-mail de contact"
             ],
+            "RSS feed": [
+                "Flux RSS"
+            ],
             "%s profile": [
                 "Profil %s"
             ],
@@ -105,6 +114,9 @@
             ],
             "Do not display profile links": [
                 "Ne pas afficher les liens de profil"
+            ],
+            "The chosen icon set has no icons for your profile links.": [
+                "Le jeu d\u2019ic\u00f4nes choisi n\u2019a pas d\u2019ic\u00f4ne pour vos liens de profil."
             ],
             "Add profile links in the plugin settings or choose custom links.": [
                 "Ajoutez des liens de profil dans les r\u00e9glages de l\u2019extension ou choisissez des liens personnalis\u00e9s."

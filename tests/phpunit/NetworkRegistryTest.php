@@ -29,6 +29,22 @@ final class NetworkRegistryTest extends WP_UnitTestCase {
 		}
 	}
 
+	public function testNetworksWithoutAShareButtonAreOnlyForProfileLinks(): void {
+		$registry = ( new BuiltInNetworkProvider() )->createRegistry();
+
+		$this->assertSame(
+			array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'instagram', 'youtube', 'tiktok', 'github', 'rss', 'mail' ),
+			array_keys( $registry->forProfileLinks() )
+		);
+		$this->assertFalse( $registry->has( 'youtube' ) );
+		$this->assertCount( 15, $registry->all() );
+		$this->assertCount( 15, $registry->inOrder( array( 'youtube', 'mail' ) ) );
+		$this->assertSame( 'mail', $registry->inOrder( array( 'youtube', 'mail' ) )[0]->id() );
+
+		$this->expectException( InvalidArgumentException::class );
+		$registry->get( 'youtube' );
+	}
+
 	public function testUnknownNetworkKindsAreRejected(): void {
 		$this->expectException( InvalidArgumentException::class );
 		new Network( 'custom', 'Custom', 'custom', '%%permalink%%', array( '%%permalink%%' ), false, 'popup' );

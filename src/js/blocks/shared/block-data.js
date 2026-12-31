@@ -1,3 +1,5 @@
+import { ownEntries } from '../../own-entries';
+
 /**
  * Read editor data supplied by the server registration without requiring
  * browser APIs that are newer than the WordPress 5.3 support floor.
@@ -11,6 +13,7 @@ export function editorData( globalName ) {
 	return {
 		apiVersion: Number( localized.apiVersion ) || 1,
 		networks: localized.networks || [],
+		profileNetworks: localized.profileNetworks || [],
 		iconsets: localized.iconsets || {},
 		legacyIconsets: localized.legacyIconsets || {},
 		iconsetAssets: localized.iconsetAssets || {},
@@ -23,7 +26,7 @@ export function editorData( globalName ) {
 			localized.buttonStyle
 		),
 		styleFields: localized.styleFields || {},
-		profileLinks: localized.profileLinks || {},
+		profileLinks: ownEntries( localized.profileLinks ),
 	};
 }
 
@@ -35,7 +38,7 @@ export function editorData( globalName ) {
  */
 export function networkLabels( localized ) {
 	const labels = {};
-	localized.networks.forEach( ( { id, label } ) => {
+	localized.networks.concat( localized.profileNetworks ).forEach( ( { id, label } ) => {
 		labels[ id ] = label;
 	} );
 	return labels;

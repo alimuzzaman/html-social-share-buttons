@@ -140,6 +140,76 @@ test.describe( 'Share options', () => {
 		}
 	} );
 
+	test( 'links to a profile on a network without a share button', async ( { page, browser, baseURL }, testInfo ) => {
+		test.setTimeout( 60_000 );
+		await login( page );
+		await page.goto( SETTINGS_URL );
+		const original = testInfo.outputPath( 'original.json' );
+		await exportSettings( page, original );
+		const channel = 'https://www.youtube.com/@example';
+
+		try {
+			const field = page.getByLabel( 'YouTube profile URL', { exact: true } );
+			const icon = page.locator( '.hssb-profile-link-item', { has: field } ).locator( 'img' );
+			expect( await icon.evaluate( ( image ) => image.decode().then( () => image.naturalWidth ) ) ).toBeGreaterThan( 0 );
+			await field.fill( channel );
+			await page.getByLabel( 'RSS feed URL', { exact: true } ).fill( 'https://example.com/feed/' );
+			await saveSettings( page );
+
+			const fixture = await createPublishedPage( page, {
+				title: 'HSSB profile link fixture',
+				content: '<!-- wp:html-social-share/social-links /-->',
+			} );
+			await page.goto( `/?p=${ fixture.id }` );
+			const link = page.getByRole( 'link', { name: 'Visit our YouTube profile', exact: true } ).first();
+			await expect( link ).toBeVisible();
+			await expect( link ).toHaveAttribute( 'href', channel );
+			await expect( link ).toHaveCSS( 'background-image', /\/youtube\.svg"\)$/ );
+			await expect( page.getByRole( 'link', { name: 'Subscribe to our RSS feed', exact: true } ).first() ).toBeVisible();
+
+			await page.goto( `/wp-admin/post.php?post=${ fixture.id }&action=edit` );
+			const icons = page.frameLocator( 'iframe[name="editor-canvas"]' ).locator( '.zmshbt a' );
+			await expect( icons ).toHaveCount( 2 );
+			await expect( icons.nth( 0 ) ).toHaveAttribute( 'aria-label', 'YouTube profile' );
+			await expect( icons.nth( 0 ) ).toHaveCSS( 'background-image', /\/youtube\.svg"\)$/ );
+			await expect( icons.nth( 1 ) ).toHaveAttribute( 'aria-label', 'RSS feed' );
+			// One block can have addresses of its own.
+			await page.evaluate( () => {
+				const { dispatch, select } = window.wp.data;
+				dispatch( 'core/block-editor' ).selectBlock( select( 'core/block-editor' ).getBlocks()[ 0 ].clientId );
+				dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+			} );
+			const sidebar = page.locator( '.interface-interface-skeleton__sidebar' );
+			await sidebar.getByLabel( 'Profile links', { exact: true } ).selectOption( 'custom' );
+			await expect( icons ).toHaveCount( 0 );
+			await sidebar.getByLabel( 'TikTok profile URL', { exact: true } ).fill( 'https://www.tiktok.com/@example' );
+			await expect( icons ).toHaveCount( 1 );
+			await expect( icons ).toHaveAttribute( 'aria-label', 'TikTok profile' );
+			await page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).savePost() );
+
+			// A visitor needs no script for these links and asks no other server before a click.
+			const visitor = await browser.newContext( { baseURL } );
+			try {
+				const visitorPage = await visitor.newPage();
+				const requests = [];
+				visitorPage.on( 'request', ( request ) => requests.push( request.url() ) );
+				await visitorPage.goto( `/?p=${ fixture.id }` );
+				const own = visitorPage.locator( '.zmshbt.in_block a' );
+				await expect( own ).toHaveCount( 1 );
+				await expect( own ).toHaveAttribute( 'href', 'https://www.tiktok.com/@example' );
+				await expect( own ).toHaveAttribute( 'aria-label', 'Visit our TikTok profile' );
+				await expect( own ).toHaveCSS( 'background-image', /\/tiktok\.svg"\)$/ );
+				const { origin } = new URL( visitorPage.url() );
+				expect( requests.filter( ( url ) => new URL( url ).origin !== origin || /html-social-share-buttons\/.*\.js/.test( url ) ) ).toEqual( [] );
+			} finally {
+				await visitor.close();
+			}
+		} finally {
+			await page.goto( SETTINGS_URL );
+			await importSettings( page, original );
+		}
+	} );
+
 	test( 'keeps the page still when the preview picture arrives', async ( { page } ) => {
 		await login( page );
 		let arrive;

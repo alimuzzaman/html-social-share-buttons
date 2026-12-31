@@ -14,6 +14,11 @@ final class IconSetRegistry {
 		$this->networks = $networks;
 	}
 
+	/**
+	 * An unknown profile icon is no mistake. An add-on may register these sets again,
+	 * with networks that it copied from all(). Those with only a profile link are not
+	 * among them.
+	 */
 	public function register( IconSet $iconSet ) {
 		$id = $iconSet->id();
 		if ( isset( $this->iconSets[ $id ] ) ) {

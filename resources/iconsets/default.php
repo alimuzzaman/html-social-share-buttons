@@ -24,4 +24,12 @@ return array(
 		'native'    => 'native.svg',
 		'mail'      => 'mail.png',
 	),
+	// Networks that have a profile link and no share button.
+	'profile_icons' => array(
+		'instagram' => 'instagram.svg',
+		'youtube'   => 'youtube.svg',
+		'tiktok'    => 'tiktok.svg',
+		'github'    => 'github.svg',
+		'rss'       => 'rss.svg',
+	),
 );
