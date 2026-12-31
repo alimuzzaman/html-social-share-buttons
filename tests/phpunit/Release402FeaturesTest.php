@@ -20,7 +20,8 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 		'show_before_post' => 'square',
 		'show_after_post'  => 'square',
 	);
-	const RAIL = '.zmshbt.left{left:0 !important;}.zmshbt.right{right:0 !important;}';
+	const PAPER = '@media print{.zmshbt[class],.hssb-heading,.widget_html_share_button_widget{display:none!important}}';
+	const ONCE = '.zmshbt.left{left:0 !important;}.zmshbt.right{right:0 !important;}' . self::PAPER;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -90,10 +91,10 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * All rules that the collected icons need, in the order in which the page used the icons.
+	 * All rules that the collected icons need, in the order in which the page used the icons, and those for the whole page.
 	 */
 	private function neededRules( $autoHide = false ) {
-		return str_replace( array( '<style>', '</style>' ), '', LegacyApi::plugin()->frontend()->assets()->inlineIconStyles( $autoHide ) );
+		return str_replace( array( '<style>', '</style>' ), '', LegacyApi::plugin()->frontend()->assets()->inlineIconStyles( $autoHide ) ) . self::PAPER;
 	}
 
 	private function eachRule( $css ) {
@@ -230,7 +231,7 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 		$this->assertSame( array( 0, 2 ), array( substr_count( $head, '.zmshbt.flat.square .' ), substr_count( $head, '.zmshbt.flat.circle .' ) ) );
 		$this->assertSame( array( 1, 0 ), array( substr_count( $late, '.zmshbt.flat.square .' ), substr_count( $late, '.zmshbt.flat.circle .' ) ) );
 		$this->assertSame( $this->neededRules(), $late . $head );
-		$this->assertStringEndsWith( self::RAIL, $head );
+		$this->assertStringEndsWith( self::ONCE, $head );
 		// Some themes and plugins run the end of the page twice.
 		$endAgain = function () {
 			LegacyApi::plugin()->frontend()->assets()->enqueueStyles();
@@ -266,7 +267,7 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A shortcode without networks prints its heading and has no icons. The first style then holds only the rule for the rails.
+	 * A shortcode without networks prints its heading and has no icons. The first style then holds only the rules for the whole page.
 	 */
 	public function testNoIconRuleIsLostAfterAStyleWithoutIcons(): void {
 		$content = '[zm_sh_btn iconset="flat" iconset_type="square" icons="x,copy"]';
@@ -274,10 +275,9 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 			$view = $this->view( $this->post( $content ), array( 'auto_hide_btn' => $autoHide ), '[zm_sh_btn iconset="prajin" icons=""]' );
 			$rules = array_merge( $this->iconRules( $view['head'] ), $this->iconRules( $view['late'] ) );
 
-			$this->assertSame( $autoHide ? array( $this->neededRules( true ) ) : array( self::RAIL, str_replace( self::RAIL, '', $this->neededRules() ) ), $rules );
+			$once = $autoHide ? self::PAPER : self::ONCE;
+			$this->assertSame( array( $once, str_replace( $once, '', $this->neededRules( $autoHide ) ) ), $rules );
 			$this->assertSame( 2, substr_count( implode( '', $rules ), 'background-image:url(' ) );
-			// A style without any rule is none.
-			$this->assertSame( ! $autoHide, wp_style_is( 'hssb-icons-2', 'registered' ) );
 		}
 	}
 
@@ -469,7 +469,7 @@ final class Release402FeaturesTest extends WP_UnitTestCase {
 		$this->go_to( get_permalink( $this->post() ) );
 		$plugin = LegacyApi::plugin();
 		$widget = new ShareWidget( $plugin->renderer(), $plugin->settings(), $plugin->iconSets(), $plugin->networks(), $plugin->frontend()->assets(), $plugin->config() );
-		$this->assertStringContainsString( "<h3>Share it</h3><div class='zmshbt", do_shortcode( '[zm_sh_btn title="Share it" icons=""]' ) );
+		$this->assertStringContainsString( "<h3 class='hssb-heading'>Share it</h3><div class='zmshbt", do_shortcode( '[zm_sh_btn title="Share it" icons=""]' ) );
 		$this->assertStringContainsString( "<div class='zmshbt", zm_sh_btn( array( 'title' => 'Share it', 'icons' => array() ) ) );
 		$this->assertStringContainsString( 'Share it', get_echo( array( $widget, 'widget' ), array( array(), array( 'title' => 'Share it', 'icons' => array() ) ) ) );
 	}

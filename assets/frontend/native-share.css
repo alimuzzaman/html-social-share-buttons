@@ -256,6 +256,12 @@
 		margin: 0 !important;
 	}
 }
+@media (max-width: 600px){@supports selector(:has(a)){.zmshbt[class].hssb-mobile--fixed-bottom:not([class*="hssb-appearance--"]) button.hssb-native-button{
+			margin-right: clamp(0px, (100% + 7px - var(--hssb-bar-fit) * (var(--hssb-bar-button) + 8px)) / (2 * var(--hssb-bar-fit)), 5px) !important;
+			margin-left: clamp(0px, (100% + 7px - var(--hssb-bar-fit) * (var(--hssb-bar-button) + 8px)) / (2 * var(--hssb-bar-fit)), 5px) !important;
+		}
+}
+}
 .zmshbt[class].hssb-size--small button.hssb-native-button,.zmshbt[class].hssb-size--large button.hssb-native-button{
 	width: var(--hssb-size);
 	height: var(--hssb-size);
@@ -300,6 +306,10 @@
 .zmshbt[class].hssb-labels.hssb-appearance--framed button.hssb-native-button:not(.zmshbt-profile-link),.zmshbt[class].hssb-labels.hssb-appearance--soft-shadow button.hssb-native-button:not(.zmshbt-profile-link){
 	background-position: 4px center;
 	background-size: auto calc(100% - 8px);
+}
+.zmshbt[class].hssb-labels.hssb-appearance--soft-shadow button.hssb-native-button:not(.zmshbt-profile-link){
+	color: #1d2327;
+	color: var(--hssb-surface-text);
 }
 .zmshbt[class].hssb-labels.circle button.hssb-native-button:not(.zmshbt-profile-link){
 	border-radius: 999px;

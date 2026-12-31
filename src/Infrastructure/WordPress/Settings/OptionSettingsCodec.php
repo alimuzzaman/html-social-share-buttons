@@ -9,6 +9,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetSelectionPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\FloatingStyle;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\HeadingTag;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Placement;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults;
@@ -106,7 +107,9 @@ final class OptionSettingsCodec implements SettingsCodec {
 			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['product_summary'] ) ? $stored['product_summary'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['hide_on_customer_pages'] ) ? $stored['hide_on_customer_pages'] : false ),
 			isset( $stored['campaign_name'] ) ? $stored['campaign_name'] : '',
-			isset( $stored['default_share_image'] ) ? $stored['default_share_image'] : ''
+			isset( $stored['default_share_image'] ) ? $stored['default_share_image'] : '',
+			isset( $stored['heading_tag'] ) ? $stored['heading_tag'] : null,
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['announce_new_tab'] ) ? $stored['announce_new_tab'] : false )
 		);
 	}
 
@@ -182,6 +185,11 @@ final class OptionSettingsCodec implements SettingsCodec {
 		if ( '' !== $settings->defaultShareImage() ) {
 			$original['default_share_image'] = $settings->defaultShareImage();
 		}
+		unset( $original['heading_tag'] );
+		if ( HeadingTag::DEFAULT_TAG !== $settings->headingTag() ) {
+			$original['heading_tag'] = $settings->headingTag();
+		}
+		$this->writeBoolean( $original, 'announce_new_tab', $settings->announceNewTab() );
 		$style = $settings->buttonStyle();
 		unset( $original['button_size'], $original['button_color'], $original['button_alignment'] );
 		if ( ButtonStyle::SIZE_DEFAULT !== $style->size() ) {

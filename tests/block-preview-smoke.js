@@ -46,18 +46,20 @@ const editorData = {
 };
 
 // Runs a built block script and returns the name and the text of each button in the
-// preview, the classes of their row and of the title, whether the row has a divider, the
-// arrows of the sidebar by their name, what the arrows change and announce, the label, the
-// help and the value of each address field, and the message of a block without buttons.
-function preview( script, attributes ) {
-	let edit;
+// preview, the classes of their row, the element, the classes and the text of the title,
+// whether the row has a divider, the arrows and boxes of the sidebar by their name, what they
+// change and announce, the label, the help and the value of each address field, the message
+// of a block without buttons, and the attributes that the block declares.
+function preview( script, attributes, data = {} ) {
+	let block;
 	const changes = [];
+	const localized = { ...editorData, ...data };
 	const window = {
-		hssbShareBlock: editorData,
-		hssbSocialLinksBlock: editorData,
-		hssbShareQuoteBlock: editorData,
+		hssbShareBlock: localized,
+		hssbSocialLinksBlock: localized,
+		hssbShareQuoteBlock: localized,
 		wp: {
-			blocks: { registerBlockType: ( name, settings ) => ( { edit } = settings ) },
+			blocks: { registerBlockType: ( name, settings ) => ( block = settings ) },
 			element: {
 				Fragment: 'fragment',
 				createElement: ( type, props, ...children ) =>
@@ -74,8 +76,10 @@ function preview( script, attributes ) {
 	const buttons = [];
 	const classes = [];
 	const arrows = {};
+	const boxes = {};
 	const fields = {};
 	const values = [];
+	let title = null;
 	let divider = false;
 	let message = '';
 	( function visit( node ) {
@@ -86,25 +90,29 @@ function preview( script, attributes ) {
 			buttons.push( [ node.props[ 'aria-label' ], label ? label.children[ 0 ] : '' ] );
 		} else if ( node?.type === 'button' ) {
 			arrows[ node.props[ 'aria-label' ] ] = node.props.onClick;
+		} else if ( node?.type === 'CheckboxControl' ) {
+			boxes[ node.props.label ] = node.props;
 		} else if ( node?.props?.type === 'url' ) {
 			fields[ node.props.label ] = node.props.help;
 			values.push( node.props.value );
 		} else if ( node?.props?.key === 'empty' ) {
 			[ message ] = node.children;
+		} else if ( /\bhssb-heading\b/.test( node?.props?.className ) ) {
+			title = [ node.type, node.props.className, ...node.children ];
 		} else if ( node?.type ) {
 			divider = divider || node.props?.className === 'zmshbt-profile-separator';
-			if ( node.type === 'h3' || node.props?.key === 'buttons' ) {
+			if ( node.props?.key === 'buttons' ) {
 				classes.push( node.props.className );
 			}
 			visit( node.children );
 		}
 	} )(
-		edit( {
+		block.edit( {
 			attributes: { iconset: 'default', ...attributes },
-			setAttributes: ( change ) => changes.push( [ ...change.icons ] ),
+			setAttributes: ( change ) => changes.push( change.icons ? [ ...change.icons ] : { ...change } ),
 		} )
 	);
-	return { buttons, classes, divider, arrows, changes, fields, values, message };
+	return { buttons, classes, title, divider, arrows, boxes, changes, fields, values, message, declared: block.attributes };
 }
 
 const shares = [ [ 'Facebook', 'Facebook' ], [ 'Pixelfed', 'Pixelfed' ] ];
@@ -142,7 +150,7 @@ assert.deepEqual( [ alone.buttons, alone.divider ], [ [ shares[ 1 ] ], false ] )
 const follow = preview( 'social-share', { ...selected, iconset: 'follow' } );
 assert.deepEqual( [ follow.buttons, follow.divider ], [ profiles.slice( 1 ), false ] );
 const empty = preview( 'social-links', { ...links, ...older } );
-assert.deepEqual( [ empty.buttons, empty.classes ], [ [], [ undefined ] ] );
+assert.deepEqual( [ empty.buttons, empty.classes, empty.title ], [ [], [], [ 'h3', 'hssb-heading', 'Follow us' ] ] );
 assert.equal( empty.message, 'The chosen icon set has no icons for your profile links.' );
 for ( const mode of [ 'custom', 'none' ] ) {
 	const { message } = preview( 'social-links', { ...links, profile_links_mode: mode } );
@@ -165,9 +173,9 @@ assert.deepEqual( [ built.buttons, built.fields[ 'Builders profile URL' ] ], [ [
 const unset = preview( 'social-links', { ...links, iconset: 'built', profile_links_mode: 'custom' } );
 assert.deepEqual( [ unset.buttons, unset.values ], [ [], [ '', '', '', '', '', '', '' ] ] );
 for ( const mode of [ 'inherit', 'none' ] ) {
-	const shown = { ...links, iconset: 'built', profile_links_mode: mode };
-	assert.deepEqual( preview( 'social-links', shown ).buttons, [] );
-	assert.deepEqual( preview( 'social-share', shown ).buttons, [] );
+	const without = { ...links, iconset: 'built', profile_links_mode: mode };
+	assert.deepEqual( preview( 'social-links', without ).buttons, [] );
+	assert.deepEqual( preview( 'social-share', without ).buttons, [] );
 }
 
 // Each block has the classes that HtmlRenderer prints for the same choices.
@@ -178,8 +186,41 @@ for ( const [ script, attributes ] of [ [ 'social-share', selected ], [ 'share-q
 	assert.deepEqual( preview( script, attributes ).classes, [ plain ] );
 	assert.deepEqual( preview( script, { ...attributes, ...choices } ).classes, [ chosen ] );
 }
-assert.deepEqual( preview( 'social-links', links ).classes, [ undefined, plain ] );
-assert.deepEqual( preview( 'social-links', { ...links, ...choices } ).classes, [ 'hssb-align--center', chosen ] );
+assert.deepEqual( preview( 'social-links', links ).classes, [ plain ] );
+assert.deepEqual( preview( 'social-links', { ...links, ...choices } ).classes, [ chosen ] );
+
+// The title is the element that the settings choose. The share block shows its title only
+// when that is chosen, because it had the field for years without showing it.
+const titled = { ...selected, title: 'Share this' };
+const shown = { ...titled, show_title: true };
+for ( const [ script, attributes, words ] of [ [ 'social-share', shown, 'Share this' ], [ 'social-links', links, 'Follow us' ] ] ) {
+	assert.deepEqual( preview( script, attributes ).title, [ 'h3', 'hssb-heading', words ] );
+	for ( const headingTag of [ 'h2', 'p' ] ) {
+		const { title } = preview( script, { ...attributes, ...choices }, { headingTag } );
+		assert.deepEqual( title, [ headingTag, 'hssb-heading hssb-align--center', words ] );
+	}
+	for ( const title of [ ' ', '', null, undefined, 123 ] ) {
+		assert.equal( preview( script, { ...attributes, title } ).title, null );
+	}
+}
+for ( const attributes of [ titled, { ...titled, show_title: false }, shown ] ) {
+	const { title, boxes, changes } = preview( 'social-share', attributes );
+	const box = boxes[ 'Show the title above the buttons' ];
+	assert.deepEqual( [ title !== null, box.checked ], [ attributes === shown, attributes === shown ] );
+	box.onChange( ! box.checked );
+	assert.deepEqual( changes, [ { show_title: attributes !== shown } ] );
+}
+
+// The editor forgets a choice that the block does not declare. A profile link never shows its name.
+const { labels, ...linkChoices } = choices;
+for ( const [ script, attributes ] of [
+	[ 'social-share', { ...shown, ...choices, iconset: '', iconset_type: '', profile_links_mode: '' } ],
+	[ 'social-links', { ...links, ...linkChoices, iconset: '', iconset_type: '', profile_links: {} } ],
+	[ 'share-quote', { ...selected, ...choices, iconset: '', iconset_type: '', quote: '', citation: '' } ],
+] ) {
+	const { declared } = preview( script, attributes );
+	assert.deepEqual( Object.keys( attributes ).filter( ( name ) => ! declared[ name ] ), [] );
+}
 
 // The list in the sidebar that moves the buttons. A network of an add-on that is off now
 // has no button, so the list leaves it out and the block keeps its place.

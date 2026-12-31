@@ -10,17 +10,19 @@ $require = function ( $condition, $message ) use ( &$failures ) {
 };
 
 $pluginData = get_plugin_data( WP_PLUGIN_DIR . '/html-social-share-buttons/html-social-share.php' );
-$require( isset( $pluginData['Version'] ) && '4.0.2' === $pluginData['Version'], 'active version is not 4.0.2' );
+$require( isset( $pluginData['Version'] ) && '4.0.3' === $pluginData['Version'], 'active version is not 4.0.3' );
 $require( function_exists( 'zm_sh_btn' ), 'legacy PHP facade is missing' );
 $require( class_exists( 'zm_sh_iconset' ), 'legacy icon-set class is missing' );
 $require( shortcode_exists( 'zm_sh_btn' ), 'legacy shortcode is missing' );
 $require( shortcode_exists( 'html-social-share-buttons' ), 'descriptive shortcode is missing' );
 
-$legacy = do_shortcode( '[zm_sh_btn icons="facebook,x"]' );
+$legacy = do_shortcode( '[zm_sh_btn icons="facebook,x" title="Floor"]' );
 $descriptive = do_shortcode( '[html-social-share-buttons icons="facebook"]' );
 $require( false !== strpos( $legacy, 'aria-label=' ), 'legacy shortcode lacks accessible share links' );
 $require( false !== strpos( $legacy, 'https://www.facebook.com/example' ), 'stored profile link was not inherited' );
 $require( false !== strpos( $descriptive, 'facebook' ), 'descriptive shortcode did not render' );
+$require( false !== strpos( $legacy, "<h2 class='hssb-heading'>Floor</h2>" ), 'the title of the shortcode is not the stored heading' );
+$require( false !== strpos( $legacy, "aria-label='Share on X (opens in a new tab)'" ), 'the name of a link does not say that it opens in a new tab' );
 
 $blocks = WP_Block_Type_Registry::get_instance();
 $require( $blocks->is_registered( 'html-social-share/social-share' ), 'Social Share block is not registered' );

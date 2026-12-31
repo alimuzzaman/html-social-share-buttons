@@ -8,6 +8,8 @@
 	--hssb-circle-radius: 50%;
 	--hssb-surface: #fff;
 	--hssb-surface: Canvas;
+	--hssb-surface-text: #1d2327;
+	--hssb-surface-text: CanvasText;
 	--hssb-border: #c3c4c7;
 	--hssb-shadow: 0 2px 8px rgb(0 0 0 / 16%);
 	--hssb-focus-inner: #f9f9f9;
@@ -315,8 +317,133 @@
 		display: none !important;
 	}
 
+	/*
+	 * The bar covers the end of the page, and a link there that gets the focus. Both need room
+	 * for every line of buttons. A line holds six buttons, or five large ones. `:not()` leaves
+	 * out the bar that the rule above hides.
+	 */
+	html:has(.zmshbt.hssb-mobile--fixed-bottom) {
+		--hssb-bar-lines: 1;
+		--hssb-bar-line: 54px;
+		--hssb-bar-height: calc(10px + var(--hssb-bar-lines) * var(--hssb-bar-line) + env(safe-area-inset-bottom, 0px));
+		scroll-padding-bottom: var(--hssb-bar-height);
+	}
+
+	html:has(.hssb-mobile--fixed-bottom.prajin.circle:not(.hssb-mobile--fixed-bottom.left ~ .right)) {
+		--hssb-bar-line: 59px;
+	}
+
+	html:has(.zmshbt.hssb-mobile--fixed-bottom.hssb-size--small:not(.hssb-mobile--fixed-bottom.left ~ .right)) {
+		--hssb-bar-line: 46px;
+	}
+
+	html:has(.zmshbt.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right)) {
+		--hssb-bar-line: 66px;
+	}
+
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(7)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(6)) {
+		--hssb-bar-lines: 2;
+	}
+
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(13)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(11)) {
+		--hssb-bar-lines: 3;
+	}
+
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(19)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(16)) {
+		--hssb-bar-lines: 4;
+	}
+
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(25)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(21)) {
+		--hssb-bar-lines: 5;
+	}
+
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(31)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(26)) {
+		--hssb-bar-lines: 6;
+	}
+
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(37)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(31)) {
+		--hssb-bar-lines: 7;
+	}
+
 	body:has(.zmshbt.hssb-mobile--fixed-bottom) {
-		padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+		padding-bottom: var(--hssb-bar-height);
+	}
+
+	/* The line between share buttons and profile links is no taller than a small button. */
+	.zmshbt[class].hssb-mobile--fixed-bottom.hssb-size--small .zmshbt-profile-separator {
+		height: 28px;
+		margin-top: 0;
+		margin-bottom: 0;
+	}
+
+	/*
+	 * A line has to hold as many buttons as the page counts with. Where the bar is too narrow, they
+	 * stand closer, and at last the ends of the bar get narrower too. A percentage knows the width
+	 * beside a scrollbar, and a media query does not. One pixel stays free, so rounding never breaks
+	 * the line. `--hssb-bar-button` is the width of one button.
+	 */
+	@supports selector(:has(a)) {
+		.zmshbt[class].hssb-mobile--fixed-bottom.left,
+		.zmshbt[class].hssb-mobile--fixed-bottom.right {
+			--hssb-bar-fit: 6;
+			--hssb-bar-button: 36px;
+			padding-right: clamp(0px, (100% - 1px - var(--hssb-bar-fit) * var(--hssb-bar-button)) / 2, 12px);
+			padding-left: clamp(0px, (100% - 1px - var(--hssb-bar-fit) * var(--hssb-bar-button)) / 2, 12px);
+			column-gap: clamp(0px, (100% - 1px - var(--hssb-bar-fit) * var(--hssb-bar-button)) / (var(--hssb-bar-fit) - 1), 8px);
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom:not([class*="hssb-appearance--"]) a {
+			margin-right: clamp(0px, (100% + 7px - var(--hssb-bar-fit) * (var(--hssb-bar-button) + 8px)) / (2 * var(--hssb-bar-fit)), 5px) !important;
+			margin-left: clamp(0px, (100% + 7px - var(--hssb-bar-fit) * (var(--hssb-bar-button) + 8px)) / (2 * var(--hssb-bar-fit)), 5px) !important;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom.default,
+		.zmshbt[class].hssb-mobile--fixed-bottom.flat,
+		.zmshbt[class].hssb-mobile--fixed-bottom.long-shadows {
+			--hssb-bar-button: 32px;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom.prajin {
+			--hssb-bar-button: 41px;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom[class*="hssb-appearance--"] {
+			--hssb-bar-button: 44px;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom.hssb-size--small {
+			--hssb-bar-button: 28px;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom.hssb-size--small.prajin.square {
+			--hssb-bar-button: 36px;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom.hssb-size--large {
+			--hssb-bar-fit: 5;
+			--hssb-bar-button: 48px;
+		}
+
+		.zmshbt[class].hssb-mobile--fixed-bottom.hssb-size--large.prajin.square {
+			--hssb-bar-button: 61.5px;
+		}
+	}
+}
+
+/* Seven buttons have room on a wider phone, except the wide ones of Prajin. */
+@media (min-width: 394px) and (max-width: 600px) {
+	.zmshbt[class].hssb-mobile--fixed-bottom:not(.prajin, .hssb-size--large) {
+		--hssb-bar-fit: 7;
+	}
+
+	html:has(.hssb-mobile--fixed-bottom:not(.prajin, .hssb-size--large, .hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(7):last-child) {
+		--hssb-bar-lines: 1;
 	}
 }
 
@@ -423,6 +550,12 @@
 	background-size: auto calc(100% - 8px);
 }
 
+/* This look has a ground of its own. The text color of the section around it may be the same color. */
+.zmshbt[class].hssb-labels.hssb-appearance--soft-shadow a:not(.zmshbt-profile-link) {
+	color: #1d2327;
+	color: var(--hssb-surface-text);
+}
+
 /* A 50% radius on a wide button is an ellipse that clips the icon. */
 .zmshbt[class].hssb-labels.circle a:not(.zmshbt-profile-link) {
 	border-radius: 999px;
@@ -458,15 +591,16 @@
 	display: inline-block;
 }
 
-h3[class].hssb-align--left {
+/* The title above the buttons. */
+[class].hssb-align--left:not(.zmshbt) {
 	text-align: left;
 }
 
-h3[class].hssb-align--center {
+[class].hssb-align--center:not(.zmshbt) {
 	text-align: center;
 }
 
-h3[class].hssb-align--right {
+[class].hssb-align--right:not(.zmshbt) {
 	text-align: right;
 }
 

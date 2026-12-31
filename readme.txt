@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 4.0.2
+Stable tag: 4.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,8 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * Optional campaign name for share links, so your statistics show which button brought a visitor.
 * Button size, gray buttons with brand color on hover, optional network names, and alignment to the left, center or right. Set them once for the whole site, or choose them for one block, shortcode, widget or builder element.
 * The buttons in the order you want, for the whole site or for one block.
+* A title above the buttons, as a heading of the level you choose or as plain text.
+* Printed pages leave out the buttons and their title.
 * **HTML Share Quote** block: readers share a quote together with the link to your post.
 * Settings export and import for moving between sites.
 * Optional BetterLinks support (Free and Pro): share the short link of a post, including Pro custom domains.
@@ -137,6 +139,20 @@ A shortcode accepts these attributes. Leave one out to follow the plugin setting
 * `labels`: `show` or `hide` the network names
 * `alignment`: `left`, `center` or `right`
 
+= The title above the buttons stands in my table of contents. Can I change that? =
+
+Yes. Choose **Plain text** for **Type of the title** under **Settings > HTML Social Share**. The same list has the headings from 2 to 6, so the title can fit the other headings of your posts. The title of a classic widget follows your theme.
+
+Each title that the plugin prints has the class `hssb-heading`. Use it in your own CSS.
+
+= Do the buttons work with a keyboard and a screen reader? =
+
+Yes. Each button is a link with a name such as "Share on Facebook", and it shows a ring when it has the keyboard focus. Turn on **Tell screen readers that a link opens in a new tab** to add "(opens in a new tab)" to these names.
+
+= Do the buttons show on a printed page? =
+
+No. Version 4.0.3 and later leave out the buttons and their title. The text of an HTML Share Quote block stays.
+
 = Can I link to my Instagram, YouTube or TikTok profile? =
 
 Yes. Type the address under **Social profile links** in **Settings > HTML Social Share**. The icon then stands beside your share buttons and in the **HTML Social Links** block. GitHub and an RSS feed have a field there too. Addresses start with `https://`.
@@ -177,6 +193,16 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 
 == Changelog ==
 
+= 4.0.3 - 2027-01-14 =
+* **FEATURE**: Added **Type of the title** to the settings. The title above the buttons can be a heading of level 2 to 6 or plain text. It was always a heading 3, and it stays one until you change it. The titles of classic widgets follow your theme.
+* **FEATURE**: Added a switch to the HTML Social Share block and to the Elementor element that shows their title above the buttons. The title field did nothing before.
+* **FEATURE**: Added a choice to tell screen readers that a link opens in a new tab, off by default.
+* **FIX**: Left the buttons and their title out of printed pages. The title stood there above an empty line. The text of a share quote stays.
+* **FIX**: Kept the end of the page free on phones with **Fixed sticky bottom bar**. A bar with two or three lines of buttons covered it, and also links that had the keyboard focus.
+* **FIX**: Gave the names on buttons with the appearance Soft shadow a text color that fits the button. In a dark section with white text they were white on white.
+* **ACCESSIBILITY**: Changed the name of the email button for screen readers to "Share by email". It was "Share on Email".
+* **DEVELOPER**: Added the class `hssb-heading` to each title that the plugin prints.
+
 = 4.0.2 - 2027-01-12 =
 * **FIX**: Loaded the styles of all buttons in the head on a block theme. The styles of buttons in a header, a template or a synced pattern came at the end, so the page moved while it loaded.
 * **FIX**: Loaded the styles of buttons in a synced pattern in the head on a classic theme too, when the content of a post uses the pattern.
@@ -211,15 +237,12 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **FEATURE**: Added a campaign name for share links. With a name, each link adds the tags `utm_source`, `utm_medium` and `utm_campaign` to the address it shares, so your statistics show which button brought a visitor. Without a name, nothing changes.
 * **FEATURE**: While a campaign name is set, the shared address leaves out the `utm_` tags and the ad click IDs that a visitor arrived with.
 
-= 3.9.2 - 2027-01-02 =
-* **FEATURE**: Added a row of buttons under the product summary of WooCommerce, below the price and the cart button. It takes the place of the rows in the product description.
-* **FEATURE**: Added a choice to hide the automatic buttons on the cart, checkout and account pages of WooCommerce. Blocks, shortcodes and widgets on these pages stay.
-* **FIX**: Stopped sharing the browser address of these three pages. With **Use browser URL for sharing** on, a button on the page after an order shared an address with the key of that order. The buttons share the page itself, or the home page where WordPress has no such page.
-* **FIX**: Returned no image for a draft, pending, scheduled or private post from the old `zm_sh_filters::image_url()` function. The plugin does not use it, but an old theme may.
-
-See `changelog.txt` for 3.9.1 and earlier release history.
+See `changelog.txt` for 3.9.2 and earlier release history.
 
 == Upgrade Notice ==
+
+= 4.0.3 =
+Printed pages leave the buttons out. On phones, the bar at the bottom no longer covers the end of the page. Names on Soft shadow buttons are readable in a dark section. New choices: the type of the title, a title for the block, and a hint for screen readers that a link opens a new tab.
 
 = 4.0.2 =
 On a block theme, the styles of the buttons now load before the page shows, so the page no longer moves. Elementor pages load only the icon set they use, after you save them again. An automatic placement without any button no longer prints its heading.
@@ -235,6 +258,3 @@ Lets you put the buttons in the order you want, for the whole site or for one bl
 
 = 3.9.3 =
 Adds an optional campaign name for share links, so your statistics show which button brought a visitor. Nothing changes until you type a name.
-
-= 3.9.2 =
-Adds a row of buttons under the product summary of WooCommerce, and a choice to hide automatic buttons on the cart, checkout and account pages. With the browser URL option on, the page after an order no longer shares the key of that order.

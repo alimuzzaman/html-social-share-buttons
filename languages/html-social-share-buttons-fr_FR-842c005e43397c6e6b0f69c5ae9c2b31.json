@@ -100,6 +100,9 @@
             "Title": [
                 "Titre"
             ],
+            "Show the title above the buttons": [
+                "Afficher le titre au-dessus des boutons"
+            ],
             "Adds frontend JavaScript on pages that show this button.": [
                 "Ajoute du JavaScript public sur les pages qui affichent ce bouton."
             ],

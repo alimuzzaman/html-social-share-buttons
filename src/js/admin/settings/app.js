@@ -82,6 +82,8 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		create_betterlinks: 0,
 		social_preview_tags: 0,
 		open_in_popup: 0,
+		heading_tag: 'h3',
+		announce_new_tab: 0,
 		show_for_current_user: true,
 		show_for_logged_in_user: true,
 		show_for_logged_out_user: true,
@@ -335,6 +337,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'floating_position':
 				case 'campaign_name':
 				case 'default_share_image':
+				case 'heading_tag':
 					nextOptions[path] = value;
 					break;
 				case 'post_types':
@@ -372,6 +375,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 				case 'create_betterlinks':
 				case 'social_preview_tags':
 				case 'open_in_popup':
+				case 'announce_new_tab':
 				case 'floating_singular_only':
 				case 'product_summary':
 				case 'hide_on_customer_pages':

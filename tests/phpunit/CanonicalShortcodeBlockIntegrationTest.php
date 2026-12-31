@@ -4,6 +4,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Presentation\Rendering\RenderFacade;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginPaths;
+use Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Settings;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
@@ -60,6 +61,12 @@ final class CanonicalShortcodeBlockIntegrationTest extends WP_UnitTestCase {
 		);
 	}
 
+	protected function tearDown(): void {
+		// WordPress keeps the shortcode of this test, so give it back to the running plugin.
+		LegacyApi::plugin()->shortcode()->register();
+		parent::tearDown();
+	}
+
 	public function testShortcodeResolvesTheCurrentPermalinkAndCollectsAssets(): void {
 		$postId = self::factory()->post->create( array( 'post_title' => 'Shortcode URL' ) );
 		$GLOBALS['post'] = get_post( $postId );
@@ -113,7 +120,7 @@ final class CanonicalShortcodeBlockIntegrationTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertStringContainsString( '<h3>Share this page</h3>', $html );
+		$this->assertStringContainsString( "<h3 class='hssb-heading'>Share this page</h3>", $html );
 		$this->assertStringContainsString( "class='zmshbt in_shortcode default square'", $html );
 		$this->assertStringContainsString( "class='facebook zmshbt-profile-link'", $html );
 		$this->assertStringContainsString( 'https://facebook.com/example', $html );
@@ -194,7 +201,7 @@ final class CanonicalShortcodeBlockIntegrationTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertStringContainsString( '<h3>Follow us</h3>', $html );
+		$this->assertStringContainsString( "<h3 class='hssb-heading'>Follow us</h3>", $html );
 		$this->assertStringContainsString( 'zmshbt-profile-link', $html );
 		$this->assertStringContainsString( 'https://facebook.com/example', $html );
 		$this->assertStringNotContainsString( 'sharer.php', $html );

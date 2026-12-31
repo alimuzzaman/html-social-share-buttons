@@ -226,6 +226,16 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 		);
 
 		$this->add_control(
+			'show_title',
+			array(
+				'label'        => esc_html__( 'Show the title above the buttons', 'html-social-share-buttons' ),
+				'type'         => \Elementor\Controls_Manager::SWITCHER,
+				'return_value' => 'yes',
+				'default'      => '',
+			)
+		);
+
+		$this->add_control(
 			'iconset',
 			array(
 				'label'   => esc_html__( 'Icon set', 'html-social-share-buttons' ),
@@ -312,6 +322,7 @@ class ElementorShareWidget extends \Elementor\Widget_Base {
 				'title'              => sanitize_text_field(
 					$this->scalar( isset( $settings['title'] ) ? $settings['title'] : '', '' )
 				),
+				'show_title'         => isset( $settings['show_title'] ) && 'yes' === $settings['show_title'],
 				'iconset'            => $this->resolveIconSet(
 					isset( $settings['iconset'] ) ? $settings['iconset'] : 'inherit'
 				),

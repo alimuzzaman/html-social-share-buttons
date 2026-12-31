@@ -47,6 +47,7 @@ export function normalizeSettingsOptions($, defaults, raw) {
 	options.create_betterlinks = toBoolean(options.create_betterlinks);
 	options.social_preview_tags = toBoolean(options.social_preview_tags);
 	options.open_in_popup = toBoolean(options.open_in_popup);
+	options.announce_new_tab = toBoolean(options.announce_new_tab);
 	options.show_for_current_user = toBoolean(options.show_for_current_user);
 	options.show_for_logged_in_user = toBoolean(options.show_for_logged_in_user);
 	options.show_for_logged_out_user = toBoolean(options.show_for_logged_out_user);

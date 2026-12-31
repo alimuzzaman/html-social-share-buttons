@@ -38,6 +38,8 @@ final class Settings {
 	private $hideOnCustomerPages;
 	private $campaignName;
 	private $defaultShareImage;
+	private $headingTag;
+	private $announceNewTab;
 
 	public function __construct(
 		$title,
@@ -72,7 +74,9 @@ final class Settings {
 		$productSummary = false,
 		$hideOnCustomerPages = false,
 		$campaignName = '',
-		$defaultShareImage = ''
+		$defaultShareImage = '',
+		$headingTag = HeadingTag::DEFAULT_TAG,
+		$announceNewTab = false
 	) {
 		$this->title             = (string) $title;
 		$this->iconSetId         = (string) $iconSetId;
@@ -107,6 +111,8 @@ final class Settings {
 		$this->hideOnCustomerPages    = (bool) $hideOnCustomerPages;
 		$this->campaignName           = CampaignTags::name( $campaignName );
 		$this->defaultShareImage      = is_string( $defaultShareImage ) ? $defaultShareImage : '';
+		$this->headingTag             = HeadingTag::normalize( $headingTag );
+		$this->announceNewTab         = (bool) $announceNewTab;
 	}
 
 	public function title() {
@@ -278,6 +284,20 @@ final class Settings {
 	 */
 	public function defaultShareImage() {
 		return $this->defaultShareImage;
+	}
+
+	/**
+	 * The HTML element of the title above the buttons.
+	 */
+	public function headingTag() {
+		return $this->headingTag;
+	}
+
+	/**
+	 * Whether the name of a link says that it opens in a new tab.
+	 */
+	public function announceNewTab() {
+		return $this->announceNewTab;
 	}
 
 	public function floatingModifiers() {

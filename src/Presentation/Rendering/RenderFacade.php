@@ -12,6 +12,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\ShareContext;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\FloatingStyle;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\HeadingTag;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\ExtensionHooks;
@@ -109,6 +110,8 @@ final class RenderFacade {
 			: ButtonAppearance::LEGACY;
 		$options['button_style'] = ( $settings ? $settings->buttonStyle() : new ButtonStyle() )->with( $options );
 		$options['open_in_popup'] = $settings ? $settings->openInPopup() : false;
+		$options['heading_tag'] = $settings ? $settings->headingTag() : HeadingTag::DEFAULT_TAG;
+		$options['announce_new_tab'] = $settings ? $settings->announceNewTab() : false;
 		$options['auto_hide_enabled'] = $settings
 			? $settings->autoHideEnabled()
 			: false;

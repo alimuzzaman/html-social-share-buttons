@@ -128,6 +128,7 @@ Do not add Pill yet. A useful pill needs a visible service label, while the curr
 | Artwork box | Pack-owned, usually `cover` | max 36x36, contain | max 30x30, contain | max 30x30, contain |
 | Group gap | Pack-owned margins | 8 px | 8 px | 8 px |
 | Outer background | Pack-owned | Transparent | Transparent | `--hssb-surface`, default `Canvas` with `#fff` fallback |
+| Text of a network name | Of the page | Of the page | Of the page | `--hssb-surface-text`, default `CanvasText` with `#1d2327` fallback (since 4.0.3) |
 | Border | Pack-owned | None | 1 px `--hssb-border` | 1 px `--hssb-border` |
 | Square radius | Pack-owned | Focus ring: 10 px | 10 px | 10 px |
 | Circle radius | Pack-owned | Focus ring: 50% | 50% | 50% |
@@ -166,7 +167,7 @@ WordPress expects ecosystem code to target WCAG 2.2 AA ([WordPress accessibility
 
 The current 1.5x hover scale in historical packs can overlap neighboring buttons. Modern variants cap the scale at 1.03 and move no more than 2 px. Keyboard focus does not move the target.
 
-The existing forced `target="_blank"` behavior is outside this appearance feature. WordPress guidance generally favors notifying users about new tabs; record it as separate accessibility follow-up rather than expanding this implementation.
+The existing forced `target="_blank"` behavior is outside this appearance feature. WordPress guidance generally favors notifying users about new tabs; record it as separate accessibility follow-up rather than expanding this implementation. Release 4.0.3 added an option for it.
 
 ## Proposed CSS architecture
 
@@ -197,6 +198,7 @@ Suggested tokens:
 | `--hssb-square-radius` | `10px` | Square outer frame/focus geometry |
 | `--hssb-circle-radius` | `50%` | Circle outer frame/focus geometry |
 | `--hssb-surface` | `Canvas` (`#fff` fallback first) | Soft target surface |
+| `--hssb-surface-text` | `CanvasText` (`#1d2327` fallback first) | Network name on that surface. Whoever sets one of the two sets the other. |
 | `--hssb-border` | `#c3c4c7` | Resting frame |
 | `--hssb-shadow` | `0 2px 8px rgb(0 0 0 / 16%)` | Static Soft elevation |
 | `--hssb-focus-inner` | `#f9f9f9` | Inner focus band |

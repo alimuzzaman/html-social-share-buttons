@@ -283,6 +283,167 @@ test( 'rail position and small-screen choices apply to every pack', async ( { pa
 	await zoomed.close();
 } );
 
+// The bar at the bottom of a phone covers the end of the page unless the page keeps room for it.
+test( 'the page ends above the phone bar of every pack, look and size', async ( { browser, page } ) => {
+	test.setTimeout( 120_000 );
+	const bars = Object.keys( packs ).flatMap( ( pack ) =>
+		// The oldest pack has only squares.
+		( 'default' === pack ? [ 'square' ] : [ 'square', 'circle' ] ).flatMap( ( shape ) =>
+			[ '', ' hssb-appearance--minimal', ' hssb-appearance--framed', ' hssb-appearance--soft-shadow' ].flatMap( ( look ) =>
+				[ '', ' hssb-size--small', ' hssb-size--large' ].map( ( size ) => `zmshbt left ${ pack } ${ shape }${ look }${ size } hssb-mobile--fixed-bottom` )
+			)
+		)
+	);
+	const css = [ ...Object.values( packs ), 'assets/frontend/button-appearance.css', 'assets/frontend/native-share.css' ].map( shippedCSS ).join( '\n' );
+	// The page prints both bars, and CSS hides the right one when there is a left one.
+	await page.setContent( `<style>body{margin:0}${ css }.zmshbt,.zmshbt *{transition:none!important}</style><section><main>${ '<p><a href="#there">Link</a></p>'.repeat( 40 ) }</main><div></div><div></div></section>` );
+	await page.evaluate( () => {
+		// Share buttons with the Share button first, a line, and profile links.
+		window.fill = ( bar, classes, shares, profiles = 0 ) => {
+			bar.className = classes;
+			bar.innerHTML = '<button type="button" class="native hssb-native-button"></button>\n' +
+				'<a class="x" href="#one"></a>\n'.repeat( shares - 1 ) +
+				( profiles ? '<span class="zmshbt-profile-separator"></span>\n' : '' ) +
+				'<a class="x zmshbt-profile-link" href="#one"></a>\n'.repeat( profiles );
+		};
+	} );
+	// Bars that the page has too little room for, or far too much, each with its height and the room.
+	const misfits = ( names, spare ) => page.evaluate( ( [ classes, most ] ) => {
+		const [ left, right ] = document.querySelectorAll( 'main ~ div' );
+		const found = [];
+		const room = () => [ getComputedStyle( document.body ).paddingBottom, getComputedStyle( document.documentElement ).scrollPaddingBottom ].map( parseFloat );
+		for ( const name of classes ) {
+			// The last bar has every network that the plugin knows.
+			for ( const buttons of [ [ 1 ], [ 6 ], [ 7 ], [ 8 ], [ 12 ], [ 13 ], [ 18 ], [ 5, 6 ], [ 7, 4 ], [ 15, 5 ], [ 15, 9 ], [ 15, 14 ], [ 15, 18 ] ] ) {
+				const number = buttons.length + buttons.reduce( ( sum, part ) => sum + part ) - 1;
+				window.fill( left, name, ...buttons );
+				const { height } = left.getBoundingClientRect();
+				const alone = room();
+				// Seven buttons have a line of their own on a wider phone, unless they are wide.
+				const isOneLine = number < 8 && window.innerWidth >= 394 && ! /prajin|large/.test( name );
+				if ( ! ( Math.min( ...alone ) >= height && Math.max( ...alone ) < height + ( isOneLine ? 20 : most * ( number > 18 ? 2 : 1 ) ) ) ) {
+					found.push( `${ name }, ${ buttons } buttons: ${ height } and ${ alone }` );
+				}
+				if ( name.includes( 'hssb-appearance' ) ) {
+					continue; // Which bars count has nothing to do with the look.
+				}
+				const otherShape = name.includes( 'square' ) ? name.replace( 'square', 'circle' ) : name.replace( 'circle', 'square' );
+				window.fill( right, otherShape.replace( 'left', 'right' ), ...( number > 7 ? [ 7 ] : [ 15, 18 ] ) );
+				if ( `${ room() }` !== `${ alone }` ) {
+					found.push( `${ name }, ${ buttons } buttons: ${ alone }, but ${ room() } with a hidden bar` );
+				}
+				window.fill( right, '', 1 );
+				left.className = name.replace( 'left', 'right' );
+				if ( `${ room() }` !== `${ alone }` ) {
+					found.push( `${ left.className }, ${ buttons } buttons: ${ room() }, but ${ alone } on the left` );
+				}
+			}
+		}
+		return found;
+	}, [ names, spare ] );
+
+	// The CSS has to know how wide each button is.
+	await page.setViewportSize( { width: 412, height: 700 } );
+	expect( await page.evaluate( ( names ) => names.filter( ( name ) => {
+		const bar = document.querySelector( 'main + div' );
+		window.fill( bar, name, 2 );
+		const known = parseFloat( getComputedStyle( bar ).getPropertyValue( '--hssb-bar-button' ) );
+		return [ ...bar.children ].some( ( button ) => ! ( known >= button.getBoundingClientRect().width && known - button.getBoundingClientRect().width < 0.5 ) );
+	} ), bars ) ).toEqual( [] );
+
+	// A scrollbar takes 17 pixels of the width, and a site can make it wider. The section stands for the rest.
+	for ( const [ scrollbar, widths ] of [
+		[ 33, [ 320 ] ],
+		[ 17, [ 320, 337, 349, 360, 377, 393, 394, 410 ] ],
+		[ 0, [ 280, 320, 346, 360, 375, 390, 394, 412, 600 ] ],
+	] ) {
+		await page.locator( 'section' ).evaluate( ( all, lost ) => {
+			all.style.cssText = lost ? `width:calc(100vw - ${ lost }px);transform:translate(0)` : '';
+		}, scrollbar );
+		for ( const width of widths ) {
+			await page.setViewportSize( { width, height: 700 } );
+			// Five large squares of Prajin have no room in the narrowest bars.
+			const names = bars.filter( ( name ) => width - scrollbar >= 309 || ! /prajin square.*large/.test( name ) );
+			// A line of the widest screen holds far more buttons than the page counts with.
+			expect( await misfits( names, width < 600 ? 100 : 160 ), `${ width } pixels, ${ scrollbar } for the scrollbar` ).toEqual( [] );
+		}
+	}
+
+	// Where there is room, the buttons stand as far apart as each look has them, and so do the ends of the bar.
+	const distances = ( names ) => page.evaluate( ( all ) => all.map( ( name ) => {
+		const bar = document.querySelector( 'main + div' );
+		window.fill( bar, name, 3 );
+		const [ first, second, third ] = [ ...bar.children ].map( ( button ) => button.getBoundingClientRect() );
+		const { paddingLeft, paddingRight } = getComputedStyle( bar );
+		return [ parseFloat( paddingLeft ), second.left - first.right, third.left - second.right, parseFloat( paddingRight ) ].map( Math.round ).join( ' ' );
+	} ), names );
+	const [ plain, small, large ] = [ '', ' hssb-size--small', ' hssb-size--large' ].map( ( size ) => bars[ 0 ].replace( ' hssb-mobile', `${ size } hssb-mobile` ) );
+	await page.setViewportSize( { width: 412, height: 700 } );
+	expect( await distances( [ plain, small, large, `${ plain } hssb-appearance--framed` ] ) ).toEqual( [ '12 18 18 12', '12 18 18 12', '12 18 18 12', '12 8 8 12' ] );
+	await page.setViewportSize( { width: 320, height: 700 } );
+	expect( await distances( [ plain, small ] ) ).toEqual( [ '12 18 18 12', '12 18 18 12' ] );
+
+	// A link that gets the focus, and the end of the page, stand above the bar.
+	for ( const name of [ bars[ 0 ], `${ bars[ 0 ] } hssb-size--large` ] ) {
+		expect( await page.evaluate( async ( classes ) => {
+			const [ bar, hidden ] = document.querySelectorAll( 'main ~ div' );
+			window.fill( bar, classes, 7, 7 );
+			window.fill( hidden, classes.replace( 'left', 'right' ), 7 );
+			const isCovered = ( link ) => link.getBoundingClientRect().bottom > bar.getBoundingClientRect().top;
+			const links = [ ...document.querySelectorAll( 'main a' ) ];
+			window.scrollTo( 0, 0 );
+			let covered = 0;
+			for ( const link of links ) {
+				link.focus();
+				// WebKit scrolls to the link a moment later.
+				await new Promise( ( done ) => requestAnimationFrame( () => requestAnimationFrame( done ) ) );
+				covered += isCovered( link );
+			}
+			window.scrollTo( 0, document.documentElement.scrollHeight );
+			return [ covered, isCovered( links.pop() ) ];
+		}, name ) ).toEqual( [ 0, false ] );
+	}
+
+	await page.setViewportSize( { width: 601, height: 700 } );
+	expect( await page.evaluate( () => [ getComputedStyle( document.body ).paddingBottom, getComputedStyle( document.documentElement ).scrollPaddingBottom ] ) ).toEqual( [ '0px', 'auto' ] );
+} );
+
+// A look with a ground of its own cannot take the text color of the section around it.
+test( 'names can be read on light and on dark ground in every pack and look', async ( { page } ) => {
+	const rows = Object.keys( packs ).flatMap( ( pack ) =>
+		[ '', ' hssb-appearance--minimal', ' hssb-appearance--framed', ' hssb-appearance--soft-shadow' ].flatMap( ( look ) =>
+			[ '', ' hssb-color--mono' ].map( ( color ) => `zmshbt in_widget ${ pack } square${ look }${ color } hssb-labels` )
+		)
+	);
+	const css = [ ...Object.values( packs ), 'assets/frontend/button-appearance.css' ].map( shippedCSS ).join( '\n' );
+	const markup = rows.map( ( classes ) => `<div class="${ classes }"><a class="x" href="#one"><span class="hssb-label">X</span></a></div>` ).join( '' );
+	for ( const [ colorScheme, colors ] of [
+		[ 'light', 'color:#222;background:#fff' ],
+		[ 'light', 'color:#fff;background:#111' ],
+		[ 'dark', 'color:#222;background:#fff' ],
+		[ 'dark', 'color:CanvasText;background:Canvas' ],
+	] ) {
+		await page.emulateMedia( { colorScheme } );
+		await page.setContent( `<style>:root{color-scheme:light dark}${ css }section{${ colors }}</style><section>${ markup }</section>` );
+		const unreadable = await page.evaluate( () => {
+			const numbers = ( color ) => color.match( /[\d.]+/g ).map( Number );
+			const brightness = ( color ) => numbers( color ).slice( 0, 3 )
+				.map( ( value ) => value / 255 )
+				.map( ( value ) => ( value <= 0.04045 ? value / 12.92 : ( ( value + 0.055 ) / 1.055 ) ** 2.4 ) )
+				.reduce( ( sum, value, index ) => sum + value * [ 0.2126, 0.7152, 0.0722 ][ index ], 0.05 );
+			const ground = ( element ) => {
+				const { backgroundColor } = getComputedStyle( element );
+				return numbers( backgroundColor )[ 3 ] === 0 ? ground( element.parentElement ) : backgroundColor;
+			};
+			return [ ...document.querySelectorAll( '.hssb-label' ) ].map( ( name ) => {
+				const both = [ getComputedStyle( name ).color, ground( name ) ].map( brightness );
+				return [ Math.max( ...both ) / Math.min( ...both ), name.closest( '.zmshbt' ).className ];
+			} ).filter( ( [ contrast ] ) => contrast < 4.5 );
+		} );
+		expect( unreadable, `${ colorScheme }, ${ colors }` ).toEqual( [] );
+	}
+} );
+
 // The packs draw a line of links and the other looks a flex row, so measure where the buttons stand.
 test( 'alignment moves the buttons of every pack and look', async ( { page } ) => {
 	const looks = [ '', 'hssb-size--large hssb-labels', 'hssb-appearance--minimal', 'hssb-appearance--framed', 'hssb-appearance--soft-shadow' ];
@@ -294,11 +455,12 @@ test( 'alignment moves the buttons of every pack and look', async ( { page } ) =
 	);
 	const css = [ ...Object.values( packs ), 'assets/frontend/button-appearance.css' ].map( shippedCSS ).join( '\n' );
 	await page.setViewportSize( { width: 600, height: 800 } );
-	await page.setContent( `<style>body{margin:0}${ css }</style><main><h3>Share</h3>${ rows.join( '' ) }</main>` );
+	await page.setContent( `<style>body{margin:0}${ css }</style><main><h3>Share</h3><p>Share</p>${ rows.join( '' ) }</main>` );
 	const sides = ( alignment, direction, theme ) => page.evaluate( ( [ name, dir, textAlign ] ) => {
 		document.documentElement.dir = dir;
 		document.querySelector( 'main' ).style.textAlign = textAlign;
-		document.querySelector( 'h3' ).className = name;
+		const titles = [ ...document.querySelectorAll( 'h3, p' ) ];
+		titles.forEach( ( title ) => title.classList.replace( title.classList[ 0 ], name ) || title.classList.add( name ) );
 		return [ ...document.querySelectorAll( '.zmshbt' ) ].map( ( row ) => {
 			row.classList.remove( 'hssb-align--left', 'hssb-align--center', 'hssb-align--right' );
 			row.classList.add( name );
@@ -307,12 +469,12 @@ test( 'alignment moves the buttons of every pack and look', async ( { page } ) =
 			const after = innerWidth - Math.max( ...buttons.map( ( box ) => box.right ) );
 			// Some packs have a margin of a few pixels on one side.
 			return Math.abs( before - after ) < 12 ? 'center' : before < 12 ? 'left' : after < 12 ? 'right' : `${ before } and ${ after }`;
-		} ).concat( getComputedStyle( document.querySelector( 'h3' ) ).textAlign );
+		} ).concat( titles.map( ( title ) => getComputedStyle( title ).textAlign ) );
 	}, [ `hssb-align--${ alignment }`, direction, theme ] );
 
 	for ( const alignment of [ 'left', 'center', 'right' ] ) {
 		for ( const [ direction, theme ] of [ [ 'ltr', 'start' ], [ 'rtl', 'start' ], [ 'ltr', 'center' ], [ 'ltr', 'right' ] ] ) {
-			expect( await sides( alignment, direction, theme ) ).toEqual( [ ...rows, 'heading' ].map( () => alignment ) );
+			expect( await sides( alignment, direction, theme ) ).toEqual( [ ...rows, 'heading', 'plain text' ].map( () => alignment ) );
 		}
 	}
 } );

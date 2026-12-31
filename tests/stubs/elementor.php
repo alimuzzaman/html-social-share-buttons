@@ -29,4 +29,5 @@ class Controls_Manager {
 	const TEXT = 'text';
 	const SELECT = 'select';
 	const SELECT2 = 'select2';
+	const SWITCHER = 'switcher';
 }

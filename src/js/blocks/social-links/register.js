@@ -1,9 +1,9 @@
 import metadata from '../../../../blocks/social-links/block.json';
 import {
 	activeIconSet,
-	alignmentClass,
 	buttonRow,
 	hasProfileIcon,
+	heading,
 	stylePanel,
 } from '../shared/appearance';
 import { editorData } from '../shared/block-data';
@@ -234,16 +234,7 @@ import { ownEntries } from '../../own-entries';
 					'div',
 					blockProps,
 					[
-						attributes.title
-							? el(
-									'h3',
-									{
-										key: 'title',
-										className: alignmentClass( localized, attributes ),
-									},
-									attributes.title
-							  )
-							: null,
+						heading( localized, attributes ),
 						selectedNetworks.length
 							? buttonRow(
 									localized,

@@ -102,7 +102,7 @@ final class CanonicalBuilderIntegrationTest extends WP_UnitTestCase {
 		$attributes['url'] = '%%permalink%%';
 		$output = $integration->render( $attributes );
 
-		$this->assertStringContainsString( '<h3>Stored title</h3>', $output );
+		$this->assertStringContainsString( "<h3 class='hssb-heading'>Stored title</h3>", $output );
 		$this->assertStringContainsString( 'zmshbt in_shortcode flat circle', $output );
 		$this->assertStringContainsString( 'facebook', $output );
 		$this->assertStringContainsString( 'twitter', $output );

@@ -51,6 +51,7 @@ final class SettingsPayloadBuilder {
 		$options = $this->codec->encode( $loaded, is_array( $stored ) ? $stored : array() );
 		// The codec keeps sparse storage; the form needs explicit effective values.
 		$options['iconset_type'] = $loaded->defaultIconShape();
+		$options['heading_tag'] = $loaded->headingTag();
 		$options['button_appearance'] = $loaded->buttonAppearance();
 		$options['button_size'] = $loaded->buttonStyle()->size();
 		$options['button_color'] = $loaded->buttonStyle()->color();
@@ -74,6 +75,7 @@ final class SettingsPayloadBuilder {
 		$options['create_betterlinks'] = $loaded->createBetterLinks();
 		$options['social_preview_tags'] = $loaded->socialPreviewTags();
 		$options['open_in_popup'] = $loaded->openInPopup();
+		$options['announce_new_tab'] = $loaded->announceNewTab();
 		$options['show_for_current_user'] = $loaded->showForCurrentUser();
 		$options['show_for_logged_in_user'] = $loaded->showForLoggedInUser();
 		$options['show_for_logged_out_user'] = $loaded->showForLoggedOutUser();
@@ -93,6 +95,7 @@ final class SettingsPayloadBuilder {
 			'exclude_items'                  => $excluded['items'],
 			'exclude_custom'                 => $excluded['custom'],
 			'defaultIconset'                 => IconSetSelectionPolicy::NEW_DEFAULT_ID,
+			'heading_tags'                   => $this->choices( BuilderLabels::headingTags() ),
 			'button_appearances'             => $this->buttonAppearances(),
 			'button_sizes'                   => $this->choices( BuilderLabels::sizes() ),
 			'button_colors'                  => $this->choices( BuilderLabels::colors() ),
@@ -270,6 +273,8 @@ final class SettingsPayloadBuilder {
 			'profileLinksNone'            => __( 'Hide profile links in this placement', 'html-social-share-buttons' ),
 			'header'                      => __( 'Header', 'html-social-share-buttons' ),
 			'headerDescription'           => __( 'Set the text shown with the share buttons and choose pages where buttons should stay hidden.', 'html-social-share-buttons' ),
+			'headingTag'                  => __( 'Type of the title', 'html-social-share-buttons' ),
+			'headingTagHelp'              => __( 'Choose the level that fits the headings of your posts. Plain text keeps the title out of an automatic table of contents. The titles of classic widgets follow your theme.', 'html-social-share-buttons' ),
 			'enterTitle'                  => __( 'Enter a title', 'html-social-share-buttons' ),
 			'excludeContent'              => __( 'Exclude pages or posts', 'html-social-share-buttons' ),
 			'excludeHelp'                 => __( 'Search published pages and posts, or press Enter to add a custom value.', 'html-social-share-buttons' ),
@@ -381,6 +386,8 @@ final class SettingsPayloadBuilder {
 			'openInPopup'                 => __( 'Open share links in a small window', 'html-social-share-buttons' ),
 			'openInPopupHelp'             => __( 'Visitors stay on your page while they share. Phones and tablets keep opening a new tab.', 'html-social-share-buttons' ),
 			'openInPopupBadgeHelp'        => __( 'Loads a small script on pages that show share buttons. Without JavaScript the links open in a new tab.', 'html-social-share-buttons' ),
+			'announceNewTab'              => __( 'Tell screen readers that a link opens in a new tab', 'html-social-share-buttons' ),
+			'announceNewTabHelp'          => __( 'Adds "(opens in a new tab)" to the name of these share and profile links. Nothing changes for visitors who see the page.', 'html-social-share-buttons' ),
 			'socialPreviewTags'           => __( 'Add social preview tags', 'html-social-share-buttons' ),
 			'socialPreviewTagsHelp'       => __( 'Adds Open Graph and X card tags to posts, pages, the home page, and the lists of a category, tag, author or post type, so a shared link shows a title, text and image. The share title, text and image of a post come first. Leave this off if your theme already adds these tags.', 'html-social-share-buttons' ),
 			/* translators: %s is the name of an active plugin, such as Yoast SEO. */

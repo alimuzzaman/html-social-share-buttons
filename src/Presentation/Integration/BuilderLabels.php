@@ -3,6 +3,7 @@
 namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration;
 
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\HeadingTag;
 
 /**
  * Localized labels for bundled builder choices.
@@ -98,6 +99,18 @@ final class BuilderLabels {
 			ButtonStyle::ALIGN_CENTER => __( 'Center', 'html-social-share-buttons' ),
 			ButtonStyle::ALIGN_RIGHT  => __( 'Right', 'html-social-share-buttons' ),
 		);
+	}
+
+	public static function headingTags() {
+		$labels = array();
+		foreach ( HeadingTag::TAGS as $tag ) {
+			$labels[ $tag ] = HeadingTag::PLAIN_TEXT === $tag
+				? __( 'Plain text', 'html-social-share-buttons' )
+				/* translators: %s is the level of a heading, from 2 to 6. */
+				: sprintf( __( 'Heading %s', 'html-social-share-buttons' ), $tag[1] );
+		}
+
+		return $labels;
 	}
 
 	/**

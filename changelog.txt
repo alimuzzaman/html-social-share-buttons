@@ -1,5 +1,15 @@
 HTML Social Share Buttons historical changelog
 
+= 4.0.3 - 2027-01-14 =
+* **FEATURE**: Added **Type of the title** to the settings. The title above the buttons can be a heading of level 2 to 6 or plain text. It was always a heading 3, and it stays one until you change it. The titles of classic widgets follow your theme.
+* **FEATURE**: Added a switch to the HTML Social Share block and to the Elementor element that shows their title above the buttons. The title field did nothing before.
+* **FEATURE**: Added a choice to tell screen readers that a link opens in a new tab, off by default.
+* **FIX**: Left the buttons and their title out of printed pages. The title stood there above an empty line. The text of a share quote stays.
+* **FIX**: Kept the end of the page free on phones with **Fixed sticky bottom bar**. A bar with two or three lines of buttons covered it, and also links that had the keyboard focus.
+* **FIX**: Gave the names on buttons with the appearance Soft shadow a text color that fits the button. In a dark section with white text they were white on white.
+* **ACCESSIBILITY**: Changed the name of the email button for screen readers to "Share by email". It was "Share on Email".
+* **DEVELOPER**: Added the class `hssb-heading` to each title that the plugin prints.
+
 = 4.0.2 - 2027-01-12 =
 * **FIX**: Loaded the styles of all buttons in the head on a block theme. The styles of buttons in a header, a template or a synced pattern came at the end, so the page moved while it loaded.
 * **FIX**: Loaded the styles of buttons in a synced pattern in the head on a classic theme too, when the content of a post uses the pattern.

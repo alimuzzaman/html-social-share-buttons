@@ -2,6 +2,7 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend;
 
+use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
 
 /**
@@ -30,7 +31,7 @@ final class AssetCollector {
 	 * @param array $featureScripts Frontend feature ID => array( handle, url )
 	 *                              for features other than browser URL.
 	 */
-	public function __construct( $fallbackStylesheet, $version = '4.0.2', $buttonAppearanceStyleHandle = 'hssb-button-appearance', $frontendScriptUrl = '', $frontendScriptHandle = 'hssb-browser-url', array $featureScripts = array() ) {
+	public function __construct( $fallbackStylesheet, $version = '4.0.3', $buttonAppearanceStyleHandle = 'hssb-button-appearance', $frontendScriptUrl = '', $frontendScriptHandle = 'hssb-browser-url', array $featureScripts = array() ) {
 		$this->fallbackStylesheet = (string) $fallbackStylesheet;
 		$this->version = (string) $version;
 		$this->buttonAppearanceStyleHandle = (string) $buttonAppearanceStyleHandle;
@@ -168,7 +169,7 @@ final class AssetCollector {
 		$rules = array_diff( $this->iconRules( $this->printedIcons + $expected ), $this->styledRules );
 		$css = implode( '', $rules );
 		if ( 0 === $this->iconStyleCount ) {
-			$css .= $this->floatingRules( $autoHideEnabled );
+			$css .= $this->floatingRules( $autoHideEnabled ) . $this->printRules();
 		}
 		if ( '' === $css ) {
 			return;
@@ -214,6 +215,14 @@ final class AssetCollector {
 
 	private function floatingRules( $autoHideEnabled ) {
 		return $autoHideEnabled ? '' : '.zmshbt.left{left:0 !important;}.zmshbt.right{right:0 !important;}';
+	}
+
+	/**
+	 * Nobody can use a button on paper, and browsers leave out background pictures there. The
+	 * page would show a title above an empty line.
+	 */
+	private function printRules() {
+		return '@media print{.zmshbt[class],.hssb-heading,.widget_' . PluginConfig::WIDGET_ID_BASE . '{display:none!important}}';
 	}
 
 	/**

@@ -79,6 +79,8 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 			'campaign_name'            => 'Müsli & 50 % off',
 			'nofollow'                 => true,
 			'open_in_popup'            => true,
+			'heading_tag'              => 'p',
+			'announce_new_tab'         => true,
 			'social_preview_tags'      => true,
 			'default_share_image'      => 'https://example.org/größe%20a.jpg?v=1&w=2',
 			'show_for_logged_out_user' => false,
@@ -107,7 +109,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 
 	public function testAFileFromAnOlderVersionSetsNewerChoicesToTheirDefaults(): void {
 		$this->_setRole( 'administrator' );
-		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_alignment' => 'right', 'product_summary' => true, 'hide_on_customer_pages' => true, 'campaign_name' => 'New', 'default_share_image' => 'https://example.org/new.jpg' ) );
+		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_alignment' => 'right', 'product_summary' => true, 'hide_on_customer_pages' => true, 'campaign_name' => 'New', 'default_share_image' => 'https://example.org/new.jpg', 'heading_tag' => 'h2', 'announce_new_tab' => true ) );
 		$_POST = wp_slash(
 			array(
 				'nonce' => wp_create_nonce( 'zm_sh_admin' ),
@@ -125,6 +127,8 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		$this->assertArrayNotHasKey( 'hide_on_customer_pages', $stored );
 		$this->assertArrayNotHasKey( 'campaign_name', $stored );
 		$this->assertArrayNotHasKey( 'default_share_image', $stored );
+		$this->assertArrayNotHasKey( 'heading_tag', $stored );
+		$this->assertArrayNotHasKey( 'announce_new_tab', $stored );
 	}
 
 	public function testImportRejectsOtherFilesAndKeepsSettings(): void {

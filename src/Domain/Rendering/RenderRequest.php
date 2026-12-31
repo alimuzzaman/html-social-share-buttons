@@ -5,6 +5,7 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\FloatingStyle;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\HeadingTag;
 use InvalidArgumentException;
 
 final class RenderRequest {
@@ -26,6 +27,8 @@ final class RenderRequest {
 	private $openInPopup;
 	private $floatingPosition;
 	private $campaignName;
+	private $headingTag;
+	private $announceNewTab;
 
 	public function __construct(
 		$iconSetId,
@@ -45,7 +48,9 @@ final class RenderRequest {
 		$buttonStyle = null,
 		$openInPopup = false,
 		$floatingPosition = FloatingStyle::POSITION_DEFAULT,
-		$campaignName = ''
+		$campaignName = '',
+		$headingTag = HeadingTag::DEFAULT_TAG,
+		$announceNewTab = false
 	) {
 		RenderPlacement::assertValid( $placement );
 
@@ -97,6 +102,8 @@ final class RenderRequest {
 		$this->openInPopup = (bool) $openInPopup;
 		$this->floatingPosition = $floatingPosition;
 		$this->campaignName = (string) $campaignName;
+		$this->headingTag = HeadingTag::normalize( $headingTag );
+		$this->announceNewTab = (bool) $announceNewTab;
 	}
 
 	public function iconSetId() {
@@ -136,8 +143,8 @@ final class RenderRequest {
 	}
 
 	/**
-	 * Profile-only dynamic blocks may opt into a heading without changing the
-	 * historic share-button block's no-heading output contract.
+	 * Whether the caller asked for the heading. The share block and the Elementor
+	 * element had a title field for a long time before they could print it.
 	 */
 	public function showHeading() {
 		return $this->showHeading;
@@ -181,6 +188,14 @@ final class RenderRequest {
 
 	public function campaignName() {
 		return $this->campaignName;
+	}
+
+	public function headingTag() {
+		return $this->headingTag;
+	}
+
+	public function announceNewTab() {
+		return $this->announceNewTab;
 	}
 
 	public function showLabels() {

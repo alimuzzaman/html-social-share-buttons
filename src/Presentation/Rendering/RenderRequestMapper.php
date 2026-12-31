@@ -26,6 +26,7 @@ final class RenderRequestMapper {
 				'floating_position'     => 'upper',
 				'campaign_name'         => '',
 				'title'                 => '',
+				'heading_tag'           => 'h3',
 			),
 			$options
 		);
@@ -43,7 +44,7 @@ final class RenderRequestMapper {
 			isset( $options['url'] ) && is_scalar( $options['url'] ) ? (string) $options['url'] : '',
 			! empty( $options['nofollow'] ),
 			$this->profileLinks( $options ),
-			! empty( $options['profiles_only'] ) && ! empty( $options['title'] ),
+			! empty( $options['show_title'] ) || ( ! empty( $options['profiles_only'] ) && ! empty( $options['title'] ) ),
 			is_string( $options['button_appearance'] ) ? $options['button_appearance'] : 'legacy',
 			! empty( $options['auto_hide_enabled'] ),
 			! empty( $options['browser_url_enabled'] ),
@@ -51,7 +52,9 @@ final class RenderRequestMapper {
 			isset( $options['button_style'] ) ? $options['button_style'] : null,
 			! empty( $options['open_in_popup'] ),
 			$options['floating_position'],
-			$options['campaign_name']
+			$options['campaign_name'],
+			$options['heading_tag'],
+			! empty( $options['announce_new_tab'] )
 		);
 	}
 
