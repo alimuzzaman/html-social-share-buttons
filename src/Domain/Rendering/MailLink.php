@@ -9,11 +9,11 @@ final class MailLink {
 	}
 
 	/**
-	 * Whether the text after `mailto:` has more than a mailbox, such as a subject. Version 4.1.1
-	 * and older saved a `?` or `#` in the name of a mailbox as it is.
+	 * Whether the text after `mailto:` has a field such as `?cc=`, or a line break. A `?` or `#`
+	 * alone can be in the name of a mailbox: version 4.1.1 and older saved it as it is.
 	 */
 	public static function hasMore( $address ) {
-		return 1 === preg_match( '/^[?#]|\?[^@]*=|@.*[?#]|%0[ad]/is', (string) $address );
+		return 1 === preg_match( '/\?[^@]*=|%0[ad]/i', (string) $address );
 	}
 
 	/**

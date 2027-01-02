@@ -440,6 +440,7 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 			'mailto:?subject=x&to=a@example.org' => '',
 			'mailto:a?cc=b@example.org'          => '',
 			'mailto:a%0D@example.org'            => '',
+			'mailto:a%0A@example.org'            => '',
 			"mailto:a@example.org\n?x"           => '',
 		);
 		foreach ( $links as $raw => $link ) {
