@@ -137,7 +137,9 @@ final class SettingsRequestSanitizer {
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['social_preview_tags'] ) ? $input['social_preview_tags'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $input['open_in_popup'] ) ? $input['open_in_popup'] : false ),
 			isset( $input['floating_position'] ) ? $input['floating_position'] : null,
-			OptionSettingsTruthiness::isStrictBoolean( isset( $input['floating_singular_only'] ) ? $input['floating_singular_only'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['floating_singular_only'] ) ? $input['floating_singular_only'] : false ),
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['product_summary'] ) ? $input['product_summary'] : false ),
+			OptionSettingsTruthiness::isStrictBoolean( isset( $input['hide_on_customer_pages'] ) ? $input['hide_on_customer_pages'] : false )
 		);
 	}
 

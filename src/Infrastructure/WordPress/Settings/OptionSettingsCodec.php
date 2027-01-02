@@ -99,7 +99,9 @@ final class OptionSettingsCodec implements SettingsCodec {
 			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['social_preview_tags'] ) ? $stored['social_preview_tags'] : false ),
 			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['open_in_popup'] ) ? $stored['open_in_popup'] : false ),
 			isset( $stored['floating_position'] ) ? $stored['floating_position'] : null,
-			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['floating_singular_only'] ) ? $stored['floating_singular_only'] : false )
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['floating_singular_only'] ) ? $stored['floating_singular_only'] : false ),
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['product_summary'] ) ? $stored['product_summary'] : false ),
+			OptionSettingsTruthiness::isStrictBoolean( isset( $stored['hide_on_customer_pages'] ) ? $stored['hide_on_customer_pages'] : false )
 		);
 	}
 
@@ -165,6 +167,8 @@ final class OptionSettingsCodec implements SettingsCodec {
 			$original['floating_position'] = $settings->floatingPosition();
 		}
 		$this->writeBoolean( $original, 'floating_singular_only', $settings->floatingSingularOnly() );
+		$this->writeBoolean( $original, 'product_summary', $settings->productSummary() );
+		$this->writeBoolean( $original, 'hide_on_customer_pages', $settings->hideOnCustomerPages() );
 		$style = $settings->buttonStyle();
 		unset( $original['button_size'], $original['button_color'], $original['button_alignment'] );
 		if ( ButtonStyle::SIZE_DEFAULT !== $style->size() ) {

@@ -12,6 +12,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\FloatingStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Frontend\FrontendFeatureRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\BetterLinks;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Integration\WooCommerce;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\SocialPreviewTags;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\BuilderLabels;
 
@@ -61,6 +62,8 @@ final class SettingsPayloadBuilder {
 		$options['mobile_floating_style'] = $loaded->mobileFloatingStyle();
 		$options['floating_position'] = $loaded->floatingPosition();
 		$options['floating_singular_only'] = $loaded->floatingSingularOnly();
+		$options['product_summary'] = $loaded->productSummary();
+		$options['hide_on_customer_pages'] = $loaded->hideOnCustomerPages();
 		$options['delete_data_on_uninstall'] = $loaded->deleteDataOnUninstall();
 		$options['use_betterlinks'] = $loaded->useBetterLinks();
 		$options['create_betterlinks'] = $loaded->createBetterLinks();
@@ -95,6 +98,7 @@ final class SettingsPayloadBuilder {
 			'floating_positions'             => $this->floatingPositions(),
 			'frontend_features'              => FrontendFeatureRegistry::all(),
 			'betterlinks_active'             => BetterLinks::isActive(),
+			'woocommerce_active'             => WooCommerce::isActive(),
 			'social_tags_provider'           => SocialPreviewTags::activeProvider(),
 			'strings'                        => $this->interfaceStrings(),
 		);
@@ -292,6 +296,11 @@ final class SettingsPayloadBuilder {
 			'floatingPositionHelp'        => __( 'Where the left and right rails stand on screens wider than 600px.', 'html-social-share-buttons' ),
 			'floatingSingularOnly'        => __( 'Show floating rails only on single posts and pages', 'html-social-share-buttons' ),
 			'floatingSingularOnlyHelp'    => __( 'Hides them on the blog page, archives, the shop page, search results and 404 pages.', 'html-social-share-buttons' ),
+			'productSummary'              => __( 'Show the buttons under the product summary', 'html-social-share-buttons' ),
+			'productSummaryHelp'          => __( 'On product pages, one row of buttons stands below the price and the cart button. It takes the place of the rows in the description. It has the shape and the profile links of After post, and also shows when products are off in the list above.', 'html-social-share-buttons' ),
+			'hideOnCustomerPages'         => __( 'Hide automatic buttons on the cart, checkout and account pages', 'html-social-share-buttons' ),
+			'hideOnCustomerPagesHelp'     => __( 'Blocks, shortcodes and widgets that you put on these pages stay.', 'html-social-share-buttons' ),
+			'wooCommerceInactive'         => __( 'WooCommerce is not active, so these two options do nothing.', 'html-social-share-buttons' ),
 			'leftSide'                    => __( 'Left side', 'html-social-share-buttons' ),
 			'leftSideDescription'         => __( 'A vertical rail on the left edge of the screen.', 'html-social-share-buttons' ),
 			'beforePost'                  => __( 'Before post', 'html-social-share-buttons' ),
@@ -338,7 +347,7 @@ final class SettingsPayloadBuilder {
 			'deleteDataOnUninstall'       => __( 'Remove plugin data on uninstall', 'html-social-share-buttons' ),
 			'deleteDataOnUninstallHelp'   => __( 'When enabled, deleting this plugin from WordPress also deletes its saved settings, classic widget instances, and per-post sharing options.', 'html-social-share-buttons' ),
 			'useBrowserUrl'               => __( 'Use browser URL for sharing', 'html-social-share-buttons' ),
-			'useBrowserUrlHelp'           => __( 'Adds JavaScript to public pages so eligible automatic share links use the exact browser address at click time, including query strings and fragments. Custom, post-specific, and archive links keep their server-generated URL.', 'html-social-share-buttons' ),
+			'useBrowserUrlHelp'           => __( 'Adds JavaScript to public pages so eligible automatic share links use the exact browser address at click time, including query strings and fragments. Custom, post-specific, and archive links keep their server-generated URL. So do links on the cart, checkout and account pages of WooCommerce.', 'html-social-share-buttons' ),
 			'openInPopup'                 => __( 'Open share links in a small window', 'html-social-share-buttons' ),
 			'openInPopupHelp'             => __( 'Visitors stay on your page while they share. Phones and tablets keep opening a new tab.', 'html-social-share-buttons' ),
 			'openInPopupBadgeHelp'        => __( 'Loads a small script on pages that show share buttons. Without JavaScript the links open in a new tab.', 'html-social-share-buttons' ),

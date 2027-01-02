@@ -90,6 +90,7 @@ context.window.zm_sh_react_settings = {
 	button_alignments: [{ value: 'default', label: 'Theme' }, { value: 'center', label: 'Center' }],
 	mobile_floating_styles: [{ value: 'inline', label: 'Row' }, { value: 'fixed_bottom', label: 'Bar' }, { value: 'hidden', label: 'Hide', help: 'No rails here.' }],
 	floating_positions: [{ value: 'upper', label: 'Upper' }, { value: 'bottom', label: 'Bottom' }],
+	woocommerce_active: true,
 	assets_img: '/assets/image/',
 	iconsets: [
 		{
@@ -353,6 +354,7 @@ if (appInstance.state.options.button_appearance !== 'framed') {
 [
 	[ 'button_size', 'large' ], [ 'button_color', 'mono' ], [ 'button_alignment', 'center' ], [ 'show_labels', true ],
 	[ 'mobile_floating_style', 'hidden' ], [ 'floating_position', 'bottom' ], [ 'floating_singular_only', true ],
+	[ 'product_summary', true ], [ 'hide_on_customer_pages', true ],
 ].forEach(([key, value]) => {
 	nodes.find((node) => node.props && node.props.name === `zm_shbt_fld[${key}]`).props.onChange(value);
 	if (appInstance.state.options[key] !== value) {
@@ -368,6 +370,34 @@ if (!collectNodes(appInstance.render()).some((node) => node.props && node.props.
 if (!styledPreview || !collectText(styledPreview).includes('facebook')) {
 	throw new Error('The live preview should show the size, color and label choices.');
 }
+
+// The choices for WooCommerce show in a shop, or while the stored settings hold one of them.
+const settingsData = context.window.zm_sh_react_settings;
+[
+	{ active: true, stored: false, fields: 2, note: false },
+	{ active: false, stored: false, fields: 0, note: false },
+	{ active: false, stored: true, fields: 2, note: true },
+].forEach(({ active, stored, fields, note }) => {
+	settingsData.woocommerce_active = active;
+	settingsData.options.hide_on_customer_pages = stored;
+	appInstance.state.options.hide_on_customer_pages = false;
+	const screen = collectNodes(appInstance.render());
+	const shown = screen.filter((node) => node.props && /\[(product_summary|hide_on_customer_pages)\]$/.test(node.props.name || '')).length;
+	const explained = screen.some((node) => node.type === 'p' && collectText(node).includes('WooCommerce is not active'));
+	if (shown !== fields || explained !== note) {
+		throw new Error(`WooCommerce ${active ? 'on' : 'off'}, stored ${stored}: ${shown} fields, note ${explained}.`);
+	}
+});
+
+// The row under the product summary has the shape of After post, so that choice stays in reach.
+[ false, true ].forEach((productSummary) => {
+	appInstance.state.options.product_summary = productSummary;
+	appInstance.state.options.show_in.show_after_post = false;
+	const shapes = collectNodes(appInstance.render()).filter((node) => node.props && node.props.name === 'zm_shbt_fld[show_after_post]');
+	if (shapes.length !== 1 || (shapes[0].type === 'select') !== productSummary) {
+		throw new Error('After post, switched off, should offer its shape only while the product row uses it.');
+	}
+});
 
 const audienceKeys = [
 	'show_for_current_user',

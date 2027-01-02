@@ -72,6 +72,8 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 			'mobile_floating_style'    => 'hidden',
 			'floating_position'        => 'bottom',
 			'floating_singular_only'   => true,
+			'product_summary'          => true,
+			'hide_on_customer_pages'   => true,
 			'use_betterlinks'          => true,
 			'use_browser_url'          => true,
 			'nofollow'                 => true,
@@ -103,7 +105,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 
 	public function testAFileFromAnOlderVersionSetsNewerChoicesToTheirDefaults(): void {
 		$this->_setRole( 'administrator' );
-		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_alignment' => 'right' ) );
+		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_alignment' => 'right', 'product_summary' => true, 'hide_on_customer_pages' => true ) );
 		$_POST = wp_slash(
 			array(
 				'nonce' => wp_create_nonce( 'zm_sh_admin' ),
@@ -117,6 +119,8 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		$this->assertArrayNotHasKey( 'floating_position', $stored );
 		$this->assertArrayNotHasKey( 'floating_singular_only', $stored );
 		$this->assertArrayNotHasKey( 'button_alignment', $stored );
+		$this->assertArrayNotHasKey( 'product_summary', $stored );
+		$this->assertArrayNotHasKey( 'hide_on_customer_pages', $stored );
 	}
 
 	public function testImportRejectsOtherFilesAndKeepsSettings(): void {
