@@ -1,19 +1,17 @@
+/* An "&" right after the "?" stays in front of the parameters. The address of a text message needs it. */
+function addressOf(template) {
+	var match = /^[^?]*\?&*/.exec(template);
+	return match ? match[0] : '';
+}
+
 export function splitShareTemplate(template, fallback) {
 	var source = String(template || '');
-	var questionMark = source.indexOf('?');
-	if (questionMark === -1) {
-		if (fallback && String(fallback).indexOf('?') !== -1) {
-			return {
-				prefix: String(fallback).substring(0, String(fallback).indexOf('?') + 1),
-				query: source
-			};
-		}
-		return { prefix: source, query: '' };
+	var address = addressOf(source);
+	if (address) {
+		return { prefix: address, query: source.substring(address.length) };
 	}
-	return {
-		prefix: source.substring(0, questionMark + 1),
-		query: source.substring(questionMark + 1)
-	};
+	address = addressOf(String(fallback || ''));
+	return address ? { prefix: address, query: source } : { prefix: source, query: '' };
 }
 
 export function parseShareTemplateParameters(query, fallbackQuery) {

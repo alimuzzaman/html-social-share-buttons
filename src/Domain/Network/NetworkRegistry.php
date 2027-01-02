@@ -39,6 +39,28 @@ final class NetworkRegistry {
 		return isset( $this->networks[ $id ] ) && ! $this->networks[ $id ]->isProfileOnly();
 	}
 
+	/**
+	 * Whether a network with this ID would give way to one that is registered now.
+	 */
+	public function isReplaceable( $id ) {
+		return ! empty( $this->replaceable[ (string) $id ] );
+	}
+
+	/**
+	 * The IDs that add-ons took from a replaceable network. An add-on can also bring a whole
+	 * registry of its own, so this compares with the networks as they were before.
+	 */
+	public function replacedIds( NetworkRegistry $before ) {
+		$replaced = array();
+		foreach ( array_intersect_key( $this->networks, array_filter( $before->replaceable ) ) as $id => $network ) {
+			if ( $network !== $before->networks[ $id ] ) {
+				$replaced[] = $id;
+			}
+		}
+
+		return $replaced;
+	}
+
 	public function get( $id ) {
 		$id = (string) $id;
 		if ( ! $this->has( $id ) ) {
@@ -67,6 +89,20 @@ final class NetworkRegistry {
 	}
 
 	/**
+	 * Those whose button works on the page itself, such as Copy link.
+	 */
+	public function pageActionIds() {
+		return array_keys(
+			array_filter(
+				$this->networks,
+				static function ( Network $network ) {
+					return $network->isPageAction();
+				}
+			)
+		);
+	}
+
+	/**
 	 * Every network that can be a profile link, by ID, in the order of printing. An
 	 * old icon set can bring the network `twitter`. Its address is the one of X.
 	 */
@@ -74,7 +110,7 @@ final class NetworkRegistry {
 		return array_filter(
 			$this->networks,
 			static function ( Network $network ) {
-				return ! $network->isCopyAction() && ! $network->isNativeAction() && 'twitter' !== $network->id();
+				return ! $network->isPageAction() && ! $network->isTextMessage() && 'twitter' !== $network->id();
 			}
 		);
 	}

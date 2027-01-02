@@ -116,6 +116,9 @@ final class BuildShareButtons {
 	}
 
 	private function browserUrlDescriptor( $network, ShareContext $context, $templateOverride, $campaignName ) {
+		if ( $network->isPrintAction() ) {
+			return array();
+		}
 		if ( method_exists( $this->urlResolver, 'browserUrlDescriptor' ) ) {
 			return $this->urlResolver->browserUrlDescriptor( $network, $context, $templateOverride, $campaignName );
 		}
@@ -123,7 +126,7 @@ final class BuildShareButtons {
 		$template = is_string( $templateOverride ) && '' !== trim( $templateOverride )
 			? $templateOverride
 			: $network->defaultShareTemplate();
-		$descriptor = $network->isCopyAction() || $network->isNativeAction()
+		$descriptor = $network->isPageAction()
 			? ResolveShareUrl::copyDescriptor()
 			: array(
 				'permalink_slot' => '%%permalink%%',

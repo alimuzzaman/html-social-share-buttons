@@ -13,7 +13,7 @@ final class BootstrapPluginTest extends WP_UnitTestCase {
 
 		$this->assertTrue( $runtime->isBooted() );
 		$this->assertSame(
-			array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'copy', 'native', 'mail' ),
+			array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'tumblr', 'flipboard', 'hackernews', 'xing', 'copy', 'print', 'native', 'mail', 'sms' ),
 			$runtime->networks()->ids()
 		);
 		$this->assertSame(

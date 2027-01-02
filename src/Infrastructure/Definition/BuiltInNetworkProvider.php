@@ -6,6 +6,23 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\Network;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 
 final class BuiltInNetworkProvider {
+	/** Added in 3.7.0, 4.0.0 and 4.1.0. An add-on that already registers one keeps working. */
+	const REPLACEABLE = array(
+		'line',
+		'teams',
+		'instagram',
+		'youtube',
+		'tiktok',
+		'github',
+		'rss',
+		'tumblr',
+		'flipboard',
+		'hackernews',
+		'xing',
+		'print',
+		'sms',
+	);
+
 	public function createRegistry() {
 		$registry = new NetworkRegistry();
 
@@ -20,8 +37,7 @@ final class BuiltInNetworkProvider {
 					$definition['enabled_by_default'],
 					isset( $definition['kind'] ) ? $definition['kind'] : Network::KIND_SHARE
 				),
-				// Added in 3.7.0 and 4.0.0. An add-on that already registers one keeps working.
-				in_array( $definition['id'], array( 'line', 'teams', 'instagram', 'youtube', 'tiktok', 'github', 'rss' ), true )
+				in_array( $definition['id'], self::REPLACEABLE, true )
 			);
 		}
 
@@ -127,6 +143,38 @@ final class BuiltInNetworkProvider {
 				'enabled_by_default' => false,
 			),
 			array(
+				'id'                 => 'tumblr',
+				'label'              => 'Tumblr',
+				'css_class'          => 'tumblr',
+				'template'           => 'https://www.tumblr.com/widgets/share/tool?posttype=link&canonicalUrl=%%permalink%%&title=%%title%%&content=%%permalink%%',
+				'placeholders'       => array( '%%permalink%%', '%%title%%' ),
+				'enabled_by_default' => false,
+			),
+			array(
+				'id'                 => 'flipboard',
+				'label'              => 'Flipboard',
+				'css_class'          => 'flipboard',
+				'template'           => 'https://share.flipboard.com/bookmarklet/popout?v=2&title=%%title%%&url=%%permalink%%',
+				'placeholders'       => array( '%%title%%', '%%permalink%%' ),
+				'enabled_by_default' => false,
+			),
+			array(
+				'id'                 => 'hackernews',
+				'label'              => 'Hacker News',
+				'css_class'          => 'hackernews',
+				'template'           => 'https://news.ycombinator.com/submitlink?u=%%permalink%%&t=%%title%%',
+				'placeholders'       => array( '%%permalink%%', '%%title%%' ),
+				'enabled_by_default' => false,
+			),
+			array(
+				'id'                 => 'xing',
+				'label'              => 'XING',
+				'css_class'          => 'xing',
+				'template'           => 'https://www.xing.com/social/share/spi?url=%%permalink%%',
+				'placeholders'       => array( '%%permalink%%' ),
+				'enabled_by_default' => false,
+			),
+			array(
 				'id'                 => 'instagram',
 				'label'              => 'Instagram',
 				'css_class'          => 'instagram',
@@ -181,6 +229,16 @@ final class BuiltInNetworkProvider {
 				'kind'               => Network::KIND_COPY,
 			),
 			array(
+				'id'                 => 'print',
+				'label'              => 'Print',
+				// Some themes hide everything with the class "print" on the screen.
+				'css_class'          => 'hssb-print',
+				'template'           => '%%permalink%%',
+				'placeholders'       => array( '%%permalink%%' ),
+				'enabled_by_default' => false,
+				'kind'               => Network::KIND_PRINT,
+			),
+			array(
 				'id'                 => 'native',
 				'label'              => 'Native share',
 				'css_class'          => 'native',
@@ -196,6 +254,16 @@ final class BuiltInNetworkProvider {
 				'template'           => 'mailto:?subject=%%title%%&body=%%permalink%%',
 				'placeholders'       => array( '%%title%%', '%%permalink%%' ),
 				'enabled_by_default' => true,
+			),
+			// Android reads "?body=" and iPhones read "&body=", so the address has both signs. No standard describes this form.
+			array(
+				'id'                 => 'sms',
+				'label'              => 'Text message',
+				'css_class'          => 'sms',
+				'template'           => 'sms:?&body=%%title%%%20%%permalink%%',
+				'placeholders'       => array( '%%title%%', '%%permalink%%' ),
+				'enabled_by_default' => false,
+				'kind'               => Network::KIND_MESSAGE,
 			),
 		);
 	}

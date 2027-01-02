@@ -12,13 +12,20 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsSchema;
 final class SettingsRequestSanitizer {
 	private $schema;
 	private $profileOnlyIds;
+	private $pageActionIds;
 
 	/**
 	 * @param array $profileOnlyIds Networks that have a profile link and no share button.
+	 * @param array $pageActionIds  Networks whose button works on the page itself.
 	 */
-	public function __construct( SettingsSchema $schema, array $profileOnlyIds = array() ) {
+	public function __construct(
+		SettingsSchema $schema,
+		array $profileOnlyIds = array(),
+		array $pageActionIds = array( 'copy', 'native', 'print' )
+	) {
 		$this->schema = $schema;
 		$this->profileOnlyIds = $profileOnlyIds;
+		$this->pageActionIds = $pageActionIds;
 	}
 
 	public function sanitize( array $input ) {
@@ -84,8 +91,8 @@ final class SettingsRequestSanitizer {
 			if ( in_array( $networkId, OptionSettingsTruthiness::OPT_IN_NETWORKS, true ) ) {
 				$networkStates[ $networkId ] = isset( $submittedNetworks[ $networkId ] ) && OptionSettingsTruthiness::isStrictBoolean( $submittedNetworks[ $networkId ] );
 			}
-			// Copy link and Native share have no share service: no template and no profile link.
-			if ( in_array( $networkId, array( 'copy', 'native' ), true ) ) {
+			// These have no share service: no template and no profile link.
+			if ( in_array( $networkId, $this->pageActionIds, true ) ) {
 				continue;
 			}
 			if ( isset( $submittedTemplates[ $networkId ] ) && is_string( $submittedTemplates[ $networkId ] ) ) {

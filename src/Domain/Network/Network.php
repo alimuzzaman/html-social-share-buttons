@@ -9,8 +9,23 @@ final class Network {
 	/** Copies the resolved page URL instead of opening a share service. */
 	const KIND_COPY = 'copy';
 	const KIND_NATIVE = 'native';
+	/** Opens the print dialog of the browser. */
+	const KIND_PRINT = 'print';
+	/** Opens the app for text messages, with the title and the address of the page in it. */
+	const KIND_MESSAGE = 'message';
 	/** Has no address for sharing a page, so it can only stand among the profile links. */
 	const KIND_PROFILE = 'profile';
+
+	/** These work on the page itself. They open no share service, so they have no template. */
+	const PAGE_ACTIONS = array( self::KIND_COPY, self::KIND_NATIVE, self::KIND_PRINT );
+	const KINDS = array(
+		self::KIND_SHARE,
+		self::KIND_COPY,
+		self::KIND_NATIVE,
+		self::KIND_PRINT,
+		self::KIND_MESSAGE,
+		self::KIND_PROFILE,
+	);
 
 	private $id;
 	private $label;
@@ -43,7 +58,7 @@ final class Network {
 		if ( ! preg_match( '/^[a-z][a-z0-9_-]*$/', $cssClass ) ) {
 			throw new InvalidArgumentException( 'Network CSS classes must be safe identifiers.' );
 		}
-		if ( ! in_array( $kind, array( self::KIND_SHARE, self::KIND_COPY, self::KIND_NATIVE, self::KIND_PROFILE ), true ) ) {
+		if ( ! in_array( $kind, self::KINDS, true ) ) {
 			throw new InvalidArgumentException( 'Unknown network kind.' );
 		}
 		$normalizedPlaceholders = array();
@@ -105,6 +120,25 @@ final class Network {
 
 	public function isNativeAction() {
 		return self::KIND_NATIVE === $this->kind;
+	}
+
+	public function isPrintAction() {
+		return self::KIND_PRINT === $this->kind;
+	}
+
+	public function isPageAction() {
+		return in_array( $this->kind, self::PAGE_ACTIONS, true );
+	}
+
+	public function isTextMessage() {
+		return self::KIND_MESSAGE === $this->kind;
+	}
+
+	/**
+	 * Whether its link opens an app of the device. Such a link needs no new tab and no small window.
+	 */
+	public function opensApp() {
+		return 'mail' === $this->id || $this->isTextMessage();
 	}
 
 	public function isProfileOnly() {

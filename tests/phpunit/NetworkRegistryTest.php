@@ -9,7 +9,7 @@ final class NetworkRegistryTest extends WP_UnitTestCase {
 		$registry = ( new BuiltInNetworkProvider() )->createRegistry();
 
 		$this->assertSame(
-			array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'copy', 'native', 'mail' ),
+			array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'tumblr', 'flipboard', 'hackernews', 'xing', 'copy', 'print', 'native', 'mail', 'sms' ),
 			$registry->ids()
 		);
 		$this->assertSame( 'x', $registry->get( 'x' )->cssClass() );
@@ -23,22 +23,26 @@ final class NetworkRegistryTest extends WP_UnitTestCase {
 			$this->assertNotSame( '', trim( $network->defaultShareTemplate() ) );
 			$this->assertSame( 'copy' === $network->id(), $network->isCopyAction(), $network->id() );
 			$this->assertSame( 'native' === $network->id(), $network->isNativeAction(), $network->id() );
+			$this->assertSame( 'print' === $network->id(), $network->isPrintAction(), $network->id() );
+			$this->assertSame( 'sms' === $network->id(), $network->isTextMessage(), $network->id() );
+			$this->assertSame( in_array( $network->id(), array( 'copy', 'print', 'native' ), true ), $network->isPageAction(), $network->id() );
+			$this->assertSame( in_array( $network->id(), array( 'mail', 'sms' ), true ), $network->opensApp(), $network->id() );
+			// Later networks are off until someone chooses them.
+			$this->assertSame( in_array( $network->id(), array( 'facebook', 'x', 'linkedin', 'pinterest', 'mail' ), true ), $network->enabledByDefault(), $network->id() );
 		}
-		foreach ( array( 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'copy', 'native' ) as $id ) {
-			$this->assertFalse( $registry->get( $id )->enabledByDefault(), $id );
-		}
+		$this->assertSame( array( 'copy', 'print', 'native' ), $registry->pageActionIds() );
 	}
 
 	public function testNetworksWithoutAShareButtonAreOnlyForProfileLinks(): void {
 		$registry = ( new BuiltInNetworkProvider() )->createRegistry();
 
 		$this->assertSame(
-			array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'instagram', 'youtube', 'tiktok', 'github', 'rss', 'mail' ),
+			array( 'facebook', 'x', 'linkedin', 'pinterest', 'telegram', 'bluesky', 'whatsapp', 'reddit', 'threads', 'mastodon', 'line', 'teams', 'tumblr', 'flipboard', 'hackernews', 'xing', 'instagram', 'youtube', 'tiktok', 'github', 'rss', 'mail' ),
 			array_keys( $registry->forProfileLinks() )
 		);
 		$this->assertFalse( $registry->has( 'youtube' ) );
-		$this->assertCount( 15, $registry->all() );
-		$this->assertCount( 15, $registry->inOrder( array( 'youtube', 'mail' ) ) );
+		$this->assertCount( 21, $registry->all() );
+		$this->assertCount( 21, $registry->inOrder( array( 'youtube', 'mail' ) ) );
 		$this->assertSame( 'mail', $registry->inOrder( array( 'youtube', 'mail' ) )[0]->id() );
 
 		$this->expectException( InvalidArgumentException::class );

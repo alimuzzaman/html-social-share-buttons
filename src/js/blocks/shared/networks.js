@@ -12,8 +12,14 @@ export function networks( __ ) {
 		{ id: 'mastodon', label: __( 'Mastodon', 'html-social-share-buttons' ) },
 		{ id: 'line', label: __( 'LINE', 'html-social-share-buttons' ) },
 		{ id: 'teams', label: __( 'Microsoft Teams', 'html-social-share-buttons' ) },
+		{ id: 'tumblr', label: __( 'Tumblr', 'html-social-share-buttons' ) },
+		{ id: 'flipboard', label: __( 'Flipboard', 'html-social-share-buttons' ) },
+		{ id: 'hackernews', label: __( 'Hacker News', 'html-social-share-buttons' ) },
+		{ id: 'xing', label: __( 'XING', 'html-social-share-buttons' ) },
 		{ id: 'copy', label: __( 'Copy link', 'html-social-share-buttons' ) },
+		{ id: 'print', label: __( 'Print', 'html-social-share-buttons' ) },
 		{ id: 'native', label: __( 'Native share', 'html-social-share-buttons' ) },
 		{ id: 'mail', label: __( 'Email', 'html-social-share-buttons' ) },
+		{ id: 'sms', label: __( 'Text message', 'html-social-share-buttons' ) },
 	];
 }

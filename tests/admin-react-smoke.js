@@ -30,6 +30,7 @@ const settingsImplementationCode = [
 const settingsSchema = JSON.parse(fs.readFileSync('tests/fixtures/settings-schema-baseline.json', 'utf8'));
 const schemaIconIds = Object.keys(settingsSchema.share_template_defaults);
 const enabledSchemaIconIds = schemaIconIds.filter((id) => id !== 'telegram');
+const kindOf = (id) => ({ copy: 'copy', print: 'print', native: 'native', sms: 'message' }[id] || 'share');
 const roots = {
 	'zmsh-react-settings-root': {},
 };
@@ -101,6 +102,7 @@ context.window.zm_sh_react_settings = {
 			types: ['square', 'circle'],
 			icons: schemaIconIds.map((id) => ({
 				id,
+				kind: kindOf(id),
 				name: id,
 				preview_url: `/${id}.png`,
 			})),
@@ -113,11 +115,11 @@ context.window.zm_sh_react_settings = {
 			preview_img: '/reversed.png',
 			preview_size: [244, 104],
 			types: ['square', 'circle'],
-			icons: schemaIconIds.map((id) => ({ id, name: id, preview_url: `/${id}.png` })).reverse(),
+			icons: schemaIconIds.map((id) => ({ id, kind: kindOf(id), name: id, preview_url: `/${id}.png` })).reverse(),
 			profile_icons: [],
 		},
 	],
-	profile_networks: schemaIconIds.filter((id) => id !== 'copy' && id !== 'native').map((id) => ({ id, name: id })).concat([
+	profile_networks: schemaIconIds.filter((id) => kindOf(id) === 'share').map((id) => ({ id, name: id })).concat([
 		{ id: 'youtube', name: 'YouTube' },
 		{ id: 'rss', name: 'RSS' },
 		// Every object has a property with this name.
@@ -1033,19 +1035,45 @@ choose({ 'placement_icons.show_after_post': null });
 choose({ 'show_in.show_left': true, product_summary: true, 'placement_icons.show_left': 'x', 'placement_icons.product_summary': 'x' });
 const [firstIcon] = settingsData.iconsets[0].icons;
 firstIcon.preview_urls = { square: '/square.png', circle: '/circle.png' };
-settingsData.iconsets[0].icons.push({ id: 'twitter', name: 'old name' });
-settingsData.frontend_features = { copy_link: { requires_frontend_js: true }, native_share: { requires_frontend_js: true } };
+settingsData.iconsets[0].icons.push({ id: 'twitter', kind: 'share', name: 'old name' });
+settingsData.frontend_features = Object.fromEntries(['copy_link', 'print_page', 'native_share'].map((id) => [id, { requires_frontend_js: true }]));
 const pictureOf = (id) => collectNodes(labelsOf(id).find((node) => collectText(node) === firstIcon.name)).find((node) => node.type === 'img').props.src;
 same([pictureOf('show_left'), pictureOf('product_summary')], ['/square.png', '/circle.png'], 'The icons should have the shape of the placement.');
 same(labelsOf('show_left').map(collectText), schemaIconIds, 'X should stand in the list once.');
 same(
 	buttonsOf('show_left').filter(({ props }) => props && String(props.className).startsWith('zm_frontend_js_badge')).map(({ props }) => props['aria-describedby']),
-	['show_left-copy-frontend-js-help', 'show_left-native-frontend-js-help'],
+	['copy', 'print', 'native'].map((id) => `show_left-${id}-frontend-js-help`),
 	'The buttons that need a script should say so.'
 );
 const saysScript = (id) => collectNodes(screenNode((props) => props.name === `zm_shbt_fld[icons][${id}]`).props.label)
 	.some(({ props }) => props && String(props.className).startsWith('zm_frontend_js_badge'));
-same(['copy', 'native', 'reddit'].map(saysScript), [true, true, false], 'So should their switches for the site.');
+same(['copy', 'print', 'native', 'sms', 'reddit'].map(saysScript), [true, true, true, false, false], 'So should their switches for the site.');
+
+// Each button says what it does. The buttons that work on the page itself have no template.
+const panelText = (id) => {
+	const panel = partWith('zm_network_item', (props) => props.name === `zm_shbt_fld[icons][${id}]`);
+	return { text: collectText(panel[0]), hasTemplate: panel.some(({ props }) => props && props.name === `zm_shbt_fld[share_templates][${id}]`) };
+};
+Object.entries({
+	copy: ['Copy the shared page link to the clipboard.', 'It has no share template.', false],
+	print: ['Open the print dialog of the browser.', 'It has no share template.', false],
+	native: ['Open the device sharing menu, with a Copy link fallback.', 'It has no share template.', false],
+	mail: ['Share the current page by email.', 'mailto:?', true],
+	sms: ['Share the current page by text message.', 'sms:?&', true],
+	reddit: ['Share the current page on reddit.', 'https://www.reddit.com/submit?', true],
+}).forEach(([id, [description, detail, hasTemplate]]) => {
+	choose({ [`icon_${id}`]: 1 });
+	const panel = panelText(id);
+	same([panel.text.includes(description), panel.text.includes(detail), panel.hasTemplate], [true, true, hasTemplate], `The panel of ${id}: ${panel.text}`);
+});
+// The "&" of a text message stays in front, so nobody can lose it while editing the text.
+same(appInstance.getShareTemplateParameters('sms').map(({ name, value }) => [name, value]), [['body', '%%title%%%20%%permalink%%']], 'The text message has one parameter.');
+// An old version could store the parameters alone. The address of the network stands in front of them.
+Object.entries({ reddit: 'https://www.reddit.com/submit?', sms: 'sms:?&' }).forEach(([id, prefix]) => {
+	choose({ [`share_templates.${id}`]: 'text=%%title%%' });
+	same(appInstance.getTemplateParts(id).current, { prefix, query: 'text=%%title%%' }, `The address of ${id} should not get lost.`);
+	choose({ [`share_templates.${id}`]: '' });
+});
 settingsData.iconsets[0].icons.pop();
 delete firstIcon.preview_urls;
 delete settingsData.frontend_features;

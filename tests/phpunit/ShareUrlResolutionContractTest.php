@@ -169,9 +169,9 @@ final class ShareUrlResolutionContractTest extends WP_UnitTestCase {
 		)->html();
 
 		$this->assertSame(
-			14,
+			20,
 			preg_match_all( "/<a class='([^']+)'[^>]+href='([^']+)'/", $output, $matches ),
-			'Every built-in network should produce one share anchor.'
+			'Every built-in network but Native share should produce one anchor.'
 		);
 		$decoded = array();
 		foreach ( $matches[1] as $index => $class ) {
@@ -202,6 +202,10 @@ final class ShareUrlResolutionContractTest extends WP_UnitTestCase {
 		$this->assertSame( $title, $decoded['line']['text'] );
 		$this->assertSame( $permalink, $decoded['teams']['href'] );
 		$this->assertSame( $title, $decoded['teams']['msgText'] );
+		$this->assertSame( array( 'posttype' => 'link', 'canonicalUrl' => $permalink, 'title' => $title, 'content' => $permalink ), $decoded['tumblr'] );
+		$this->assertSame( array( 'v' => '2', 'title' => $title, 'url' => $permalink ), $decoded['flipboard'] );
+		$this->assertSame( array( 'u' => $permalink, 't' => $title ), $decoded['hackernews'] );
+		$this->assertSame( array( 'url' => $permalink ), $decoded['xing'] );
 		$this->assertSame( array( 'source' => 'all' ), $decoded['copy'] );
 		$this->assertStringContainsString( "<a class='copy' href='" . $permalink . "' data-hssb-copy-link='1'", $output );
 		$this->assertStringContainsString( "<a class='mail' href='mailto:", $output );
@@ -209,6 +213,7 @@ final class ShareUrlResolutionContractTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( "<a class='facebook' target='_blank' href='", $output );
 		$this->assertSame( $title, $decoded['mail']['subject'] );
 		$this->assertSame( $permalink, $decoded['mail']['body'] );
+		$this->assertSame( array( 'body' => $title . ' ' . $permalink ), $decoded['sms'] );
 	}
 
 	public function testNewNetworksKeepUnicodeAmpersandsAndQueryStringsIntact(): void {

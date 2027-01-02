@@ -9,6 +9,7 @@
  * Each tile reproduces the wrapper of the pack's existing hand-adapted
  * Telegram/Bluesky SVGs and places a glyph read from the pinned MIT-licensed
  * Bootstrap Icons v1.13.1 sources vendored under scripts/iconsets/upstream.
+ * Networks that Bootstrap Icons does not have use Simple Icons 16.42.0 (CC0 1.0).
  * Source checksums are verified before use; no network fetch is performed.
  *
  * Run `node scripts/generate-legacy-network-assets.js` to write the files, or
@@ -20,10 +21,19 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const rssWaves = require('./iconsets/rss-waves');
+const simpleGlyphs = require('./iconsets/simple-glyphs');
 
 const repositoryRoot = path.resolve(__dirname, '..');
-const sourceDirectory = path.join(__dirname, 'iconsets', 'upstream', 'bootstrap-icons-v1.13.1');
+const sourceRoot = path.join(__dirname, 'iconsets', 'upstream');
 const checkOnly = process.argv.includes('--check');
+const bootstrapIcons = {
+	directory: 'bootstrap-icons-v1.13.1',
+	credit: (file) => `Bootstrap Icons v1.13.1 ${file}; https://github.com/twbs/icons; MIT licensed.`,
+};
+const simpleIcons = {
+	directory: 'simple-icons-16.42.0',
+	credit: (file) => `Simple Icons 16.42.0 ${file}; https://github.com/simple-icons/simple-icons; CC0 1.0.`,
+};
 
 const networks = {
 	native: {
@@ -67,6 +77,42 @@ const networks = {
 		color: '#5059C9',
 		shadow: '#383f94',
 		source: ['microsoft-teams.svg', '2feae4c10bcdbaa77dc97359ec8ec85fdd56a7fa51e6d38f7133d1f093b3c9b8'],
+	},
+	tumblr: {
+		label: 'Tumblr',
+		color: '#36465D',
+		shadow: '#273343',
+		source: ['tumblr.svg', '25c6d78e5606fab85d0d3a8424108be7ddd70bee872cb9cff472568107a34bfc', simpleGlyphs.tumblr, simpleIcons],
+	},
+	flipboard: {
+		label: 'Flipboard',
+		color: '#E12828',
+		shadow: '#a81d1d',
+		source: ['flipboard.svg', '4228e16faf25b9c3eb1fd0ab0dfd37d7f04019a6fc999b46ecd3e93c5cc2ddb6', simpleGlyphs.flipboard, simpleIcons],
+	},
+	hackernews: {
+		label: 'Hacker News',
+		color: '#FF6600',
+		shadow: '#c24e00',
+		source: ['ycombinator.svg', '436dba1269c2a8211434ee3eb454f4fd97e414caedfbf590fe2de07f36319028', simpleGlyphs.hackernews, simpleIcons],
+	},
+	xing: {
+		label: 'XING',
+		color: '#006567',
+		shadow: '#004648',
+		source: ['xing.svg', 'b3ee876088bbf73b12d0b46baffa1291ba50949debeb2eb34fe226ab8ef9bdbf', simpleGlyphs.xing, simpleIcons],
+	},
+	print: {
+		label: 'Print',
+		color: '#374151',
+		shadow: '#1f2937',
+		source: ['printer-fill.svg', '57053920229f57678b2a1b4904b5090d77ed872333a037ddb2196c1f47060ab9'],
+	},
+	sms: {
+		label: 'Text message',
+		color: '#15803D',
+		shadow: '#0f5c2c',
+		source: ['chat-left-dots-fill.svg', 'b4a41be81838fb98d6a618446f4fa17323a309381e9e2daba2b21b7c52141687'],
 	},
 	copy: {
 		label: 'Copy link',
@@ -114,18 +160,18 @@ const LONG_SHADOW_LAYERS = 64;
 const PRAJIN_SHADOW_LAYERS = 14;
 
 function sourceGlyph(network) {
-	const [file, checksum, adapt] = network.source;
-	const source = fs.readFileSync(path.join(sourceDirectory, file), 'utf8');
+	const [file, checksum, adapt, { directory } = bootstrapIcons] = network.source;
+	const source = fs.readFileSync(path.join(sourceRoot, directory, file), 'utf8');
 	const digests = [
 		crypto.createHash('sha256').update(source).digest('hex'),
 		crypto.createHash('sha256').update(source.replace(/\n$/, '')).digest('hex'),
 	];
 	if (!digests.includes(checksum)) {
-		throw new Error(`Upstream icon checksum mismatch: bootstrap-icons-v1.13.1/${file}`);
+		throw new Error(`Upstream icon checksum mismatch: ${directory}/${file}`);
 	}
 	const match = source.match(/<svg\b[^>]*>([\s\S]*?)<\/svg>/i);
 	if (!match) {
-		throw new Error(`Upstream icon is malformed: bootstrap-icons-v1.13.1/${file}`);
+		throw new Error(`Upstream icon is malformed: ${directory}/${file}`);
 	}
 	const glyph = match[1].replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').replace(/\s+/g, ' ').trim();
 
@@ -133,9 +179,11 @@ function sourceGlyph(network) {
 }
 
 function document(network, viewBox, body) {
+	const [file, , , { credit } = bootstrapIcons] = network.source;
+
 	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img">` +
 		`<title>${network.label}</title>` +
-		`<!-- Bootstrap Icons v1.13.1 ${network.source[0]}; https://github.com/twbs/icons; MIT licensed. -->` +
+		`<!-- ${credit(file)} -->` +
 		`${body}</svg>\n`;
 }
 

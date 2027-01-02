@@ -54,9 +54,9 @@ final class PluginFactory {
 		$paths = PluginPaths::fromPluginFile( $pluginRoot . '/html-social-share.php' );
 		$config = new PluginConfig( $paths );
 		$extensions = new ExtensionHooks();
-		$networks = $extensions->networks(
-			( new BuiltInNetworkProvider() )->createRegistry()
-		);
+		$builtIn = ( new BuiltInNetworkProvider() )->createRegistry();
+		$ownNetworks = clone $builtIn;
+		$networks = $extensions->networks( $builtIn );
 		$iconSets = ( new ManifestIconSetProvider(
 			$pluginRoot . '/resources/iconsets'
 		) )->createRegistry( $networks );
@@ -100,6 +100,7 @@ final class PluginFactory {
 			array(
 				FrontendFeatureRegistry::COPY_LINK    => array( $config->copyLinkScriptHandle(), $config->copyLinkScriptUrl() ),
 				FrontendFeatureRegistry::NATIVE_SHARE => array( $config->nativeShareScriptHandle(), $config->nativeShareScriptUrl() ),
+				FrontendFeatureRegistry::PRINT_PAGE   => array( $config->printPageScriptHandle(), $config->printPageScriptUrl() ),
 				FrontendFeatureRegistry::SHARE_POPUP  => array( $config->sharePopupScriptHandle(), $config->sharePopupScriptUrl() ),
 			)
 		);
@@ -182,12 +183,13 @@ final class PluginFactory {
 			$contentLookup = new ExcludedContentLookup( $excludedContent );
 			$settingsAjax = new SettingsAjaxController(
 				$settings,
-				new SettingsRequestSanitizer( $schema, $networks->profileOnlyIds() ),
+				new SettingsRequestSanitizer( $schema, $networks->profileOnlyIds(), $networks->pageActionIds() ),
 				new OptionSettingsRequestMapper( $networks->ids(), $networks->profileOnlyIds() ),
 				$contentLookup,
 				$iconSetPayloads,
 				$config,
-				$networks
+				$networks,
+				$ownNetworks
 			);
 			$services['shareTemplatePreview'] = new ShareTemplatePreviewController( new ShareTemplatePreview( $networks ), $config );
 			$services['admin'] = new SettingsPageController(

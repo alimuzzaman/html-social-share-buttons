@@ -34,7 +34,10 @@ update_option(
 		'show_in'                => array( 'show_after_post' => '1' ),
 		'show_after_post'        => 'square',
 		'icons'                  => array( 'facebook' => '1', 'x' => '1' ),
-		'profile_links'          => array( 'facebook' => 'https://www.facebook.com/example' ),
+		'profile_links'          => array(
+			'facebook' => 'https://www.facebook.com/example',
+			'mastodon' => 'https://mastodon.social/@example',
+		),
 		'social_preview_tags'    => true,
 		'default_share_image'    => 'https://example.org/default.jpg',
 		'heading_tag'            => 'h2',

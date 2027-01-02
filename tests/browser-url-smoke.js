@@ -67,6 +67,19 @@ assert.strictEqual(
 	'https://example.test/?first=https%3A%2F%2Fsite.example%2Farticle%2F%3Fq%3Da%252Bb%23part&second=https%3A%2F%2Fsite.example%2Farticle%2F%3Fq%3Da%252Bb%23part'
 );
 
+// Links that open an app get the address of the page too. A scheme that runs a script does not.
+Object.entries({
+	'sms:?&body=Tea%20': 'sms:?&body=Tea%20https%3A%2F%2Fsite.example%2Farticle%2F',
+	'mailto:?subject=Tea&body=': 'mailto:?subject=Tea&body=https%3A%2F%2Fsite.example%2Farticle%2F',
+	'javascript:': 'sms:?&body=fallback',
+}).forEach(([start, expected]) => {
+	const { link } = run({
+		'data-hssb-browser-descriptor': JSON.stringify({ permalink_slot: '%%permalink%%', template: start + '%%permalink%%' }),
+		'data-hssb-server-href': 'sms:?&body=fallback',
+	}, 'https://site.example/article/');
+	assert.strictEqual(link.value('href'), expected, start);
+});
+
 const invalid = run({
 	'data-hssb-browser-descriptor': JSON.stringify({
 		permalink_slot: '%%permalink%%',

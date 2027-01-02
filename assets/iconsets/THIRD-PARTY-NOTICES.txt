@@ -18,6 +18,18 @@ may remain subject to the rights described by the Simple Icons disclaimer.
 Source: https://github.com/simple-icons/simple-icons
 Disclaimer: https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md
 
+Tumblr, Flipboard, Hacker News, and XING glyphs
+-----------------------------------------------
+These tiles in the Bootstrap Solid, Default, Flat, Long Shadows, and Prajin sets
+use glyphs of Simple Icons 16.42.0, scaled to the tile. Hacker News uses the
+Y Combinator glyph. The Flipboard and Hacker News tiles use only the letter of
+the glyph, without its square. The Simple Icons repository is released under
+CC0 1.0. Brand names and logos may remain subject to the rights described by the
+Simple Icons disclaimer.
+
+Source: https://github.com/simple-icons/simple-icons/tree/16.42.0/icons
+Disclaimer: https://github.com/simple-icons/simple-icons/blob/16.42.0/DISCLAIMER.md
+
 Bootstrap Icons
 ---------------
 The Bootstrap Solid icon set is generated from Bootstrap Icons v1.13.1 SVG
@@ -25,8 +37,9 @@ glyphs. The glyph paths are preserved and placed on plugin-authored tiles.
 The WhatsApp, Reddit, and Copy link SVG tiles in the Default, Flat, Long
 Shadows, and Prajin sets use the Bootstrap Icons whatsapp, reddit, and
 link-45deg glyphs on the same terms. So do the Native share, Threads, Mastodon,
-LINE, Microsoft Teams, Instagram, YouTube, TikTok, GitHub, and RSS tiles in
-those sets. RSS tiles use the waves of the rss glyph without its square frame.
+LINE, Microsoft Teams, Instagram, YouTube, TikTok, GitHub, RSS, Print, and Text
+message tiles in those sets. RSS tiles use the waves of the rss glyph without its
+square frame.
 
 Copyright: 2019-2024 The Bootstrap Authors
 Source: https://github.com/twbs/icons/tree/v1.13.1/icons

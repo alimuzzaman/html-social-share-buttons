@@ -26,6 +26,10 @@ final class ResolveShareUrl implements ShareUrlResolver {
 		$permalinkOverride = '',
 		$campaignName = ''
 	) {
+		if ( $network->isPrintAction() ) {
+			// Visitors print the page in front of them, also when the other buttons share another address.
+			return $context->permalink();
+		}
 		$template = is_string( $templateOverride ) && '' !== trim( $templateOverride )
 			? $templateOverride
 			: $network->defaultShareTemplate();
@@ -36,7 +40,7 @@ final class ResolveShareUrl implements ShareUrlResolver {
 		if ( null !== $tags ) {
 			$permalink = CampaignTags::apply( $permalink, $tags );
 		}
-		if ( $network->isCopyAction() || $network->isNativeAction() ) {
+		if ( $network->isPageAction() ) {
 			return $permalink;
 		}
 

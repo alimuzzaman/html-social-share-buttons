@@ -16,6 +16,9 @@ use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\Extens
  * Application code deliberately does not know their names or implementations.
  */
 final class HookedShareUrlResolver implements ShareUrlResolver {
+	/** isSafeShareUrl() in share-browser-url.js has the same list. */
+	const SAFE_PROTOCOLS = array( 'http', 'https', 'mailto', 'sms' );
+
 	private $resolver;
 	private $extensions;
 
@@ -78,7 +81,7 @@ final class HookedShareUrlResolver implements ShareUrlResolver {
 	}
 
 	private function selectedTemplate( Network $network, $templateOverride ) {
-		if ( ( $network->isCopyAction() || $network->isNativeAction() ) ) {
+		if ( $network->isPageAction() ) {
 			return $network->defaultShareTemplate();
 		}
 		$fallback = $network->defaultShareTemplate();
@@ -94,7 +97,11 @@ final class HookedShareUrlResolver implements ShareUrlResolver {
 	}
 
 	private function descriptorFor( Network $network, $template, ShareContext $context, $campaignName ) {
-		$descriptor = ( $network->isCopyAction() || $network->isNativeAction() )
+		if ( $network->isPrintAction() ) {
+			// This button shares no address.
+			return array();
+		}
+		$descriptor = $network->isPageAction()
 			? ResolveShareUrl::copyDescriptor()
 			: $this->descriptorFromTemplate( $template, $context );
 		$tags = $descriptor ? CampaignTags::forNetwork( $network, $campaignName, $template ) : null;
@@ -126,12 +133,12 @@ final class HookedShareUrlResolver implements ShareUrlResolver {
 		if ( 1 !== preg_match( '/\A([a-z][a-z0-9+.-]*):/i', $trimmed, $matches ) ) {
 			return false;
 		}
-		if ( ! in_array( strtolower( $matches[1] ), array( 'http', 'https', 'mailto' ), true ) ) {
+		if ( ! in_array( strtolower( $matches[1] ), self::SAFE_PROTOCOLS, true ) ) {
 			return false;
 		}
 		if ( function_exists( 'esc_url_raw' ) ) {
 			$probe = str_replace( '%%permalink%%', 'https%3A%2F%2Fexample.test%2F', $trimmed );
-			$escaped = esc_url_raw( $probe, array( 'http', 'https', 'mailto' ) );
+			$escaped = esc_url_raw( $probe, self::SAFE_PROTOCOLS );
 			if ( '' === $escaped ) {
 				return false;
 			}

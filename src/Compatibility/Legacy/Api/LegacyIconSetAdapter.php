@@ -7,6 +7,7 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\Network;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
+use InvalidArgumentException;
 
 /**
  * Imports a third-party legacy icon-set object once at registration time.
@@ -88,26 +89,37 @@ final class LegacyIconSetAdapter {
 		return ! empty( $this->adapted[ (string) $id ] );
 	}
 
+	/**
+	 * An icon set brings the address and the CSS class of its own networks. A network that this plugin
+	 * got later gives way to them, so the button stays as it was.
+	 */
 	private function ensureNetwork( $id, array $icon, $networks ) {
 		if ( ! $networks instanceof NetworkRegistry ) {
 			return true;
 		}
-		if ( $networks->has( $id ) ) {
+		$template = isset( $icon['url'] ) && is_string( $icon['url'] ) ? $icon['url'] : '';
+		if ( $networks->has( $id ) && ( '' === $template || ! $networks->isReplaceable( $id ) ) ) {
 			return true;
 		}
 
-		$template = isset( $icon['url'] ) && is_string( $icon['url'] ) ? $icon['url'] : '';
 		preg_match_all( '/%%[a-z]+%%/', $template, $matches );
-		$networks->register(
-			new Network(
-				$id,
-				isset( $icon['name'] ) ? $icon['name'] : $id,
-				isset( $icon['class'] ) ? $icon['class'] : $id,
-				$template,
-				array_values( array_unique( $matches[0] ) ),
-				false
-			)
-		);
+		try {
+			$networks->register(
+				new Network(
+					$id,
+					isset( $icon['name'] ) ? $icon['name'] : $id,
+					isset( $icon['class'] ) ? $icon['class'] : $id,
+					$template,
+					array_values( array_unique( $matches[0] ) ),
+					false
+				)
+			);
+		} catch ( InvalidArgumentException $exception ) {
+			// The class or the name is not usable. The icon still works with the network of this plugin.
+			if ( ! $networks->has( $id ) ) {
+				throw $exception;
+			}
+		}
 
 		return true;
 	}

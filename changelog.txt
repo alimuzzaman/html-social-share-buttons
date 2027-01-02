@@ -1,5 +1,14 @@
 HTML Social Share Buttons historical changelog
 
+= 4.1.0 - 2027-01-20 =
+* **FEATURE**: Added share buttons for Tumblr, Flipboard, Hacker News and XING, with icons in all six icon sets. They are off by default. Each network can also be a profile link.
+* **FEATURE**: Added a **Text message** button, off by default. It opens the app for text messages with the title and the link of the page.
+* **FEATURE**: Added a **Print** button, off by default. It opens the print dialog of the browser. Only pages with this button load its small script.
+* **FEATURE**: Added `rel="me"` to the link to a Mastodon profile, so Mastodon can show your site as verified. Links that you have already get it with this update.
+* **FIX**: Removed a wrong warning from the settings. The preview of a share template found an unknown token in the default addresses of WhatsApp, Bluesky and Mastodon.
+* **FIX**: Gave LINE and Microsoft Teams buttons their own address back when an old icon set of another plugin brings one. Since 3.7.0 they used the address of this plugin.
+* **DEVELOPER**: A network that an add-on registers as `tumblr`, `flipboard`, `hackernews`, `xing`, `print` or `sms` takes the place of the one in this plugin.
+
 = 4.0.5 - 2027-01-18 =
 * **FEATURE**: Added shortcodes for a share quote, `[hssb_share_quote]`, and for a row of profile links, `[hssb_profile_links]`. They work in the classic editor and in a Text widget. Until now both were blocks only.
 * **FEATURE**: Added the elements HTML Share Quote and HTML Social Links to Elementor and WPBakery.

@@ -257,7 +257,7 @@ final class Release394FeaturesTest extends WP_Ajax_UnitTestCase {
 			$plugin->elementor()->registerWidget( $elementor );
 			$plugin->wpBakery()->registerElement();
 			// These share no text, so a quote does not offer them.
-			$withText = array_values( array_diff( $expected, array( 'facebook', 'linkedin', 'copy' ) ) );
+			$withText = array_values( array_diff( $expected, array( 'facebook', 'linkedin', 'xing', 'copy', 'print' ) ) );
 			foreach ( array( 'zm_social_share' => array( 'zm_sh_btn', $expected ), 'hssb_share_quote' => array( 'hssb_share_quote', $withText ) ) as $element => list( $base, $list ) ) {
 				$controls = $elementor->elements[ $element ]->contractControls()['content_section']['controls'];
 				$this->assertSame( $list, array_keys( $controls['icons']['options'] ), $element );

@@ -371,6 +371,16 @@
 		--hssb-bar-lines: 7;
 	}
 
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(43)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(36)) {
+		--hssb-bar-lines: 8;
+	}
+
+	html:has(.hssb-mobile--fixed-bottom:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(49)),
+	html:has(.hssb-mobile--fixed-bottom.hssb-size--large:not(.hssb-mobile--fixed-bottom.left ~ .right) > :nth-child(41)) {
+		--hssb-bar-lines: 9;
+	}
+
 	body:has(.zmshbt.hssb-mobile--fixed-bottom) {
 		padding-bottom: var(--hssb-bar-height);
 	}

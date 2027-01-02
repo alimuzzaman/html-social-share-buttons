@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 4.0.5
+Stable tag: 4.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * <strong>HTML + CSS performance:</strong> Server-rendered share and follow links with zero frontend JavaScript by default and styles enqueued on pages that render buttons.
 * <strong>Private by design:</strong> Bundled local SVG and PNG icons load from your own site with no tracking scripts, external CDNs, or third-party cookies.
 * <strong>Place anywhere:</strong> Automatic before/after and floating placement with post-type controls, three Block API v3 Gutenberg blocks, classic widget, Elementor, WPBakery, shortcodes, and PHP.
-* <strong>Modern destinations:</strong> Facebook, X, LinkedIn, Pinterest, Telegram, Bluesky, WhatsApp, Reddit, Threads, Mastodon, LINE, Microsoft Teams, email, plus optional Copy link and Native share actions.
+* <strong>Modern destinations:</strong> Facebook, X, LinkedIn, Pinterest, Telegram, Bluesky, WhatsApp, Reddit, Threads, Mastodon, LINE, Microsoft Teams, Tumblr, Flipboard, Hacker News, XING, email and text message, plus optional Copy link, Print and Native share buttons.
 * <strong>Responsive & accessible:</strong> Legacy, Minimal, Framed, and Soft shadow CSS-only appearances, optional CSS-only mobile sticky bottom bar, keyboard focus rings, and `prefers-reduced-motion` support.
 * <strong>Share and follow separately:</strong> Share actions open a composer for the current page. Profile links open your own page on these networks, on Instagram, YouTube, TikTok or GitHub, your RSS feed, or your email address.
 
@@ -99,6 +99,22 @@ Yes. It includes Block API v3 **HTML Social Share**, **HTML Social Links** and *
 
 Native share is off by default. When enabled, a tiny local script opens the device share sheet in supported secure contexts, falls back to Copy link in unsupported browsers, and degrades to a plain link without JavaScript.
 
+= Which buttons and options load JavaScript for visitors? =
+
+Five, and each is off by default: the buttons **Copy link**, **Print** and **Native share**, and the options **Open share links in a small window** and **Use browser URL for sharing**. Each loads a small script from your own site, only on pages that need it. Without JavaScript the three buttons are links to the page, and share links open in a new tab.
+
+= What does the Print button do? =
+
+It opens the print dialog of the browser. The printed page leaves out the buttons.
+
+= What does the Text message button do? =
+
+It opens the app for text messages with the title and the link of your page. The visitor chooses who gets the message and sends it. Phones have such an app, many computers do not. Apps read such a link in different ways, so try the button on a phone before you rely on it.
+
+= Which network names does a shortcode accept? =
+
+`facebook`, `x`, `linkedin`, `pinterest`, `telegram`, `bluesky`, `whatsapp`, `reddit`, `threads`, `mastodon`, `line`, `teams`, `tumblr`, `flipboard`, `hackernews`, `xing`, `mail`, `sms`, `copy`, `print` and `native`. The code generator under **Settings > HTML Social Share** writes a shortcode with the networks that are on.
+
 = How does Mastodon sharing work without tracking? =
 
 Mastodon uses Mastodon's official zero-tracking browser router (`share.joinmastodon.org`) by default so visitors can pick their own instance, and site owners can override the URL template in Settings if targeting a specific instance.
@@ -168,6 +184,10 @@ One row of profile links can have addresses of its own. In the HTML Social Links
 
 None of these five has a web address that shares a page, so they are not in the list of share buttons.
 
+= Can Mastodon show my site as verified? =
+
+Yes. Type the address of your Mastodon profile under **Social profile links** in **Settings > HTML Social Share**, for example `https://mastodon.social/@you`. Show the profile links on the page that your Mastodon profile links to. Then save your profile on Mastodon again. Mastodon reads the page and looks for a link to your profile with `rel="me"`. Version 4.1.0 and later print it that way. The address of the page in your Mastodon profile must start with `https://`.
+
 = Can I use a share quote or a row of profile links without the block editor? =
 
 Yes. Elementor and WPBakery have the elements **HTML Share Quote** and **HTML Social Links**. In the classic editor and in a **Text** widget, write a shortcode.
@@ -223,9 +243,18 @@ Visit the [WordPress.org support forum](https://wordpress.org/support/plugin/htm
 
 == Credits ==
 
-Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains credited for the historical Prajin pack. Maintainer attestation (2026-08-12): the Flat, Long Shadow, and Prajin PNG packs are used with authorization from their respective rights holders. The Default PNG pack is retained under the release owner's accepted compatibility exception. Generated Bootstrap Icons v1.13.1 and Tabler Icons v3.46.0 sources and their MIT license notices are included with the plugin. Full uncompressed source code, asset provenance (`resources/iconsets/ASSET-SOURCES.md`), and build instructions (`pnpm install && pnpm run build`) are maintained at [GitHub](https://github.com/alimuzzaman/html-social-share-buttons).
+Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains credited for the historical Prajin pack. Maintainer attestation (2026-08-12): the Flat, Long Shadow, and Prajin PNG packs are used with authorization from their respective rights holders. The Default PNG pack is retained under the release owner's accepted compatibility exception. Generated Bootstrap Icons v1.13.1 and Tabler Icons v3.46.0 sources and their MIT license notices are included with the plugin. The Tumblr, Flipboard, Hacker News and XING icons of five icon sets use glyphs of Simple Icons 16.42.0 (CC0 1.0). Full uncompressed source code, asset provenance (`resources/iconsets/ASSET-SOURCES.md`), and build instructions (`pnpm install && pnpm run build`) are maintained at [GitHub](https://github.com/alimuzzaman/html-social-share-buttons).
 
 == Changelog ==
+
+= 4.1.0 - 2027-01-20 =
+* **FEATURE**: Added share buttons for Tumblr, Flipboard, Hacker News and XING, with icons in all six icon sets. They are off by default. Each network can also be a profile link.
+* **FEATURE**: Added a **Text message** button, off by default. It opens the app for text messages with the title and the link of the page.
+* **FEATURE**: Added a **Print** button, off by default. It opens the print dialog of the browser. Only pages with this button load its small script.
+* **FEATURE**: Added `rel="me"` to the link to a Mastodon profile, so Mastodon can show your site as verified. Links that you have already get it with this update.
+* **FIX**: Removed a wrong warning from the settings. The preview of a share template found an unknown token in the default addresses of WhatsApp, Bluesky and Mastodon.
+* **FIX**: Gave LINE and Microsoft Teams buttons their own address back when an old icon set of another plugin brings one. Since 3.7.0 they used the address of this plugin.
+* **DEVELOPER**: A network that an add-on registers as `tumblr`, `flipboard`, `hackernews`, `xing`, `print` or `sms` takes the place of the one in this plugin.
 
 = 4.0.5 - 2027-01-18 =
 * **FEATURE**: Added shortcodes for a share quote, `[hssb_share_quote]`, and for a row of profile links, `[hssb_profile_links]`. They work in the classic editor and in a Text widget. Until now both were blocks only.
@@ -269,15 +298,12 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **FIX**: Kept the featured image of a post with a password out of its Pinterest link. The preview tags named none already.
 * **FIX**: Printed no preview tags on a page that WooCommerce hides behind its "Coming soon" page. They named its title, text and image.
 
-= 4.0.0 - 2027-01-08 =
-* **FEATURE**: Added profile links for Instagram, YouTube, TikTok, GitHub and an RSS feed, with icons in all six icon sets. Type an address under **Social profile links** in the settings or in the HTML Social Links block. An empty field prints nothing.
-* **FEATURE**: Added a note under an address field when the chosen icon set has no icon for that network. The page leaves such a link out, and the settings did not say so.
-* **FIX**: Gave every network of an add-on an address field for its profile link. The HTML Social Links block listed only the networks of the plugin, and the settings listed only networks with an icon in the first icon set.
-* **FIX**: Removed the loose divider from the block previews when the chosen icon set has no icon for any of the profile links. The page never printed it.
-
-See `changelog.txt` for 3.9.4 and earlier release history.
+See `changelog.txt` for 4.0.0 and earlier release history.
 
 == Upgrade Notice ==
+
+= 4.1.0 =
+Adds buttons for Tumblr, Flipboard, Hacker News, XING, text messages and printing, all off until you choose them. With this update a link to your Mastodon profile gets rel="me", so Mastodon can show your site as verified.
 
 = 4.0.5 =
 Share quotes and rows of profile links now also work as shortcodes and as Elementor and WPBakery elements. An update alone changes one thing you can see: on a block theme, an HTML Share Quote block gets the look and the width that your theme gives to quotes.
@@ -293,6 +319,3 @@ On a block theme, the styles of the buttons now load before the page shows, so t
 
 = 4.0.1 =
 Adds a default share image, a button that takes images from the media library, and social preview tags for categories, tags, author pages and the WooCommerce shop. If you have the preview tags on, those lists get them with this update. The buttons look the same as before.
-
-= 4.0.0 =
-Adds profile links for Instagram, YouTube, TikTok, GitHub and your RSS feed. A link shows only after you type its address. The first number changed, but this is a small update: nothing was removed, and an update alone changes nothing on your site.
