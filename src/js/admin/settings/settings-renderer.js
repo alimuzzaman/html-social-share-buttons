@@ -873,7 +873,7 @@ export function attachSettingsRenderer(App, dependencies) {
 			e('section', { key: 'backup', className: 'zm_settings_section' }, [
 				e(SectionHeader, {
 					key: 'section-header',
-					title: text('backup', 'Export and import'),
+					title: text('backup', 'Export, import and reset'),
 					description: text('backupDescription', 'Move these settings to another site. Per-post options are not included.')
 				}),
 				e('div', { key: 'backup-actions', className: 'zm_settings_generator_actions' }, [
@@ -889,6 +889,12 @@ export function attachSettingsRenderer(App, dependencies) {
 						className: 'button button-default',
 						onClick: function () { self.importInput.click(); }
 					}, text('importSettings', 'Import settings')),
+					e('button', {
+						key: 'reset',
+						type: 'button',
+						className: 'button button-default',
+						onClick: function () { self.resetSettings(); }
+					}, text('resetSettings', 'Reset settings')),
 					e('input', {
 						key: 'file',
 						type: 'file',
@@ -900,7 +906,8 @@ export function attachSettingsRenderer(App, dependencies) {
 						onChange: function (event) { self.importSettings(event.target); }
 					})
 				]),
-				e('p', { key: 'backup-help', className: 'components-base-control__help' }, text('exportHelp', 'Export downloads the saved settings. Save your changes first.'))
+				e('p', { key: 'backup-help', className: 'components-base-control__help' }, text('exportHelp', 'Export downloads the saved settings. Save your changes first.')),
+				e('p', { key: 'reset-help', className: 'components-base-control__help' }, text('resetHelp', 'Reset gives every setting on this page the value it has on a new site. Posts, widgets, blocks and shortcodes keep their own choices.'))
 			]),
 			this.state.notice ? e('div', {
 				key: 'toaster',

@@ -571,6 +571,37 @@ test.describe( 'Share options', () => {
 		).toBeVisible();
 	} );
 
+	test( 'resets the settings after a question', async ( { page }, testInfo ) => {
+		test.setTimeout( 60_000 );
+		await login( page );
+		await page.goto( SETTINGS_URL );
+		const original = testInfo.outputPath( 'settings.json' );
+		await exportSettings( page, original );
+		const campaign = page.locator( 'input[name="zm_shbt_fld[campaign_name]"]' );
+		const size = page.locator( '#button_size' );
+		const reset = page.getByRole( 'button', { name: 'Reset settings' } );
+		try {
+			await campaign.fill( 'Before the reset' );
+			await size.selectOption( 'large' );
+			await saveSettings( page );
+
+			page.once( 'dialog', ( dialog ) => dialog.dismiss() );
+			await reset.click();
+			await page.reload();
+			await expect( campaign ).toHaveValue( 'Before the reset' );
+
+			page.once( 'dialog', ( dialog ) => dialog.accept() );
+			const reloaded = page.waitForEvent( 'load' );
+			await reset.click();
+			await reloaded;
+			await expect( campaign ).toHaveValue( '' );
+			await expect( size ).toHaveValue( 'default' );
+		} finally {
+			await page.goto( SETTINGS_URL );
+			await importSettings( page, original );
+		}
+	} );
+
 	test( 'shares the title and image saved in the post editor', async ( { page } ) => {
 		test.setTimeout( 60_000 );
 		await login( page );

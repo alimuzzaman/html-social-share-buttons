@@ -2,6 +2,7 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings;
 
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Rendering\MailLink;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonAppearance;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\Placement;
@@ -198,18 +199,14 @@ final class SettingsRequestSanitizer {
 			}
 
 			$address = substr( $value, 7 );
-			if (
-				false !== strpos( $address, '?' ) ||
-				false !== strpos( $address, '#' ) ||
-				preg_match( '/%(?:0a|0d)/i', $address )
-			) {
+			if ( MailLink::hasMore( $address ) ) {
 				return '';
 			}
 
 			$address = rawurldecode( $address );
 			$validated = is_email( $address );
 
-			return false !== $validated ? 'mailto:' . $validated : '';
+			return false !== $validated ? MailLink::to( $validated ) : '';
 		}
 
 		$url = esc_url_raw( $value, array( 'https' ) );

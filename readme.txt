@@ -5,7 +5,7 @@ Tags: social share, share buttons, social sharing, lightweight, bluesky
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 4.1.1
+Stable tag: 4.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,7 +46,8 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * Share quotes: readers share a quote together with the link to your post.
 * A row of only profile links. It can have addresses and an order of its own.
 * Share quotes and rows of profile links are blocks, Elementor and WPBakery elements, and shortcodes.
-* Settings export and import for moving between sites.
+* Settings export and import for moving between sites, and a reset, on the settings page and in WP-CLI.
+* The settings in Site Health, without addresses or other typed text, and a suggested text for your privacy policy.
 * Optional BetterLinks support (Free and Pro): share the short link of a post, including Pro custom domains.
 * Per-network URL templates with advisory preview diagnostics, global `nofollow`, and opt-in clean uninstall.
 
@@ -215,6 +216,22 @@ With no `links` and no address, the row shows all links from the settings.
 
 Both accept `iconset`, `iconset_type` (`square` or `circle`), `size`, `color` and `alignment`. The quote also accepts `labels`.
 
+= Can I start again with the settings of a new site? =
+
+Yes. Click **Reset settings** at the end of **Settings > HTML Social Share**. The plugin asks first. **Export settings** gives you a file that brings the old settings back. Posts, widgets, blocks and shortcodes keep their own choices.
+
+= Are there WP-CLI commands? =
+
+Yes, three. They do the same as the buttons on the settings page.
+
+* `wp hssb export > settings.json` writes the settings into a file.
+* `wp hssb import settings.json` replaces the settings with those of a file.
+* `wp hssb reset` gives every setting the value it has on a new site. Add `--yes` to skip the question.
+
+= What should my privacy policy say about the buttons? =
+
+**Settings > Privacy > Policy Guide** has a suggested text. It says that the buttons are plain links, and what a visitor sends by using one. The plugin itself collects no personal data.
+
 = Can I change the order of the buttons? =
 
 Yes. **Button order** under **Settings > HTML Social Share** lists the buttons that are on. Use the arrows beside each one. The automatic buttons follow this list, except in a placement with its own choice.
@@ -254,6 +271,17 @@ Visit the [WordPress.org support forum](https://wordpress.org/support/plugin/htm
 Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains credited for the historical Prajin pack. Maintainer attestation (2026-08-12): the Flat, Long Shadow, and Prajin PNG packs are used with authorization from their respective rights holders. The Default PNG pack is retained under the release owner's accepted compatibility exception. Generated Bootstrap Icons v1.13.1 and Tabler Icons v3.46.0 sources and their MIT license notices are included with the plugin. The Tumblr, Flipboard, Hacker News and XING icons of five icon sets use glyphs of Simple Icons 16.42.0 (CC0 1.0). Full uncompressed source code, asset provenance (`resources/iconsets/ASSET-SOURCES.md`), and build instructions (`pnpm install && pnpm run build`) are maintained at [GitHub](https://github.com/alimuzzaman/html-social-share-buttons).
 
 == Changelog ==
+
+= 4.1.2 - 2027-01-24 =
+* **FEATURE**: Added **Reset settings** to the settings page. It asks first, and then gives every setting the value it has on a new site. Posts, widgets, blocks and shortcodes keep their own choices.
+* **FEATURE**: Added the WP-CLI commands `wp hssb export`, `wp hssb import` and `wp hssb reset`.
+* **FEATURE**: Added the settings of this plugin to **Tools > Site Health > Info**, without addresses or other typed text. You can copy them into a support question.
+* **FEATURE**: Added a suggested text for your privacy policy, under **Settings > Privacy > Policy Guide**.
+* **FIX**: Left the automatic buttons out of the "Coming soon" page of WooCommerce. They named the page that visitors cannot see yet.
+* **FIX**: Loaded the styles for the switches and text fields of the settings page on older WordPress versions, such as 6.8.
+* **FIX**: Showed the profile link of an email address that has `#` or `?` in its name.
+* **FIX**: Kept two CSS classes apart in the `class` attribute of a shortcode. `class="box wide"` became the one class `boxwide`.
+* **IMPROVEMENT**: Accepted a settings file that an editor saved with a byte order mark. A file that needs a newer version of the plugin now gets a message that says so.
 
 = 4.1.1 - 2027-01-22 =
 * **FEATURE**: Added **Your own color** to **Button color**. Pick one color in the settings, and the buttons of the whole site or of one block, shortcode, widget or builder element have it. It works with all six icon sets. The icon on the button turns dark where white would be hard to see.
@@ -295,17 +323,12 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **ACCESSIBILITY**: Changed the name of the email button for screen readers to "Share by email". It was "Share on Email".
 * **DEVELOPER**: Added the class `hssb-heading` to each title that the plugin prints.
 
-= 4.0.2 - 2027-01-12 =
-* **FIX**: Loaded the styles of all buttons in the head on a block theme. The styles of buttons in a header, a template or a synced pattern came at the end, so the page moved while it loaded.
-* **FIX**: Loaded the styles of buttons in a synced pattern in the head on a classic theme too, when the content of a post uses the pattern.
-* **FIX**: Printed the rules that show the icons as a style of WordPress with the name `hssb-icons`. The head has those of all automatic buttons. They stood in the footer, away from the other styles.
-* **FIX**: Loaded only the icon set that an Elementor element uses. Each element loaded the stylesheets of all six sets. Save an older page again, or click **Clear Files & Data** under **Elementor > Tools**, to get this.
-* **FIX**: Left out the heading and the styles of an automatic placement that has no button. The heading stood there alone.
-* **FIX**: Looked for the picture of a post only when a link uses it, such as the Pinterest link.
-
-See `changelog.txt` for 4.0.1 and earlier release history.
+See `changelog.txt` for 4.0.2 and earlier release history.
 
 == Upgrade Notice ==
+
+= 4.1.2 =
+Adds a button that resets the settings, WP-CLI commands, a section in Site Health and a suggested text for your privacy policy. It also takes the automatic buttons off the "Coming soon" page of WooCommerce.
 
 = 4.1.1 =
 Buttons can now have your own color, or white for a dark background, on the whole site or in one place. An update alone changes nothing: the buttons keep their colors until you choose.
@@ -321,6 +344,3 @@ Each automatic placement can now have its own share buttons in its own order, fo
 
 = 4.0.3 =
 Printed pages leave the buttons out. On phones, the bar at the bottom no longer covers the end of the page. Names on Soft shadow buttons are readable in a dark section. New choices: the type of the title, a title for the block, and a hint for screen readers that a link opens a new tab.
-
-= 4.0.2 =
-On a block theme, the styles of the buttons now load before the page shows, so the page no longer moves. Elementor pages load only the icon set they use, after you save them again. An automatic placement without any button no longer prints its heading.

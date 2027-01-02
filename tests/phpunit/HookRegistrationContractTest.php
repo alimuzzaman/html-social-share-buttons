@@ -56,6 +56,24 @@ final class HookRegistrationContractTest extends WP_UnitTestCase {
 			10
 		);
 		$this->assertCallback(
+			'coming-soon_template',
+			\Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\FrontendController::class,
+			'excludeThisPage',
+			10
+		);
+		$this->assertCallback(
+			'debug_information',
+			\Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\SiteHealthInfo::class,
+			'describe',
+			10
+		);
+		$this->assertCallback(
+			'admin_init',
+			\Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\PrivacyPolicyText::class,
+			'suggest',
+			10
+		);
+		$this->assertCallback(
 			'admin_menu',
 			\Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\SettingsPageController::class,
 			'registerMenu',
@@ -86,6 +104,9 @@ final class HookRegistrationContractTest extends WP_UnitTestCase {
 		foreach ( array(
 			'zm_sh_save_settings' => 'save',
 			'zm_sh_search_content' => 'search',
+			'hssb_export_settings' => 'export',
+			'hssb_import_settings' => 'import',
+			'hssb_reset_settings' => 'reset',
 			'get_iconset' => 'iconSet',
 			'get_iconset_preview' => 'iconSetPreview',
 			'get_iconset_details' => 'iconSetDetails',

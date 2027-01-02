@@ -40,7 +40,7 @@ final class SettingsAssetEnqueuer {
 		wp_enqueue_style(
 			$this->config->adminSettingsStyleHandle(),
 			plugins_url( 'assets/admin.css', $this->pluginFile ),
-			array(),
+			array( 'wp-components' ),
 			$adminStyleVersion
 		);
 		$appearanceStylePath = $this->pluginRoot . '/assets/frontend/button-appearance.css';

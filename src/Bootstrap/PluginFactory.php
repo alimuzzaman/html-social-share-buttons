@@ -32,6 +32,9 @@ use Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\ShareTemplatePreview;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\ShareTemplatePreviewController;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\SettingsAssetEnqueuer;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\SettingsPageController;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\PrivacyPolicyText;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\SiteHealthInfo;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Cli\SettingsCommand;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\SettingsPayloadBuilder;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\AssetCollector;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Frontend\FrontendController;
@@ -192,6 +195,11 @@ final class PluginFactory {
 				$ownNetworks
 			);
 			$services['shareTemplatePreview'] = new ShareTemplatePreviewController( new ShareTemplatePreview( $networks ), $config );
+			$services['siteHealth'] = new SiteHealthInfo( $settings, $iconSets, $config, $excludedContent );
+			$services['privacy'] = new PrivacyPolicyText( $settings );
+			if ( defined( 'WP_CLI' ) && WP_CLI ) {
+				$services['cli'] = new SettingsCommand( $settingsAjax, $config->cliCommand() );
+			}
 			$services['admin'] = new SettingsPageController(
 				$settingsAjax,
 				new SettingsAssetEnqueuer(

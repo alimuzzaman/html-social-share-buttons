@@ -5,9 +5,9 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 4.1.1 adds two button colors: one color that the site owner picks, and white for dark
-backgrounds. They work in all six icon sets, for the whole site or for one block, shortcode,
-widget or builder element. Until someone chooses them, the buttons look the same as before.
+Version 4.1.2 adds tools for site owners: a reset of the settings, WP-CLI commands, a section
+in Site Health and a suggested text for the privacy policy. It also keeps the automatic buttons
+off the "Coming soon" page of WooCommerce. An update alone changes no setting.
 
 ## Features
 
@@ -68,6 +68,9 @@ widget or builder element. Until someone chooses them, the buttons look the same
   only on single posts and pages.
 - An optional row under the product summary of WooCommerce, and an option to keep
   automatic buttons off its cart, checkout and account pages.
+- Export, import and reset of the settings, on the settings page and in WP-CLI.
+- The settings in **Tools > Site Health > Info**, without addresses or other typed text, and a
+  suggested text for the privacy policy.
 - Existing `zm_shbt_fld` settings, `_zm_sh_disable_share` metadata, legacy
   symbols/hooks, builder identifiers, wrapper/CSS contracts, and link behavior
   preserved through a thin compatibility boundary. Share anchors add translated
@@ -133,6 +136,17 @@ content that explicitly use `default` continue to render the retained assets.
 The maintained block metadata uses Block API v3 on WordPress 6.3 and newer.
 The server and editor select the historical API v1 registration path on older
 supported WordPress versions, preserving the declared WordPress 5.3 floor.
+
+WP-CLI has the three actions of the settings page:
+
+```text
+wp hssb export > settings.json
+wp hssb import settings.json
+wp hssb reset --yes
+```
+
+A file from either place works in the other. `wp hssb import -` reads standard input. A reset
+without `--yes` asks first.
 
 ## Architecture
 

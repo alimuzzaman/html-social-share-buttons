@@ -31,7 +31,7 @@ final class AssetCollector {
 	 * @param array $featureScripts Frontend feature ID => array( handle, url )
 	 *                              for features other than browser URL.
 	 */
-	public function __construct( $fallbackStylesheet, $version = '4.1.1', $buttonAppearanceStyleHandle = 'hssb-button-appearance', $frontendScriptUrl = '', $frontendScriptHandle = 'hssb-browser-url', array $featureScripts = array() ) {
+	public function __construct( $fallbackStylesheet, $version = '4.1.2', $buttonAppearanceStyleHandle = 'hssb-button-appearance', $frontendScriptUrl = '', $frontendScriptHandle = 'hssb-browser-url', array $featureScripts = array() ) {
 		$this->fallbackStylesheet = (string) $fallbackStylesheet;
 		$this->version = (string) $version;
 		$this->buttonAppearanceStyleHandle = (string) $buttonAppearanceStyleHandle;

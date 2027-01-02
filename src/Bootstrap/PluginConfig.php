@@ -10,7 +10,7 @@ namespace Alimuzzaman\HtmlSocialShareButtons\Bootstrap;
  * legacy bootstrap for plugin state.
  */
 final class PluginConfig {
-	const VERSION = '4.1.1';
+	const VERSION = '4.1.2';
 	const OPTION_NAME = 'zm_shbt_fld';
 	const SHORTCODE = 'zm_sh_btn';
 	const SHORTCODE_ALIAS = 'html-social-share-buttons';
@@ -22,6 +22,8 @@ final class PluginConfig {
 	const DISABLE_META_KEY = '_zm_sh_disable_share';
 	const SETTINGS_AJAX_EXPORT = 'hssb_export_settings';
 	const SETTINGS_AJAX_IMPORT = 'hssb_import_settings';
+	const SETTINGS_AJAX_RESET = 'hssb_reset_settings';
+	const CLI_COMMAND = 'hssb';
 	const SHARE_QUOTE_BLOCK_EDITOR_HANDLE = 'hssb-share-quote-block';
 	const SETTINGS_PAGE = 'zm_shbt_opt';
 	const SETTINGS_GROUP = 'zm_shbt_opt';
@@ -226,6 +228,14 @@ final class PluginConfig {
 
 	public function settingsAjaxImportAction() {
 		return self::SETTINGS_AJAX_IMPORT;
+	}
+
+	public function settingsAjaxResetAction() {
+		return self::SETTINGS_AJAX_RESET;
+	}
+
+	public function cliCommand() {
+		return self::CLI_COMMAND;
 	}
 
 	public function adminNonceAction() {

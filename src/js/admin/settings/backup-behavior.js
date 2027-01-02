@@ -16,6 +16,19 @@ export function attachBackupBehavior(App, dependencies) {
 		return (response && response.data && response.data.message) || fallback;
 	}
 
+	// The form holds the old values until the page is built again.
+	function replace(self, action, fields, fallback) {
+		request(action, fields).done(function (response) {
+			if (response && response.success) {
+				window.location.reload();
+				return;
+			}
+			self.showNotice(errorMessage(response, fallback), 'error');
+		}).fail(function (xhr) {
+			self.showNotice(errorMessage(xhr.responseJSON, fallback), 'error');
+		});
+	}
+
 	App.prototype.exportSettings = function () {
 		var self = this;
 		var fallback = text('exportError', 'Settings could not be exported. Try again.');
@@ -63,17 +76,16 @@ export function attachBackupBehavior(App, dependencies) {
 		};
 		reader.onload = function () {
 			reset();
-			request('hssb_import_settings', { file: String(reader.result) }).done(function (response) {
-				if (response && response.success) {
-					// The form holds the old values until the page is built again.
-					window.location.reload();
-					return;
-				}
-				self.showNotice(errorMessage(response, fallback), 'error');
-			}).fail(function (xhr) {
-				self.showNotice(errorMessage(xhr.responseJSON, fallback), 'error');
-			});
+			replace(self, 'hssb_import_settings', { file: String(reader.result) }, fallback);
 		};
 		reader.readAsText(file);
+	};
+
+	App.prototype.resetSettings = function () {
+		// eslint-disable-next-line no-alert
+		if (!window.confirm(text('resetConfirm', 'Reset all settings on this page? You can export them first to get them back later.'))) {
+			return;
+		}
+		replace(this, 'hssb_reset_settings', {}, text('resetError', 'Settings could not be reset. Try again.'));
 	};
 }
