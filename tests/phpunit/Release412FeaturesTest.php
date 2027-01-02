@@ -28,7 +28,7 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 		'button_own_color'  => '#0a7d5a',
 		'campaign_name'     => 'Secret campaign',
 		'profile_links'     => array( 'mail' => 'mailto:owner@example.org' ),
-		'excludes'          => array( '123456' ),
+		'excludes'          => '123456, secret-page',
 	);
 
 	protected function setUp(): void {
@@ -258,14 +258,14 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 			array( $values['saved'], $values['color'], $values['left'], $values['profile_links'], $values['post_types'], $values['preview_tags'] )
 		);
 		$this->assertSame(
-			array( 'off', '1', 'do not see the buttons', 'see the buttons', 'do not see the buttons' ),
+			array( 'off', '2', 'do not see the buttons', 'see the buttons', 'do not see the buttons' ),
 			array( $values['checkout'], $values['excluded'], $values['author'], $values['logged_in'], $values['logged_out'] )
 		);
 		$this->assertStringEndsWith( '(WooCommerce is not active)', $values['product'] );
 		// Other tests load the stand-in of BetterLinks.
 		$this->assertStringStartsWith( 'on', $values['short_links'] );
 		$all = implode( "\n", $values );
-		foreach ( array( '@', '//', 'Ours', 'Secret', '123456', 'example' ) as $private ) {
+		foreach ( array( '@', '//', 'Ours', 'Secret', '123456', 'secret', 'example' ) as $private ) {
 			$this->assertStringNotContainsString( $private, $all );
 		}
 		foreach ( $values as $value ) {
@@ -289,13 +289,13 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 				'iconset'         => 'Owner <owner@example.org>',
 				'icons'           => array( 'twitter' => '1', 'x' => '1', 'https://example.org/a' => '1' ),
 				'placement_icons' => array(),
-				'post_types'      => array( 'page', 'my page' ),
+				'post_types'      => array( 'page', 'twitter', 'my page' ),
 			) + self::SITE
 		);
 		$values = self::siteHealth();
 		$this->assertSame( 'unknown (not available)', $values['icon_set'] );
-		$this->assertSame( 1, preg_match_all( '/\bx\b/', $values['left'] ) );
-		foreach ( array( '@', '//', 'twitter', 'my page' ) as $text ) {
+		$this->assertSame( array( 'x, unknown', 'page, twitter' ), array( $values['left'], $values['post_types'] ) );
+		foreach ( array( '@', '//', 'my page' ) as $text ) {
 			$this->assertStringNotContainsString( $text, implode( "\n", $values ) );
 		}
 	}
@@ -435,6 +435,7 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 		$links = array(
 			'mailto:team#1@example.org'          => 'mailto:team%231@example.org',
 			'mailto:why?@example.org'            => 'mailto:why%3F@example.org',
+			'mailto:ops?=night@example.org'      => 'mailto:ops%3F=night@example.org',
 			'mailto:a@example.org?subject=x'     => '',
 			'mailto:a@example.org#x'             => '',
 			'mailto:?subject=x&to=a@example.org' => '',

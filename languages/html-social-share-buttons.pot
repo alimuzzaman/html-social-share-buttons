@@ -119,7 +119,7 @@ msgid "Our share buttons and profile links are plain links. When you open a page
 msgstr ""
 
 #: src/Presentation/Admin/PrivacyPolicyText.php:34
-msgid "When you use a share button, your browser or an app on your device opens the service that you chose. That service gets the address of the page, and often its title and an image. A profile link opens our page at a service. In both cases the service also gets what your browser always sends, such as your IP address. From then on the privacy policy of that service applies. The buttons that copy the link or print the page do their work on your device."
+msgid "When you use a share button, your browser or an app on your device opens the service that you chose. That service gets the address of the page, and often its title and an image. A profile link opens our page at a service. In both cases the service also gets what your browser always sends, such as your IP address. From then on the privacy policy of that service applies. The buttons for email and text messages open a draft in an app, and nobody gets it until you send it. The buttons that copy the link or print the page do their work on your device."
 msgstr ""
 
 #: src/Presentation/Admin/PrivacyPolicyText.php:37
@@ -134,59 +134,59 @@ msgstr ""
 msgid "Suggested text:"
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:56
+#: src/Presentation/Admin/SettingsAjaxController.php:59
 msgid "You are not allowed to search content."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:73
-#: src/Presentation/Admin/SettingsAjaxController.php:103
-#: src/Presentation/Admin/SettingsAjaxController.php:113
+#: src/Presentation/Admin/SettingsAjaxController.php:76
+#: src/Presentation/Admin/SettingsAjaxController.php:106
+#: src/Presentation/Admin/SettingsAjaxController.php:116
 msgid "You are not allowed to change these settings."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:79
+#: src/Presentation/Admin/SettingsAjaxController.php:82
 msgid "No settings were received."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:84
+#: src/Presentation/Admin/SettingsAjaxController.php:87
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:260
 msgid "Settings could not be saved. Try again."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:88
+#: src/Presentation/Admin/SettingsAjaxController.php:91
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:259
 msgid "Settings saved."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:96
+#: src/Presentation/Admin/SettingsAjaxController.php:99
 msgid "You are not allowed to export these settings."
 msgstr ""
 
 #. translators: %s is a version number of this plugin, such as 4.1.2.
-#: src/Presentation/Admin/SettingsAjaxController.php:153
+#: src/Presentation/Admin/SettingsAjaxController.php:156
 #, php-format
 msgid "This file comes from version %s of the plugin. Update the plugin on this site first."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:158
+#: src/Presentation/Admin/SettingsAjaxController.php:161
 msgid "This is not an HTML Social Share Buttons settings file."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:164
+#: src/Presentation/Admin/SettingsAjaxController.php:167
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:303
 msgid "Settings could not be imported. Try again."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:165
+#: src/Presentation/Admin/SettingsAjaxController.php:168
 msgid "Settings imported."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:178
+#: src/Presentation/Admin/SettingsAjaxController.php:181
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:307
 msgid "Settings could not be reset. Try again."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:179
+#: src/Presentation/Admin/SettingsAjaxController.php:182
 msgid "Settings reset."
 msgstr ""
 

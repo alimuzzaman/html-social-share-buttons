@@ -13,7 +13,7 @@ final class MailLink {
 	 * alone can be in the name of a mailbox: version 4.1.1 and older saved it as it is.
 	 */
 	public static function hasMore( $address ) {
-		return 1 === preg_match( '/\?[^@]*=|%0[ad]/i', (string) $address );
+		return 1 === preg_match( '/\?[^@=]+=|%0[ad]/i', (string) $address );
 	}
 
 	/**

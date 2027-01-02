@@ -31,7 +31,7 @@ final class PrivacyPolicyText {
 	private function text() {
 		$paragraphs = array(
 			__( 'Our share buttons and profile links are plain links. When you open a page, they send nothing to the social networks. They store no cookies, and they do not record who shares what.', 'html-social-share-buttons' ),
-			__( 'When you use a share button, your browser or an app on your device opens the service that you chose. That service gets the address of the page, and often its title and an image. A profile link opens our page at a service. In both cases the service also gets what your browser always sends, such as your IP address. From then on the privacy policy of that service applies. The buttons that copy the link or print the page do their work on your device.', 'html-social-share-buttons' ),
+			__( 'When you use a share button, your browser or an app on your device opens the service that you chose. That service gets the address of the page, and often its title and an image. A profile link opens our page at a service. In both cases the service also gets what your browser always sends, such as your IP address. From then on the privacy policy of that service applies. The buttons for email and text messages open a draft in an app, and nobody gets it until you send it. The buttons that copy the link or print the page do their work on your device.', 'html-social-share-buttons' ),
 		);
 		if ( $this->settings->load()->useBetterLinks() ) {
 			$paragraphs[] = __( 'The links that you share may be short links of this site. When somebody opens one, this site can count that visit.', 'html-social-share-buttons' );

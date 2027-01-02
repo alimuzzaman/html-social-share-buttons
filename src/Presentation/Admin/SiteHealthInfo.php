@@ -60,7 +60,7 @@ final class SiteHealthInfo {
 				$this->buttons( $settings, Placement::PRODUCT_SUMMARY, $settings->productSummary() ) .
 					( $settings->productSummary() && ! WooCommerce::isActive() ? ' (WooCommerce is not active)' : '' ),
 			),
-			'profile_links' => array( __( 'Social profile links', 'html-social-share-buttons' ), $this->names( array_keys( $settings->profileLinks() ) ) ),
+			'profile_links' => array( __( 'Social profile links', 'html-social-share-buttons' ), $this->networks( $settings->profileLinks() ) ),
 			'post_types'    => array( __( 'Automatic placement post types', 'html-social-share-buttons' ), $postTypes ? $this->names( $postTypes ) : 'all' ),
 			'preview_tags'  => array( __( 'Add social preview tags', 'html-social-share-buttons' ), $this->previewTags( $settings ) ),
 			'short_links'   => array(
@@ -95,7 +95,7 @@ final class SiteHealthInfo {
 
 	private function buttons( Settings $settings, $placement, $isOn ) {
 		// Automatic buttons show every listed network, also one with the value false.
-		return $isOn ? $this->names( array_keys( $settings->networksFor( $placement ) ) ) : 'off';
+		return $isOn ? $this->networks( $settings->networksFor( $placement ) ) : 'off';
 	}
 
 	private function previewTags( Settings $settings ) {
@@ -105,13 +105,22 @@ final class SiteHealthInfo {
 	}
 
 	/**
-	 * A damaged option can hold any text in place of a name. An old one can have `twitter` beside `x`.
+	 * An old option can have `twitter` beside `x`.
+	 */
+	private function networks( array $networks ) {
+		$old = isset( $networks['twitter'] );
+		unset( $networks['twitter'] );
+
+		return $this->names( array_keys( $networks + ( $old ? array( 'x' => true ) : array() ) ) );
+	}
+
+	/**
+	 * A damaged option can hold any text in place of a name.
 	 */
 	private function names( array $ids ) {
 		$names = array();
 		foreach ( $ids as $id ) {
-			$name = preg_match( '/^[a-z0-9_-]+$/iD', (string) $id ) ? (string) $id : 'unknown';
-			$names[] = 'twitter' === $name ? 'x' : $name;
+			$names[] = preg_match( '/^[a-z0-9_-]+$/iD', (string) $id ) ? (string) $id : 'unknown';
 		}
 
 		return $names ? implode( ', ', array_unique( $names ) ) : 'none';
