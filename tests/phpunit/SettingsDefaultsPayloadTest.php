@@ -32,7 +32,7 @@ final class SettingsDefaultsPayloadTest extends WP_UnitTestCase {
 		return array(
 			$store,
 			new SettingsPayloadBuilder( $store, $content, $icons, $networks, $root . '/html-social-share.php', $config, $codec ),
-			new SettingsAjaxController( $store, $sanitizer, new OptionSettingsRequestMapper(), $content, $icons, $config, $networks ),
+			new SettingsAjaxController( $store, $sanitizer, new OptionSettingsRequestMapper(), $content, $icons, $config, $networks, $networks ),
 			$codec,
 		);
 	}

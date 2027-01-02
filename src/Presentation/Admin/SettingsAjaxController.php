@@ -20,6 +20,7 @@ final class SettingsAjaxController {
 	private $iconSets;
 	private $config;
 	private $networks;
+	private $ownNetworks;
 	private $persistingReplacement = false;
 
 	public function __construct(
@@ -29,7 +30,8 @@ final class SettingsAjaxController {
 		ExcludedContentLookup $content,
 		IconSetPayloadBuilder $iconSets,
 		PluginConfig $config,
-		NetworkRegistry $networks
+		NetworkRegistry $networks,
+		NetworkRegistry $ownNetworks
 	) {
 		$this->settings = $settings;
 		$this->sanitizer = $sanitizer;
@@ -38,6 +40,7 @@ final class SettingsAjaxController {
 		$this->iconSets = $iconSets;
 		$this->config = $config;
 		$this->networks = $networks;
+		$this->ownNetworks = $ownNetworks;
 	}
 
 	public function registerHooks() {
@@ -278,7 +281,7 @@ final class SettingsAjaxController {
 	 * Asks for the networks now, because an old add-on can bring its own at any time.
 	 */
 	private function backupMapper() {
-		return $this->mapper->forBackup( $this->networks->profileOnlyIds(), $this->networks->replacedIds() );
+		return $this->mapper->forBackup( $this->networks->profileOnlyIds(), $this->networks->replacedIds( $this->ownNetworks ) );
 	}
 
 	private function verifySettingsRequest( $message ) {
