@@ -298,8 +298,9 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 		foreach ( array( '@', '//', 'my page' ) as $text ) {
 			$this->assertStringNotContainsString( $text, implode( "\n", $values ) );
 		}
-		update_option( 'zm_shbt_fld', array( 'icons' => array( 'twitter' => '1' ) ) + self::SITE );
-		$this->assertSame( 'x', self::siteHealth()['left'] );
+		update_option( 'zm_shbt_fld', array( 'icons' => array( 'twitter' => '1' ), 'profile_links' => array( 'twitter' => 'https://x.com/me', 'x' => '' ) ) + self::SITE );
+		$values = self::siteHealth();
+		$this->assertSame( array( 'x', 'x' ), array( $values['left'], $values['profile_links'] ) );
 	}
 
 	public function testThePrivacyGuideGetsASuggestion(): void {
