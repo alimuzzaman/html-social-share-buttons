@@ -18,9 +18,9 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #. Plugin Name of the plugin
-#: html-social-share.php src/Presentation/Admin/PrivacyPolicyText.php:23
+#: html-social-share.php src/Presentation/Admin/PrivacyPolicyText.php:26
 #: src/Presentation/Admin/SettingsPageController.php:118
-#: src/Presentation/Admin/SiteHealthInfo.php:74
+#: src/Presentation/Admin/SiteHealthInfo.php:81
 msgid "HTML Social Share Buttons"
 msgstr ""
 
@@ -136,34 +136,36 @@ msgstr ""
 "relire. Elles s’ouvrent dans un nouvel onglet et vous demandent de vous "
 "connecter."
 
-#: src/Presentation/Admin/PrivacyPolicyText.php:30
+#: src/Presentation/Admin/PrivacyPolicyText.php:33
 msgid ""
 "Our share buttons and profile links are plain links. When you open a page, "
 "they send nothing to the social networks. They store no cookies, and they do "
 "not record who shares what."
 msgstr "Nos boutons de partage et nos liens de profil sont de simples liens. Quand vous ouvrez une page, ils n’envoient rien aux réseaux sociaux. Ils ne déposent aucun cookie et n’enregistrent pas qui partage quoi."
 
-#: src/Presentation/Admin/PrivacyPolicyText.php:31
-msgid ""
-"When you use a button, your browser or an app on your device opens the "
-"service that you chose. That service gets the address of the page, and often "
-"its title and an image. It also gets what your browser always sends, such as "
-"your IP address. From then on the privacy policy of that service applies."
-msgstr "Quand vous utilisez un bouton, votre navigateur ou une application de votre appareil ouvre le service que vous avez choisi. Ce service reçoit l’adresse de la page, et souvent son titre et une image. Il reçoit aussi ce que votre navigateur envoie toujours, comme votre adresse IP. À partir de là, la politique de confidentialité de ce service s’applique."
-
 #: src/Presentation/Admin/PrivacyPolicyText.php:34
+msgid ""
+"When you use a share button, your browser or an app on your device opens the "
+"service that you chose. That service gets the address of the page, and often "
+"its title and an image. A profile link opens our page at a service. In both "
+"cases the service also gets what your browser always sends, such as your IP "
+"address. From then on the privacy policy of that service applies. The "
+"buttons that copy the link or print the page do their work on your device."
+msgstr "Quand vous utilisez un bouton de partage, votre navigateur ou une application de votre appareil ouvre le service que vous avez choisi. Ce service reçoit l’adresse de la page, et souvent son titre et une image. Un lien de profil ouvre notre page sur un service. Dans les deux cas, le service reçoit aussi ce que votre navigateur envoie toujours, comme votre adresse IP. À partir de là, la politique de confidentialité de ce service s’applique. Les boutons qui copient le lien ou impriment la page font leur travail sur votre appareil."
+
+#: src/Presentation/Admin/PrivacyPolicyText.php:37
 msgid ""
 "The links that you share may be short links of this site. When somebody "
 "opens one, this site can count that visit."
 msgstr "Les liens que vous partagez peuvent être des liens courts de ce site. Quand quelqu’un en ouvre un, ce site peut compter cette visite."
 
-#: src/Presentation/Admin/PrivacyPolicyText.php:38
+#: src/Presentation/Admin/PrivacyPolicyText.php:41
 msgid ""
 "This plugin collects no personal data. An icon set or a button from another "
 "plugin can behave differently, so check those too."
 msgstr "Cette extension ne collecte aucune donnée personnelle. Un jeu d’icônes ou un bouton d’une autre extension peut se comporter autrement, vérifiez-les donc aussi."
 
-#: src/Presentation/Admin/PrivacyPolicyText.php:39
+#: src/Presentation/Admin/PrivacyPolicyText.php:42
 msgid "Suggested text:"
 msgstr "Texte suggéré :"
 
@@ -196,32 +198,32 @@ msgid "You are not allowed to export these settings."
 msgstr ""
 
 #. translators: %s is a version number of this plugin, such as 4.1.2.
-#: src/Presentation/Admin/SettingsAjaxController.php:156
+#: src/Presentation/Admin/SettingsAjaxController.php:153
 #, php-format
 msgid ""
 "This file comes from version %s of the plugin. Update the plugin on this "
 "site first."
 msgstr "Ce fichier vient de la version %s de l’extension. Mettez d’abord à jour l’extension sur ce site."
 
-#: src/Presentation/Admin/SettingsAjaxController.php:161
+#: src/Presentation/Admin/SettingsAjaxController.php:158
 msgid "This is not an HTML Social Share Buttons settings file."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:167
+#: src/Presentation/Admin/SettingsAjaxController.php:164
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:303
 msgid "Settings could not be imported. Try again."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:168
+#: src/Presentation/Admin/SettingsAjaxController.php:165
 msgid "Settings imported."
 msgstr ""
 
-#: src/Presentation/Admin/SettingsAjaxController.php:179
+#: src/Presentation/Admin/SettingsAjaxController.php:178
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:307
 msgid "Settings could not be reset. Try again."
 msgstr "Les réglages n’ont pas pu être réinitialisés. Réessayez."
 
-#: src/Presentation/Admin/SettingsAjaxController.php:180
+#: src/Presentation/Admin/SettingsAjaxController.php:179
 msgid "Settings reset."
 msgstr "Réglages réinitialisés."
 
@@ -455,6 +457,7 @@ msgid "Enter a title"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:280
+#: src/Presentation/Admin/SiteHealthInfo.php:73
 msgid "Exclude pages or posts"
 msgstr ""
 
@@ -483,7 +486,7 @@ msgstr ""
 "choisir sa taille, sa couleur, ses noms et son alignement."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:285
-#: src/Presentation/Admin/SiteHealthInfo.php:47
+#: src/Presentation/Admin/SiteHealthInfo.php:50
 #: src/Presentation/Integration/Elementor/ElementorElement.php:204
 #: src/Presentation/Integration/WpBakery/WpBakeryRegistrar.php:230
 #: src/js/blocks/share-quote/register.js:58
@@ -493,18 +496,18 @@ msgid "Icon set"
 msgstr "Jeu d’icônes"
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:286
-#: src/Presentation/Admin/SiteHealthInfo.php:48
+#: src/Presentation/Admin/SiteHealthInfo.php:51
 msgid "Button appearance"
 msgstr "Apparence des boutons"
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:287
-#: src/Presentation/Admin/SiteHealthInfo.php:49
+#: src/Presentation/Admin/SiteHealthInfo.php:52
 #: src/Presentation/Integration/BuilderLabels.php:136
 msgid "Button size"
 msgstr "Taille des boutons"
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:288
-#: src/Presentation/Admin/SiteHealthInfo.php:50
+#: src/Presentation/Admin/SiteHealthInfo.php:53
 #: src/Presentation/Integration/BuilderLabels.php:140
 msgid "Button color"
 msgstr "Couleur des boutons"
@@ -651,7 +654,7 @@ msgstr ""
 "boutons."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:321
-#: src/Presentation/Admin/SiteHealthInfo.php:61
+#: src/Presentation/Admin/SiteHealthInfo.php:64
 msgid "Automatic placement post types"
 msgstr ""
 
@@ -713,6 +716,7 @@ msgstr ""
 "quand les produits sont désactivés dans la liste ci-dessus."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:332
+#: src/Presentation/Admin/SiteHealthInfo.php:72
 msgid "Hide automatic buttons on the cart, checkout and account pages"
 msgstr ""
 "Masquer les boutons automatiques sur les pages panier, validation de la "
@@ -725,7 +729,7 @@ msgstr ""
 "restent."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:334
-#: src/Presentation/Admin/SiteHealthInfo.php:56
+#: src/Presentation/Admin/SiteHealthInfo.php:59
 msgid "Share buttons under the product summary"
 msgstr "Boutons de partage sous le résumé du produit"
 
@@ -763,7 +767,7 @@ msgid "Only a placement with its own choice shows this button."
 msgstr "Seul un emplacement avec son propre choix affiche ce bouton."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:342
-#: src/Presentation/Admin/SiteHealthInfo.php:51
+#: src/Presentation/Admin/SiteHealthInfo.php:54
 msgid "Left side"
 msgstr "Côté gauche"
 
@@ -772,7 +776,7 @@ msgid "A vertical rail on the left edge of the screen."
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:344
-#: src/Presentation/Admin/SiteHealthInfo.php:53
+#: src/Presentation/Admin/SiteHealthInfo.php:56
 msgid "Before post"
 msgstr "Avant l’article"
 
@@ -781,7 +785,7 @@ msgid "A row of buttons placed above post content."
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:346
-#: src/Presentation/Admin/SiteHealthInfo.php:52
+#: src/Presentation/Admin/SiteHealthInfo.php:55
 msgid "Right side"
 msgstr "Côté droit"
 
@@ -790,7 +794,7 @@ msgid "A vertical rail on the right edge of the screen."
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:348
-#: src/Presentation/Admin/SiteHealthInfo.php:54
+#: src/Presentation/Admin/SiteHealthInfo.php:57
 msgid "After post"
 msgstr "Après l’article"
 
@@ -902,7 +906,7 @@ msgid "Using the canonical template shown as the placeholder."
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:375
-#: src/Presentation/Admin/SiteHealthInfo.php:60
+#: src/Presentation/Admin/SiteHealthInfo.php:63
 msgid "Social profile links"
 msgstr "Liens vers les profils sociaux"
 
@@ -963,15 +967,17 @@ msgid ""
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:387
+#: src/Presentation/Admin/SiteHealthInfo.php:74
 msgid "Current user (content author)"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:388
+#: src/Presentation/Admin/SiteHealthInfo.php:75
 msgid "Other logged-in users"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:389
-#: src/Presentation/Admin/SiteHealthInfo.php:69
+#: src/Presentation/Admin/SiteHealthInfo.php:76
 msgid "Logged-out users"
 msgstr ""
 
@@ -1002,7 +1008,7 @@ msgid "No follow social link"
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:396
-#: src/Presentation/Admin/SiteHealthInfo.php:70
+#: src/Presentation/Admin/SiteHealthInfo.php:77
 msgid "Remove plugin data on uninstall"
 msgstr ""
 
@@ -1013,7 +1019,7 @@ msgid ""
 msgstr ""
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:398
-#: src/Presentation/Admin/SiteHealthInfo.php:67
+#: src/Presentation/Admin/SiteHealthInfo.php:70
 msgid "Use browser URL for sharing"
 msgstr "Partager l’URL du navigateur"
 
@@ -1055,7 +1061,7 @@ msgstr ""
 "balises. Laissez le nom vide pour ne rien ajouter."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:402
-#: src/Presentation/Admin/SiteHealthInfo.php:68
+#: src/Presentation/Admin/SiteHealthInfo.php:71
 msgid "Open share links in a small window"
 msgstr "Ouvrir les liens de partage dans une petite fenêtre"
 
@@ -1088,7 +1094,7 @@ msgstr ""
 "de profil. Rien ne change pour les personnes qui voient la page."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:407
-#: src/Presentation/Admin/SiteHealthInfo.php:62
+#: src/Presentation/Admin/SiteHealthInfo.php:65
 msgid "Add social preview tags"
 msgstr "Ajouter les balises d’aperçu social"
 
@@ -1132,7 +1138,7 @@ msgstr ""
 "réseaux."
 
 #: src/Presentation/Admin/SettingsPayloadBuilder.php:414
-#: src/Presentation/Admin/SiteHealthInfo.php:64
+#: src/Presentation/Admin/SiteHealthInfo.php:67
 msgid "Share BetterLinks short links"
 msgstr ""
 
@@ -1322,7 +1328,7 @@ msgid ""
 "Provide a registered network and a template string of at most 8192 bytes."
 msgstr ""
 
-#: src/Presentation/Admin/SiteHealthInfo.php:46
+#: src/Presentation/Admin/SiteHealthInfo.php:49
 msgid "Settings saved"
 msgstr "Réglages enregistrés"
 
@@ -2045,6 +2051,12 @@ msgstr ""
 msgctxt "block keyword"
 msgid "rss"
 msgstr ""
+
+#, fuzzy
+#~ msgid "WooCommerce cart, checkout and account pages"
+#~ msgstr ""
+#~ "Masquer les boutons automatiques sur les pages panier, validation de la "
+#~ "commande et compte"
 
 #~ msgid ""
 #~ "Used instead of the featured image, by Pinterest and by social preview "

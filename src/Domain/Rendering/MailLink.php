@@ -9,6 +9,14 @@ final class MailLink {
 	}
 
 	/**
+	 * Whether the text after `mailto:` has more than a mailbox, such as a subject. Version 4.1.1
+	 * and older saved a `?` or `#` in the name of a mailbox as it is.
+	 */
+	public static function hasMore( $address ) {
+		return 1 === preg_match( '/^[?#]|\?[^@]*=|@.*[?#]|%0[ad]/is', (string) $address );
+	}
+
+	/**
 	 * The link to a mailbox. The name of a mailbox may hold these three characters, but in a
 	 * link they have a meaning of their own.
 	 */

@@ -2,6 +2,7 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin;
 
+use Alimuzzaman\HtmlSocialShareButtons\Application\Content\ExcludedContentPolicy;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsStateStore;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
@@ -21,11 +22,13 @@ final class SiteHealthInfo {
 	private $settings;
 	private $iconSets;
 	private $config;
+	private $excluded;
 
-	public function __construct( SettingsStateStore $settings, IconSetRegistry $iconSets, PluginConfig $config ) {
+	public function __construct( SettingsStateStore $settings, IconSetRegistry $iconSets, PluginConfig $config, ExcludedContentPolicy $excluded ) {
 		$this->settings = $settings;
 		$this->iconSets = $iconSets;
 		$this->config = $config;
+		$this->excluded = $excluded;
 	}
 
 	public function registerHooks() {
@@ -44,7 +47,7 @@ final class SiteHealthInfo {
 
 		$fields = array(
 			'saved'         => array( __( 'Settings saved', 'html-social-share-buttons' ), is_array( $this->settings->readStored( null ) ) ? 'yes' : 'no, the defaults are in use' ),
-			'icon_set'      => array( __( 'Icon set', 'html-social-share-buttons' ), $settings->iconSetId() . ( $this->iconSets->has( $settings->iconSetId() ) ? '' : ' (not available)' ) ),
+			'icon_set'      => array( __( 'Icon set', 'html-social-share-buttons' ), $this->iconSets->has( $settings->iconSetId() ) ? $settings->iconSetId() : $this->names( array( $settings->iconSetId() ) ) . ' (not available)' ),
 			'appearance'    => array( __( 'Button appearance', 'html-social-share-buttons' ), $settings->buttonAppearance() ),
 			'size'          => array( __( 'Button size', 'html-social-share-buttons' ), $style->size() ),
 			'color'         => array( __( 'Button color', 'html-social-share-buttons' ), $color ),
@@ -66,7 +69,11 @@ final class SiteHealthInfo {
 			),
 			'browser_url'   => array( __( 'Use browser URL for sharing', 'html-social-share-buttons' ), $this->state( $settings->useBrowserUrl() ) ),
 			'small_window'  => array( __( 'Open share links in a small window', 'html-social-share-buttons' ), $this->state( $settings->openInPopup() ) ),
-			'logged_out'    => array( __( 'Logged-out users', 'html-social-share-buttons' ), $settings->showForLoggedOutUser() ? 'see the buttons' : 'do not see the buttons' ),
+			'checkout'      => array( __( 'Hide automatic buttons on the cart, checkout and account pages', 'html-social-share-buttons' ), $this->state( $settings->hideOnCustomerPages() ) ),
+			'excluded'      => array( __( 'Exclude pages or posts', 'html-social-share-buttons' ), (string) count( $this->excluded->identifiers( $settings->excludedContent() ) ) ),
+			'author'        => array( __( 'Current user (content author)', 'html-social-share-buttons' ), $this->audience( $settings->showForCurrentUser() ) ),
+			'logged_in'     => array( __( 'Other logged-in users', 'html-social-share-buttons' ), $this->audience( $settings->showForLoggedInUser() ) ),
+			'logged_out'    => array( __( 'Logged-out users', 'html-social-share-buttons' ), $this->audience( $settings->showForLoggedOutUser() ) ),
 			'remove_data'   => array( __( 'Remove plugin data on uninstall', 'html-social-share-buttons' ), $this->state( $settings->deleteDataOnUninstall() ) ),
 		);
 
@@ -97,8 +104,21 @@ final class SiteHealthInfo {
 		return $this->state( $settings->socialPreviewTags() ) . ( '' === $provider ? '' : ' (' . $provider . ' prints its own)' );
 	}
 
+	/**
+	 * A damaged option can hold any text in place of a name. An old one can have `twitter` beside `x`.
+	 */
 	private function names( array $ids ) {
-		return $ids ? implode( ', ', $ids ) : 'none';
+		$names = array();
+		foreach ( $ids as $id ) {
+			$name = preg_match( '/^[a-z0-9_-]+$/iD', (string) $id ) ? (string) $id : 'unknown';
+			$names[] = 'twitter' === $name ? 'x' : $name;
+		}
+
+		return $names ? implode( ', ', array_unique( $names ) ) : 'none';
+	}
+
+	private function audience( $sees ) {
+		return $sees ? 'see the buttons' : 'do not see the buttons';
 	}
 
 	private function state( $isOn ) {

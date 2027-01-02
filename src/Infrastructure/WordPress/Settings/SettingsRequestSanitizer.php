@@ -199,11 +199,7 @@ final class SettingsRequestSanitizer {
 			}
 
 			$address = substr( $value, 7 );
-			if (
-				false !== strpos( $address, '?' ) ||
-				false !== strpos( $address, '#' ) ||
-				preg_match( '/%(?:0a|0d)/i', $address )
-			) {
+			if ( MailLink::hasMore( $address ) ) {
 				return '';
 			}
 

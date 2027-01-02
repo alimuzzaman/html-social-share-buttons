@@ -146,9 +146,6 @@ final class SettingsAjaxController {
 		$settings = $isOurs && isset( $data['settings'] ) && is_array( $data['settings'] ) ? $data['settings'] : array();
 		// A damaged file must not reset the settings it fails to describe.
 		$owned = ( new OptionSettingsRequestMapper() )->ownedFields( $settings );
-		// A program that writes JSON may sort the fields.
-		ksort( $owned );
-		ksort( $settings );
 		if ( empty( $settings ) || $owned !== $settings ) {
 			$version = $isOurs && isset( $data['version'] ) && is_string( $data['version'] ) ? $data['version'] : '';
 			if ( preg_match( '/^\d+(\.\d+)+$/', $version ) && version_compare( $version, $this->config->version(), '>' ) ) {
@@ -169,13 +166,15 @@ final class SettingsAjaxController {
 	}
 
 	/**
-	 * Gives every field of the settings form the value it has on a new site. What add-ons
-	 * store in the same option stays.
+	 * Gives every setting of this plugin the value it has on a new site. What add-ons store
+	 * in the same option stays, networks included, because an export does not have it.
 	 *
 	 * @return array HTTP status and message, as for restore().
 	 */
 	public function restoreDefaults() {
-		return false === $this->persist( $this->everyField( SettingsDefaults::create(), $this->mapper ) )
+		$mapper = $this->backupMapper();
+
+		return false === $this->persist( $this->everyField( SettingsDefaults::create(), $mapper ), $mapper )
 			? array( 500, __( 'Settings could not be reset. Try again.', 'html-social-share-buttons' ) )
 			: array( 200, __( 'Settings reset.', 'html-social-share-buttons' ) );
 	}

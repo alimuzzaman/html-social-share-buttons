@@ -1,8 +1,12 @@
 <?php
 
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
+use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginFactory;
 use Alimuzzaman\HtmlSocialShareButtons\Compatibility\Legacy\Api\LegacyApi;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\Network;
+use Alimuzzaman\HtmlSocialShareButtons\Domain\Network\NetworkRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\SettingsDefaults;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Extension\ExtensionHooks;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Cli\SettingsCommand;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Rendering\CssClasses;
 
@@ -74,28 +78,13 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 		return $this->request( 'hssb_import_settings', array( 'file' => $text ) );
 	}
 
-	private static function reversed( array $fields ) {
-		return array_map(
-			static function ( $value ) {
-				return is_array( $value ) ? self::reversed( $value ) : $value;
-			},
-			array_reverse( $fields, true )
-		);
-	}
-
-	public function testAFileMayHaveItsFieldsInAnotherOrder(): void {
+	/** The form reads the fields in the order of the file, so a changed order is a changed file. */
+	public function testAFileWithItsFieldsInAnotherOrderIsRefused(): void {
 		update_option( 'zm_shbt_fld', self::SITE );
 		$file = $this->request( 'hssb_export_settings' )['data'];
-		$before = self::settings();
-		$other = self::reversed( $file );
-		$this->assertNotSame( $file, $other );
-		delete_option( 'zm_shbt_fld' );
-		$this->assertNotEquals( $before, self::settings() );
-		$this->assertTrue( $this->import( wp_json_encode( $other ) )['success'] );
-		$this->assertEquals( $before->title(), self::settings()->title() );
-		$this->assertEquals( $before->buttonStyle(), self::settings()->buttonStyle() );
-		$this->assertEquals( $before->profileLinks(), self::settings()->profileLinks() );
-		$this->assertEquals( $before->placements(), self::settings()->placements() );
+		$this->assertTrue( $this->import( wp_json_encode( $file ) )['success'] );
+		$file['settings'] = array_reverse( $file['settings'], true );
+		$this->assertFalse( $this->import( wp_json_encode( $file ) )['success'] );
 	}
 
 	public function testAnEditorMayAddAByteOrderMark(): void {
@@ -162,6 +151,63 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 		$this->assertTrue( $this->request( 'hssb_reset_settings' )['success'], 'A second reset changes nothing.' );
 	}
 
+	/** An export does not have the networks of an add-on, so a reset must not take them either. */
+	public function testAResetLeavesTheNetworksOfAnAddOnAlone(): void {
+		$networks = static function ( NetworkRegistry $networks ) {
+			$networks->register( new Network( 'line', 'Own LINE', 'line', 'https://addon.test/?u=%%permalink%%', array( '%%permalink%%' ), false ) );
+			$networks->register( new Network( 'guild', 'Guild', 'guild', 'https://addon.test/guild?u=%%permalink%%', array( '%%permalink%%' ), false ) );
+
+			return $networks;
+		};
+		add_filter( ExtensionHooks::NETWORKS, $networks );
+		$running = LegacyApi::plugin();
+		$plugin = ( new PluginFactory() )->create( dirname( __DIR__, 2 ), $running->settings() );
+		remove_filter( ExtensionHooks::NETWORKS, $networks );
+		remove_action( 'admin_init', array( $running->admin(), 'registerSettings' ) );
+		foreach ( array( 'zm_sh_save_settings', 'hssb_export_settings', 'hssb_import_settings', 'hssb_reset_settings' ) as $action ) {
+			remove_all_actions( 'wp_ajax_' . $action );
+		}
+		$plugin->admin()->registerHooks();
+
+		$own = array(
+			'icons'           => array( 'line' => '1', 'guild' => '1' ),
+			'share_templates' => array( 'line' => 'https://addon.test/?key=1' ),
+			'profile_links'   => array( 'line' => 'https://addon.test/me' ),
+		);
+		$stored = array_merge_recursive( self::SITE, $own, array( 'addon_key' => 'kept', 'share_templates' => array( 'xing' => 'https://example.org/?u=%%permalink%%' ) ) );
+		$actions = array(
+			'page'    => function () {
+				return $this->request( 'hssb_reset_settings' )['success'];
+			},
+			'command' => function () {
+				$this->command()['hssb reset']( array(), array( 'yes' => true ) );
+
+				return true;
+			},
+		);
+		foreach ( $actions as $way => $reset ) {
+			// Each request registers the settings again, and this is not a save of the form.
+			remove_all_filters( 'sanitize_option_zm_shbt_fld' );
+			update_option( 'zm_shbt_fld', $stored );
+			$file = wp_json_encode( $this->request( 'hssb_export_settings' )['data'] );
+			$this->assertStringNotContainsString( 'addon', $file, $way );
+			$this->assertTrue( $reset(), $way );
+			$after = get_option( 'zm_shbt_fld' );
+			foreach ( $own as $field => $values ) {
+				$this->assertEquals( $values, array_intersect_key( $after[ $field ], $values ), "$way, $field" );
+			}
+			$this->assertSame( array( 'kept', 'https://addon.test/me' ), array( $after['addon_key'], implode( '', $after['profile_links'] ) ), $way );
+			$this->assertArrayNotHasKey( 'xing', $after['share_templates'], $way );
+			$this->assertSame( SettingsDefaults::create()->title(), $after['title'], $way );
+
+			$this->assertTrue( $this->import( $file )['success'], $way );
+			$back = get_option( 'zm_shbt_fld' );
+			foreach ( array( 'title', 'icons', 'share_templates', 'profile_links', 'button_own_color' ) as $field ) {
+				$this->assertEquals( $stored[ $field ], $back[ $field ], "$way, $field" );
+			}
+		}
+	}
+
 	public function testAResetThatCannotBeWrittenSaysSo(): void {
 		update_option( 'zm_shbt_fld', self::SITE );
 		$refuse = static function ( $query ) {
@@ -199,14 +245,21 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 				'product_summary'     => true,
 				'use_betterlinks'     => true,
 				'social_preview_tags' => true,
+				'show_for_current_user'    => '0',
+				'show_for_logged_out_user' => '0',
+				'show_for_logged_in_user'  => '1',
 				'default_share_image' => 'https://example.org/private.jpg',
 			) + self::SITE
 		);
 		$values = self::siteHealth();
-		$this->assertCount( 18, $values );
+		$this->assertCount( 22, $values );
 		$this->assertSame(
 			array( 'yes', 'own #0a7d5a', 'mail', 'mail', 'page', 'on' ),
 			array( $values['saved'], $values['color'], $values['left'], $values['profile_links'], $values['post_types'], $values['preview_tags'] )
+		);
+		$this->assertSame(
+			array( 'off', '1', 'do not see the buttons', 'see the buttons', 'do not see the buttons' ),
+			array( $values['checkout'], $values['excluded'], $values['author'], $values['logged_in'], $values['logged_out'] )
 		);
 		$this->assertStringEndsWith( '(WooCommerce is not active)', $values['product'] );
 		// Other tests load the stand-in of BetterLinks.
@@ -228,6 +281,25 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 		$this->assertSame( 'flat', self::siteHealth()['icon_set'] );
 	}
 
+	/** A damaged or very old option can hold anything in place of a name. */
+	public function testSiteHealthShowsOnlyNames(): void {
+		update_option(
+			'zm_shbt_fld',
+			array(
+				'iconset'         => 'Owner <owner@example.org>',
+				'icons'           => array( 'twitter' => '1', 'x' => '1', 'https://example.org/a' => '1' ),
+				'placement_icons' => array(),
+				'post_types'      => array( 'page', 'my page' ),
+			) + self::SITE
+		);
+		$values = self::siteHealth();
+		$this->assertSame( 'unknown (not available)', $values['icon_set'] );
+		$this->assertSame( 1, preg_match_all( '/\bx\b/', $values['left'] ) );
+		foreach ( array( '@', '//', 'twitter', 'my page' ) as $text ) {
+			$this->assertStringNotContainsString( $text, implode( "\n", $values ) );
+		}
+	}
+
 	public function testThePrivacyGuideGetsASuggestion(): void {
 		if ( ! class_exists( 'WP_Privacy_Policy_Content' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-policy-content.php';
@@ -241,6 +313,12 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 		}
 		$plain = $text->invoke( $privacy );
 		$this->assertSame( $plain, wp_kses_post( $plain ) );
+		global $wp_current_filter;
+		$wp_current_filter[] = 'admin_init';
+		$privacy->suggest();
+		array_pop( $wp_current_filter );
+		$suggested = wp_list_filter( WP_Privacy_Policy_Content::get_suggested_policy_text(), array( 'plugin_name' => 'HTML Social Share Buttons' ) );
+		$this->assertSame( $plain, reset( $suggested )['policy_text'] );
 		$this->assertStringContainsString( 'They store no cookies', $plain );
 		$this->assertStringNotContainsString( 'short links', $plain );
 		$this->assertSame( substr_count( $plain, '<p' ), substr_count( $plain, '</p>' ) );
@@ -352,12 +430,40 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 		);
 	}
 
+	/** Version 4.1.1 stored these characters as they are, and a link can come from another site. */
+	public function testARawMailLinkWorksButAMessageIsRefused(): void {
+		$links = array(
+			'mailto:team#1@example.org'          => 'mailto:team%231@example.org',
+			'mailto:why?@example.org'            => 'mailto:why%3F@example.org',
+			'mailto:a@example.org?subject=x'     => '',
+			'mailto:a@example.org#x'             => '',
+			'mailto:?subject=x&to=a@example.org' => '',
+			'mailto:a?cc=b@example.org'          => '',
+			'mailto:a%0D@example.org'            => '',
+			"mailto:a@example.org\n?x"           => '',
+		);
+		foreach ( $links as $raw => $link ) {
+			update_option( 'zm_shbt_fld', array( 'profile_links' => array( 'mail' => $raw ) ) + self::SITE );
+			$html = html_entity_decode( do_shortcode( '[hssb_profile_links]' ) );
+			if ( '' === $link ) {
+				$this->assertStringNotContainsString( 'mailto:', $html, $raw );
+			} else {
+				$this->assertStringContainsString( $link, $html, $raw );
+			}
+			$fields = http_build_query( array( 'zm_shbt_fld' => array( 'title' => 'Ours', 'profile_links' => array( 'mail' => $raw ) ) ) );
+			$this->assertTrue( $this->request( 'zm_sh_save_settings', array( 'settings' => $fields ) )['success'] );
+			$saved = get_option( 'zm_shbt_fld' )['profile_links'];
+			$this->assertSame( $link, isset( $saved['mail'] ) ? $saved['mail'] : '', $raw );
+		}
+	}
+
 	/** WooCommerce shows its page in place of one that opens later, at the same address. */
 	public function testAPageThatOpensLaterHasNoAutomaticButtons(): void {
 		set_current_screen( 'front' );
-		update_option( 'zm_shbt_fld', self::SITE );
+		update_option( 'zm_shbt_fld', array( 'show_in' => array( 'show_left' => true, 'show_before_post' => true ) ) + self::SITE );
 		$frontend = LegacyApi::plugin()->frontend();
 		$this->go_to( get_permalink( self::factory()->post->create() ) );
+		the_post();
 		do_action( 'wp', $GLOBALS['wp'] );
 		$footer = static function () use ( $frontend ) {
 			ob_start();
@@ -366,6 +472,7 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 			return ob_get_clean();
 		};
 		$this->assertStringContainsString( 'facebook', $footer() );
+		$this->assertNotSame( 'Text', $frontend->filterContent( 'Text' ) );
 		get_query_template( 'single' );
 		$this->assertStringContainsString( 'facebook', $footer() );
 		add_filter( 'coming-soon_template', static function () {
@@ -373,6 +480,7 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 		}, 5 );
 		$this->assertSame( 'soon.php', get_query_template( 'coming-soon' ) );
 		$this->assertSame( '', $footer() );
+		$this->assertSame( 'Text', $frontend->filterContent( 'Text' ) );
 	}
 
 	public function testTheSettingsPageLoadsTheStylesOfItsControls(): void {
