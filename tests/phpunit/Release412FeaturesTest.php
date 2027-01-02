@@ -287,7 +287,7 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 			'zm_shbt_fld',
 			array(
 				'iconset'         => 'Owner <owner@example.org>',
-				'icons'           => array( 'twitter' => '1', 'x' => '1', 'https://example.org/a' => '1' ),
+				'icons'           => array( 'twitter' => '1', 'x' => '1', 'https://example.org/a' => '1', 'b@example.org' => '1' ),
 				'placement_icons' => array(),
 				'post_types'      => array( 'page', 'twitter', 'my page' ),
 			) + self::SITE
@@ -298,6 +298,8 @@ final class Release412FeaturesTest extends WP_Ajax_UnitTestCase {
 		foreach ( array( '@', '//', 'my page' ) as $text ) {
 			$this->assertStringNotContainsString( $text, implode( "\n", $values ) );
 		}
+		update_option( 'zm_shbt_fld', array( 'icons' => array( 'twitter' => '1' ) ) + self::SITE );
+		$this->assertSame( 'x', self::siteHealth()['left'] );
 	}
 
 	public function testThePrivacyGuideGetsASuggestion(): void {
