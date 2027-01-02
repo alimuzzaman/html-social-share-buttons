@@ -54,9 +54,9 @@ final class PluginFactory {
 		$paths = PluginPaths::fromPluginFile( $pluginRoot . '/html-social-share.php' );
 		$config = new PluginConfig( $paths );
 		$extensions = new ExtensionHooks();
-		$networks = $extensions->networks(
-			( new BuiltInNetworkProvider() )->createRegistry()
-		);
+		$builtIn = ( new BuiltInNetworkProvider() )->createRegistry();
+		$ownNetworks = clone $builtIn;
+		$networks = $extensions->networks( $builtIn );
 		$iconSets = ( new ManifestIconSetProvider(
 			$pluginRoot . '/resources/iconsets'
 		) )->createRegistry( $networks );
@@ -188,7 +188,8 @@ final class PluginFactory {
 				$contentLookup,
 				$iconSetPayloads,
 				$config,
-				$networks
+				$networks,
+				$ownNetworks
 			);
 			$services['shareTemplatePreview'] = new ShareTemplatePreviewController( new ShareTemplatePreview( $networks ), $config );
 			$services['admin'] = new SettingsPageController(
