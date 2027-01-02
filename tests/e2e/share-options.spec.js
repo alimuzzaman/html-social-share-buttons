@@ -386,7 +386,8 @@ test.describe( 'Share options', () => {
 			await color.fill( '0a7d5a' );
 			await expect( picker ).toHaveValue( '#0a7d5a' );
 			await expect( sample ).toHaveCSS( 'background-image', painted );
-			expect( await drawn( sample ) ).toEqual( [ '#0a7d5a', '#ffffff' ] );
+			// The icon set fades to a new picture, so the color before can still be there.
+			await expect.poll( () => drawn( sample ) ).toEqual( [ '#0a7d5a', '#ffffff' ] );
 			// The Enter key saves the form, with the color that the text has at this moment.
 			await color.fill( '#FC0' );
 			const saved = page.waitForResponse( ( response ) => !! response.request().postData()?.includes( 'zm_sh_save_settings' ) );
@@ -407,7 +408,7 @@ test.describe( 'Share options', () => {
 			await page.goto( `/wp-admin/post.php?post=${ fixture.id }&action=edit` );
 			const preview = page.frameLocator( 'iframe[name="editor-canvas"]' ).locator( '.zmshbt.hssb-color--own a' );
 			await expect( preview ).toHaveCSS( 'background-image', painted );
-			expect( await drawn( preview ) ).toEqual( [ '#ffcc00', '#1d2327' ] );
+			await expect.poll( () => drawn( preview ) ).toEqual( [ '#ffcc00', '#1d2327' ] );
 
 			await page.goto( SETTINGS_URL );
 			await page.locator( '#button_color' ).selectOption( 'white' );
