@@ -38,7 +38,7 @@ Use the **HTML Social Share**, **HTML Social Links** or **HTML Share Quote** Gut
 * Optional social preview tags (Open Graph and X card), so Facebook and LinkedIn show the right title, text and image. Posts, pages, categories, tags, author pages and the WooCommerce shop have them. They stay off while an SEO plugin prints its own.
 * Optional small share window, so visitors stay on your page.
 * Optional campaign name for share links, so your statistics show which button brought a visitor.
-* Button size, gray buttons with brand color on hover, optional network names, and alignment to the left, center or right. Set them once for the whole site, or choose them for one block, shortcode, widget or builder element.
+* Button size, buttons in brand colors, in gray, in your own color or in white, optional network names, and alignment to the left, center or right. Set them once for the whole site, or choose them for one block, shortcode, widget or builder element.
 * The buttons in the order you want, for the whole site or for one block.
 * Own share buttons for each automatic placement, for example two on the side and six after the post.
 * A title above the buttons, as a heading of the level you choose or as plain text.
@@ -158,9 +158,17 @@ Yes. **Button alignment** and **Button size** under **Settings > HTML Social Sha
 A shortcode accepts these attributes. Leave one out to follow the plugin settings.
 
 * `size`: `small`, `large`, or `default` for the size of the icon set
-* `color`: `brand`, or `mono` for gray buttons
+* `color`: `brand`, `mono` for gray buttons, `own` for your own color from the settings, or `white` for a dark background
 * `labels`: `show` or `hide` the network names
 * `alignment`: `left`, `center` or `right`
+
+= Can the buttons have the color of my site? =
+
+Yes. Under **Settings > HTML Social Share**, pick **Your own color** and choose it for **Button color**. All buttons then have that color. The icon on them is white, or dark when white would be hard to see on your color.
+
+For a dark background, choose **White, for dark backgrounds**. To use one of these in one place only, leave the setting on **Brand colors** and choose the color in the settings of that block, widget or builder element, or write `color="own"` or `color="white"` in the shortcode.
+
+The site has one color of its own. An icon set that another plugin adds keeps its colors. If your site sends a strict Content Security Policy, it must allow `data:` for images (`img-src`).
 
 = The title above the buttons stands in my table of contents. Can I change that? =
 
@@ -247,6 +255,12 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 
 == Changelog ==
 
+= 4.1.1 - 2027-01-22 =
+* **FEATURE**: Added **Your own color** to **Button color**. Pick one color in the settings, and the buttons of the whole site or of one block, shortcode, widget or builder element have it. It works with all six icon sets. The icon on the button turns dark where white would be hard to see.
+* **FEATURE**: Added **White, for dark backgrounds** to the same list.
+* **PERFORMANCE**: Made the SVG files of the older icon sets less than half as large. They look the same.
+* **DEVELOPER**: Stored the color in the new key `button_own_color` of the option `zm_shbt_fld`. The key is missing until someone picks a color. Buttons in these colors have the class `hssb-color--own` or `hssb-color--white`.
+
 = 4.1.0 - 2027-01-20 =
 * **FEATURE**: Added share buttons for Tumblr, Flipboard, Hacker News and XING, with icons in all six icon sets. They are off by default. Each network can also be a profile link.
 * **FEATURE**: Added a **Text message** button, off by default. It opens the app for text messages with the title and the link of the page.
@@ -289,18 +303,12 @@ Original historical-design credit: Hakan Ertan, tonicons.com. Prajin remains cre
 * **FIX**: Left out the heading and the styles of an automatic placement that has no button. The heading stood there alone.
 * **FIX**: Looked for the picture of a post only when a link uses it, such as the Pinterest link.
 
-= 4.0.1 - 2027-01-10 =
-* **FEATURE**: Added **Default share image URL** to the settings. The Pinterest button and the social preview tags use it for a page without a share image, a featured image and an image in its content.
-* **FEATURE**: Added social preview tags to the lists of a category, tag, author or post type, and to the WooCommerce shop. A site with **Add social preview tags** on gets them with this update.
-* **FEATURE**: Added a **Choose image** button to the settings and to the HTML Social Share box in the editor. It opens the media library.
-* **FEATURE**: Added links to the Facebook Sharing Debugger and the LinkedIn Post Inspector to the box of a published post. These tools show the link preview and read the page again.
-* **FIX**: Gave the page of a picture in the media library that picture in its Pinterest link and its preview tags. Both had no image.
-* **FIX**: Kept the featured image of a post with a password out of its Pinterest link. The preview tags named none already.
-* **FIX**: Printed no preview tags on a page that WooCommerce hides behind its "Coming soon" page. They named its title, text and image.
-
-See `changelog.txt` for 4.0.0 and earlier release history.
+See `changelog.txt` for 4.0.1 and earlier release history.
 
 == Upgrade Notice ==
+
+= 4.1.1 =
+Buttons can now have your own color, or white for a dark background, on the whole site or in one place. An update alone changes nothing: the buttons keep their colors until you choose.
 
 = 4.1.0 =
 Adds buttons for Tumblr, Flipboard, Hacker News, XING, text messages and printing, all off until you choose them. With this update a link to your Mastodon profile gets rel="me", so Mastodon can show your site as verified.
@@ -316,6 +324,3 @@ Printed pages leave the buttons out. On phones, the bar at the bottom no longer 
 
 = 4.0.2 =
 On a block theme, the styles of the buttons now load before the page shows, so the page no longer moves. Elementor pages load only the icon set they use, after you save them again. An automatic placement without any button no longer prints its heading.
-
-= 4.0.1 =
-Adds a default share image, a button that takes images from the media library, and social preview tags for categories, tags, author pages and the WooCommerce shop. If you have the preview tags on, those lists get them with this update. The buttons look the same as before.

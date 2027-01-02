@@ -8,6 +8,8 @@ use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSetRegistry;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\Settings\ButtonStyle;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset\IconSetAssetResolver;
 use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Definition\ManifestIconSetProvider;
+use Alimuzzaman\HtmlSocialShareButtons\Infrastructure\WordPress\Settings\OptionSettingsCodec;
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Admin\IconSetPayloadBuilder;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Widget\ShareWidget;
 
 // Elementor is not installed here. These stand in for its classes.
@@ -263,7 +265,10 @@ final class Release411FeaturesTest extends WP_Ajax_UnitTestCase {
 	 */
 	public function testAnIconSetOfAnAddOnKeepsItsPictures(): void {
 		$old = (object) array( 'id' => 'old-411', 'name' => 'Old', 'types' => array( 'square' ), 'icons' => array( 'facebook' => array( 'image' => 'facebook.svg' ) ) );
-		$old->path = get_temp_dir();
+		$old->dir = get_temp_dir() . 'hssb-old-411/';
+		wp_mkdir_p( $old->dir . 'square' );
+		$picture = $old->dir . 'square/facebook.svg';
+		file_put_contents( $picture, '<svg xmlns="http://www.w3.org/2000/svg"><path fill="#123456" d="M0 0h9v9z"/></svg>' );
 		$old->url = 'https://addon.test/icons/';
 		$running = LegacyApi::plugin();
 		$plugin = ( new PluginFactory() )->create( dirname( __DIR__, 2 ), $running->settings(), array(), null, static function ( IconSetRegistry $iconSets ) {
@@ -275,17 +280,50 @@ final class Release411FeaturesTest extends WP_Ajax_UnitTestCase {
 			$this->settings( self::GREEN_SITE );
 			$this->go_to( get_permalink( $this->postId ) );
 			$editor = $plugin->block()->builderIconSetAssets();
+			$screen = array_column( ( new IconSetPayloadBuilder( $plugin->iconSets(), $plugin->networks(), $plugin->assets() ) )->settingsPayload( 'old-411' ), 'paintable', 'id' );
+			$this->assertSame( $picture, $plugin->assets()->iconPath( $plugin->iconSets()->get( 'old-411' ), 'square', 'facebook' ) );
 			foreach ( array( 'old-411', 'new-411' ) as $id ) {
 				$this->assertSame( '', $plugin->assets()->paintedIcon( $plugin->iconSets()->get( $id ), 'square', 'facebook', self::colors( 'own' ) ), $id );
 				$outcome = $plugin->renderer()->render( array( 'iconset' => $id, 'icons' => array( 'facebook' ) ) );
 				$this->assertStringContainsString( "{$id} square hssb-color--own'", $outcome->html() );
 				$this->assertSame( array( $id . "_square\0_facebook" ), array_keys( $outcome->printedIcons() ) );
 				$this->assertSame( array( '', '' ), array_values( array_intersect_key( current( $outcome->printedIcons() ), array( 'color_class' => 1, 'painted' => 1 ) ) ) );
-				$this->assertFalse( $editor[ $id ]['paintable'], $id );
+				$this->assertSame( array( false, false ), array( $editor[ $id ]['paintable'], $screen[ $id ] ), $id );
 			}
-			$this->assertTrue( $editor['flat']['paintable'] );
+			$this->assertSame( array( true, true ), array( $editor['flat']['paintable'], $screen['flat'] ) );
+			// Files in another place are not those of this plugin, whatever the name of the icon set.
+			$plugin->assets()->registerExternalLocation( 'flat', untrailingslashit( $old->dir ), 'https://addon.test/icons' );
+			$this->assertFalse( $plugin->assets()->isBundled( $plugin->iconSets()->get( 'flat' ) ) );
 		} finally {
+			unlink( $picture );
+			rmdir( $old->dir . 'square' );
+			rmdir( $old->dir );
 			LegacyApi::register( $running );
+		}
+	}
+
+	/**
+	 * An icon that is not there prints no rule, and no empty picture over the one of the brand.
+	 */
+	public function testAMissingIconPrintsNoEmptyPicture(): void {
+		$iconSet = new IconSet( 'flat', 'Flat', 'style.css', 'preview.png', array( 'square' ), array( 'facebook' => 'gone.svg' ), 'iconset/flat' );
+		$this->assertSame( '', LegacyApi::plugin()->assets()->paintedIcon( $iconSet, 'square', 'facebook', self::colors( 'own' ) ) );
+		$assets = LegacyApi::plugin()->frontend()->assets();
+		$icon = array( 'iconset_id' => 'flat', 'iconset_type' => 'square', 'iconset_url' => 'https://example.test/', 'class' => 'facebook', 'image' => 'Facebook.png' );
+		$assets->enqueueIconStyles( false, array( $icon, array( 'class' => 'x', 'image' => '' ) + $icon ) );
+		$css = implode( '', wp_styles()->get_data( 'hssb-icons', 'after' ) );
+		$this->assertStringContainsString( ".facebook {background-image:url('https://example.test/square/Facebook.png');}", $css );
+		$this->assertStringNotContainsString( '.x {', $css );
+	}
+
+	/**
+	 * The export of a site that has saved nothing uses this way to store settings.
+	 */
+	public function testTheCodecStoresTheColorOnlyWhenItDiffers(): void {
+		$codec = new OptionSettingsCodec();
+		foreach ( array( self::GREEN => self::GREEN, '#1d2327' => null ) as $color => $expected ) {
+			$stored = $codec->encode( $codec->decode( array( 'button_color' => 'own', 'button_own_color' => $color ) ), array( 'button_own_color' => '#123456' ) );
+			$this->assertSame( array( 'own', $expected ), array( $stored['button_color'], self::stored( $stored ) ) );
 		}
 	}
 

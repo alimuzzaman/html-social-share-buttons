@@ -38,8 +38,9 @@ The WhatsApp, Reddit, and Copy link SVG tiles in the Default, Flat, Long
 Shadows, and Prajin sets use the Bootstrap Icons whatsapp, reddit, and
 link-45deg glyphs on the same terms. So do the Native share, Threads, Mastodon,
 LINE, Microsoft Teams, Instagram, YouTube, TikTok, GitHub, RSS, Print, and Text
-message tiles in those sets. RSS tiles use the waves of the rss glyph without its
-square frame.
+message tiles in those sets, and the SVG files for Facebook, X, LinkedIn, Pinterest,
+and email beside the PNG files there. RSS tiles use the waves of the rss glyph
+without its square frame.
 
 Copyright: 2019-2024 The Bootstrap Authors
 Source: https://github.com/twbs/icons/tree/v1.13.1/icons

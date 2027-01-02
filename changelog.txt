@@ -1,5 +1,11 @@
 HTML Social Share Buttons historical changelog
 
+= 4.1.1 - 2027-01-22 =
+* **FEATURE**: Added **Your own color** to **Button color**. Pick one color in the settings, and the buttons of the whole site or of one block, shortcode, widget or builder element have it. It works with all six icon sets. The icon on the button turns dark where white would be hard to see.
+* **FEATURE**: Added **White, for dark backgrounds** to the same list.
+* **PERFORMANCE**: Made the SVG files of the older icon sets less than half as large. They look the same.
+* **DEVELOPER**: Stored the color in the new key `button_own_color` of the option `zm_shbt_fld`. The key is missing until someone picks a color. Buttons in these colors have the class `hssb-color--own` or `hssb-color--white`.
+
 = 4.1.0 - 2027-01-20 =
 * **FEATURE**: Added share buttons for Tumblr, Flipboard, Hacker News and XING, with icons in all six icon sets. They are off by default. Each network can also be a profile link.
 * **FEATURE**: Added a **Text message** button, off by default. It opens the app for text messages with the title and the link of the page.
