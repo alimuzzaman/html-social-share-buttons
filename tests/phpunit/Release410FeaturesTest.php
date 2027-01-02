@@ -501,6 +501,33 @@ final class Release410FeaturesTest extends WP_Ajax_UnitTestCase {
 	}
 
 	/**
+	 * What belongs to an add-on does not leave the site and is not replaced.
+	 */
+	public function testAFileLeavesOutTheNetworksThatAnAddOnTook(): void {
+		$ids = array( 'line', 'tumblr', 'print' );
+		foreach ( $this->addOns( $ids ) as $way => $start ) {
+			$this->settings();
+			$plugin = $start();
+			$this->assertEqualsCanonicalizing( $ids, $plugin->networks()->replacedIds(), $way );
+			$own = array(
+				'icons'           => array( 'line' => '1', 'tumblr' => '1' ),
+				'share_templates' => array( 'tumblr' => 'https://addon.test/?key=source' ),
+				'profile_links'   => array( 'tumblr' => 'https://addon.test/me' ),
+			);
+			$ours = array( 'icons' => array( 'facebook' => '1', 'xing' => '1' ), 'share_templates' => array( 'xing' => 'https://example.org/?u=%%permalink%%' ) );
+			update_option( 'zm_shbt_fld', array_merge_recursive( array( 'title' => 'Source' ), $ours, $own ) );
+			$file = $this->ajax( 'hssb_export_settings', array() )['data'];
+			$this->assertEquals( $ours, array_intersect_key( $file['settings'], $ours ), $way );
+			$this->assertSame( array(), isset( $file['settings']['profile_links'] ) ? $file['settings']['profile_links'] : array(), $way );
+
+			$this->assertTrue( $this->ajax( 'hssb_import_settings', array( 'file' => '{"plugin":"html-social-share-buttons","settings":{"title":"Other","icons":{"x":"1","tumblr":"1","print":"1"}}}' ) )['success'], $way );
+			$stored = get_option( 'zm_shbt_fld' );
+			$this->assertEquals( array( 'x' => '1' ) + $own['icons'], $stored['icons'], $way );
+			$this->assertSame( array( $own['share_templates'], $own['profile_links'] ), array( $stored['share_templates'], $stored['profile_links'] ), $way );
+		}
+	}
+
+	/**
 	 * An old icon set can also come after the start of the plugin, and it can bring pictures only.
 	 */
 	public function testAnOldIconSetWithoutAnAddressUsesTheOneOfThePlugin(): void {
