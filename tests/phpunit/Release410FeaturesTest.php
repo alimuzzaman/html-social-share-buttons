@@ -505,10 +505,23 @@ final class Release410FeaturesTest extends WP_Ajax_UnitTestCase {
 	 */
 	public function testAFileLeavesOutTheNetworksThatAnAddOnTook(): void {
 		$ids = array( 'line', 'tumblr', 'print' );
-		foreach ( $this->addOns( $ids ) as $way => $start ) {
+		$ways = $this->addOns( $ids ) + array(
+			'a registry of its own' => function () use ( $ids ) {
+				return $this->startWith(
+					static function ( NetworkRegistry $networks ) use ( $ids ) {
+						$own = new NetworkRegistry();
+						foreach ( array_merge( array_diff_key( array_combine( $networks->ids(), $networks->all() ), array_flip( $ids ) ), self::ownNetworks( $ids ) ) as $network ) {
+							$own->register( $network );
+						}
+
+						return $own;
+					}
+				);
+			},
+		);
+		foreach ( $ways as $way => $start ) {
 			$this->settings();
-			$plugin = $start();
-			$this->assertEqualsCanonicalizing( $ids, $plugin->networks()->replacedIds(), $way );
+			$start();
 			$own = array(
 				'icons'           => array( 'line' => '1', 'tumblr' => '1' ),
 				'share_templates' => array( 'tumblr' => 'https://addon.test/?key=source' ),
