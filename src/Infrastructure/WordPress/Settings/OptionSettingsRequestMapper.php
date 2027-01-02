@@ -108,9 +108,14 @@ final class OptionSettingsRequestMapper {
 	 * buttons of a placement go as one list. A site ignores the networks it does not have.
 	 *
 	 * @param string[] $profileOnlyIds Networks without a share button on this site.
+	 * @param string[] $replacedIds    Networks of this plugin whose ID an add-on took.
 	 */
-	public function forBackup( array $profileOnlyIds ) {
-		return new self( array(), array_intersect( $this->coreProfileOnlyKeys, $profileOnlyIds ) );
+	public function forBackup( array $profileOnlyIds, array $replacedIds ) {
+		$mapper = new self( array(), array_intersect( $this->coreProfileOnlyKeys, $profileOnlyIds ) );
+		$mapper->allowedNetworkKeys = array_diff( $mapper->allowedNetworkKeys, $replacedIds );
+		$mapper->allowedProfileKeys = array_diff( $mapper->allowedProfileKeys, $replacedIds );
+
+		return $mapper;
 	}
 
 	public function toCanonical( array $input ) {

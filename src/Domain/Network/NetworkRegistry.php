@@ -15,6 +15,7 @@ use LogicException;
 final class NetworkRegistry {
 	private $networks = array();
 	private $replaceable = array();
+	private $replaced = array();
 
 	/**
 	 * A replaceable network gives way to the first later registration of its ID.
@@ -23,6 +24,9 @@ final class NetworkRegistry {
 		$id = $network->id();
 		if ( isset( $this->networks[ $id ] ) && empty( $this->replaceable[ $id ] ) ) {
 			throw new LogicException( 'A network with this ID is already registered.' );
+		}
+		if ( isset( $this->networks[ $id ] ) ) {
+			$this->replaced[ $id ] = $id;
 		}
 		if ( isset( $this->networks[ $id ] ) && $this->networks[ $id ]->isProfileOnly() ) {
 			// The share network of an add-on stands behind the others, as it did before.
@@ -44,6 +48,13 @@ final class NetworkRegistry {
 	 */
 	public function isReplaceable( $id ) {
 		return ! empty( $this->replaceable[ (string) $id ] );
+	}
+
+	/**
+	 * The IDs that an add-on took from a network of this plugin.
+	 */
+	public function replacedIds() {
+		return array_values( $this->replaced );
 	}
 
 	public function get( $id ) {

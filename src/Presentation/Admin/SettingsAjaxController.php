@@ -229,7 +229,7 @@ final class SettingsAjaxController {
 	 * Asks for the networks now, because an old add-on can bring its own at any time.
 	 */
 	private function backupMapper() {
-		return $this->mapper->forBackup( $this->networks->profileOnlyIds() );
+		return $this->mapper->forBackup( $this->networks->profileOnlyIds(), $this->networks->replacedIds() );
 	}
 
 	private function verifySettingsRequest( $message ) {
