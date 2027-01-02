@@ -185,13 +185,15 @@ final class RenderRequestMapper {
 			'in_elementor'    => RenderPlacement::ELEMENTOR,
 			'in_php_function' => RenderPlacement::PHP_API,
 		);
-		$className = $this->htmlClass( $className );
-		if ( isset( $placements[ $className ] ) ) {
-			return $placements[ $className ];
+		$classes = CssClasses::split( $className );
+		foreach ( $classes as $class ) {
+			if ( isset( $placements[ $class ] ) ) {
+				return $placements[ $class ];
+			}
 		}
 
 		// A row without a class prints `left`. Any other class is not a floating rail.
-		return '' === $className ? RenderPlacement::FLOATING_LEFT : RenderPlacement::PHP_API;
+		return array() === $classes ? RenderPlacement::FLOATING_LEFT : RenderPlacement::PHP_API;
 	}
 
 	/**
@@ -215,15 +217,6 @@ final class RenderRequestMapper {
 		}
 
 		return '' !== $value ? $value : $fallback;
-	}
-
-	private function htmlClass( $value ) {
-		$value = is_scalar( $value ) ? (string) $value : '';
-		if ( function_exists( 'sanitize_html_class' ) ) {
-			return sanitize_html_class( $value );
-		}
-
-		return preg_replace( '/[^A-Za-z0-9_-]/', '', $value );
 	}
 
 	private function isList( array $values ) {

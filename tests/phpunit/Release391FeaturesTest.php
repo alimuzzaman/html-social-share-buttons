@@ -97,7 +97,7 @@ final class Release391FeaturesTest extends WP_UnitTestCase {
 
 	public function testOnlyTheTwoRailClassesMakeARail(): void {
 		update_option( 'zm_shbt_fld', array( 'show_labels' => true, 'button_alignment' => 'center', 'floating_position' => 'bottom' ) );
-		foreach ( array( 'left' => 'left', 'right' => 'right', '' => 'left', 'box' => 'box', 'leftover' => 'leftover', 'left box' => 'leftbox' ) as $class => $printed ) {
+		foreach ( array( 'left' => 'left', 'right' => 'right', '' => 'left', 'box' => 'box', 'leftover' => 'leftover', 'left box' => 'box', 'box  wide right' => 'box wide' ) as $class => $printed ) {
 			$html = zm_sh_btn( array( 'class' => $class, 'iconset' => 'flat', 'iconset_type' => 'square', 'icons' => array( 'x' ) ) );
 			$classes = in_array( $printed, array( 'left', 'right' ), true ) ? 'hssb-position--bottom' : 'hssb-labels hssb-align--center';
 			$this->assertStringStartsWith( "<div class='zmshbt {$printed} flat square {$classes}'>", $html, $class );

@@ -330,11 +330,7 @@ final class RenderFacade {
 	}
 
 	private function wrapperClass( array $options ) {
-		$class = isset( $options['class'] ) && is_scalar( $options['class'] )
-			? (string) $options['class']
-			: 'left';
-
-		return function_exists( 'sanitize_html_class' ) ? sanitize_html_class( $class ) : $class;
+		return CssClasses::clean( isset( $options['class'] ) && is_scalar( $options['class'] ) ? $options['class'] : 'left' );
 	}
 
 	/**

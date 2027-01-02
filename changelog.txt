@@ -1,5 +1,16 @@
 HTML Social Share Buttons historical changelog
 
+= 4.1.2 - 2027-01-24 =
+* **FEATURE**: Added **Reset settings** to the settings page. It asks first, and then gives every setting the value it has on a new site. Posts, widgets, blocks and shortcodes keep their own choices.
+* **FEATURE**: Added the WP-CLI commands `wp hssb export`, `wp hssb import` and `wp hssb reset`.
+* **FEATURE**: Added the settings of this plugin to **Tools > Site Health > Info**, without addresses or other typed text. You can copy them into a support question.
+* **FEATURE**: Added a suggested text for your privacy policy, under **Settings > Privacy > Policy Guide**.
+* **FIX**: Left the automatic buttons out of the "Coming soon" page of WooCommerce. They named the page that visitors cannot see yet.
+* **FIX**: Loaded the styles for the switches and text fields of the settings page on older WordPress versions, such as 6.8.
+* **FIX**: Showed the profile link of an email address that has `#` or `?` in its name.
+* **FIX**: Kept two CSS classes apart in the `class` attribute of a shortcode. `class="box wide"` became the one class `boxwide`.
+* **IMPROVEMENT**: Accepted a settings file whose fields another program has sorted, or that starts with a byte order mark. A file that needs a newer version of the plugin now gets a message that says so.
+
 = 4.1.1 - 2027-01-22 =
 * **FEATURE**: Added **Your own color** to **Button color**. Pick one color in the settings, and the buttons of the whole site or of one block, shortcode, widget or builder element have it. It works with all six icon sets. The icon on the button turns dark where white would be hard to see.
 * **FEATURE**: Added **White, for dark backgrounds** to the same list.

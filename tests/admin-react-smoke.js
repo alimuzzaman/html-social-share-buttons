@@ -423,6 +423,45 @@ if (collectNodes(imageField()).some((node) => node.type === 'img')) {
 	throw new Error('Without an address there is no picture.');
 }
 
+// A reset asks first. The form holds the old values, so the page loads again.
+const resetButton = () => collectNodes(appInstance.render()).find((node) => node.type === 'button' && collectText(node) === 'Reset settings');
+const sentRequests = [];
+const ajaxBefore = jqueryMock.ajax;
+const noticeBefore = appInstance.showNotice;
+[
+	{ agreed: false, requests: 0, reloads: 0, notice: null },
+	{ agreed: true, response: { success: true }, requests: 1, reloads: 1, notice: null },
+	{ agreed: true, response: { success: false, data: { message: 'No.' } }, requests: 1, reloads: 0, notice: 'No.' },
+	{ agreed: true, failed: { responseJSON: { data: { message: 'Not written.' } } }, requests: 1, reloads: 0, notice: 'Not written.' },
+	{ agreed: true, failed: {}, requests: 1, reloads: 0, notice: 'Settings could not be reset. Try again.' },
+].forEach(({ agreed, response, failed, requests, reloads, notice }, index) => {
+	let loads = 0;
+	let shown = null;
+	sentRequests.length = 0;
+	context.window.confirm = (question) => question.startsWith('Reset all settings') && agreed;
+	context.window.location = { reload() { loads++; } };
+	appInstance.showNotice = (message, kind) => { shown = kind === 'error' ? message : `${kind}?`; };
+	jqueryMock.ajax = (options) => {
+		sentRequests.push(options);
+		const promise = {
+			done(callback) { if (response) { callback(response); } return promise; },
+			fail(callback) { if (failed) { callback(failed); } return promise; },
+		};
+		return promise;
+	};
+	resetButton().props.onClick();
+	if (sentRequests.length !== requests || loads !== reloads || shown !== notice) {
+		throw new Error(`Reset, case ${index}: ${JSON.stringify([sentRequests.length, loads, shown])}`);
+	}
+	if (requests && (sentRequests[0].type !== 'POST' || JSON.stringify(sentRequests[0].data) !== JSON.stringify({ action: 'hssb_reset_settings', nonce: 'test-preview-nonce' }))) {
+		throw new Error('A reset should send its action and the nonce.');
+	}
+});
+jqueryMock.ajax = ajaxBefore;
+appInstance.showNotice = noticeBefore;
+delete context.window.confirm;
+delete context.window.location;
+
 // The choices for WooCommerce show in a shop, or while the stored settings hold one of them.
 const settingsData = context.window.zm_sh_react_settings;
 [

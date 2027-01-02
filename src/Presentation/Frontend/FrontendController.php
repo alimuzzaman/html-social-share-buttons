@@ -98,6 +98,8 @@ final class FrontendController {
 		add_action( 'widgets_init', array( $this, 'loadTranslations' ), 5 );
 		add_action( 'init', array( $this, 'loadTranslations' ), 2 );
 		add_action( 'wp', array( $this, 'detectExclusion' ) );
+		// WooCommerce asks for this template when visitors get its "Coming soon" page instead.
+		add_filter( 'coming-soon_template', array( $this, 'excludeThisPage' ) );
 
 		$placements = $this->settings()->placements();
 		if (
@@ -176,6 +178,15 @@ final class FrontendController {
 		}
 
 		$this->excluded = 'on' === get_post_meta( $post->ID, $this->disabledMetaKey, true );
+	}
+
+	/**
+	 * The buttons would name the page behind this address, and visitors may not see it yet.
+	 */
+	public function excludeThisPage( $template ) {
+		$this->excluded = true;
+
+		return $template;
 	}
 
 	public function filterContent( $content ) {

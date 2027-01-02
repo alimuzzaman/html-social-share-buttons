@@ -2,6 +2,7 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Presentation\Integration\Shortcode;
 
+use Alimuzzaman\HtmlSocialShareButtons\Presentation\Rendering\CssClasses;
 use Alimuzzaman\HtmlSocialShareButtons\Presentation\Rendering\RenderFacade;
 use Alimuzzaman\HtmlSocialShareButtons\Application\Settings\SettingsRepository;
 use Alimuzzaman\HtmlSocialShareButtons\Bootstrap\PluginConfig;
@@ -258,9 +259,7 @@ final class ShortcodeController {
 	}
 
 	private function className( $value, $fallback ) {
-		$value = $this->scalar( $value, $fallback );
-
-		return function_exists( 'sanitize_html_class' ) ? sanitize_html_class( $value ) : $value;
+		return CssClasses::clean( $this->scalar( $value, $fallback ) );
 	}
 
 	private function profileLinksMode( $value ) {

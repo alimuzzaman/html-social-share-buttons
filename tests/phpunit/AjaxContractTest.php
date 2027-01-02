@@ -177,10 +177,10 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		}
 	}
 
-	public function testExportAndImportNeedTheManageOptionsCapability(): void {
+	public function testExportImportAndResetNeedTheManageOptionsCapability(): void {
 		$this->_setRole( 'editor' );
 		update_option( 'zm_shbt_fld', array( 'title' => 'Untouched' ) );
-		foreach ( array( 'hssb_export_settings', 'hssb_import_settings' ) as $action ) {
+		foreach ( array( 'hssb_export_settings', 'hssb_import_settings', 'hssb_reset_settings' ) as $action ) {
 			$_POST = wp_slash(
 				array(
 					'nonce' => wp_create_nonce( 'zm_sh_admin' ),
@@ -192,10 +192,10 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		$this->assertSame( 'Untouched', get_option( 'zm_shbt_fld' )['title'] );
 	}
 
-	public function testExportAndImportRejectAnInvalidNonce(): void {
+	public function testExportImportAndResetRejectAnInvalidNonce(): void {
 		$this->_setRole( 'administrator' );
 		update_option( 'zm_shbt_fld', array( 'title' => 'Untouched' ) );
-		foreach ( array( 'hssb_export_settings', 'hssb_import_settings' ) as $action ) {
+		foreach ( array( 'hssb_export_settings', 'hssb_import_settings', 'hssb_reset_settings' ) as $action ) {
 			$_POST = wp_slash( array( 'nonce' => 'wrong', 'file' => '{"plugin":"html-social-share-buttons","settings":{"title":"Changed"}}' ) );
 			$_REQUEST = $_POST;
 			try {
