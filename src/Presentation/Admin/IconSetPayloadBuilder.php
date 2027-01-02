@@ -96,6 +96,7 @@ final class IconSetPayloadBuilder {
 			'name'          => BuilderLabels::iconSet( $iconSet->id(), $iconSet->label() ),
 			'preview_img'   => esc_url_raw( $this->assets->previewUrl( $iconSet ) ),
 			'preview_size'  => $this->assets->previewSize( $iconSet ),
+			'paintable'     => $this->assets->isBundled( $iconSet ),
 			'types'         => $iconSet->shapes(),
 			'icons'         => $icons,
 			'profile_icons' => $profileIcons,

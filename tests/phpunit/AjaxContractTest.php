@@ -65,7 +65,8 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 			'placement_icons'          => array( 'show_left' => 'whatsapp,x,add-on', 'show_right' => '', 'show_before_post' => 'copy', 'show_after_post' => 'x', 'product_summary' => 'line' ),
 			'button_appearance'        => 'framed',
 			'button_size'              => 'small',
-			'button_color'             => 'mono',
+			'button_color'             => 'own',
+			'button_own_color'         => '#0a7d5a',
 			'button_alignment'         => 'center',
 			'show_labels'              => true,
 			'excludes'                 => '42,about',
@@ -112,7 +113,7 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 
 	public function testAFileFromAnOlderVersionSetsNewerChoicesToTheirDefaults(): void {
 		$this->_setRole( 'administrator' );
-		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_alignment' => 'right', 'product_summary' => true, 'hide_on_customer_pages' => true, 'campaign_name' => 'New', 'default_share_image' => 'https://example.org/new.jpg', 'heading_tag' => 'h2', 'announce_new_tab' => true, 'placement_icons' => array( 'show_left' => 'x', 'product_summary' => '' ) ) );
+		update_option( 'zm_shbt_fld', array( 'title' => 'New', 'floating_position' => 'bottom', 'floating_singular_only' => true, 'button_color' => 'white', 'button_own_color' => '#0a7d5a', 'button_alignment' => 'right', 'product_summary' => true, 'hide_on_customer_pages' => true, 'campaign_name' => 'New', 'default_share_image' => 'https://example.org/new.jpg', 'heading_tag' => 'h2', 'announce_new_tab' => true, 'placement_icons' => array( 'show_left' => 'x', 'product_summary' => '' ) ) );
 		$_POST = wp_slash(
 			array(
 				'nonce' => wp_create_nonce( 'zm_sh_admin' ),
@@ -125,6 +126,8 @@ final class AjaxContractTest extends WP_Ajax_UnitTestCase {
 		$this->assertSame( array( 'Old', 'fixed_bottom' ), array( $stored['title'], $stored['mobile_floating_style'] ) );
 		$this->assertArrayNotHasKey( 'floating_position', $stored );
 		$this->assertArrayNotHasKey( 'floating_singular_only', $stored );
+		$this->assertArrayNotHasKey( 'button_color', $stored );
+		$this->assertArrayNotHasKey( 'button_own_color', $stored );
 		$this->assertArrayNotHasKey( 'button_alignment', $stored );
 		$this->assertArrayNotHasKey( 'product_summary', $stored );
 		$this->assertArrayNotHasKey( 'hide_on_customer_pages', $stored );

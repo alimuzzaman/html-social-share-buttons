@@ -31,7 +31,7 @@ final class AssetCollector {
 	 * @param array $featureScripts Frontend feature ID => array( handle, url )
 	 *                              for features other than browser URL.
 	 */
-	public function __construct( $fallbackStylesheet, $version = '4.1.0', $buttonAppearanceStyleHandle = 'hssb-button-appearance', $frontendScriptUrl = '', $frontendScriptHandle = 'hssb-browser-url', array $featureScripts = array() ) {
+	public function __construct( $fallbackStylesheet, $version = '4.1.1', $buttonAppearanceStyleHandle = 'hssb-button-appearance', $frontendScriptUrl = '', $frontendScriptHandle = 'hssb-browser-url', array $featureScripts = array() ) {
 		$this->fallbackStylesheet = (string) $fallbackStylesheet;
 		$this->version = (string) $version;
 		$this->buttonAppearanceStyleHandle = (string) $buttonAppearanceStyleHandle;
@@ -194,23 +194,31 @@ final class AssetCollector {
 
 	private function iconRules( array $icons ) {
 		$rules = array();
-		foreach ( $icons as $iconSet ) {
-			$iconSetId = isset( $iconSet['iconset_id'] ) ? $iconSet['iconset_id'] : '';
-			$iconSetType = isset( $iconSet['iconset_type'] ) ? $iconSet['iconset_type'] : '';
-			$iconSetUrl = isset( $iconSet['iconset_url'] ) ? $iconSet['iconset_url'] : '';
-			$className = isset( $iconSet['class'] ) ? $iconSet['class'] : '';
-			$image = isset( $iconSet['image'] ) ? $iconSet['image'] : '';
-
-			if ( '' === $iconSetId || '' === $iconSetType || '' === $className || '' === $image ) {
-				continue;
+		foreach ( $icons as $icon ) {
+			$rule = $this->iconRule( $icon );
+			if ( ! empty( $rule ) ) {
+				$rules[] = $rule[0] . ' {background-image:' . $rule[1] . ';}';
 			}
-
-			$rules[] = '.zmshbt.' . esc_attr( $iconSetId ) . '.' . esc_attr( $iconSetType ) .
-				' .' . esc_attr( $className ) . " {background-image:url('" .
-				esc_url( $iconSetUrl . $iconSetType . '/' . $image ) . "');}";
 		}
 
 		return $rules;
+	}
+
+	/**
+	 * Selector and picture of one button, or an empty array for an entry without an icon. A
+	 * painted icon is no file, and its rule must win over the one with the brand colors.
+	 */
+	private function iconRule( array $icon ) {
+		$icon += array_fill_keys( array( 'iconset_id', 'iconset_type', 'iconset_url', 'class', 'image', 'color_class', 'painted' ), '' );
+		if ( '' === $icon['iconset_id'] || '' === $icon['iconset_type'] || '' === $icon['class'] || '' === $icon['image'] ) {
+			return array();
+		}
+		$row = '.' . esc_attr( $icon['iconset_id'] ) . '.' . esc_attr( $icon['iconset_type'] );
+		$button = ' .' . esc_attr( $icon['class'] );
+
+		return '' === $icon['painted']
+			? array( '.zmshbt' . $row . $button, "url('" . esc_url( $icon['iconset_url'] . $icon['iconset_type'] . '/' . $icon['image'] ) . "')" )
+			: array( '.zmshbt.' . esc_attr( $icon['color_class'] ) . $row . $button, 'url("' . esc_attr( $icon['painted'] ) . '")' );
 	}
 
 	private function floatingRules( $autoHideEnabled ) {
@@ -235,20 +243,11 @@ final class AssetCollector {
 		}
 
 		$css = '<style>';
-		foreach ( $this->printedIcons as $iconSet ) {
-			$iconSetId = isset( $iconSet['iconset_id'] ) ? $iconSet['iconset_id'] : '';
-			$iconSetType = isset( $iconSet['iconset_type'] ) ? $iconSet['iconset_type'] : '';
-			$iconSetUrl = isset( $iconSet['iconset_url'] ) ? $iconSet['iconset_url'] : '';
-			$className = isset( $iconSet['class'] ) ? $iconSet['class'] : '';
-			$image = isset( $iconSet['image'] ) ? $iconSet['image'] : '';
-
-			if ( '' === $iconSetId || '' === $iconSetType || '' === $className || '' === $image ) {
-				continue;
+		foreach ( $this->printedIcons as $icon ) {
+			$rule = $this->iconRule( $icon );
+			if ( ! empty( $rule ) ) {
+				$css .= "\n\t\t\t" . $rule[0] . " {\n\t\t\t\t\tbackground-image:" . $rule[1] . ";\n\t\t\t}\n\t\t\t";
 			}
-
-			$css .= "\n\t\t\t.zmshbt." . esc_attr( $iconSetId ) . '.' . esc_attr( $iconSetType ) .
-				' .' . esc_attr( $className ) . " {\n\t\t\t\t\tbackground-image:url('" .
-				esc_url( $iconSetUrl . $iconSetType . '/' . $image ) . "');\n\t\t\t}\n\t\t\t";
 		}
 		if ( ! $autoHideEnabled ) {
 			$css .= "\n\t\t\t\t.zmshbt.left{\n\t\t\t\t\tleft: 0 !important;\n\t\t\t\t}\n\t\t\t\t.zmshbt.right {\n\t\t\t\t\tright: 0 !important;\n\t\t\t\t}\n\t\t\t";

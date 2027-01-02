@@ -48,6 +48,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 		button_appearance: 'legacy',
 		button_size: 'default',
 		button_color: 'brand',
+		button_own_color: '#1d2327',
 		button_alignment: 'default',
 		show_labels: 0,
 		excludes: '',
@@ -334,6 +335,7 @@ import { attachTemplatePreviewBehavior } from './template-preview-behavior';
 					break;
 				case 'button_size':
 				case 'button_color':
+				case 'button_own_color':
 				case 'button_alignment':
 				case 'mobile_floating_style':
 				case 'floating_position':

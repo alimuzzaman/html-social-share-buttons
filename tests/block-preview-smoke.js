@@ -33,7 +33,7 @@ const editorData = {
 	buttonStyle: { labels: 'show' },
 	styleFields: {
 		size: { options: { inherit: '', default: '', large: '' } },
-		color: { options: { inherit: '', brand: '', mono: '' } },
+		color: { options: { inherit: '', brand: '', mono: '', own: '', white: '' } },
 		labels: { options: { inherit: '', hide: '', show: '' } },
 		alignment: { options: { inherit: '', default: '', center: '' } },
 	},
@@ -46,24 +46,39 @@ const editorData = {
 };
 
 // Runs a built block script and returns the name and the text of each button in the
-// preview, the classes of their row, the element, the classes and the text of the title,
-// whether the row has a divider, the arrows and boxes of the sidebar by their name, what they
-// change and announce, the label, the help and the value of each address field, the message
-// of a block without buttons, and the attributes that the block declares.
-function preview( script, attributes, data = {} ) {
+// preview, the pictures of the buttons, the classes of their row, the element, the classes and
+// the text of the title, whether the row has a divider, the arrows and boxes of the sidebar by
+// their name, what they change and announce, the label, the help and the value of each address
+// field, the message of a block without buttons, the attributes that the block declares, and
+// the files that it reads. The answers hold the text of a file, or an error of the network.
+// The function look() draws the block again, and close() takes it away.
+function preview( script, attributes, data = {}, answers = {} ) {
 	let block;
 	const changes = [];
+	const requests = [];
+	let effects = [];
+	let cleanups = [];
 	const localized = { ...editorData, ...data };
 	const window = {
 		hssbShareBlock: localized,
 		hssbSocialLinksBlock: localized,
 		hssbShareQuoteBlock: localized,
+		fetch: async ( file ) => {
+			requests.push( file );
+			if ( answers[ file ] instanceof Error ) {
+				throw answers[ file ];
+			}
+			return { ok: file in answers, text: async () => answers[ file ] || '<h1>Not found</h1>' };
+		},
 		wp: {
 			blocks: { registerBlockType: ( name, settings ) => ( block = settings ) },
 			element: {
 				Fragment: 'fragment',
 				createElement: ( type, props, ...children ) =>
-					typeof type === 'function' ? type( props ) : { type, props, children },
+					typeof type === 'function'
+						? type( { ...props, children: children.length > 1 ? children : children[ 0 ] } )
+						: { type, props, children },
+				useEffect: ( effect ) => effects.push( effect ),
 				useState: ( value ) => [ value, ( message ) => changes.push( message ) ],
 			},
 			blockEditor: { InspectorControls: 'aside', PlainText: 'textarea', useBlockProps: ( props ) => props },
@@ -73,46 +88,56 @@ function preview( script, attributes, data = {} ) {
 	};
 	vm.runInNewContext( fs.readFileSync( path.join( __dirname, '../build', `${ script }.js` ), 'utf8' ), { window } );
 
-	const buttons = [];
-	const classes = [];
-	const arrows = {};
-	const boxes = {};
-	const fields = {};
-	const values = [];
-	let title = null;
-	let divider = false;
-	let message = '';
-	( function visit( node ) {
-		if ( Array.isArray( node ) ) {
-			node.forEach( visit );
-		} else if ( node?.type === 'a' ) {
-			const [ label ] = node.children;
-			buttons.push( [ node.props[ 'aria-label' ], label ? label.children[ 0 ] : '' ] );
-		} else if ( node?.type === 'button' ) {
-			arrows[ node.props[ 'aria-label' ] ] = node.props.onClick;
-		} else if ( node?.type === 'CheckboxControl' ) {
-			boxes[ node.props.label ] = node.props;
-		} else if ( node?.props?.type === 'url' ) {
-			fields[ node.props.label ] = node.props.help;
-			values.push( node.props.value );
-		} else if ( node?.props?.key === 'empty' ) {
-			[ message ] = node.children;
-		} else if ( /\bhssb-heading\b/.test( node?.props?.className ) ) {
-			title = [ node.type, node.props.className, ...node.children ];
-		} else if ( node?.type ) {
-			divider = divider || node.props?.className === 'zmshbt-profile-separator';
-			if ( node.props?.key === 'buttons' ) {
-				classes.push( node.props.className );
+	const close = () => cleanups.forEach( ( cleanup ) => cleanup() );
+	const look = () => {
+		const buttons = [];
+		const pictures = [];
+		const classes = [];
+		const arrows = {};
+		const boxes = {};
+		const fields = {};
+		const values = [];
+		let title = null;
+		let divider = false;
+		let message = '';
+		function visit( node ) {
+			if ( Array.isArray( node ) ) {
+				node.forEach( visit );
+			} else if ( node?.type === 'a' ) {
+				const [ label ] = node.children;
+				buttons.push( [ node.props[ 'aria-label' ], label ? label.children[ 0 ] : '' ] );
+				pictures.push( node.props.style.backgroundImage );
+			} else if ( node?.type === 'button' ) {
+				arrows[ node.props[ 'aria-label' ] ] = node.props.onClick;
+			} else if ( node?.type === 'CheckboxControl' ) {
+				boxes[ node.props.label ] = node.props;
+			} else if ( node?.props?.type === 'url' ) {
+				fields[ node.props.label ] = node.props.help;
+				values.push( node.props.value );
+			} else if ( node?.props?.key === 'empty' ) {
+				[ message ] = node.children;
+			} else if ( /\bhssb-heading\b/.test( node?.props?.className ) ) {
+				title = [ node.type, node.props.className, ...node.children ];
+			} else if ( node?.type ) {
+				divider = divider || node.props?.className === 'zmshbt-profile-separator';
+				if ( node.props?.key === 'buttons' ) {
+					classes.push( node.props.className );
+				}
+				visit( node.children );
 			}
-			visit( node.children );
 		}
-	} )(
-		block.edit( {
-			attributes: { iconset: 'default', ...attributes },
-			setAttributes: ( change ) => changes.push( change.icons ? [ ...change.icons ] : { ...change } ),
-		} )
-	);
-	return { buttons, classes, title, divider, arrows, boxes, changes, fields, values, message, declared: block.attributes };
+		effects = [];
+		visit(
+			block.edit( {
+				attributes: { iconset: 'default', ...attributes },
+				setAttributes: ( change ) => changes.push( change.icons ? [ ...change.icons ] : { ...change } ),
+			} )
+		);
+		close();
+		cleanups = effects.map( ( effect ) => effect() );
+		return { buttons, pictures, classes, title, divider, arrows, boxes, fields, values, message };
+	};
+	return { ...look(), look, close, changes, requests, declared: block.attributes };
 }
 
 const shares = [ [ 'Facebook', 'Facebook' ], [ 'Pixelfed', 'Pixelfed' ] ];
@@ -188,6 +213,9 @@ for ( const [ script, attributes ] of [ [ 'social-share', selected ], [ 'share-q
 }
 assert.deepEqual( preview( 'social-links', links ).classes, [ plain ] );
 assert.deepEqual( preview( 'social-links', { ...links, ...choices } ).classes, [ chosen ] );
+for ( const color of [ 'own', 'white' ] ) {
+	assert.deepEqual( preview( 'social-links', { ...links, color } ).classes, [ `${ plain.replace( ' hssb-labels', '' ) } hssb-color--${ color } hssb-labels` ] );
+}
 
 // The title is the element that the settings choose. The share block shows its title only
 // when that is chosen, because it had the field for years without showing it.
@@ -258,4 +286,68 @@ for ( const [ script, ids ] of [
 		ids.filter( ( id ) => [ 'copy', 'print', 'native' ].includes( id ) )
 	);
 }
-console.log( 'Block preview smoke passed: names of the plugin and of an add-on, the style choices and the networks, in all three blocks.' );
+
+// The preview reads an icon that it shows in other colors, and shows the one of the brand until
+// then. An icon set of an add-on keeps its pictures, because nobody knows what its files hold.
+const examples = JSON.parse( fs.readFileSync( path.join( __dirname, 'fixtures/icon-colors.json' ), 'utf8' ) );
+const assets = ( facebook, paintable = true ) => ( {
+	iconsetAssets: { default: { types: [ 'square' ], paintable, icons: { ...icons, facebook: { square: facebook } }, profileIcons } },
+	buttonStyle: { labels: 'show', color: 'own', ownColor: examples[ 0 ].ownColor },
+} );
+const brand = ( ...files ) => files.map( ( file ) => `url("${ file }")` );
+const inColor = ( svg ) => `url("data:image/svg+xml,${ encodeURIComponent( svg ) }")`;
+const answered = () => new Promise( setImmediate );
+const one = { icons: [ 'facebook' ], profile_links_mode: 'none' };
+
+async function colors() {
+	assert.ok( examples.length > 10 );
+	for ( const { name, color, ownColor, svg, painted } of examples ) {
+		// The color of the site comes from the settings, the choice from the settings or the block.
+		for ( const [ setting, attributes ] of [ [ color, one ], [ 'mono', { ...one, color } ] ] ) {
+			const data = { ...assets( 'facebook.svg' ), buttonStyle: { color: setting, ownColor, labels: 'hide' } };
+			const { pictures, look, requests, changes } = preview( 'social-share', attributes, data, { 'facebook.svg': svg } );
+			assert.deepEqual( pictures, brand( 'facebook.svg' ), name );
+			await answered();
+			assert.deepEqual( changes, painted ? [ 'facebook.svg' ] : [], name );
+			assert.deepEqual( look().pictures, painted ? [ inColor( painted ) ] : brand( 'facebook.svg' ), name );
+			await answered();
+			assert.deepEqual( requests, painted ? [ 'facebook.svg' ] : [], name );
+		}
+	}
+
+	// Every block, share buttons and profile links, with their names beside them. A file is read
+	// once, and each button learns about it. An icon that is a PNG file has an SVG file beside it.
+	const [ { svg, painted } ] = examples;
+	const files = { 'a/Facebook.svg': svg, 'pixelfed.svg': svg, 'youtube.svg': svg };
+	for ( const [ script, attributes, names, read ] of [
+		[ 'social-share', selected, [ ...shares, ...profiles ], [ 'a/Facebook', 'pixelfed', 'youtube', 'rss' ] ],
+		[ 'share-quote', selected, shares, [ 'a/Facebook', 'pixelfed' ] ],
+		[ 'social-links', links, profiles, [ 'a/Facebook', 'youtube', 'rss' ] ],
+	] ) {
+		const { look, requests } = preview( script, attributes, assets( 'a/Facebook.png' ), files );
+		await answered();
+		assert.deepEqual( requests, read.map( ( file ) => `${ file }.svg` ) );
+		const { buttons, pictures } = look();
+		assert.deepEqual( buttons, names );
+		// There is no file for the RSS feed here, so that link keeps its color.
+		assert.deepEqual( pictures, names.map( ( [ name ] ) => ( name === 'RSS feed' ? brand( 'rss.svg' )[ 0 ] : inColor( painted ) ) ) );
+		await answered();
+		assert.equal( requests.length, read.length );
+	}
+
+	const without = preview( 'social-share', one, assets( 'facebook.svg', false ), { 'facebook.svg': svg } );
+	await answered();
+	assert.deepEqual( [ without.look().pictures, without.requests ], [ brand( 'facebook.svg' ), [] ] );
+	const offline = preview( 'social-share', one, assets( 'facebook.svg' ), { 'facebook.svg': new Error( 'offline' ) } );
+	await answered();
+	assert.deepEqual( offline.look().pictures, brand( 'facebook.svg' ) );
+	// Nobody waits for the answer when the block is gone.
+	const closed = preview( 'social-share', one, assets( 'facebook.svg' ), { 'facebook.svg': svg } );
+	closed.close();
+	await answered();
+	assert.deepEqual( [ closed.requests, closed.changes ], [ [ 'facebook.svg' ], [] ] );
+}
+
+colors().then( () =>
+	console.log( 'Block preview smoke passed: names of the plugin and of an add-on, the style choices and the networks, in all three blocks.' )
+);

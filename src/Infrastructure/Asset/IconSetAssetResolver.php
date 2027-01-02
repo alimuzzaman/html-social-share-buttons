@@ -2,6 +2,7 @@
 
 namespace Alimuzzaman\HtmlSocialShareButtons\Infrastructure\Asset;
 
+use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconColors;
 use Alimuzzaman\HtmlSocialShareButtons\Domain\IconSet\IconSet;
 use InvalidArgumentException;
 
@@ -10,6 +11,7 @@ final class IconSetAssetResolver {
 	private $assetBaseUrl;
 	private $pluginFile;
 	private $externalLocations = array();
+	private $svgFiles = array();
 
 	public function __construct( $assetRoot, $assetBaseUrl, $pluginFile = '' ) {
 		$this->assetRoot = rtrim( (string) $assetRoot, '/\\' );
@@ -34,11 +36,18 @@ final class IconSetAssetResolver {
 	}
 
 	/**
-	 * Width and height of the picture of one of this plugin's own icon sets.
-	 * The picture of an add-on can have any size, so that one gives an empty array.
+	 * Whether the files of an icon set are this plugin's own. Those of an add-on can have any
+	 * size, format and colors.
+	 */
+	public function isBundled( IconSet $iconSet ) {
+		return '' !== $iconSet->assetPath() && ! isset( $this->externalLocations[ $iconSet->id() ] );
+	}
+
+	/**
+	 * Width and height of the picture of a bundled icon set, else an empty array.
 	 */
 	public function previewSize( IconSet $iconSet ) {
-		if ( '' === $iconSet->assetPath() || isset( $this->externalLocations[ $iconSet->id() ] ) ) {
+		if ( ! $this->isBundled( $iconSet ) ) {
 			return array();
 		}
 
@@ -61,6 +70,36 @@ final class IconSetAssetResolver {
 			$iconSet,
 			(string) $shape . '/' . $iconSet->iconFile( $networkId )
 		);
+	}
+
+	/**
+	 * An icon in other colors, as an address that holds the whole picture. A bundled icon is an
+	 * SVG file, or a PNG file with an SVG file of the same name beside it.
+	 *
+	 * @return string Empty for an icon that keeps its own colors.
+	 */
+	public function paintedIcon( IconSet $iconSet, $shape, $networkId, IconColors $colors ) {
+		if ( ! $this->isBundled( $iconSet ) ) {
+			return '';
+		}
+		$svg = $this->svgFile( preg_replace( '/\.png$/', '.svg', $this->iconPath( $iconSet, $shape, $networkId ) ) );
+
+		// Encoded like this, no sign in it can end a CSS string or a style element.
+		return '' === $svg ? '' : 'data:image/svg+xml,' . str_replace(
+			array( '%20', '%2F', '%3A', '%3D' ),
+			array( ' ', '/', ':', '=' ),
+			rawurlencode( $colors->paint( $svg ) )
+		);
+	}
+
+	private function svgFile( $path ) {
+		if ( ! isset( $this->svgFiles[ $path ] ) ) {
+			$this->svgFiles[ $path ] = is_readable( $path ) && function_exists( 'file_get_contents' )
+				? (string) file_get_contents( $path )
+				: '';
+		}
+
+		return $this->svgFiles[ $path ];
 	}
 
 	/**

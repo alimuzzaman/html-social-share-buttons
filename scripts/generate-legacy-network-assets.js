@@ -6,11 +6,15 @@
  * Build the tiles of the networks below for the four historical icon packs
  * (Default, Flat, Long Shadows, Prajin).
  *
- * Each tile reproduces the wrapper of the pack's existing hand-adapted
- * Telegram/Bluesky SVGs and places a glyph read from the pinned MIT-licensed
- * Bootstrap Icons v1.13.1 sources vendored under scripts/iconsets/upstream.
- * Networks that Bootstrap Icons does not have use Simple Icons 16.42.0 (CC0 1.0).
- * Source checksums are verified before use; no network fetch is performed.
+ * Each tile places a glyph read from the pinned MIT-licensed Bootstrap Icons
+ * v1.13.1 sources vendored under scripts/iconsets/upstream. Networks that
+ * Bootstrap Icons does not have use Simple Icons 16.42.0 (CC0 1.0). Source
+ * checksums are verified before use; no network fetch is performed. Telegram
+ * and Bluesky keep the glyphs of the first tiles, which were made by hand.
+ *
+ * IconColors paints a tile in another color. It changes the hex codes in the
+ * file: `#fff` is the mark, the first other one is the ground, and any later
+ * one is a shade of the ground.
  *
  * Run `node scripts/generate-legacy-network-assets.js` to write the files, or
  * pass `--check` to verify that every committed file matches its generated
@@ -36,6 +40,69 @@ const simpleIcons = {
 };
 
 const networks = {
+	/*
+	 * These five are PNG files in the historical packs. Only a button in another color uses the SVG file,
+	 * which stands beside the PNG file and has its name.
+	 */
+	facebook: {
+		label: 'Facebook',
+		color: '#1877F2',
+		shadow: '#1259b5',
+		png: 'facebook',
+		source: ['facebook.svg', 'fccefddbce24b7acef96fcdb75aa9bc37dc1d6e725efa8b32eca6b619ff153ff'],
+	},
+	x: {
+		label: 'X',
+		color: '#111111',
+		shadow: '#000000',
+		png: 'twitter',
+		source: ['twitter-x.svg', '173e37e584ccb49cb87242a2e5444201da2d779cee1b1464732893302975950d'],
+	},
+	linkedin: {
+		label: 'LinkedIn',
+		color: '#0A66C2',
+		shadow: '#084d92',
+		png: 'linkedin',
+		source: ['linkedin.svg', 'ddcbb2735eea12f090ea0ee371d1b9a3462531dc11efd0e944adc2d38c71e2df'],
+	},
+	pinterest: {
+		label: 'Pinterest',
+		color: '#BD081C',
+		shadow: '#8e0615',
+		png: 'pinterest',
+		source: ['pinterest.svg', '083f12722ed3e07f560e156fd6b836985ee6ded90446998d7754ac2e091eed3c'],
+	},
+	mail: {
+		label: 'Email',
+		color: '#5F6368',
+		shadow: '#474a4e',
+		png: 'mail',
+		source: ['envelope.svg', '46354ede34e6acffd9828377884007ae3090db3b892e4b4a8fb8eec3e1017d63'],
+	},
+	telegram: {
+		label: 'Telegram',
+		color: '#229ED9',
+		shadow: '#126f98',
+		credit: 'Font Awesome Free 6 paper-plane path, CC BY 4.0.',
+		glyph: '<path d="M498.1 5.6c10.1 7 15.4 19.1 13.5 31.2l-64 416c-1.5 9.7-7.4 18.2-16 23s-18.9 5.4-28 1.6L284 427.7l-68.5 74.1c-8.9 9.7-22.9 12.9-35.2 8.1S160 493.2 160 480l0-83.6c0-4 1.5-7.8 4.2-10.8L331.8 202.8c5.8-6.3 5.6-16-.4-22s-15.7-6.4-22-.7L106 360.8 17.7 316.6C7.1 311.3.3 300.7 0 288.9s5.9-22.8 16.1-28.7l448-256c10.7-6.1 23.9-5.5 34 1.4z"/>',
+		places: {
+			tile: 'translate(29 29) scale(.137)',
+			longShadow: 'translate(31 31) scale(.129)',
+			prajinSquare: 'translate(34 22) scale(.074)',
+		},
+	},
+	bluesky: {
+		label: 'Bluesky',
+		color: '#1185FE',
+		shadow: '#075bad',
+		credit: 'Simple Icons Bluesky path, CC0 1.0.',
+		glyph: '<path d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"/>',
+		places: {
+			tile: 'translate(25 29) scale(3.25)',
+			longShadow: 'translate(27 31) scale(3.08)',
+			prajinSquare: 'translate(33 22) scale(1.67)',
+		},
+	},
 	native: {
 		label: 'Native share',
 		color: '#2563EB',
@@ -152,14 +219,19 @@ const networks = {
 	},
 };
 
-// Bootstrap glyphs use a 16x16 grid.
-const TILE_GLYPH = 'translate(24 24) scale(5)';
-const LONG_SHADOW_GLYPH = 'translate(27 27) scale(4.625)';
-const PRAJIN_SQUARE_GLYPH = 'translate(33 21.5) scale(2.5)';
+// Where a glyph of the 16x16 grid of Bootstrap Icons stands on a tile.
+const PLACES = {
+	tile: 'translate(24 24) scale(5)',
+	longShadow: 'translate(27 27) scale(4.625)',
+	prajinSquare: 'translate(33 21.5) scale(2.5)',
+};
 const LONG_SHADOW_LAYERS = 64;
 const PRAJIN_SHADOW_LAYERS = 14;
 
 function sourceGlyph(network) {
+	if (network.glyph) {
+		return network.glyph;
+	}
 	const [file, checksum, adapt, { directory } = bootstrapIcons] = network.source;
 	const source = fs.readFileSync(path.join(sourceRoot, directory, file), 'utf8');
 	const digests = [
@@ -178,17 +250,49 @@ function sourceGlyph(network) {
 	return adapt ? adapt(glyph) : glyph;
 }
 
-function document(network, viewBox, body) {
-	const [file, , , { credit } = bootstrapIcons] = network.source;
+function creditOf({ credit, source }) {
+	return credit || (source[3] || bootstrapIcons).credit(source[0]);
+}
 
+function placeOn(tile, { places = PLACES }) {
+	return places[tile];
+}
+
+function document(network, viewBox, body) {
 	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img">` +
 		`<title>${network.label}</title>` +
-		`<!-- ${credit(file)} -->` +
+		`<!-- ${creditOf(network)} -->` +
 		`${body}</svg>\n`;
 }
 
-function inlineGlyph(glyph, transform) {
-	return `<g fill="#fff" transform="${transform}">${glyph}</g>`;
+function inlineGlyph(network, glyph) {
+	return `<g fill="#fff" transform="${placeOn('tile', network)}">${glyph}</g>`;
+}
+
+/**
+ * Copies of the glyph in a diagonal line, `count` of them. Each group draws the one before it twice, so
+ * 64 copies need six groups.
+ *
+ * @return {Object} The groups for <defs>, and the elements that draw all copies.
+ */
+function shadowLayers(count, stepX, stepY, place) {
+	const draw = (size, offset) => `<use href="#s${size}"${offset ? ` x="${offset * stepX}" y="${offset * stepY}"` : ''}/>`;
+	const sizes = [1];
+	let groups = `<g id="s1" transform="translate(${stepX} ${stepY})"><use href="#glyph" transform="${place}"/></g>`;
+	while (sizes[0] * 2 < count) {
+		const half = sizes[0];
+		groups += `<g id="s${half * 2}">${draw(half, 0)}${draw(half, half)}</g>`;
+		sizes.unshift(half * 2);
+	}
+
+	let copies = '';
+	for (let drawn = 0; drawn < count;) {
+		const size = sizes.find((candidate) => candidate <= count - drawn);
+		copies += draw(size, drawn);
+		drawn += size;
+	}
+
+	return { groups, copies };
 }
 
 function defaultSquare(network, glyph) {
@@ -197,16 +301,16 @@ function defaultSquare(network, glyph) {
 		'0 0 128 128',
 		`<rect x="5" y="5" width="118" height="118" fill="${network.color}"/>` +
 		'<rect x="10" y="10" width="108" height="108" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/>' +
-		inlineGlyph(glyph, TILE_GLYPH)
+		inlineGlyph(network, glyph)
 	);
 }
 
 function flatSquare(network, glyph) {
-	return document(network, '0 0 128 128', `<rect width="128" height="128" fill="${network.color}"/>${inlineGlyph(glyph, TILE_GLYPH)}`);
+	return document(network, '0 0 128 128', `<rect width="128" height="128" fill="${network.color}"/>${inlineGlyph(network, glyph)}`);
 }
 
 function plainCircle(network, glyph) {
-	return document(network, '0 0 128 128', `<circle cx="64" cy="64" r="64" fill="${network.color}"/>${inlineGlyph(glyph, TILE_GLYPH)}`);
+	return document(network, '0 0 128 128', `<circle cx="64" cy="64" r="64" fill="${network.color}"/>${inlineGlyph(network, glyph)}`);
 }
 
 function longShadow(network, glyph, shape) {
@@ -214,33 +318,30 @@ function longShadow(network, glyph, shape) {
 	const background = shape === 'circle'
 		? `<circle cx="64" cy="64" r="64" fill="${network.color}"/>`
 		: `<rect width="128" height="128" rx="18" fill="${network.color}"/>`;
-	let layers = '';
-	for (let step = 1; step <= LONG_SHADOW_LAYERS; step += 1) {
-		layers += `<g transform="translate(-${step * 2} ${step * 2})"><use href="#glyph" transform="${LONG_SHADOW_GLYPH}"/></g>`;
-	}
+	const place = placeOn('longShadow', network);
+	const { groups, copies } = shadowLayers(LONG_SHADOW_LAYERS, -2, 2, place);
 	return document(
 		network,
 		'0 0 128 128',
-		`<defs><clipPath id="clip">${outline}</clipPath><g id="glyph">${glyph}</g></defs>${background}` +
-		`<g clip-path="url(#clip)" fill="${network.shadow}" opacity=".72">${layers}</g>` +
-		`<use href="#glyph" fill="#fff" transform="${LONG_SHADOW_GLYPH}"/>`
+		`<defs><clipPath id="clip">${outline}</clipPath><g id="glyph">${glyph}</g>${groups}</defs>${background}` +
+		`<g clip-path="url(#clip)" fill="${network.shadow}" opacity=".72">${copies}</g>` +
+		`<use href="#glyph" fill="#fff" transform="${place}"/>`
 	);
 }
 
 function prajinSquare(network, glyph) {
-	let layers = '';
-	for (let step = 1; step <= PRAJIN_SHADOW_LAYERS; step += 1) {
-		layers += `<g transform="translate(${step} ${step})"><use href="#glyph" transform="${PRAJIN_SQUARE_GLYPH}"/></g>`;
-	}
+	const place = placeOn('prajinSquare', network);
+	const { groups, copies } = shadowLayers(PRAJIN_SHADOW_LAYERS, 1, 1, place);
+	// The shadow is the same on every ground. It has no hex code, so IconColors leaves it alone.
 	return document(
 		network,
 		'0 0 106 83',
 		'<defs><clipPath id="clip"><rect width="106" height="83" rx="4"/></clipPath>' +
 		'<filter id="soft" x="-20%" y="-20%" width="160%" height="160%"><feGaussianBlur stdDeviation=".8"/></filter>' +
-		`<g id="glyph">${glyph}</g></defs>` +
+		`<g id="glyph">${glyph}</g>${groups}</defs>` +
 		`<rect width="106" height="83" rx="4" fill="${network.color}"/>` +
-		`<g clip-path="url(#clip)" fill="#1f2937" opacity=".22" filter="url(#soft)">${layers}</g>` +
-		`<use href="#glyph" fill="#fff" transform="${PRAJIN_SQUARE_GLYPH}"/>`
+		`<g clip-path="url(#clip)" fill="rgb(31,41,55)" opacity=".22" filter="url(#soft)">${copies}</g>` +
+		`<use href="#glyph" fill="#fff" transform="${place}"/>`
 	);
 }
 
@@ -254,11 +355,22 @@ const builders = [
 	['iconset/prajin/circle', plainCircle],
 ];
 
+/**
+ * The Flat pack starts the names of its PNG files with a capital letter.
+ */
+function fileName(directory, networkId, { png }) {
+	if (!png) {
+		return networkId;
+	}
+
+	return directory.startsWith('iconset/flat/') ? png[0].toUpperCase() + png.slice(1) : png;
+}
+
 const expected = new Map();
 for (const [networkId, network] of Object.entries(networks)) {
 	const glyph = sourceGlyph(network);
 	for (const [directory, build] of builders) {
-		expected.set(`${directory}/${networkId}.svg`, build(network, glyph));
+		expected.set(`${directory}/${fileName(directory, networkId, network)}.svg`, build(network, glyph));
 	}
 }
 

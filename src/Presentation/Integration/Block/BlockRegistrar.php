@@ -167,6 +167,7 @@ final class BlockRegistrar {
 		foreach ( $this->iconSets->all() as $iconSet ) {
 			$assets[ $iconSet->id() ] = array(
 				'types'        => $iconSet->shapes(),
+				'paintable'    => $this->assets->isBundled( $iconSet ),
 				'icons'        => $this->iconUrls( $iconSet, array_keys( $iconSet->iconFiles() ) ),
 				'profileIcons' => $this->iconUrls( $iconSet, $iconSet->profileIconIds( $this->networks ) ),
 			);
@@ -376,6 +377,7 @@ final class BlockRegistrar {
 			'buttonStyle'      => array(
 				'size'      => $buttonStyle->size(),
 				'color'     => $buttonStyle->color(),
+				'ownColor'  => $buttonStyle->ownColor(),
 				'labels'    => $buttonStyle->showLabels() ? 'show' : 'hide',
 				'alignment' => $buttonStyle->alignment(),
 			),

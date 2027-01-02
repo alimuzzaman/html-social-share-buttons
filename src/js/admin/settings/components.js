@@ -1,3 +1,4 @@
+import { hexCode } from '../../icon-colors';
 import { canChooseImage, chooseImage } from '../choose-image';
 
 export function createSettingsComponents(runtime) {
@@ -268,6 +269,53 @@ export function createSettingsComponents(runtime) {
 		]);
 	}
 
+	function ColorInput(props) {
+		// The form sends the color of the picker, because the text can be half a code while somebody types.
+		var state = useState(null);
+		var shown = state[0] === null ? props.value : state[0];
+		var show = state[1];
+		function take(color) {
+			if (color && color !== props.value) {
+				props.onChange(color);
+			}
+		}
+		function finish() {
+			take(hexCode(shown));
+			show(null);
+		}
+		return e('div', { className: 'zm_color_input' }, [
+			e(TextControl, {
+				key: 'code',
+				id: props.id,
+				label: props.label,
+				value: shown,
+				help: props.help,
+				onChange: function (value) {
+					show(value);
+					// Three digits can be the start of six.
+					take(/\w{6}/.test(value) && hexCode(value));
+				},
+				onBlur: finish,
+				onKeyDown: function (event) {
+					if (event.key === 'Enter') {
+						finish();
+					}
+				},
+				__nextHasNoMarginBottom: true
+			}),
+			e('input', {
+				key: 'picker',
+				type: 'color',
+				name: props.name,
+				value: hexCode(shown) || props.value,
+				'aria-label': props.pickLabel,
+				onChange: function (event) {
+					take(event.target.value);
+				}
+			})
+		]);
+	}
+
 	return {
 		ToggleInput: ToggleInput,
 		ExpandableTogglePanel: ExpandableTogglePanel,
@@ -276,6 +324,7 @@ export function createSettingsComponents(runtime) {
 		PlacementInput: PlacementInput,
 		CheckboxInput: CheckboxInput,
 		ImageInput: ImageInput,
+		ColorInput: ColorInput,
 		FrontendJsBadge: FrontendJsBadge,
 	};
 }

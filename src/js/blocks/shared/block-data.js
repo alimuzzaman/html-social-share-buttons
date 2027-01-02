@@ -23,7 +23,7 @@ export function editorData( globalName ) {
 			? 'legacy'
 			: localized.buttonAppearance,
 		buttonStyle: Object.assign(
-			{ size: 'default', color: 'brand', labels: 'hide', alignment: 'default' },
+			{ size: 'default', color: 'brand', ownColor: '#1d2327', labels: 'hide', alignment: 'default' },
 			localized.buttonStyle
 		),
 		styleFields: localized.styleFields || {},

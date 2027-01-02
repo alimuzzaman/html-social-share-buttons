@@ -92,7 +92,12 @@ final class RenderFacade {
 	public function iconsFor( array $options ) {
 		$selection = $this->builder->select( $this->mapper->map( $options ) );
 
-		return $this->printedIcons( $selection['iconSet'], $selection['shape'], array_merge( $selection['networks'], $selection['profiles'] ) );
+		return $this->printedIcons(
+			$selection['iconSet'],
+			$selection['shape'],
+			array_merge( $selection['networks'], $selection['profiles'] ),
+			$this->buttonStyle( $options )
+		);
 	}
 
 	/**
@@ -109,7 +114,7 @@ final class RenderFacade {
 		$options['button_appearance'] = $settings
 			? $settings->buttonAppearance()
 			: ButtonAppearance::LEGACY;
-		$options['button_style'] = ( $settings ? $settings->buttonStyle() : new ButtonStyle() )->with( $options );
+		$options['button_style'] = $this->buttonStyle( $options );
 		$options['open_in_popup'] = $settings ? $settings->openInPopup() : false;
 		$options['heading_tag'] = $settings ? $settings->headingTag() : HeadingTag::DEFAULT_TAG;
 		$options['announce_new_tab'] = $settings ? $settings->announceNewTab() : false;
@@ -229,11 +234,21 @@ final class RenderFacade {
 						return $button->network();
 					},
 					array_merge( $result->buttons(), $result->profileLinks() )
-				)
+				),
+				$options['button_style']
 			),
 			! empty( $frontendFeatures ),
 			$frontendFeatures
 		);
+	}
+
+	/**
+	 * The style of the site with the choices of one block, shortcode or builder element.
+	 */
+	private function buttonStyle( array $options ) {
+		$style = $this->settings ? $this->settings->load()->buttonStyle() : new ButtonStyle();
+
+		return $style->with( $options );
 	}
 
 	private function hasButton( $result, $kind ) {
@@ -288,11 +303,15 @@ final class RenderFacade {
 		return is_array( $templates ) ? $templates : array();
 	}
 
-	private function printedIcons( $iconSet, $shape, array $networks ) {
+	private function printedIcons( $iconSet, $shape, array $networks, ButtonStyle $style ) {
 		$printed = array();
+		$colors = $style->iconColors();
 		foreach ( $networks as $network ) {
 			$networkId = $network->id();
-			$printed[ $iconSet->id() . '_' . $shape . "\0_" . $networkId ] = array(
+			$key = $iconSet->id() . '_' . $shape . "\0_" . $networkId;
+			$painted = $colors ? $this->assets->paintedIcon( $iconSet, $shape, $networkId, $colors ) : '';
+			// One page can show a button in several colors.
+			$printed[ '' === $painted ? $key : $key . "\0_" . $style->color() ] = array(
 				'id'             => $networkId,
 				'name'           => $network->label(),
 				'class'          => $this->renderer->cssClass( $network ),
@@ -302,6 +321,8 @@ final class RenderFacade {
 				'iconset_url'    => $this->assets->setUrl( $iconSet ),
 				'iconset_type'   => $shape,
 				'icon_asset_url' => $this->assets->iconUrl( $iconSet, $shape, $networkId ),
+				'color_class'    => '' === $painted ? '' : ButtonStyle::COLOR_CLASS . $style->color(),
+				'painted'        => $painted,
 			);
 		}
 

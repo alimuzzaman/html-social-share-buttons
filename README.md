@@ -5,9 +5,9 @@ actions and optional social profile/contact links. Its frontend is
 server-rendered HTML and CSS, icon assets are served locally, and the plugin
 adds no frontend tracking scripts.
 
-Version 4.1.0 adds share buttons for Tumblr, Flipboard, Hacker News and XING, a Text message
-button and a Print button. All are off until someone chooses them. The link to a Mastodon
-profile now has `rel="me"`, so Mastodon can show the site as verified.
+Version 4.1.1 adds two button colors: one color that the site owner picks, and white for dark
+backgrounds. They work in all six icon sets, for the whole site or for one block, shortcode,
+widget or builder element. Until someone chooses them, the buttons look the same as before.
 
 ## Features
 
@@ -41,8 +41,11 @@ profile now has `rel="me"`, so Mastodon can show the site as verified.
 - A global Button appearance selector with Legacy (current), Minimal, Framed,
   and Soft shadow modes. Modern modes use one shared CSS layer across every
   rendering integration; Legacy keeps the established pack-specific output.
-- Button size, brand or gray color, network names, and alignment. They are set for
-  the whole site, and one block, shortcode, widget or builder element can differ.
+- Button size, color, network names, and alignment. They are set for the whole site, and one
+  block, shortcode, widget or builder element can differ. The color is that of the brands,
+  gray, one color of the site, or white. The server puts the colored icons into the styles
+  of the page, so a strict Content Security Policy must allow `data:` in `img-src` for the
+  last two.
 - A list for the order of the buttons, in the settings and in the sidebar of the blocks.
 - Own share buttons for each automatic placement and for the row under the WooCommerce
   product summary, in an order of their own. A placement can also show only profile links.
@@ -95,7 +98,7 @@ One shortcode, block or `zm_sh_btn()` call can differ from the settings of the s
 | Name | Values |
 | --- | --- |
 | `size` | `default` (the size of the icon set), `small`, `large` |
-| `color` | `brand`, `mono` |
+| `color` | `brand`, `mono`, `own` (the color from the settings), `white` |
 | `labels` | `show`, `hide` |
 | `alignment` | `left`, `center`, `right` |
 
