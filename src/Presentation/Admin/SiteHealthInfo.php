@@ -105,13 +105,12 @@ final class SiteHealthInfo {
 	}
 
 	/**
-	 * An old option can have `twitter` beside `x`.
+	 * An old option has `twitter`, and then the settings have `x` too.
 	 */
 	private function networks( array $networks ) {
-		$old = isset( $networks['twitter'] );
 		unset( $networks['twitter'] );
 
-		return $this->names( array_keys( $networks + ( $old ? array( 'x' => true ) : array() ) ) );
+		return $this->names( array_keys( $networks ) );
 	}
 
 	/**
